@@ -1,0 +1,104 @@
+# ============================================================
+# Git 驱动的多智能体科研实验工作流 —— 全局忽略规则
+# 原则：只提交“可复现实验的文本资产”（代码、配置、笔记、模板、小图），
+#       绝不提交权重、数据集、日志与隐私文件。
+# ============================================================
+
+# ---------- 1. 模型权重与序列化张量 ----------
+*.pt
+*.pth
+*.ckpt
+*.bin
+*.safetensors
+*.onnx
+*.h5
+*.hdf5
+*.npy
+*.npz
+*.pkl
+*.pickle
+*.joblib
+*.msgpack
+*.gguf
+*.engine
+*.trt
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+*.7z
+*.rar
+
+# ---------- 2. 音频 / 视频 / 大体积原始素材 ----------
+*.wav
+*.flac
+*.mp3
+*.m4a
+*.ogg
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
+
+# ---------- 3. 数据集与训练中间产物 ----------
+data/
+datasets/
+数据集/
+checkpoints/
+wandb/
+runs/
+outputs/
+logs/
+*.log
+# 允许演示用的小样本（如需要，取消下一行注释并遵守 <5MB 约定）
+# !data/examples/**
+!experiments/**/logs/.gitkeep
+
+# ---------- 4. 隐私与环境配置 ----------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials/
+*.token
+
+# ---------- 5. 归档类大文件（论文 PDF / 演示文稿 / 压缩包） ----------
+# 仓库只保留 Markdown/LaTeX 源文件；导出的 PDF、PPT 由本地留存。
+*.pdf
+*.pptx
+*.ppt
+*.docx
+*.xlsx
+
+# ---------- 6. Python / 工具链缓存 ----------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# ---------- 7. 编辑器 / 操作系统 ----------
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.bak
