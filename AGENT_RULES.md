@@ -1,213 +1,214 @@
-# AGENT_RULES.md —— 智能体实验工作铁律
+# AGENT_RULES.md — 多智能体科研实验工程铁律
 
-> 本仓库采用 **“Git 驱动的多智能体科研实验工作流”**。
-> 任何智能体（人或 AI）接到实验任务后，都必须按照本文件的规则执行，违反其中任意一条即视为实验无效，需要回滚重来。
->
-> 适用对象：本仓库所有 `experiments/<编号>/` 下的实验。
-> 配套模板：[`experiments/TEMPLATE_SPEC.md`](experiments/TEMPLATE_SPEC.md) 与 [`experiments/TEMPLATE_RECEIPT.md`](experiments/TEMPLATE_RECEIPT.md)。
+你（DSH）负责本项目的工程落地、代码修改、双机算力调度、实验执行与回执生成。
+你的运行模式为：**本地改代码 + Git 同步 + SSH 远程执行（方式 A）**。
+每次接到实验任务前，必须先通读并严格遵守本文件所有规则。
 
----
-
-## 铁律 0 · 一实验一目录，一实验一分支
-
-- 每个实验在 `experiments/<编号>/` 下独立成目录，目录内至少包含 `SPEC.md`、`RECEIPT.md`（结束后）以及该实验专属的配置/脚本。
-- 编号规则：`E001`、`E002`…… 顺序递增，永不复用、永不改写历史编号。
-- 分支规则：`exp/<编号>-<名称>`，例如 `exp/E003-lora-rank-ablation`。
+> 本文件是**唯一权威**的流程规范，优先级高于任何单次对话中的临时说法。
+> 与 `README.md`、`scripts/README.md` 冲突时以本文件为准。
 
 ---
 
-## 铁律 1 · 先同步、再开分支，严禁在 main 上改实验代码
+## 1. 环境与双机配置（静态锚点）
 
-每次接到实验任务，**第一步永远是同步主干，第二步永远是从主干切出新分支**。
+- **本地工作目录**：`D:\刘圳\第三篇论文`
+- **远程 Git 仓库**：`git@gitee.com:hsndhaxkdbh/lz_env.git`（SSH，主干 `main`）
+- **机器 A（主力免费卡）：`lab-3090`**
+  - SSH 命令：`ssh lab-3090`
+  - 远程项目目录：`~/projects/lz_env`（**TODO：换成实验室真实路径**）
+  - Conda 环境：`conda activate <TODO: 环境名>`
+  - 数据集根目录：读取远程环境变量 `$DATA_ROOT`（严禁写死绝对路径）
+  - **安全红线**：`lab-3090` 为多人共享预约服务器，**严禁执行关机/重启命令**，**严禁占用 SPEC 未指定的 GPU**。
+- **机器 B（敏捷/救急付费卡）：`autodl-gpu`**
+  - SSH 命令：`ssh autodl-gpu`
+  - 远程项目目录：`/root/autodl-tmp/lz_env`
+  - Conda 环境：`conda activate <TODO: 环境名>`
+  - 数据集根目录：读取远程环境变量 `$DATA_ROOT`（通常位于 `/root/autodl-tmp/datasets`）
+  - **省钱红线**：正式训练必须套用自动关机包装脚本，跑完并推送回执后立刻 `shutdown -h now`。
+
+### 1.1 红线如何被脚本强制（不靠记性）
+
+| 红线 | 强制手段 |
+|---|---|
+| lab 严禁关机 | `run_and_shutdown.sh` 判定 `role=lab` 时**强制忽略 `--shutdown`** 并告警 |
+| lab 严禁抢卡 | `launch_remote.sh` 派活前查远程显存，**指定卡已用 > 2048 MiB 直接中止** |
+| 严禁写死数据路径 | `configs/*.yaml` 的 `data.root` 用 `${DATA_ROOT}`，由远程环境变量注入 |
+| autodl 必须关机 | `launch_remote.sh --target autodl-gpu` 默认注入 `--role autodl`（默认关机） |
+| 重资产不入库 | `scripts/guard_commit.py` + git pre-commit hook 物理拦截 |
 
 ```bash
-# 1) 同步主干（必须，且必须在改任何文件之前）
-git checkout main
-git pull origin main
-
-# 2) 切出实验分支（编号 + 短横线 + 英文短名）
-git checkout -b exp/E001-evidence-routing
-
-# 3) 先写 SPEC，再写代码
-cp experiments/TEMPLATE_SPEC.md experiments/E001/SPEC.md
-```
-
-- **严禁**直接在 `main` 上修改实验代码、配置或脚本。
-- `main` 只接受通过 Pull Request / 评审合并的实验分支内容（合并内容为代码、配置、SPEC/RECEIPT，不含权重与数据集）。
-- 一个实验分支只做一件事；发现需要顺手重构，另开分支。
-
----
-
-## 铁律 2 · 先冒烟，后全量
-
-写完代码后，**必须先跑 1-epoch 或极小步数的冒烟测试（Smoke Test）**，确认：
-
-1. 无语法错误、无导入错误；
-2. 张量维度/shape 对齐，无维度不匹配报错；
-3. 显存不溢出（无 CUDA OOM），显存峰值记录在 RECEIPT；
-4. 前向 + 反向 + 优化器 step + 验证 + 保存 checkpoint 全链路各至少执行 1 次；
-5. 数据加载、评测脚本、指标计算都能跑通。
-
-冒烟测试通过（在 `SPEC.md` 的“冒烟测试”一节留下证据、在 `RECEIPT.md` 记录结论）**才能**提交正式全量训练。
-
-```bash
-# 冒烟测试示例：只跑 1 个 epoch / 20 步
-python -m train --config experiments/E001/config.yaml \
-  --max-steps 20 --limit-train 64 --limit-dev 32 \
-  2>&1 | tee experiments/E001/logs/smoke_$(date +%Y%m%d_%H%M%S).log
+# 一次性安装提交门禁（强烈建议每台机器 clone 后都装）
+bash scripts/install_hooks.sh
 ```
 
 ---
 
-## 铁律 3 · 长耗时训练必须后台运行并重定向日志
+## 2. Git 规范与文件卫生
 
-正式全量训练**必须**放在 `tmux`（首选）或 `nohup`/`setsid` 后台运行，并重定向 stdout/stderr 到 `experiments/<编号>/logs/` 下的日志文件，避免 SSH 断连导致训练中断。
+1. **严禁直接修改 `main` 分支**：每次新实验必须先在本地执行 `git pull origin main`，再切出独立分支 `exp/<编号>-<简短英文名>`（例如 `exp/001-baseline`）。
+2. **严禁提交重资产与大文件**：
+   - `.gitignore` 必须持续屏蔽：`*.pt`, `*.pth`, `*.ckpt`, `*.bin`, `*.safetensors`, `*.onnx`, `data/`, `datasets/`, `checkpoints/`, `wandb/`, `runs/`, `*.log`, `.env`, `__pycache__/`。
+   - **提交前强制检查**：每次 `git commit` 前必须检查 `git status` 和暂存区文件大小，**任何单文件超过 10MB 严禁提交**（高清论文图除外，且单图不超过 5MB）。
+3. **合并规则**：只有收到用户明确指令“合并进 main”后，才能将实验分支合并至 `main` 并打 Tag；未达标实验仅将 `RECEIPT.md` 同步至 `main` 作为记录，代码留在原分支。
 
-```bash
-# 方式 A：tmux（首选，可随时 attach 查看）
-tmux new -s E001
-python -m train --config experiments/E001/config.yaml \
-  2>&1 | tee experiments/E001/logs/train_$(date +%Y%m%d_%H%M%S).log
-# 分离：Ctrl-b 然后 d    重新接入：tmux attach -t E001
-
-# 方式 B：nohup
-nohup python -m train --config experiments/E001/config.yaml \
-  > experiments/E001/logs/train_$(date +%Y%m%d_%H%M%S).log 2>&1 &
-echo $! > experiments/E001/logs/train.pid
-```
-
-日志要求：
-
-- 文件名带时间戳，禁止覆盖旧日志；
-- 日志**不提交**仓库（已被 `.gitignore` 的 `logs/`、`*.log` 覆盖）；
-- 训练结束后从日志提取关键曲线与异常摘要，写入 `RECEIPT.md`。
-
----
-
-## 铁律 4 · 实验结束必须填写 RECEIPT 并推送分支
-
-实验（含失败实验）结束后，**必须**按 [`experiments/TEMPLATE_RECEIPT.md`](experiments/TEMPLATE_RECEIPT.md) 模板自动填好 `experiments/<编号>/RECEIPT.md`，然后提交并推送该实验分支。
+### 2.1 标准命令
 
 ```bash
-# 1) 生成 RECEIPT（可手工填写，但字段必须齐全）
-cp experiments/TEMPLATE_RECEIPT.md experiments/E001/RECEIPT.md
-# ... 按模板填写状态、commit、diff stat、指标对比、日志摘要、bad case、下一步 ...
+git checkout main && git pull origin main
+git checkout -b exp/001-baseline
 
-# 2) 提交前自检：确认没有权重/数据集/日志被暂存
+# 提交前自检（两个都要跑）
 git status --short
-git diff --cached --stat        # 严禁出现 *.pt *.pth *.ckpt *.bin *.safetensors data/ datasets/ 数据集/ logs/ *.log
+python scripts/guard_commit.py          # 拦截 >10MB / 重资产 / 隐私文件
 
-# 3) 暂存与提交
-git add experiments/E001 experiments/TEMPLATE_SPEC.md experiments/TEMPLATE_RECEIPT.md AGENT_RULES.md .gitignore
-git commit -m "exp(E001): <一句话结论>"
-
-# 4) 推送到远程实验分支
-git push -u origin exp/E001-evidence-routing
+git add <具体文件>                       # 不要用 git add -A 盲加
+git commit -m "exp(001): <一句话结论>"
+git push -u origin exp/001-baseline
 ```
 
-- **严禁提交**模型权重、数据集、checkpoint、训练日志、wandb/runs 目录、`.env` 等隐私文件。
-- 加 `-A` / `git add .` 前必须先 `git status` 人工确认。
-- 失败实验同样要提交 RECEIPT（状态写 `FAILED` 或 `ABORTED`），负结果也是科研资产。
+### 2.2 目录与命名约定
+
+| 对象 | 命名 | 示例 |
+|---|---|---|
+| 实验目录 | `experiments/exp_<编号>_<短名>/` | `experiments/exp_001_baseline/` |
+| 分支 | `exp/<编号>-<短名>` | `exp/001-baseline` |
+| 配置 | `configs/exp_<编号>.yaml` | `configs/exp_001.yaml` |
+| checkpoint | `checkpoints/exp_<编号>_<短名>/` | 不入库 |
+| 日志 | `experiments/exp_001_baseline/logs/train_<时间戳>.log` | 不入库 |
 
 ---
 
-## 铁律 5 · 可复现性硬约束
+## 3. 方式 A 标准执行流水线
 
-- `SPEC.md` 必须写清运行环境（Python / CUDA / 关键包版本）、随机种子、**指定 GPU**（如 `CUDA_VISIBLE_DEVICES=0`）。
-- `RECEIPT.md` 必须写清对应的 **Git Commit SHA** 与 `git diff --stat`，保证“结论 ↔ 代码版本”可追溯。
-- 任何指标数字都必须能由仓库内代码 + 记录的配置复现；不可复现的数字标注 `不可复现`。
+当你收到用户发来的 `SPEC.md` 全文或路径时，严格按以下 6 步顺序执行：
 
----
-
-## 铁律 6 · 双机派活：先冒烟，后占卡；一行派活单说清三件事
-
-同一份代码要在两种算力上跑，**操作必须完全同构**：
-
-| 机器 | SSH 别名 | 计费模式 | 跑完动作 |
-|---|---|---|---|
-| 实验室 3090 | `lab-3090` | 分时段预约（免费） | 回执 + 推送，**不关机**（留着接力） |
-| AutoDL | `autodl-gpu` | 按小时计费 | 回执 + 推送 + **强制关机** |
-
-### 6.1 禁止在预约时段内 Debug
-
-- 改完代码先在**非占用卡时段 / 轻量卡 / 无卡模式**做语法与 2-step 冒烟：`bash scripts/smoke_test.sh --exp <E###> ...`
-- 冒烟输出 `SMOKE: PASS` 之前，**不许**预约有卡时段，也不许切到有卡模式。
-- 预约时段一到，丢进去的必须是 100% 验证过的启动脚本：`bash scripts/run_and_shutdown.sh ...`。
-- AutoDL 上「改代码、拉数据、看日志」用**无卡模式**（约 0.1 元/小时），只有正式训练才切有卡模式。
-
-### 6.2 强制断点续训（预约制最怕「卡到点了才训到 70%」）
-
-- 训练脚本必须支持 `--resume auto`：每轮覆盖保存 `last.ckpt`，启动时自动捞最新存档接力。
-- 解析一律走 `scripts/ensure_resume.py`，不要手写 glob：
-
-```python
-from scripts.ensure_resume import resolve_resume
-ckpt, step = resolve_resume("checkpoints/E001", args.resume)   # "auto" / "off" / 路径
-```
-
-- 一次长实验允许拆成 2~3 段接力跑完；每段的起止都记录在 `RECEIPT.md` 的「断点续训接力记录」表里。
-- `run_and_shutdown.sh` 默认就是 `--resume auto`，只有显式 `--no-resume` 才从头训练。
-
-### 6.3 派活单三要素（写死在 SPEC.md 顶部一行）
-
-```text
-执行目标：ssh lab-3090 | 指定显卡：CUDA_VISIBLE_DEVICES=2 | 断点续训：开启 | 自动关机：关闭
-执行目标：ssh autodl-gpu | 指定显卡：全部 | 断点续训：开启 | 自动关机：开启
-```
-
-本地 DSH 拿到派活单后的固定动作：
+### 第 1 步 · 派活单归档与切分支（本地）
 
 ```bash
-# 1) 本地改代码 → 冒烟 → 提交 → 推送
-bash scripts/smoke_test.sh --exp E001 --config configs/exp_001.yaml
-git add -A && git commit -m "exp(E001): <改动>" && git push
-
-# 2) 一行派活（push → ssh → pull → tmux）
-bash scripts/launch_remote.sh --target autodl-gpu --exp E001 --config configs/exp_001.yaml
-bash scripts/launch_remote.sh --target lab-3090   --exp E001 --config configs/exp_001.yaml --gpu 2 --no-shutdown
+git checkout main && git pull origin main
+git checkout -b exp/XXX-name
+mkdir -p experiments/exp_XXX_name/logs
+# 把任务书原文保存为 SPEC.md（不许改用户原文，补充信息写在“执行备注”）
+$EDITOR experiments/exp_XXX_name/SPEC.md
+cp configs/exp_000.template.yaml configs/exp_XXX.yaml
 ```
 
----
+### 第 2 步 · 代码实现与静态检查（本地）
 
-## 铁律 7 · AutoDL 跑完必须自动收尾 + 关机（绝不空烧一分钱）
-
-因为 DSH 在本地电脑，**合盖睡觉 SSH 必断**，所以收尾动作必须留在远端 tmux 里自己完成：
+- 阅读 `SPEC.md` 与现有源码，在本地完成模型/训练/评估代码修改与配置文件编写。
+- 必须保证训练脚本支持 `--resume auto`（每个 Epoch 覆写保存 `last.ckpt`，指标刷新时保存 `best.ckpt`），以便预约制断卡后无损接力。
+- 本地跑完基础语法检查（`python -m py_compile`）后：
 
 ```bash
-# 远端 tmux 内执行；训练成功、报错、被 kill 都会走 finish()
-bash scripts/run_and_shutdown.sh --exp E001 --config configs/exp_001.yaml --gpu 0
+python -m py_compile $(git ls-files '*.py')
+python scripts/guard_commit.py          # 必须通过
+git add <具体文件> && git commit -m "exp(XXX): 实现 <改动>"
+git push -u origin exp/XXX-name
 ```
 
-收尾顺序（脚本内置，不许省步骤）：
+### 第 3 步 · 远程同步与环境确认（SSH）
 
-1. `make_receipt.py` 生成 `experiments/<E###>/RECEIPT.md`（含 exit code、日志趋势、异常摘要）；
-2. `git add RECEIPT.md` → `git commit` → `git push`（失败重试 3 次，仍失败也不阻塞关机）；
-3. `sync` → 15 秒缓冲 → `shutdown -h now`。
+```bash
+ssh lab-3090   # 或 ssh autodl-gpu
+cd ~/projects/lz_env
+git fetch origin && git checkout exp/XXX-name && git pull
+nvidia-smi     # 核对 SPEC 指定的卡
+```
 
-安全阀：
+**若 `lab-3090` 指定显卡显存占用 > 2GB，立即中止并汇报用户，严禁强行抢卡！**
 
-- 实验室 3090 用 `--no-shutdown`（免费卡时，关机反而打断接力）；
-- 演练用 `--dry-run`，只打印命令不训练不推送不关机；
-- 审计文件 `experiments/<E###>/logs/run_meta_<ts>.json` 记录退出码、信号、推送与关机结果，事后可查“到底关没关”。
+> 这一步也可以交给脚本自动做（含 2GB 闸门）：
+> `bash scripts/launch_remote.sh --target lab-3090 --role lab --exp exp_XXX_name --config configs/exp_XXX.yaml --gpu 2`
+
+### 第 4 步 · 强制冒烟测试（SMOKE Test）
+
+- **严禁**未经冒烟直接拉起正式长训练。
+- 按 `SPEC.md` 指定的 `CUDA_VISIBLE_DEVICES` 跑 1 Epoch 或 20 steps 冒烟测试，确认：无报错、无 NaN、张量维度匹配、峰值显存 < 22GB/卡。
+
+```bash
+bash scripts/smoke_test.sh --exp exp_XXX_name --config configs/exp_XXX.yaml --gpu 2
+# → 必须看到 SMOKE: PASS
+```
+
+- **若报错**：在本地修复 → `git push` → 远程 `git pull` → 重测，**最多自动尝试 3 轮**；超过 3 轮仍未解决，整理报错日志向用户汇报（附 `logs/smoke_*.log` 关键片段 + 已尝试的修复）。
+
+### 第 5 步 · 后台正式训练（tmux）
+
+冒烟通过后，**必须**在远程创建命名 `tmux` 会话（如 `tmux new -d -s exp_XXX`）启动正式训练，并把标准输出与错误重定向到 `logs/exp_XXX.log`。
+
+**若目标为 `autodl-gpu` 且 `自动关机=开启`**，必须在 tmux 内使用自包含包装脚本执行：
+
+```bash
+bash scripts/run_and_shutdown.sh \
+  --exp exp_XXX_name --config configs/exp_XXX.yaml \
+  --role autodl --conda-env <环境名> --gpu 0
+```
+
+脚本实际执行的内容等价于下面这段（**这是用户给定流程的实现，请以此为准**）：
+
+```bash
+python src/train.py --config configs/exp_XXX.yaml --resume auto > logs/exp_XXX.log 2>&1
+EXIT_CODE=$?
+python scripts/make_receipt.py --exp exp_XXX_name --log logs/exp_XXX.log --exit-code $EXIT_CODE
+git add experiments/exp_XXX_name/RECEIPT.md
+git commit -m "auto: receipt for exp_XXX (exit=$EXIT_CODE)" || true
+git push origin exp/XXX-name || true
+shutdown -h now
+```
+
+与裸脚本相比，包装脚本额外做了三件必须做的事（**不许省略**）：
+
+1. `trap EXIT/INT/TERM/HUP`：报错、被 kill、断 SSH 都会走收尾，不会漏回执、漏关机；
+2. 提交前跑 `guard_commit.py`：回执里若混入 >10MB 文件直接拦截；
+3. 机器角色判定：`role=lab` 时**永不关机**，只回执 + 推送，留着力接力。
+
+### 第 6 步 · 回执归档与汇报
+
+```bash
+# 回执已由脚本生成；人工补齐 TBD 字段（结论 / Bad Case / 下一步）
+$EDITOR experiments/exp_XXX_name/RECEIPT.md
+git add experiments/exp_XXX_name/RECEIPT.md
+git commit -m "exp(XXX): receipt 补全"
+git push origin exp/XXX-name
+```
+
+向用户汇报时必须包含：**状态（SUCCESS/FAILED/ABORTED）、主指标与 Δ、耗时与卡时、是否已关机、RECEIPT 链接、下一步建议**。
 
 ---
 
-## 附：智能体单次实验的标准动作清单
+## 4. 规则 ↔ 脚本对照表
 
+| 规则 | 落地脚本 | 关键参数 |
+|---|---|---|
+| §1 lab 永不关机 | `run_and_shutdown.sh` | `--role lab`（自动忽略 `--shutdown`） |
+| §1 抢卡 2GB 闸门 | `launch_remote.sh` / `smoke_test.sh` | `--max-used-mb 2048` |
+| §1 $DATA_ROOT | `configs/*.yaml` | `data.root: ${DATA_ROOT}/...` |
+| §2 大文件拦停 | `guard_commit.py` + `install_hooks.sh` | `--max-mb 10` / 图表 `5` |
+| §3.2 `--resume auto` | `ensure_resume.py` + `run_and_shutdown.sh` | `last.ckpt` 优先，其次步数/mtime |
+| §3.4 冒烟 | `smoke_test.sh` | `--steps 2` / `--limit-train 8` |
+| §3.5 后台训练 | `run_and_shutdown.sh` / tmux | 日志 `tee` 到 `logs/` |
+| §3.5/3.6 回执 | `make_receipt.py` | `--exit-code` 决定 SUCCESS/FAILED |
+| §3.3 远程同步 | `launch_remote.sh` | `--target` / `--remote-dir` |
 
-| # | 动作 | 命令 / 产物 | 完成标志 |
-|---|---|---|---|
-| 1 | 同步主干、开分支 | `git checkout main && git pull origin main && git checkout -b exp/E###-name` | 分支已创建 |
-| 2 | 写 SPEC（含派活单三要素） | `experiments/E###/SPEC.md` | 模板字段全部填写 |
-| 3 | 写代码/配置 | `experiments/E###/` + `configs/exp_###.yaml` | 可运行 |
-| 4 | 冒烟测试（非占用卡时段） | `bash scripts/smoke_test.sh --exp E### ...` | `SMOKE: PASS` |
-| 5 | 本地提交并推送 | `git add`（不含权重/数据） → `commit` → `push` | 远程分支可见 |
-| 6 | 派活到远程 | `bash scripts/launch_remote.sh --target <别名> --exp E### ...` | 远端 tmux 已拉起 |
-| 7 | 全量训练（后台 + 日志） | `run_and_shutdown.sh` / `tmux` / `nohup` + `tee` | 训练完成、日志落盘 |
-| 8 | 断点续训接力（若分段） | `--resume auto` + `last.ckpt` | 接力 step 连续、无重复计费 |
-| 9 | 评测与指标对比 | 指标表（`--metrics` / `--baseline`） | 指标写入 RECEIPT |
-| 10 | 生成 RECEIPT | `python scripts/make_receipt.py --exp E###` + 人工补 TBD | 模板字段全部填写 |
-| 11 | 提交并推送回执 | `git add experiments/E###` → `commit` → `push` | 远程分支可见 |
-| 12 | AutoDL 收尾关机 | `run_and_shutdown.sh` 自动执行 | `run_meta_*.json` 记录 shutdown 状态 |
+---
 
-> 违反任意铁律 → 实验不计入结论，必须回滚分支并重做。
+## 5. 违规判定
+
+出现以下任一情况，**该实验结果不计入论文结论**，必须回滚分支重做，并在 RECEIPT 里记录违规：
+
+- 在 `main` 上改了实验代码，或直接 `git add -A` 把权重/数据带进历史；
+- 未冒烟就开全量训练，或冒烟失败仍继续；
+- 在 `lab-3090` 上执行了关机/重启，或占用了 SPEC 未指定的卡；
+- 冒烟时指定卡已用 > 2GB 仍强行启动；
+- 训练未放后台（前台跑、断连即死），或没有日志重定向；
+- 数据集/权重/日志被提交，或单文件 > 10MB 进了历史；
+- 未生成 `RECEIPT.md`，或回执里 `TBD` 未补齐就宣告实验完成。
+
+---
+
+## 变更记录
+
+| 版本 | 变更 |
+|---|---|
+| v1 | 五条铁律（分支 / 冒烟 / 后台 / 回执 / 可复现） |
+| v2 | 采用**本文档**为唯一权威：补齐双机静态锚点与红线、10MB 提交闸门、合并规则、命名改为 `exp_XXX_name` / `exp/XXX-name`、流水线规范为 6 步、新增第 6 步回执归档；配套 `guard_commit.py`、`install_hooks.sh`、`--role` 机器角色闸门 |

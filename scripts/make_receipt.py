@@ -719,6 +719,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if args.commit_and_push:
         rel = str(out.relative_to(REPO_ROOT)) if str(out).startswith(str(REPO_ROOT)) else str(out)
         sh(["git", "add", rel])
+        # 提交前门禁（AGENT_RULES §2.2：单文件 >10MB 或重资产一律拦截）
+        guard = subprocess.run(
+            [sys.executable, "scripts/guard_commit.py"],
+            cwd=str(REPO_ROOT), capture_output=True, text=True,
+            encoding="utf-8", errors="replace",
+        )
+        if guard.returncode != 0:
+            print("[make_receipt] guard 拦截，跳过提交：\n" + (guard.stderr or guard.stdout),
+                  file=sys.stderr)
+            return 0
         msg = f"exp({Path(args.exp).name}): auto receipt [{datetime.now():%Y-%m-%d %H:%M}]"
         r = subprocess.run(["git", "commit", "-m", msg], cwd=str(REPO_ROOT),
                            capture_output=True, text=True, encoding="utf-8", errors="replace")

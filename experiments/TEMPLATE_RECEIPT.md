@@ -1,6 +1,6 @@
-# RECEIPT · 实验回执 `<E###>`
+# RECEIPT · 实验回执 `exp_XXX_name`
 
-> 使用方式：实验结束后复制本模板到 `experiments/<E###>/RECEIPT.md` 并**逐字段填写**。
+> 使用方式：实验结束后复制本模板到 `experiments/exp_XXX_name/RECEIPT.md` 并**逐字段填写**。
 > 失败的实验同样必须填写（状态写 `FAILED` / `ABORTED`），不得留空。
 > 提交前执行 `git status --short` 与 `git diff --cached --stat`，确认**没有**权重、数据集、日志被暂存。
 
@@ -10,16 +10,18 @@
 
 | 字段 | 值 |
 |---|---|
-| 实验编号 | `E###` |
+| 实验编号 | `exp_XXX_name` |
 | 实验名称 | `<...>` |
 | 实验状态 | `SUCCESS` / `PARTIAL` / `FAILED` / `ABORTED` |
-| 对应 SPEC | [`experiments/<E###>/SPEC.md`](SPEC.md) |
-| 分支 | `exp/<E###>-<短名>` |
+| 对应 SPEC | [`experiments/exp_XXX_name/SPEC.md`](SPEC.md) |
+| 分支 | `exp/XXX-name` |
 | Git Commit | `<完整 SHA>` |
-| 远程分支 | `<origin/exp/<E###>-<短名>>` |
+| 远程分支 | `<origin/exp/XXX-name>` |
 | 开始 / 结束时间 | `YYYY-MM-DD HH:MM` → `YYYY-MM-DD HH:MM` |
 | 实际耗时 / 卡时 | `<h> / <GPU·h>` |
 | 执行目标（机器） | `ssh <lab-3090 / autodl-gpu>` · `` `<hostname>` `` |
+| 机器角色（--role） | `<lab / autodl>`（lab 永不关机） |
+| Conda 环境 | `<环境名>` · `DATA_ROOT=<...>` |
 | GPU | `CUDA_VISIBLE_DEVICES=<0>` `<型号>` |
 | 断点续训 | `--resume auto`（第 `<N>` 段接力，自 step `<N>` 起） |
 | 自动关机 | ☐ 开启并执行 / ☐ 关闭（实验室接力） |
@@ -77,7 +79,7 @@ git diff --stat <base_sha>..<head_sha>
 ```bash
 git checkout <sha>
 export CUDA_VISIBLE_DEVICES=<0>
-python -m train --config experiments/<E###>/config.yaml
+python -m train --config experiments/exp_XXX_name/config.yaml
 ```
 
 ---
@@ -130,7 +132,7 @@ python -m train --config experiments/<E###>/config.yaml
 | 学习率 | `<...>` | `<...>` | `<...>` | |
 | 峰值显存 | — | `<XX GB>` | — | 是否 OOM：否 |
 
-趋势图：`figures/<E###>_curve.png`（小体积 PNG 入库；原始日志不入库）
+趋势图：`figures/exp_XXX_name_curve.png`（小体积 PNG 入库；原始日志不入库）
 
 ### 4.2 异常日志摘要
 
@@ -155,17 +157,19 @@ python -m train --config experiments/<E###>/config.yaml
 
 > 证据：日志里的 `[ensure_resume] mode=auto → 续训自 ...（step=N）` 行；`scripts/ensure_resume.py --format json` 输出。
 
-### 4.4 自动收尾与关机（AutoDL 必填）
+### 4.4 自动收尾与关机
 
 | 项 | 结果 | 证据 |
 |---|---|---|
+| 提交前门禁（`guard_commit.py`） | ☐ 通过 / ☐ 拦截过 `<file>` | 门禁输出 |
 | RECEIPT 自动生成 | ☐ 成功 / ☐ 失败 | `scripts/make_receipt.py` 输出 |
 | 回执 commit | `<sha>` | `git log -1` |
 | 回执 push | ☐ 成功 / ☐ 重试后成功 / ☐ 失败（已落盘待补推） | 远端分支可见性 |
 | 自动关机 | ☐ 已执行 / ☐ 已取消（实验室接力）/ ☐ 不支持 | `logs/run_meta_<ts>.json` 的 `shutdown` 字段 |
 | 是否空烧 | ☐ 无（关机及时）/ ☐ 有（空转 `<h>`，原因 `<...>`） | 计费账单 |
+| 最大提交文件 | `<file> (<MB>)`，必须 ≤ 10MB | `python scripts/guard_commit.py` |
 
-> 审计文件：`experiments/<E###>/logs/run_meta_<时间戳>.json`（记录 exit_code / signal / push / shutdown）。
+> 审计文件：`experiments/exp_XXX_name/logs/run_meta_<时间戳>.json`（记录 exit_code / signal / push / shutdown）。
 
 ### 4.5 冒烟测试结论
 
@@ -199,7 +203,7 @@ python -m train --config experiments/<E###>/config.yaml
 | `<跨书体风格干扰>` | `<n>` | `<%>` |
 | `<标注争议>` | `<n>` | `<%>` |
 
-可视化：`figures/<E###>_badcase.png`（可选，入库时确认 <5MB）
+可视化：`figures/exp_XXX_name_badcase.png`（可选，入库时确认 <5MB）
 
 ### 5.1 数据/协议问题（若发现）
 
@@ -218,8 +222,8 @@ python -m train --config experiments/<E###>/config.yaml
 
 | 编号 | 建议实验 | 动机 | 预期收益 | 优先级 |
 |---|---|---|---|---|
-| `<E###+1>` | `<...>` | `<来自本回执的哪条证据>` | `<...>` | P0 |
-| `<E###+2>` | `<...>` | `<...>` | `<...>` | P1 |
+| `exp_XXX+1` | `<...>` | `<来自本回执的哪条证据>` | `<...>` | P0 |
+| `<exp_XXX_name+2>` | `<...>` | `<...>` | `<...>` | P1 |
 
 ### 6.3 风险与阻塞
 
@@ -239,4 +243,4 @@ python -m train --config experiments/<E###>/config.yaml
 - [ ] `git status --short` 已人工确认，**无** `*.pt *.pth *.ckpt *.bin *.safetensors data/ datasets/ 数据集/ checkpoints/ wandb/ runs/ *.log .env`
 - [ ] `git diff --cached --stat` 只包含代码、配置、SPEC/RECEIPT、小体积图表
 - [ ] Commit message 符合 `exp(<编号>): <结论>`
-- [ ] 已推送：`git push -u origin exp/<E###>-<短名>`
+- [ ] 已推送：`git push -u origin exp/XXX-name`

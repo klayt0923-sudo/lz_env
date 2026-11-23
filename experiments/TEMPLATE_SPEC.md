@@ -1,21 +1,21 @@
-# SPEC · 实验设计书 `<E###>`
+# SPEC · 实验设计书 `exp_XXX_name`
 
 > 使用方式：
-> 1. 先开分支：`git checkout main && git pull origin main && git checkout -b exp/<E###>-<短名>`
-> 2. 复制本模板：`cp experiments/TEMPLATE_SPEC.md experiments/<E###>/SPEC.md`
+> 1. 先开分支：`git checkout main && git pull origin main && git checkout -b exp/XXX-name`
+> 2. 复制本模板：`cp experiments/TEMPLATE_SPEC.md experiments/exp_XXX_name/SPEC.md`
 > 3. 逐字段填写，**不允许留空**；不适用写 `不适用（原因）`。
 > 4. 代码写完后先做冒烟测试，通过才提交全量训练（见 `AGENT_RULES.md` 铁律 2）。
 > 5. 实验结束按 [`TEMPLATE_RECEIPT.md`](TEMPLATE_RECEIPT.md) 出具回执。
 
 | 字段 | 值 |
 |---|---|
-| 实验编号 | `E###` |
+| 实验编号 | `exp_XXX_name` |
 | 实验名称 | `<简短英文/中文名>` |
-| 分支 | `exp/<E###>-<短名>` |
+| 分支 | `exp/XXX-name` |
 | 负责人 / 智能体 | `<name>` |
 | 提出日期 | `YYYY-MM-DD` |
 | 预计耗时 | `<小时/GPU·天>` |
-| 上一实验（父节点） | `<E### 或 无>` |
+| 上一实验（父节点） | `<exp_XXX_name 或 无>` |
 | 执行目标（派活单） | `ssh <lab-3090 / autodl-gpu>` |
 | 指定显卡 | `CUDA_VISIBLE_DEVICES=<2 / 全部>` |
 | 断点续训 | `开启（--resume auto）` / 关闭 |
@@ -121,38 +121,46 @@ def forward(self, images: Tensor[B, 3, H, W], task_ids: Tensor[B]) -> dict[str, 
 | 指定 GPU | `CUDA_VISIBLE_DEVICES=<0>` ← **必填** |
 | 显存预算 | `<22GB>` |
 | 预期峰值显存 | `<...GB>` |
+| 机器角色（--role） | `<(lab \| autodl)>` ← **必填**，决定是否允许关机 |
+| Conda 环境 | `conda activate <环境名>`（远程必须显式指定） |
+| 数据集根目录 | `{DATA_ROOT}/<子目录>`（严禁写死绝对路径） |
 | 计费模式 | 实验室 3090 = 预约免费（`--no-shutdown`） / AutoDL = 按小时（跑完关机） |
 | 无卡模式准备阶段 | `<改代码/拉数据/看日志 用无卡模式，约 0.1 元/小时>` |
-| 自动关机 | `<开启（AutoDL） / 关闭（实验室接力）>` |
+| 自动关机 | `<开启（AutoDL） / 关闭（实验室接力，红线)>` |
+| 抢卡闸门 | 指定卡已用 > 2048 MiB 即中止（`--max-used-mb`，lab 硬红线） |
+| 提交闸门 | 单文件 > 10MB 禁止入库（`scripts/guard_commit.py` / pre-commit hook） |
 
 ### 3.3 环境启动与运行命令
 
 ```bash
-# 环境
-conda activate <env>            # 或 source .venv/bin/activate
+# 环境（远程机器）
+conda activate <环境名>          # 必须显式指定，派活时用 --conda-env 传入
 export CUDA_VISIBLE_DEVICES=0
 export PYTHONHASHSEED=<seed>
+echo $DATA_ROOT                 # 数据集根目录，配置里写 ${DATA_ROOT}/...
 
 # 冒烟测试（必须先跑，且只在非占用卡时段/轻量卡/无卡模式）
-bash scripts/smoke_test.sh --exp <E###> --config configs/exp_<###>.yaml --gpu <2>
-# → 必须看到 SMOKE: PASS 才能进有卡时段
+bash scripts/smoke_test.sh --exp exp_XXX_name --config configs/exp_00X.yaml --gpu <2>
+# → 必须看到 SMOKE: PASS 才能进有卡时段；失败最多修 3 轮
 
 # 派活（本地执行：push → ssh → pull → tmux 拉起）
-bash scripts/launch_remote.sh --target <lab-3090|autodl-gpu> --exp <E###> \
-  --config configs/exp_<###>.yaml --gpu <2> <--no-shutdown>
+bash scripts/launch_remote.sh --target <lab-3090|autodl-gpu> --role <lab|autodl> \
+  --exp exp_XXX_name --config configs/exp_00X.yaml --conda-env <环境名> --gpu <2>
 ```
 
 ### 3.3.1 远端启动（tmux 内，默认 --resume auto）
 
 ```bash
 # AutoDL：跑完自动回执 + 推送 + 关机
-bash scripts/run_and_shutdown.sh --exp <E###> --config configs/exp_<###>.yaml --gpu <0>
+bash scripts/run_and_shutdown.sh --exp exp_XXX_name --config configs/exp_00X.yaml \
+  --role autodl --conda-env <环境名> --gpu <0>
 
-# 实验室 3090：免费卡时，跑完只回执不关机，等下一段接力
-bash scripts/run_and_shutdown.sh --exp <E###> --config configs/exp_<###>.yaml --gpu <2> --no-shutdown
+# 实验室 3090：免费卡时，跑完只回执不关机（role=lab 会强制忽略 --shutdown）
+bash scripts/run_and_shutdown.sh --exp exp_XXX_name --config configs/exp_00X.yaml \
+  --role lab --conda-env <环境名> --gpu <2>
 
 # 演练：只打印命令，不训练不推送不关机
-bash scripts/run_and_shutdown.sh --exp <E###> --config configs/exp_<###>.yaml --dry-run
+bash scripts/run_and_shutdown.sh --exp exp_XXX_name --config configs/exp_00X.yaml --dry-run
 ```
 
 ### 3.3.2 断点续训接力（预约制关键）
@@ -161,6 +169,7 @@ bash scripts/run_and_shutdown.sh --exp <E###> --config configs/exp_<###>.yaml --
 |---|---|
 | 续训模式 | `--resume auto`（由 `scripts/ensure_resume.py` 解析最新 checkpoint） |
 | 存档频率 | 每 `<50>` 步 + 每轮覆盖写 `last.ckpt` |
+| best.ckpt | 指标刷新时另存 `best.ckpt`，**只用于评测，不参与续训** |
 | 单段预算 | `<h>`（必须在预约时段内留 10 分钟余量） |
 | 预计段数 | `<2~3>` 段接力跑完 |
 | 接力记录 | 每段结束写进 `RECEIPT.md` 的「断点续训接力记录」表 |
@@ -171,10 +180,10 @@ bash scripts/run_and_shutdown.sh --exp <E###> --config configs/exp_<###>.yaml --
 
 | 项 | 路径 | 是否入库 |
 |---|---|---|
-| 数据根目录 | `数据集/<...>` / `data/<...>` | 否（已 gitignore） |
-| checkpoint 输出 | `checkpoints/<E###>/` | 否 |
-| 日志 | `experiments/<E###>/logs/` | 否 |
-| 图表 | `figures/<E###>_*.png` | 是（小体积） |
+| 数据根目录 | `${DATA_ROOT}/<子目录>`（严禁写死绝对路径） | 否（已 gitignore） |
+| checkpoint 输出 | `checkpoints/exp_XXX_name/`（`last.ckpt` + `best.ckpt`） | 否 |
+| 日志 | `experiments/exp_XXX_name/logs/` | 否 |
+| 图表 | `figures/exp_XXX_name_*.png` | 是（单图 ≤ 5MB） |
 
 ---
 
@@ -230,7 +239,7 @@ bash scripts/run_and_shutdown.sh --exp <E###> --config configs/exp_<###>.yaml --
 | S6 | 评测链路 | `--limit-dev 32` 跑完评测 | 指标可计算、非 NaN | ☐ |
 | S7 | 日志与断点续训 | 中断后 `--resume` | 能恢复 step | ☐ |
 
-冒烟测试证据：`experiments/<E###>/logs/smoke_<时间戳>.log`（摘要写入 RECEIPT）。
+冒烟测试证据：`experiments/exp_XXX_name/logs/smoke_<时间戳>.log`（摘要写入 RECEIPT）。
 
 ### 5.2 达标红线（Hard Gate）
 
@@ -241,6 +250,8 @@ bash scripts/run_and_shutdown.sh --exp <E###> --config configs/exp_<###>.yaml --
 - 无 NaN / 无 OOM / 无静默跳过样本
 - 完整跑完预算内步数，训练曲线无异常震荡
 - 结论可由记录的 commit + 配置复现
+- **峰值显存 < 22GB/卡**（冒烟阶段实测）
+- 提交内容全部通过 `scripts/guard_commit.py`（无 >10MB 文件）
 
 **一票否决（FAIL）：**
 
@@ -248,6 +259,8 @@ bash scripts/run_and_shutdown.sh --exp <E###> --config configs/exp_<###>.yaml --
 - 冒烟测试未通过就开全量
 - 指标提升来自数据泄漏、评测口径变化或 cherry-pick 种子
 - 权重/数据集/日志被提交进仓库
+- `lab-3090` 指定卡已用 > 2GB 仍强行启动
+- 在 `lab-3090` 上执行关机/重启
 
 ### 5.3 失败即止条件（Stop Rule）
 
@@ -262,9 +275,9 @@ bash scripts/run_and_shutdown.sh --exp <E###> --config configs/exp_<###>.yaml --
 
 ## 6. 交付物清单
 
-- [ ] `experiments/<E###>/SPEC.md`（本文件）
-- [ ] `experiments/<E###>/config.yaml` 与实验脚本
+- [ ] `experiments/exp_XXX_name/SPEC.md`（本文件）
+- [ ] `experiments/exp_XXX_name/config.yaml` 与实验脚本
 - [ ] 冒烟测试日志摘要
-- [ ] 全量训练日志摘要 + 趋势图 `figures/<E###>_curve.png`
-- [ ] `experiments/<E###>/RECEIPT.md`
-- [ ] 分支已推送：`git push -u origin exp/<E###>-<短名>`
+- [ ] 全量训练日志摘要 + 趋势图 `figures/exp_XXX_name_curve.png`
+- [ ] `experiments/exp_XXX_name/RECEIPT.md`
+- [ ] 分支已推送：`git push -u origin exp/XXX-name`
