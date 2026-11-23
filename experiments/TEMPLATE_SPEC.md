@@ -16,6 +16,16 @@
 | 提出日期 | `YYYY-MM-DD` |
 | 预计耗时 | `<小时/GPU·天>` |
 | 上一实验（父节点） | `<E### 或 无>` |
+| 执行目标（派活单） | `ssh <lab-3090 / autodl-gpu>` |
+| 指定显卡 | `CUDA_VISIBLE_DEVICES=<2 / 全部>` |
+| 断点续训 | `开启（--resume auto）` / 关闭 |
+| 自动关机 | `开启`（AutoDL）/ `关闭`（实验室 3090） |
+
+> **派活单三要素**（填在下面这一行，本地 DSH 照此派活，两台机器操作完全同构）：
+>
+> ```text
+> 执行目标：ssh <lab-3090> | 指定显卡：CUDA_VISIBLE_DEVICES=<2> | 断点续训：开启 | 自动关机：<关闭>
+> ```
 
 ---
 
@@ -105,11 +115,15 @@ def forward(self, images: Tensor[B, 3, H, W], task_ids: Tensor[B]) -> dict[str, 
 
 | 项 | 值 |
 |---|---|
+| 执行目标（SSH 别名） | `ssh <lab-3090 \| autodl-gpu>` ← **必填** |
 | 机器 | `<主机名 / 云实例>` |
-| GPU 型号与数量 | `<A100 80G × 1>` |
+| GPU 型号与数量 | `<RTX 3090 24G × 1>` / `<A100 80G × 1>` |
 | 指定 GPU | `CUDA_VISIBLE_DEVICES=<0>` ← **必填** |
 | 显存预算 | `<22GB>` |
 | 预期峰值显存 | `<...GB>` |
+| 计费模式 | 实验室 3090 = 预约免费（`--no-shutdown`） / AutoDL = 按小时（跑完关机） |
+| 无卡模式准备阶段 | `<改代码/拉数据/看日志 用无卡模式，约 0.1 元/小时>` |
+| 自动关机 | `<开启（AutoDL） / 关闭（实验室接力）>` |
 
 ### 3.3 环境启动与运行命令
 
@@ -119,16 +133,39 @@ conda activate <env>            # 或 source .venv/bin/activate
 export CUDA_VISIBLE_DEVICES=0
 export PYTHONHASHSEED=<seed>
 
-# 冒烟测试（必须先跑）
-python -m train --config experiments/<E###>/config.yaml \
-  --max-steps 20 --limit-train 64 --limit-dev 32 \
-  2>&1 | tee experiments/<E###>/logs/smoke_$(date +%Y%m%d_%H%M%S).log
+# 冒烟测试（必须先跑，且只在非占用卡时段/轻量卡/无卡模式）
+bash scripts/smoke_test.sh --exp <E###> --config configs/exp_<###>.yaml --gpu <2>
+# → 必须看到 SMOKE: PASS 才能进有卡时段
 
-# 全量训练（必须 tmux 或 nohup 后台）
-tmux new -s <E###>
-python -m train --config experiments/<E###>/config.yaml \
-  2>&1 | tee experiments/<E###>/logs/train_$(date +%Y%m%d_%H%M%S).log
+# 派活（本地执行：push → ssh → pull → tmux 拉起）
+bash scripts/launch_remote.sh --target <lab-3090|autodl-gpu> --exp <E###> \
+  --config configs/exp_<###>.yaml --gpu <2> <--no-shutdown>
 ```
+
+### 3.3.1 远端启动（tmux 内，默认 --resume auto）
+
+```bash
+# AutoDL：跑完自动回执 + 推送 + 关机
+bash scripts/run_and_shutdown.sh --exp <E###> --config configs/exp_<###>.yaml --gpu <0>
+
+# 实验室 3090：免费卡时，跑完只回执不关机，等下一段接力
+bash scripts/run_and_shutdown.sh --exp <E###> --config configs/exp_<###>.yaml --gpu <2> --no-shutdown
+
+# 演练：只打印命令，不训练不推送不关机
+bash scripts/run_and_shutdown.sh --exp <E###> --config configs/exp_<###>.yaml --dry-run
+```
+
+### 3.3.2 断点续训接力（预约制关键）
+
+| 项 | 值 |
+|---|---|
+| 续训模式 | `--resume auto`（由 `scripts/ensure_resume.py` 解析最新 checkpoint） |
+| 存档频率 | 每 `<50>` 步 + 每轮覆盖写 `last.ckpt` |
+| 单段预算 | `<h>`（必须在预约时段内留 10 分钟余量） |
+| 预计段数 | `<2~3>` 段接力跑完 |
+| 接力记录 | 每段结束写进 `RECEIPT.md` 的「断点续训接力记录」表 |
+
+> 冒烟测试固定 `--resume off`，不会污染真实 checkpoint。
 
 ### 3.4 数据与产物路径
 

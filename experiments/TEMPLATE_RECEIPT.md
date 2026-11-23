@@ -19,7 +19,10 @@
 | 远程分支 | `<origin/exp/<E###>-<短名>>` |
 | 开始 / 结束时间 | `YYYY-MM-DD HH:MM` → `YYYY-MM-DD HH:MM` |
 | 实际耗时 / 卡时 | `<h> / <GPU·h>` |
+| 执行目标（机器） | `ssh <lab-3090 / autodl-gpu>` · `` `<hostname>` `` |
 | GPU | `CUDA_VISIBLE_DEVICES=<0>` `<型号>` |
+| 断点续训 | `--resume auto`（第 `<N>` 段接力，自 step `<N>` 起） |
+| 自动关机 | ☐ 开启并执行 / ☐ 关闭（实验室接力） |
 | 执行者 / 智能体 | `<name>` |
 
 ### 0.1 结论速览（三句话以内）
@@ -138,7 +141,33 @@ python -m train --config experiments/<E###>/config.yaml
 
 > 无异常时写“全程无 WARN 以上异常（除默认告警 N 条，均为 XX）”。
 
-### 4.3 冒烟测试结论
+### 4.3 断点续训接力记录（预约制必填）
+
+一次长实验拆成多段跑时，**每段一行**，证明 step 连续、没有重复训练、没有丢进度。
+
+| 段 | 机器 / 显卡 | 时间段 | 起始 step | 结束 step | checkpoints | 中断原因 | 是否无损接力 |
+|---|---|---|---:|---:|---|---|---|
+| 1 | `<lab-3090 / cuda:2>` | `<HH:MM–HH:MM>` | 0 | `<3200>` | `last.ckpt` | 预约到点 | — |
+| 2 | `<autodl-gpu / cuda:0>` | `<HH:MM–HH:MM>` | `<3200>` | `<6400>` | `step_6400.ckpt` | 训练完成 | ☐ 是 |
+| 3 | | | | | | | |
+
+合计卡时：`<h>`（第 1 段 `<h>` + 第 2 段 `<h>` + …）
+
+> 证据：日志里的 `[ensure_resume] mode=auto → 续训自 ...（step=N）` 行；`scripts/ensure_resume.py --format json` 输出。
+
+### 4.4 自动收尾与关机（AutoDL 必填）
+
+| 项 | 结果 | 证据 |
+|---|---|---|
+| RECEIPT 自动生成 | ☐ 成功 / ☐ 失败 | `scripts/make_receipt.py` 输出 |
+| 回执 commit | `<sha>` | `git log -1` |
+| 回执 push | ☐ 成功 / ☐ 重试后成功 / ☐ 失败（已落盘待补推） | 远端分支可见性 |
+| 自动关机 | ☐ 已执行 / ☐ 已取消（实验室接力）/ ☐ 不支持 | `logs/run_meta_<ts>.json` 的 `shutdown` 字段 |
+| 是否空烧 | ☐ 无（关机及时）/ ☐ 有（空转 `<h>`，原因 `<...>`） | 计费账单 |
+
+> 审计文件：`experiments/<E###>/logs/run_meta_<时间戳>.json`（记录 exit_code / signal / push / shutdown）。
+
+### 4.5 冒烟测试结论
 
 | 检查 | 结果 |
 |---|---|

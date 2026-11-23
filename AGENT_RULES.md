@@ -119,17 +119,95 @@ git push -u origin exp/E001-evidence-routing
 
 ---
 
+## 铁律 6 · 双机派活：先冒烟，后占卡；一行派活单说清三件事
+
+同一份代码要在两种算力上跑，**操作必须完全同构**：
+
+| 机器 | SSH 别名 | 计费模式 | 跑完动作 |
+|---|---|---|---|
+| 实验室 3090 | `lab-3090` | 分时段预约（免费） | 回执 + 推送，**不关机**（留着接力） |
+| AutoDL | `autodl-gpu` | 按小时计费 | 回执 + 推送 + **强制关机** |
+
+### 6.1 禁止在预约时段内 Debug
+
+- 改完代码先在**非占用卡时段 / 轻量卡 / 无卡模式**做语法与 2-step 冒烟：`bash scripts/smoke_test.sh --exp <E###> ...`
+- 冒烟输出 `SMOKE: PASS` 之前，**不许**预约有卡时段，也不许切到有卡模式。
+- 预约时段一到，丢进去的必须是 100% 验证过的启动脚本：`bash scripts/run_and_shutdown.sh ...`。
+- AutoDL 上「改代码、拉数据、看日志」用**无卡模式**（约 0.1 元/小时），只有正式训练才切有卡模式。
+
+### 6.2 强制断点续训（预约制最怕「卡到点了才训到 70%」）
+
+- 训练脚本必须支持 `--resume auto`：每轮覆盖保存 `last.ckpt`，启动时自动捞最新存档接力。
+- 解析一律走 `scripts/ensure_resume.py`，不要手写 glob：
+
+```python
+from scripts.ensure_resume import resolve_resume
+ckpt, step = resolve_resume("checkpoints/E001", args.resume)   # "auto" / "off" / 路径
+```
+
+- 一次长实验允许拆成 2~3 段接力跑完；每段的起止都记录在 `RECEIPT.md` 的「断点续训接力记录」表里。
+- `run_and_shutdown.sh` 默认就是 `--resume auto`，只有显式 `--no-resume` 才从头训练。
+
+### 6.3 派活单三要素（写死在 SPEC.md 顶部一行）
+
+```text
+执行目标：ssh lab-3090 | 指定显卡：CUDA_VISIBLE_DEVICES=2 | 断点续训：开启 | 自动关机：关闭
+执行目标：ssh autodl-gpu | 指定显卡：全部 | 断点续训：开启 | 自动关机：开启
+```
+
+本地 DSH 拿到派活单后的固定动作：
+
+```bash
+# 1) 本地改代码 → 冒烟 → 提交 → 推送
+bash scripts/smoke_test.sh --exp E001 --config configs/exp_001.yaml
+git add -A && git commit -m "exp(E001): <改动>" && git push
+
+# 2) 一行派活（push → ssh → pull → tmux）
+bash scripts/launch_remote.sh --target autodl-gpu --exp E001 --config configs/exp_001.yaml
+bash scripts/launch_remote.sh --target lab-3090   --exp E001 --config configs/exp_001.yaml --gpu 2 --no-shutdown
+```
+
+---
+
+## 铁律 7 · AutoDL 跑完必须自动收尾 + 关机（绝不空烧一分钱）
+
+因为 DSH 在本地电脑，**合盖睡觉 SSH 必断**，所以收尾动作必须留在远端 tmux 里自己完成：
+
+```bash
+# 远端 tmux 内执行；训练成功、报错、被 kill 都会走 finish()
+bash scripts/run_and_shutdown.sh --exp E001 --config configs/exp_001.yaml --gpu 0
+```
+
+收尾顺序（脚本内置，不许省步骤）：
+
+1. `make_receipt.py` 生成 `experiments/<E###>/RECEIPT.md`（含 exit code、日志趋势、异常摘要）；
+2. `git add RECEIPT.md` → `git commit` → `git push`（失败重试 3 次，仍失败也不阻塞关机）；
+3. `sync` → 15 秒缓冲 → `shutdown -h now`。
+
+安全阀：
+
+- 实验室 3090 用 `--no-shutdown`（免费卡时，关机反而打断接力）；
+- 演练用 `--dry-run`，只打印命令不训练不推送不关机；
+- 审计文件 `experiments/<E###>/logs/run_meta_<ts>.json` 记录退出码、信号、推送与关机结果，事后可查“到底关没关”。
+
+---
+
 ## 附：智能体单次实验的标准动作清单
+
 
 | # | 动作 | 命令 / 产物 | 完成标志 |
 |---|---|---|---|
 | 1 | 同步主干、开分支 | `git checkout main && git pull origin main && git checkout -b exp/E###-name` | 分支已创建 |
-| 2 | 写 SPEC | `experiments/E###/SPEC.md` | 模板字段全部填写 |
-| 3 | 写代码/配置 | `experiments/E###/` + 源码改动 | 可运行 |
-| 4 | 冒烟测试 | `--max-steps 20` + `tee logs/smoke_*.log` | 无语法/维度/OOM 报错 |
-| 5 | 全量训练 | `tmux` / `nohup` + `tee logs/train_*.log` | 训练完成、日志落盘 |
-| 6 | 评测与对比 | 指标表 | 指标写入 RECEIPT |
-| 7 | 写 RECEIPT | `experiments/E###/RECEIPT.md` | 模板字段全部填写 |
-| 8 | 提交并推送 | `git add`（不含权重/数据） → `commit` → `push -u origin exp/E###-name` | 远程分支可见 |
+| 2 | 写 SPEC（含派活单三要素） | `experiments/E###/SPEC.md` | 模板字段全部填写 |
+| 3 | 写代码/配置 | `experiments/E###/` + `configs/exp_###.yaml` | 可运行 |
+| 4 | 冒烟测试（非占用卡时段） | `bash scripts/smoke_test.sh --exp E### ...` | `SMOKE: PASS` |
+| 5 | 本地提交并推送 | `git add`（不含权重/数据） → `commit` → `push` | 远程分支可见 |
+| 6 | 派活到远程 | `bash scripts/launch_remote.sh --target <别名> --exp E### ...` | 远端 tmux 已拉起 |
+| 7 | 全量训练（后台 + 日志） | `run_and_shutdown.sh` / `tmux` / `nohup` + `tee` | 训练完成、日志落盘 |
+| 8 | 断点续训接力（若分段） | `--resume auto` + `last.ckpt` | 接力 step 连续、无重复计费 |
+| 9 | 评测与指标对比 | 指标表（`--metrics` / `--baseline`） | 指标写入 RECEIPT |
+| 10 | 生成 RECEIPT | `python scripts/make_receipt.py --exp E###` + 人工补 TBD | 模板字段全部填写 |
+| 11 | 提交并推送回执 | `git add experiments/E###` → `commit` → `push` | 远程分支可见 |
+| 12 | AutoDL 收尾关机 | `run_and_shutdown.sh` 自动执行 | `run_meta_*.json` 记录 shutdown 状态 |
 
 > 违反任意铁律 → 实验不计入结论，必须回滚分支并重做。
