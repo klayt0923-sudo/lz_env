@@ -92,6 +92,11 @@ def is_figure(path: str) -> bool:
 
 def is_forbidden(path: str) -> Tuple[bool, str]:
     p = path.replace("\\", "/")
+    # 数据目录里只允许“代码/说明”，原始数据一律禁止
+    if p.startswith("data/") or "/data/" in p:
+        if Path(p).suffix.lower() in {".py", ".md", ".sh", ".yaml", ".yml"}:
+            return False, ""
+        return True, "禁止路径 data/（仅允许 *.py/*.md/*.sh/*.yaml）"
     for d in FORBIDDEN_DIRS:
         if p.startswith(d) or f"/{d}" in p:
             return True, f"禁止路径 {d}"

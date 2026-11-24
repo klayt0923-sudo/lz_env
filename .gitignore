@@ -42,7 +42,9 @@
 *.webm
 
 # ---------- 3. 数据集与训练中间产物 ----------
-data/
+data/*
+!data/*.py
+!data/README.md
 datasets/
 数据集/
 checkpoints/
