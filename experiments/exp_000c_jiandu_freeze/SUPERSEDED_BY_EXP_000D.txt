@@ -1,0 +1,30 @@
+SUPERSEDED BY exp_000d —— 本目录的未压缩清单已被废弃，请勿使用
+===============================================================
+
+作废文件：jiandu_254_v1_clean_manifest.csv（已于 exp_000d 从 Git 跟踪中移除，仅保留历史）
+
+作废原因（严重分组泄漏）：
+  该清单以 (class, source_id) 为不可拆分原子做五分区切分，但同一支简牍通常写着多个字
+  （train 5,731 支简平均覆盖 6.91 个类）。结果是同一支简的不同字符被分进
+  train_backbone 与 train_policy（实测共享 3,606 个 source_id），以及
+  val_model 与 val_agent（实测共享 605 个 source_id）——木纹、墨迹、光照、书手风格
+  直接泄漏给 Agent 策略与校准集，属于 SCI 一区会被直接拒稿的分组泄漏。
+
+替代文件（唯一有效版本）：
+  experiments/exp_000d_jiandu_strict_split/jiandu_254_v1_clean_manifest.csv.gz
+  版本号：jiandu-254-v1.0-strict
+  压缩态 SHA256：d377c1bcccab6f5791eb9bb6082285affa3cc80dbf96b414fcb281d0f502f7a4
+  解压态 SHA256：862392dca84c68188b1278da0793cbd6020727a8491c0c25ff6f9f2f94b0bf62
+  （确定性 gzip：mtime=0、不写文件名、compresslevel=9、LF 换行）
+
+读取方式（训练脚本请统一用这一份）：
+  import pandas as pd
+  df = pd.read_csv("experiments/exp_000d_jiandu_strict_split/"
+                   "jiandu_254_v1_clean_manifest.csv.gz")
+
+校验方式：
+  python data/fix_strict_source_split.py --verify-only          # 检查旧清单泄漏规模
+  sha256sum experiments/exp_000d_jiandu_strict_split/jiandu_254_v1_clean_manifest.csv.gz
+
+本目录其余文件（backfill_300_log.csv / meta / manual_review_cross_class.csv / exclusion_log.csv）
+仍然有效：300 张回填与 58,509 完整性复核已通过，只是五分区归属以 exp_000d 为准。

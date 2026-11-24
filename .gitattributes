@@ -11,3 +11,5 @@
 # 冻结清单按二进制处理：禁止 CRLF 转换，保证 sha256 可复现
 experiments/exp_000c_jiandu_freeze/jiandu_254_v1_clean_manifest.csv -text
 experiments/**/backfill_300_log.csv -text
+*.csv.gz binary
+*.gz.sha256 text eol=lf

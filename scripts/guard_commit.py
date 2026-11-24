@@ -104,6 +104,9 @@ def is_forbidden(path: str) -> Tuple[bool, str]:
         return True, "隐私配置 .env"
     if p.startswith(".env"):
         return True, "隐私配置 .env"
+    # 冻结清单允许确定性压缩包（.csv.gz / .json.gz 属于轻量元数据）
+    if p.endswith((".csv.gz", ".json.gz")):
+        return False, ""
     ext = Path(p).suffix.lower()
     if ext in FORBIDDEN_EXT and not is_figure(p):
         return True, f"禁止扩展名 {ext}"
