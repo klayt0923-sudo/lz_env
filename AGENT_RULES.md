@@ -174,6 +174,8 @@ git push origin exp/XXX-name
 
 向用户汇报时必须包含：**状态（SUCCESS/FAILED/ABORTED）、主指标与 Δ、耗时与卡时、是否已关机、RECEIPT 链接、下一步建议**。
 
+汇报正文之后，按 **§6 跨智能体信封规范** 输出 [FROM: DSH -> TO: Gemini | 阶段: 实验回执 | 实验: exp_XXX] 代码块（可由 python scripts/make_envelope.py --exp exp_XXX_name --stage receipt 直接生成）。
+
 ---
 
 ## 4. 规则 ↔ 脚本对照表
@@ -206,9 +208,56 @@ git push origin exp/XXX-name
 
 ---
 
+## 6. 跨智能体信封输出规范（仅对接 Gemini）
+
+- 你**只接收**来自 Gemini 的 `[FROM: Gemini -> TO: DSH]` 指令，**只向 Gemini 汇报**。
+  用户是信道：用户把 Gemini 的任务书贴进来，你按本文件 §3 执行；你的产出回到 Gemini 手里。
+- 每次完成任务（**冒烟通过**、**实验结束生成 `RECEIPT.md`**、或**连续 3 轮修 Bug 失败需要求助**）时，
+  回复末尾**必须**输出一个独立的 ` ```markdown ` 代码块，供用户一键复制给 Gemini：
+
+````markdown
+```markdown
+[FROM: DSH -> TO: Gemini | 阶段: <冒烟汇报/实验回执/异常求助> | 实验: exp_XXX]
+（此处放完整 RECEIPT.md 内容，或精简报错栈 + 相关代码行）
+下一步请 Gemini：分析上述结果，决定进入下一轮 SPEC 迭代或合并成文。
+```
+````
+
+### 6.1 三种阶段与内容要求
+
+| 阶段 | 触发时机 | 块内必须包含 |
+|---|---|---|
+| `冒烟汇报` | `smoke_test.sh` 出 `SMOKE: PASS/FAIL` 后 | S1–S7 逐项结果、峰值显存、命令与 GPU、失败时的报错栈尾部 |
+| `实验回执` | 训练结束并生成 `RECEIPT.md` 后 | **整份 `RECEIPT.md`**（含 commit SHA、`git diff --stat`、指标 Δ、接力与关机审计） |
+| `异常求助` | 同一报错修 3 轮仍未通过 | 报错栈尾部、涉及的代码行、已尝试的 3 次修复及结果、需要 Gemini 决策的分叉点 |
+| `工程汇报` | 非实验类交付（规则/工具/流程变更）落地后 | 改了什么、为什么改、影响哪些既有约定、需要 Gemini 确认的分叉点 |
+
+### 6.2 格式硬约束
+
+1. 信封头一行必须是 `[FROM: DSH -> TO: Gemini | 阶段: <阶段> | 实验: <exp_XXX>]`，字段与分隔符不许改；
+2. 整个块是**独立的** ` ```markdown ` 代码块，不与其他代码块嵌套，方便一键复制；
+3. 块内结尾必须是那句 `下一步请 Gemini：...`，让 Gemini 明确接棒；
+4. 正文里不得出现未填的 `<...>` 占位符（`TBD` 可以，但要在正文开头说明还缺哪些字段）；
+5. 一次回复只输出**一个**信封块；多个实验分多次回复。
+
+### 6.3 自动化
+
+```bash
+python scripts/make_envelope.py --exp exp_001_baseline --stage smoke    # 冒烟汇报
+python scripts/make_envelope.py --exp exp_001_baseline --stage receipt  # 整份回执
+python scripts/make_envelope.py --exp exp_001_baseline --stage help \
+    --log experiments/exp_001_baseline/logs/train_20261123_101500.log    # 异常求助
+python scripts/make_envelope.py --exp exp_001_baseline                  # 自动判定阶段
+```
+
+脚本只负责拼接，不替你判断；`异常求助` 里的「已尝试的修复」必须你手写。
+
+---
+
 ## 变更记录
 
 | 版本 | 变更 |
 |---|---|
 | v1 | 五条铁律（分支 / 冒烟 / 后台 / 回执 / 可复现） |
 | v2 | 采用**本文档**为唯一权威：补齐双机静态锚点与红线、10MB 提交闸门、合并规则、命名改为 `exp_XXX_name` / `exp/XXX-name`、流水线规范为 6 步、新增第 6 步回执归档；配套 `guard_commit.py`、`install_hooks.sh`、`--role` 机器角色闸门 |
+| v2.1 | 新增 §6 跨智能体信封规范（仅对接 Gemini，三种阶段 + 格式硬约束）；配套 `scripts/make_envelope.py` 自动拼接信封块 |

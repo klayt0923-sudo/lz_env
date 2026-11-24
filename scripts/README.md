@@ -1,6 +1,6 @@
 # scripts/ —— 双机实验执行工具链
 
-六个脚本覆盖「预约制 3090 + 按小时计费 AutoDL」的全部机械动作，
+八个脚本覆盖「预约制 3090 + 按小时计费 AutoDL」的全部机械动作，
 并且把 `AGENT_RULES.md` 里的红线做成**脚本内的物理拦截**，而不是靠人记。
 
 | 脚本 | 跑在哪 | 一句话职责 |
@@ -10,6 +10,7 @@
 | [`ensure_resume.py`](ensure_resume.py) | 任意 | 解析 `--resume auto`，挑出最新 checkpoint |
 | [`smoke_test.sh`](smoke_test.sh) | 训练机/本地 | 2-step 冒烟，卡被占用会拒绝跑，产出结构化判定 |
 | [`make_receipt.py`](make_receipt.py) | 训练机 | 自动生成 `RECEIPT.md`（commit/diff/日志/指标 Δ） |
+| [`make_envelope.py`](make_envelope.py) | 任意 | 生成 `DSH → Gemini` 信封块（AGENT_RULES §6） |
 | [`run_and_shutdown.sh`](run_and_shutdown.sh) | 训练机（tmux） | 训练 → 回执 → 推送 → **仅 AutoDL 关机** |
 | [`launch_remote.sh`](launch_remote.sh) | 本地 | 一行派活：push → ssh → pull → 抢卡闸门 → tmux |
 
@@ -145,3 +146,23 @@ bash scripts/launch_remote.sh --target lab-3090 --role lab --exp exp_001_baselin
 | `autodl-gpu` | `autodl` | `/root/autodl-tmp/lz_env` | 跑完立即 |
 
 可用 `--remote-dir` 覆盖。数据集根目录统一走远程环境变量 `$DATA_ROOT`。
+
+## 7. make_envelope.py —— 跨智能体信封（AGENT_RULES §6）
+
+`ash
+python scripts/make_envelope.py --exp exp_001_baseline --stage smoke     # 冒烟汇报
+python scripts/make_envelope.py --exp exp_001_baseline --stage receipt   # 整份 RECEIPT.md
+python scripts/make_envelope.py --exp exp_001_baseline --stage help      # traceback + 改动 + 已试修复
+python scripts/make_envelope.py --exp exp_001_baseline                   # 自动判定阶段
+`
+
+输出即一段可直接复制给 Gemini 的  `markdown  块：
+
+`	ext
+[FROM: DSH -> TO: Gemini | 阶段: 实验回执 | 实验: exp_001_baseline]
+...
+下一步请 Gemini：分析上述结果，决定进入下一轮 SPEC 迭代或合并成文。
+`
+
+阶段判定顺序：日志含 Traceback → help；存在 RECEIPT.md → eceipt；否则 smoke。
+help 里的「已尝试的修复」段落是空模板，必须手写 —— 那是 Gemini 最需要的决策信息。
