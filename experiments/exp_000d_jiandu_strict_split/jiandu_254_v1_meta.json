@@ -1,17 +1,17 @@
 {
-  "version": "jiandu-254-v1.0-strict",
-  "supersedes": "exp_000c_jiandu_freeze/jiandu_254_v1_clean_manifest.csv",
-  "generated_at": "2026-11-25T00:10:35+08:00",
+  "version": "jiandu-254-v1.0-strict-balanced",
+  "supersedes": "exp_000c_jiandu_freeze/jiandu_254_v1_clean_manifest.csv (leaky, removed)",
+  "generated_at": "2026-11-25T00:15:17+08:00",
   "seed": 17,
-  "iters": 20000,
-  "fix": "五分区原子由 (class, source_id) 收紧为纯 source_id",
-  "h1_source_ids": {
+  "iters": 60000,
+  "method": "纯 source_id 原子 + 简长 5 桶分层初始化 + 同桶交换/单点翻转局部优化",
+  "b1_source_ids": {
     "train_total": 5731,
-    "train_backbone": 5053,
-    "train_policy": 678,
+    "train_backbone": 4585,
+    "train_policy": 1146,
     "val_total": 727,
-    "val_model": 510,
-    "val_agent": 217,
+    "val_model": 363,
+    "val_agent": 364,
     "test_frozen": 720,
     "pairwise_overlap": {
       "train_backbone&train_policy": 0,
@@ -27,15 +27,56 @@
     },
     "assert_passed": true
   },
-  "h2_ratios": {
+  "b2_balance": {
     "train_policy_image_ratio": 0.2,
+    "train_policy_slip_ratio": 0.2,
     "train_policy_target": 0.2,
     "val_agent_image_ratio": 0.5,
+    "val_agent_slip_ratio": 0.5007,
     "val_agent_target": 0.5,
-    "per_class_policy_dev_mean": 0.0936,
-    "per_class_policy_dev_p90": 0.2328
+    "tolerance": {
+      "policy_img": 0.005,
+      "policy_slip": 0.015,
+      "agent_img": 0.01,
+      "agent_slip": 0.025
+    },
+    "per_partition_size_stats": {
+      "train_backbone": {
+        "slips": 4585,
+        "images": 37182,
+        "img_per_slip_mean": 8.109,
+        "img_per_slip_median": 6
+      },
+      "train_policy": {
+        "slips": 1146,
+        "images": 9296,
+        "img_per_slip_mean": 8.112,
+        "img_per_slip_median": 6.0
+      },
+      "val_model": {
+        "slips": 363,
+        "images": 3056,
+        "img_per_slip_mean": 8.419,
+        "img_per_slip_median": 6
+      },
+      "val_agent": {
+        "slips": 364,
+        "images": 3056,
+        "img_per_slip_mean": 8.396,
+        "img_per_slip_median": 6.0
+      }
+    },
+    "per_class_policy_dev_mean": 0.0035,
+    "per_class_policy_dev_p90": 0.0077,
+    "per_class_policy_dev_max": 0.05,
+    "v1_reference": {
+      "dev_mean": 0.0936,
+      "dev_p90": 0.2328,
+      "policy_sids": 678,
+      "val_agent_sids": 217
+    }
   },
-  "h3_eligibility": {
+  "b3_eligibility": {
     "classes": 254,
     "agent_eligible": 254,
     "ratio": 1.0,
@@ -76,10 +117,10 @@
       "test_frozen": 5919
     },
     "source_ids": {
-      "train_backbone": 5053,
-      "train_policy": 678,
-      "val_model": 510,
-      "val_agent": 217,
+      "train_backbone": 4585,
+      "train_policy": 1146,
+      "val_model": 363,
+      "val_agent": 364,
       "test_frozen": 720
     },
     "train_images": 46478,
@@ -87,50 +128,77 @@
     "test_images": 5919,
     "rows": 58509
   },
-  "train_split_info": {
+  "split_diag_train": {
     "source_ids": 5731,
     "images": 46478,
     "classes": 254,
-    "classes_with_lt_min_groups_slips": 0,
-    "cls_sids_min": 20,
-    "cls_sids_p10": 41.0,
-    "cls_sids_median": 91.5,
-    "final_cost": 0.9366
+    "policy_sids": 1146,
+    "policy_images": 9296,
+    "policy_slip_ratio": 0.2,
+    "policy_image_ratio": 0.2,
+    "class_dev_mean": 0.0035,
+    "class_dev_p90": 0.0077,
+    "class_dev_max": 0.05,
+    "final_cost": 0.2724,
+    "bins": [
+      1146,
+      1146,
+      1146,
+      1146,
+      1147
+    ],
+    "sid_min": 1,
+    "sid_median": 6,
+    "sid_max": 93
   },
-  "val_split_info": {
+  "split_diag_val": {
     "source_ids": 727,
     "images": 6112,
     "classes": 254,
-    "classes_with_lt_min_groups_slips": 0,
-    "cls_sids_min": 3,
-    "cls_sids_p10": 6.0,
-    "cls_sids_median": 12.0,
-    "final_cost": 1.532
+    "policy_sids": 364,
+    "policy_images": 3056,
+    "policy_slip_ratio": 0.5007,
+    "policy_image_ratio": 0.5,
+    "class_dev_mean": 0.0386,
+    "class_dev_p90": 0.1,
+    "class_dev_max": 0.2143,
+    "final_cost": 1.6571,
+    "bins": [
+      145,
+      145,
+      146,
+      145,
+      146
+    ],
+    "sid_min": 1,
+    "sid_median": 6,
+    "sid_max": 55
   },
-  "old_000c_pairwise_overlap": {
-    "train_backbone&train_policy": 3606,
+  "input_pairwise_overlap": {
+    "train_backbone&train_policy": 0,
     "train_backbone&val_model": 0,
     "train_backbone&val_agent": 0,
     "train_backbone&test_frozen": 0,
     "train_policy&val_model": 0,
     "train_policy&val_agent": 0,
     "train_policy&test_frozen": 0,
-    "val_model&val_agent": 605,
+    "val_model&val_agent": 0,
     "val_model&test_frozen": 0,
     "val_agent&test_frozen": 0
   },
   "artifacts": {
     "gz": {
       "path": "experiments\\exp_000d_jiandu_strict_split\\jiandu_254_v1_clean_manifest.csv.gz",
-      "bytes": 3812722,
-      "sha256": "d377c1bcccab6f5791eb9bb6082285affa3cc80dbf96b414fcb281d0f502f7a4"
+      "bytes": 3813921,
+      "sha256": "e13c001f8626cbf41f30e817dba2bf5dd43ee993a06d0f9fe71d95b746d005b9"
     },
-    "csv_sha256": "862392dca84c68188b1278da0793cbd6020727a8491c0c25ff6f9f2f94b0bf62",
-    "csv_bytes": 9849525
+    "csv_sha256_authoritative": "0a03b4828f6201bbe2e6fed84c37e16233fa53478acceab4fd58370cf7348178",
+    "csv_bytes": 9849525,
+    "note": "跨平台权威校验和 = 解压态 csv_sha256_authoritative；压缩态 gz.sha256 仅在同 zlib 版本下可比"
   },
   "policy": {
     "delete_images": false,
     "images_touched": 0
   },
-  "elapsed_sec": 7.7
+  "elapsed_sec": 6.8
 }

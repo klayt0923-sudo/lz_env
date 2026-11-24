@@ -1,21 +1,36 @@
-SUPERSEDED BY exp_000d —— 本目录的未压缩清单已被废弃，请勿使用
-===============================================================
+SUPERSEDED BY exp_000d (v2) —— 本目录的未压缩清单已被废弃，请勿使用
+====================================================================
 
 作废文件：jiandu_254_v1_clean_manifest.csv（已于 exp_000d 从 Git 跟踪中移除，仅保留历史）
+历史元数据：jiandu_254_v1_meta_LEGACY.json（原 jiandu_254_v1_meta.json，
+            记录的是 exp_000c 按 (class, source_id) 切分的旧数字，仅供追溯，不可用于训练）
 
-作废原因（严重分组泄漏）：
-  该清单以 (class, source_id) 为不可拆分原子做五分区切分，但同一支简牍通常写着多个字
-  （train 5,731 支简平均覆盖 6.91 个类）。结果是同一支简的不同字符被分进
-  train_backbone 与 train_policy（实测共享 3,606 个 source_id），以及
-  val_model 与 val_agent（实测共享 605 个 source_id）——木纹、墨迹、光照、书手风格
-  直接泄漏给 Agent 策略与校准集，属于 SCI 一区会被直接拒稿的分组泄漏。
+作废原因一（严重分组泄漏）：
+  旧清单以 (class, source_id) 为不可拆分原子，但同一支简通常写着多个字
+  （train 5,731 支简平均覆盖 6.91 个类）。结果同一支简的不同字符被分进
+  train_backbone 与 train_policy（实测共享 3,606 个 source_id）、
+  val_model 与 val_agent（实测共享 605 个），木纹/墨迹/光照/书手风格直接泄漏。
 
-替代文件（唯一有效版本）：
-  experiments/exp_000d_jiandu_strict_split/jiandu_254_v1_clean_manifest.csv.gz
-  版本号：jiandu-254-v1.0-strict
-  压缩态 SHA256：d377c1bcccab6f5791eb9bb6082285affa3cc80dbf96b414fcb281d0f502f7a4
-  解压态 SHA256：862392dca84c68188b1278da0793cbd6020727a8491c0c25ff6f9f2f94b0bf62
-  （确定性 gzip：mtime=0、不写文件名、compresslevel=9、LF 换行）
+作废原因二（简长协变量偏移，exp_000d v1 仍存在）：
+  v1（commit 6b7cbe8）虽已改为纯 source_id 原子，但初始化按简字数降序贪心，
+  导致 train_policy 678 支简（11.83%）就占满 20% 图像、简均 13.71 字，
+  val_agent 217 支简（29.85%）占 50%、简均 14.08 字 —— 长简/残简分布偏斜。
+
+当前唯一有效版本（exp_000d v2，简长 5 桶分层 + 同桶交换优化）：
+  文件：experiments/exp_000d_jiandu_strict_split/jiandu_254_v1_clean_manifest.csv.gz
+  版本号：jiandu-254-v1.0-strict-balanced
+  体积：3,813,921 字节
+  权威校验和（跨平台，解压态 CSV）：
+      0a03b4828f6201bbe2e6fed84c37e16233fa53478acceab4fd58370cf7348178
+  压缩态 SHA256（同 zlib 版本可比）：
+      e13c001f8626cbf41f30e817dba2bf5dd43ee993a06d0f9fe71d95b746d005b9
+
+均衡结果（v2）：
+  train_policy  1,146 支简 / 9,296 图（简数 20.0%、图像 20.0%、简均 8.11 字）
+  train_backbone 4,585 支简 / 37,182 图（简均 8.11 字）
+  val_agent 364 支简 / 3,056 图（简数 50.1%、图像 50.0%、简均 8.40 字）
+  val_model 363 支简 / 3,056 图（简均 8.42 字）
+  五分区纯 source_id 两两交集 = 0；AgentEligible 254/254
 
 读取方式（训练脚本请统一用这一份）：
   import pandas as pd
@@ -23,8 +38,10 @@ SUPERSEDED BY exp_000d —— 本目录的未压缩清单已被废弃，请勿�
                    "jiandu_254_v1_clean_manifest.csv.gz")
 
 校验方式：
-  python data/fix_strict_source_split.py --verify-only          # 检查旧清单泄漏规模
-  sha256sum experiments/exp_000d_jiandu_strict_split/jiandu_254_v1_clean_manifest.csv.gz
+  python data/fix_strict_source_split.py --verify-only          # 检查输入清单的纯 source_id 交叠
+  python -c "import gzip,hashlib;print(hashlib.sha256(gzip.open("
+            "r'experiments/exp_000d_jiandu_strict_split/"
+            "jiandu_254_v1_clean_manifest.csv.gz','rb').read()).hexdigest())"
 
-本目录其余文件（backfill_300_log.csv / meta / manual_review_cross_class.csv / exclusion_log.csv）
+本目录其余文件（backfill_300_log.csv / manual_review_cross_class.csv / exclusion_log.csv）
 仍然有效：300 张回填与 58,509 完整性复核已通过，只是五分区归属以 exp_000d 为准。

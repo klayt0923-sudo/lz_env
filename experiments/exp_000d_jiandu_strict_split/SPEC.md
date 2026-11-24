@@ -1,115 +1,141 @@
-# SPEC: exp_000d_jiandu_strict_split (Pure source_id Five-Way Group Split Hotfix)
+# SPEC: exp_000d_jiandu_strict_split (v2: Pure source_id & Slip-Length Balanced Five-Way Split)
 
 ## 1. 算力路由与运行控制
 - **运行模式**：`DATA_FREEZE_HOTFIX_LOCAL`（纯本地 CPU 内存重划分与校验）
 - **目标机器**：本地 Windows 电脑（严禁连接 `ssh lab-3090`）
 - **显卡配置**：`CUDA_VISIBLE_DEVICES=""`（零 GPU 占用）
-- **数据路径**：仅只读复用既有 `Jiandu_Core_254`（58,509 张已验证完整）与 `exp_000c` 哈希产物，**严禁向图片目录写入任何字节**；远程脚本变量规范保持 `$DATA_ROOT` 不变
-- **确定性复现**：固定 `seed=17`，写出 `.csv.gz` 时强制使用 `gzip.GzipFile(..., mtime=0)` + LF 换行，确保任意平台复算 SHA256 完全一致
+- **数据路径**：仅只读复用既有 58,509 行清单元数据，**严禁对 `Jiandu_Core_254` 目录写入任何字节**；远程脚本变量规范保持 `$DATA_ROOT` 不变
+- **确定性复现**：固定 `seed=17`，确定性 gzip（`mtime=0`、无文件名、`compresslevel=9`、LF）；以**解压态 `.csv` SHA256** 为跨平台权威校验和，压缩态 SHA256 为同 zlib 校验和
 - **自动关机**：`OFF`（全项目严禁对 `lab-3090` 下发任何关机命令）
-- **耗时与止损红线**：本地运行应在 30 秒内完成；若五分区任意两分区存在 >= 1 个共享 `source_id`，脚本必须直接抛 `AssertionError` 中止并报错。
+- **耗时与止损红线**：本地运行应在 30 秒内完成；以下任意硬断言失败直接抛 `AssertionError` 中止：
+  1. 五分区纯 `source_id` 两两交集不全为 0；
+  2. `train_policy` 图像占比超出 `0.200 ± 0.005` 或简数占比超出 `0.200 ± 0.015`；
+  3. `val_agent` 图像占比超出 `0.500 ± 0.010` 或简数占比超出 `0.500 ± 0.025`；
+  4. `AgentEligible < 254` 或 `val_model` / `val_agent` 类别覆盖不足 `254`。
 
 ## 2. 科学假设与改动目标
-- **对应基线分支**：`exp/000c-jiandu-freeze`（commit `583b073`）
-- **核心修复目标**：
-  1. 彻底消除 `exp_000c` 中按 `(class, source_id)` 切分导致的同简跨分区载体泄漏，将五分区不可拆分原子严格收紧为**纯整简 `source_id`**；
-  2. 在纯 `source_id` 不可拆约束下，尽可能逼近 `train_backbone / train_policy = 80% / 20%` 与 `val_model / val_agent = 50% / 50%` 图像占比，并重新精确统计 254 类 `AgentEligible`（$G_c^{\text{backbone}} \ge 2 \land G_c^{\text{policy}} \ge 2$）与 Head/Medium/Tail 覆盖率；
-  3. 采用 `.csv.gz` 瘦身并清除旧版有泄漏清单，为下一步合并 `main` 并打 `jiandu-254-v1.0` Tag 扫清全部障碍。
+- **对应基线分支**：`exp/000d-jiandu-strict-split`（commit `6b7cbe8`）
+- **核心改动目标**：
+  1. 彻底消除 v1 贪心大简初始化造成的“策略集/校准集集中长简、主干集/验证集集中短残简”协变量偏移，使各子集简均字数几乎完全一致（均约 8.1~8.4 张/简）；
+  2. 将 `train_policy` 独立整简数从 678 支提升至 ~1,146 支、`val_agent` 从 217 支提升至 ~363 支，同步显著压低类内 policy 图像占比偏差（目标 mean < 0.04、p90 < 0.08）；
+  3. 将 `exp_000c` 旧版 meta 改名为 `_LEGACY.json`，扫清合并 `main` 并打 `jiandu-254-v1.0` Tag 前的最后一处隐患。
 
 ## 3. 核心架构与代码接口
 
-### 3.1 涉及新增/修改的文件路径
-- `data/fix_strict_source_split.py`（新增）：读取已核验的 58,509 条样本元数据，按纯 `source_id` 聚合所有字符，执行贪心初始化 + 局部交换优化（`seed=17`），严格校验 5 个分区 `source_id` 两两零交叠，写出确定性 `.csv.gz` 与更新版 `jiandu_254_v1_meta.json`。
-- `experiments/exp_000d_jiandu_strict_split/`（新增产物）：
-  - `jiandu_254_v1_clean_manifest.csv.gz`（保留全部 14 个标准列，确定性 gzip）
-  - `jiandu_254_v1_meta.json`（含纯 `source_id` 唯一数、两两交叠校验表、254 类 $G_c$ 与 `AgentEligible` 明细、`.csv.gz` 及解压后 `.csv` 双 SHA256）
-- `experiments/exp_000c_jiandu_freeze/`（防误读清理）：删除旧版未压缩 `jiandu_254_v1_clean_manifest.csv`，新增 `SUPERSEDED_BY_EXP_000D.txt` 指向新版 `.csv.gz`。
+### 3.1 涉及修改的文件路径
+- `data/fix_strict_source_split.py`：升级初始化与局部交换优化逻辑，新增简数占比与简长均衡硬断言。
+- `experiments/exp_000d_jiandu_strict_split/`：更新 `SPEC.md`、`jiandu_254_v1_clean_manifest.csv.gz`、`.sha256`、`jiandu_254_v1_meta.json`、`jiandu_254_v1_class_stats.csv`。
+- `experiments/exp_000c_jiandu_freeze/`：将 `jiandu_254_v1_meta.json` 重命名为 `jiandu_254_v1_meta_LEGACY.json`，更新 `SUPERSEDED_BY_EXP_000D.txt` 中的最新 SHA256。
 
-### 3.2 核心切分目标与严格断言原型代码（Python）
+### 3.2 核心均衡优化原型代码（Python）
 ```python
-import gzip, hashlib, random
+import random
 from collections import Counter, defaultdict
 
-def strict_pure_source_split(rows, target_ratio=0.20, min_target_groups=2, seed=17, n_iters=20000):
-    """严格以纯 source_id 为原子切分：同一 source_id 下所有不同类别的字符绑定进同一分区。"""
+def balanced_pure_source_split(rows, target_ratio=0.20, min_target_groups=2, require_full_cov=False, seed=17, n_iters=60000):
+    """按简长分桶分层初始化 + 同桶跨区交换/翻转退火：同时对齐图像占比、简数占比与类内比例。"""
     rng = random.Random(seed)
-    sid_to_cls_cnt = defaultdict(Counter)
-    cls_total_imgs, cls_total_sids = Counter(), Counter()
+    sid_to_cls = defaultdict(Counter)
+    cls_imgs, cls_sids = Counter(), Counter()
     for r in rows:
-        sid_to_cls_cnt[r["source_id"]][r["class_id"]] += 1
-    for sid, cdict in sid_to_cls_cnt.items():
-        for cid, cnt in cdict.items():
-            cls_total_imgs[cid] += cnt
-            cls_total_sids[cid] += 1
-
-    sids = sorted(sid_to_cls_cnt.keys())
-    total_imgs = sum(cls_total_imgs.values())
-    # 按含稀有类最多的整简优先贪心初始化
-    sids_sorted = sorted(sids, key=lambda s: (min(cls_total_sids[c] for c in sid_to_cls_cnt[s]), -sum(sid_to_cls_cnt[s].values())))
-    assign = {}  # sid -> 1 (minor: policy/val_agent) or 0 (major: backbone/val_model)
-    pol_imgs, pol_cls_imgs, pol_cls_sids = 0, Counter(), Counter()
-
-    def cost_fn(p_imgs, p_c_imgs, p_c_sids):
-        c1 = abs(p_imgs / total_imgs - target_ratio) * 20.0
-        c2 = sum(abs(p_c_imgs[c] / cls_total_imgs[c] - target_ratio) for c in cls_total_imgs) / len(cls_total_imgs) * 10.0
-        c3 = sum(
-            1.0 for c, g in cls_total_sids.items()
-            if g >= 2 * min_target_groups and (p_c_sids[c] < min_target_groups or (g - p_c_sids[c]) < min_target_groups)
-        ) * 5.0
-        return c1 + c2 + c3
-
-    for sid in sids_sorted:
-        cdict = sid_to_cls_cnt[sid]
-        n_s = sum(cdict.values())
-        cur_c = cost_fn(pol_imgs, pol_cls_imgs, pol_cls_sids)
+        sid_to_cls[r["source_id"]][r["class_id"]] += 1
+    for sid, cdict in sid_to_cls.items():
         for c, k in cdict.items():
-            pol_cls_imgs[c] += k; pol_cls_sids[c] += 1
-        add_c = cost_fn(pol_imgs + n_s, pol_cls_imgs, pol_cls_sids)
-        if add_c < cur_c:
-            assign[sid] = 1; pol_imgs += n_s
-        else:
-            assign[sid] = 0
-            for c, k in cdict.items():
-                pol_cls_imgs[c] -= k; pol_cls_sids[c] -= 1
+            cls_imgs[c] += k
+            cls_sids[c] += 1
 
-    # 局部单点翻转退火微调
-    best_cost = cost_fn(pol_imgs, pol_cls_imgs, pol_cls_sids)
+    sids = sorted(sid_to_cls.keys())
+    sid_sizes = {s: sum(sid_to_cls[s].values()) for s in sids}
+    total_imgs, total_sids = sum(cls_imgs.values()), len(sids)
+
+    # 1) 按简内字符数分 5 桶分层随机初始化，天然锁死简数占比与简长分布
+    sids_by_len = sorted(sids, key=lambda s: (sid_sizes[s], s))
+    n_bins = 5
+    bins = [sids_by_len[i * total_sids // n_bins : (i + 1) * total_sids // n_bins] for i in range(n_bins)]
+    assign = {}
+    for b in bins:
+        b_shuf = list(b)
+        rng.shuffle(b_shuf)
+        k_minor = round(len(b_shuf) * target_ratio)
+        for idx, s in enumerate(b_shuf):
+            assign[s] = 1 if idx < k_minor else 0
+
+    pol_imgs = sum(sid_sizes[s] for s in sids if assign[s] == 1)
+    pol_sids = sum(assign.values())
+    pol_c_imgs, pol_c_sids = Counter(), Counter()
+    for s in sids:
+        if assign[s] == 1:
+            for c, k in sid_to_cls[s].items():
+                pol_c_imgs[c] += k
+                pol_c_sids[c] += 1
+
+    def cost_fn():
+        c_img = abs(pol_imgs / total_imgs - target_ratio) * 40.0
+        c_slip = abs(pol_sids / total_sids - target_ratio) * 40.0
+        devs = [abs(pol_c_imgs[c] / cls_imgs[c] - target_ratio) for c in cls_imgs]
+        c_cls = (sum(devs) / len(devs)) * 20.0 + max(devs) * 4.0
+        c_elig = sum(
+            1.0 for c, g in cls_sids.items()
+            if g >= 2 * min_target_groups and (pol_c_sids[c] < min_target_groups or (g - pol_c_sids[c]) < min_target_groups)
+        ) * 30.0
+        c_cov = 0.0
+        if require_full_cov:
+            c_cov = sum(1.0 for c, g in cls_sids.items() if pol_c_sids[c] < 1 or (g - pol_c_sids[c]) < 1) * 50.0
+        return c_img + c_slip + c_cls + c_elig + c_cov
+
+    best_cost = cost_fn()
+    # 2) 70% 同长度桶 1-to-1 交换（保简数与简长恒定）+ 30% 单点翻转微调
     for _ in range(n_iters):
-        sid = rng.choice(sids)
-        cdict = sid_to_cls_cnt[sid]
-        delta = 1 if assign[sid] == 0 else -1
-        n_s = sum(cdict.values()) * delta
-        for c, k in cdict.items():
-            pol_cls_imgs[c] += k * delta; pol_cls_sids[c] += delta
-        new_cost = cost_fn(pol_imgs + n_s, pol_cls_imgs, pol_cls_sids)
-        if new_cost <= best_cost:
-            assign[sid] = 1 - assign[sid]; pol_imgs += n_s; best_cost = new_cost
+        if rng.random() < 0.70:
+            b = rng.choice(bins)
+            zeros = [s for s in b if assign[s] == 0]
+            ones = [s for s in b if assign[s] == 1]
+            if not zeros or not ones:
+                continue
+            s0, s1 = rng.choice(zeros), rng.choice(ones)
+            d_imgs = sid_sizes[s0] - sid_sizes[s1]
+            pol_imgs += d_imgs
+            for c, k in sid_to_cls[s0].items():
+                pol_c_imgs[c] += k; pol_c_sids[c] += 1
+            for c, k in sid_to_cls[s1].items():
+                pol_c_imgs[c] -= k; pol_c_sids[c] -= 1
+            new_cost = cost_fn()
+            if new_cost <= best_cost:
+                assign[s0], assign[s1] = 1, 0; best_cost = new_cost
+            else:
+                pol_imgs -= d_imgs
+                for c, k in sid_to_cls[s0].items():
+                    pol_c_imgs[c] -= k; pol_c_sids[c] -= 1
+                for c, k in sid_to_cls[s1].items():
+                    pol_c_imgs[c] += k; pol_c_sids[c] += 1
         else:
-            for c, k in cdict.items():
-                pol_cls_imgs[c] -= k * delta; pol_cls_sids[c] -= delta
+            s = rng.choice(sids)
+            delta = 1 if assign[s] == 0 else -1
+            pol_imgs += sid_sizes[s] * delta
+            pol_sids += delta
+            for c, k in sid_to_cls[s].items():
+                pol_c_imgs[c] += k * delta; pol_c_sids[c] += delta
+            new_cost = cost_fn()
+            if new_cost <= best_cost:
+                assign[s] = 1 - assign[s]; best_cost = new_cost
+            else:
+                pol_imgs -= sid_sizes[s] * delta
+                pol_sids -= delta
+                for c, k in sid_to_cls[s].items():
+                    pol_c_imgs[c] -= k * delta; pol_c_sids[c] -= delta
     return assign
-
-def assert_strict_five_way_disjoint(manifest_rows):
-    by_split = defaultdict(set)
-    for r in manifest_rows:
-        by_split[r["split_5way"]].add(r["source_id"])
-    names = sorted(by_split.keys())
-    for i in range(len(names)):
-        for j in range(i + 1, len(names)):
-            inter = by_split[names[i]] & by_split[names[j]]
-            assert len(inter) == 0, f"LEAKAGE between {names[i]} & {names[j]}: {len(inter)} shared source_ids!"
 ```
 
-## 4. 执行矩阵与验收标准
+## 4. 验收标准矩阵（必须全量写入回执）
 
-| 验收编号 | 核查项 | 硬验收标准（必须全量写入回执） |
-| :--- | :--- | :--- |
-| **H1** | 纯 `source_id` 唯一计数核对 | `train_backbone` + `train_policy` 唯一 `source_id` 之和严格等于 `train` 唯一整简总数（约 5,731）；`val_model` + `val_agent` 严格等于 `val` 唯一整简总数（约 727）；五分区全量两两纯 `source_id` 交集**全部严格为 0** |
-| **H2** | 比例与长尾均衡 | `train_policy` 图像占比落在 `20.0% ± 0.5%`，`val_agent` 落在 `50.0% ± 1.0%`；报告类内 policy 图像占比偏差 mean/p90 |
-| **H3** | 254 类 `AgentEligible` 复算 | 报告在纯 `source_id` 不可拆约束下的真实 `AgentEligible` 总数、未达标类别清单（若有）及 Head/Medium/Tail 覆盖率（同时报告 `val_model` 与 `val_agent` 的类别覆盖数） |
-| **H4** | 确定性 `.csv.gz` 与防误读清理 | 给出 `jiandu_254_v1_clean_manifest.csv.gz` 体积、压缩态 SHA256 与解压态 SHA256；确认旧版 `exp_000c` 未压缩清单已移出 Git 跟踪并留下 `SUPERSEDED_BY_EXP_000D.txt`；`Jiandu_Core_254` 图片目录零改动 |
+| 验收项 | 硬通过标准 |
+| :--- | :--- |
+| **B1 纯 `source_id` 零交叠** | 五分区两两纯 `source_id` 交集全部严格为 `0`（`train` 合计 5,731、`val` 合计 727、`test` 720） |
+| **B2 图像与简数双均衡** | `train_policy` 图像占比 `0.200 ± 0.005` **且** 简数占比 `0.200 ± 0.015`；`val_agent` 图像占比 `0.500 ± 0.010` **且** 简数占比 `0.500 ± 0.025`；报告四个子集的简均字数（img/slip）与中位数 |
+| **B3 类内偏差显著改善** | 对比 v1（mean 0.0936 / p90 0.2328），报告 v2 类内 policy 图像占比偏差 mean / p90 / max（目标 mean < 0.04, p90 < 0.08） |
+| **B4 全覆盖与完整性** | `AgentEligible = 254 / 254`（100%）；`val_model` 与 `val_agent` 均覆盖 `254 / 254` 类；报告新版 `.csv.gz` 体积、**权威解压态 SHA256** 与压缩态 SHA256；确认 `exp_000c/jiandu_254_v1_meta_LEGACY.json` 已重命名且图片目录零写入 |
 
 ## 5. 回传格式要求（严禁省略校验数值，必须单代码块包裹）
 
-完成本地热修、断言验证并推送分支后，请将覆盖 H1~H4 全部实测数字的回执包裹在单个独立代码块中回传，第一行严格使用以下路由头：
-[FROM: DSH -> TO: Gemini | 阶段: 阶段3-数据冻结修复回执 | 实验: exp_000d]
+完成本次均衡热修、确定性复验并推送至 `exp/000d-jiandu-strict-split` 后，请将覆盖 B1~B4 全部实测数字的回执包裹在单个独立代码块中回传，第一行严格使用以下路由头：
+[FROM: DSH -> TO: Gemini | 阶段: 阶段3-数据冻结均衡回执 | 实验: exp_000d]
