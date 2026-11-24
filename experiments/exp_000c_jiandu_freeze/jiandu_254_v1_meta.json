@@ -1,0 +1,2460 @@
+{
+  "version": "jiandu-254-v1.0",
+  "generated_at": "2026-11-24T19:56:56+08:00",
+  "phase": "exp_000c 原地回填 + 五分区冻结",
+  "seed": 17,
+  "root": "D:\\刘圳\\第二篇论文【废】\\数据集\\Jiandu_Core_254",
+  "backfill": {
+    "copy": 300,
+    "total": 300,
+    "sha_mismatch": 0
+  },
+  "f1_manifest_sha256_before": "d4b0f2d941bc99defac8627e24ec6b8fa6282f47ae2e4f179500b0086405a433",
+  "f1_manifest_sha256_after": "d4b0f2d941bc99defac8627e24ec6b8fa6282f47ae2e4f179500b0086405a433",
+  "f1_manifest_unchanged": true,
+  "f2_integrity": {
+    "total": 58509,
+    "per_split": {
+      "train": 46478,
+      "val": 6112,
+      "test": 5919
+    },
+    "classes": 254,
+    "expected": {
+      "total": 58509,
+      "per_split": {
+        "train": 46478,
+        "val": 6112,
+        "test": 5919
+      },
+      "classes": 254
+    },
+    "matches_manifest": true,
+    "source_overlap": {
+      "train_val": 0,
+      "train_test": 0,
+      "val_test": 0
+    },
+    "zero_overlap": true,
+    "pie_class_counts": {
+      "train": 72,
+      "val": 18,
+      "test": 5
+    },
+    "gc_train": {
+      "num_classes": 254,
+      "min": 20,
+      "p10": 41.0,
+      "median": 91.5,
+      "max": 1344,
+      "lt2": 0,
+      "lt4": 0
+    }
+  },
+  "f3_dedup": {
+    "level1_sha256": {
+      "dup_groups": 0,
+      "extra_files": 0
+    },
+    "level2_phash_exact": {
+      "dup_groups": 16,
+      "extra_files": 19,
+      "cross_class_groups": 5,
+      "cross_split_groups": 7
+    },
+    "level2_phash_le2_cross_split": {
+      "pairs": 37,
+      "cross_class_pairs": 20
+    },
+    "policy": "只出候选、不删图；跨类 pHash==0 已导出 manual_review_cross_class.csv"
+  },
+  "f4_split": {
+    "partitions": {
+      "train_backbone": {
+        "images": 37182,
+        "sources": 31980
+      },
+      "train_policy": {
+        "images": 9296,
+        "sources": 7625
+      },
+      "val_model": {
+        "images": 3056,
+        "sources": 2573
+      },
+      "val_agent": {
+        "images": 3056,
+        "sources": 2561
+      },
+      "test_frozen": {
+        "images": 5919,
+        "sources": 0
+      }
+    },
+    "ratios": {
+      "train_policy_image_ratio": 0.2,
+      "train_policy_target": 0.2,
+      "val_agent_image_ratio": 0.5,
+      "val_agent_target": 0.5,
+      "per_class_policy_dev_mean": 0.0071,
+      "per_class_policy_dev_p90": 0.0169
+    },
+    "integrity": {
+      "source_in_multiple_5way_parts": 0,
+      "classes": 254
+    },
+    "agent_eligible": {
+      "classes": 254,
+      "class_list": [
+        "一",
+        "七",
+        "三",
+        "上",
+        "下",
+        "世",
+        "中",
+        "主",
+        "丿",
+        "之",
+        "乙",
+        "九",
+        "予",
+        "事",
+        "五",
+        "井",
+        "亖",
+        "亡",
+        "亥",
+        "亭",
+        "人",
+        "今",
+        "令",
+        "以",
+        "仲",
+        "佐",
+        "何",
+        "作",
+        "使",
+        "來",
+        "侯",
+        "候",
+        "元",
+        "光",
+        "入",
+        "兩",
+        "六",
+        "其",
+        "具",
+        "再",
+        "利",
+        "前",
+        "勞",
+        "匈",
+        "十",
+        "千",
+        "卅",
+        "升",
+        "午",
+        "卌",
+        "卒",
+        "南",
+        "卯",
+        "印",
+        "即",
+        "卿",
+        "去",
+        "又",
+        "及",
+        "取",
+        "受",
+        "叩",
+        "可",
+        "史",
+        "右",
+        "司",
+        "同",
+        "名",
+        "吏",
+        "君",
+        "吞",
+        "和",
+        "善",
+        "嚴",
+        "四",
+        "因",
+        "國",
+        "在",
+        "坐",
+        "塞",
+        "士",
+        "壬",
+        "夜",
+        "天",
+        "奴",
+        "如",
+        "始",
+        "子",
+        "孫",
+        "它",
+        "守",
+        "完",
+        "官",
+        "宜",
+        "寅",
+        "將",
+        "尉",
+        "尊",
+        "少",
+        "居",
+        "己",
+        "已",
+        "巳",
+        "平",
+        "年",
+        "幸",
+        "庭",
+        "廣",
+        "延",
+        "建",
+        "廿",
+        "弩",
+        "張",
+        "律",
+        "徐",
+        "忠",
+        "戊",
+        "戌",
+        "戍",
+        "所",
+        "掾",
+        "收",
+        "故",
+        "數",
+        "文",
+        "斛",
+        "斤",
+        "新",
+        "日",
+        "明",
+        "昭",
+        "時",
+        "曰",
+        "曲",
+        "書",
+        "會",
+        "月",
+        "有",
+        "朔",
+        "木",
+        "未",
+        "李",
+        "枚",
+        "桼",
+        "橐",
+        "檄",
+        "欲",
+        "正",
+        "武",
+        "歲",
+        "死",
+        "毋",
+        "水",
+        "永",
+        "河",
+        "治",
+        "渠",
+        "溝",
+        "火",
+        "爰",
+        "爲",
+        "牛",
+        "物",
+        "狀",
+        "王",
+        "用",
+        "田",
+        "甲",
+        "申",
+        "男",
+        "界",
+        "留",
+        "癸",
+        "皆",
+        "盡",
+        "直",
+        "相",
+        "省",
+        "矢",
+        "知",
+        "石",
+        "私",
+        "移",
+        "穀",
+        "積",
+        "章",
+        "籍",
+        "粟",
+        "縣",
+        "罪",
+        "署",
+        "者",
+        "胡",
+        "能",
+        "臨",
+        "自",
+        "至",
+        "與",
+        "舉",
+        "舍",
+        "良",
+        "萬",
+        "薪",
+        "蘭",
+        "虜",
+        "行",
+        "衣",
+        "見",
+        "視",
+        "解",
+        "觻",
+        "言",
+        "記",
+        "詡",
+        "詣",
+        "請",
+        "謂",
+        "謹",
+        "證",
+        "責",
+        "貰",
+        "買",
+        "賈",
+        "賣",
+        "趙",
+        "足",
+        "軍",
+        "辛",
+        "迹",
+        "迺",
+        "過",
+        "遠",
+        "遣",
+        "還",
+        "郡",
+        "郭",
+        "鄣",
+        "酉",
+        "里",
+        "錢",
+        "門",
+        "關",
+        "陽",
+        "隧",
+        "領",
+        "頭",
+        "食",
+        "餘",
+        "馬",
+        "騎",
+        "驗",
+        "魏",
+        "黃",
+        "𨼾"
+      ],
+      "total": 254,
+      "ratio": 1.0,
+      "by_bucket": {
+        "Head": {
+          "classes": 19,
+          "agent_eligible_classes": 19,
+          "class_coverage": 1.0,
+          "train_images": 16064,
+          "train_image_share": 0.3456
+        },
+        "Medium": {
+          "classes": 112,
+          "agent_eligible_classes": 112,
+          "class_coverage": 1.0,
+          "train_images": 22777,
+          "train_image_share": 0.4901
+        },
+        "Tail": {
+          "classes": 123,
+          "agent_eligible_classes": 123,
+          "class_coverage": 1.0,
+          "train_images": 7637,
+          "train_image_share": 0.1643
+        }
+      }
+    },
+    "gc": {
+      "min": 20,
+      "p10": 44.0,
+      "median": 101.0,
+      "max": 1687,
+      "lt4": 0
+    }
+  },
+  "manifest": {
+    "path": "experiments\\exp_000c_jiandu_freeze\\jiandu_254_v1_clean_manifest.csv",
+    "rows": 58509,
+    "bytes": 9908038,
+    "sha256": "66bbe50669d138135d3908fcb29fb94e746cc1370acdf2c7426f733dc2c63cd3",
+    "columns": [
+      "sample_id",
+      "split_orig",
+      "split_5way",
+      "class_id",
+      "class_name",
+      "unicode_codepoint",
+      "source_id",
+      "rel_path",
+      "width",
+      "height",
+      "sha256",
+      "phash",
+      "freq_bucket",
+      "agent_eligible"
+    ]
+  },
+  "class_index": [
+    {
+      "class_id": 0,
+      "class_name": "一",
+      "unicode": "U+4E00",
+      "train_images": 1248,
+      "freq_bucket": "Head",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 1,
+      "class_name": "七",
+      "unicode": "U+4E03",
+      "train_images": 378,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 2,
+      "class_name": "三",
+      "unicode": "U+4E09",
+      "train_images": 1295,
+      "freq_bucket": "Head",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 3,
+      "class_name": "上",
+      "unicode": "U+4E0A",
+      "train_images": 206,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 4,
+      "class_name": "下",
+      "unicode": "U+4E0B",
+      "train_images": 202,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 5,
+      "class_name": "世",
+      "unicode": "U+4E16",
+      "train_images": 29,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 6,
+      "class_name": "中",
+      "unicode": "U+4E2D",
+      "train_images": 250,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 7,
+      "class_name": "主",
+      "unicode": "U+4E3B",
+      "train_images": 58,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 8,
+      "class_name": "丿",
+      "unicode": "U+4E3F",
+      "train_images": 72,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 9,
+      "class_name": "之",
+      "unicode": "U+4E4B",
+      "train_images": 545,
+      "freq_bucket": "Head",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 10,
+      "class_name": "乙",
+      "unicode": "U+4E59",
+      "train_images": 187,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 11,
+      "class_name": "九",
+      "unicode": "U+4E5D",
+      "train_images": 375,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 12,
+      "class_name": "予",
+      "unicode": "U+4E88",
+      "train_images": 51,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 13,
+      "class_name": "事",
+      "unicode": "U+4E8B",
+      "train_images": 281,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 14,
+      "class_name": "五",
+      "unicode": "U+4E94",
+      "train_images": 910,
+      "freq_bucket": "Head",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 15,
+      "class_name": "井",
+      "unicode": "U+4E95",
+      "train_images": 46,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 16,
+      "class_name": "亖",
+      "unicode": "U+4E96",
+      "train_images": 142,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 17,
+      "class_name": "亡",
+      "unicode": "U+4EA1",
+      "train_images": 40,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 18,
+      "class_name": "亥",
+      "unicode": "U+4EA5",
+      "train_images": 123,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 19,
+      "class_name": "亭",
+      "unicode": "U+4EAD",
+      "train_images": 110,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 20,
+      "class_name": "人",
+      "unicode": "U+4EBA",
+      "train_images": 444,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 21,
+      "class_name": "今",
+      "unicode": "U+4ECA",
+      "train_images": 163,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 22,
+      "class_name": "令",
+      "unicode": "U+4EE4",
+      "train_images": 396,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 23,
+      "class_name": "以",
+      "unicode": "U+4EE5",
+      "train_images": 559,
+      "freq_bucket": "Head",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 24,
+      "class_name": "仲",
+      "unicode": "U+4EF2",
+      "train_images": 26,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 25,
+      "class_name": "佐",
+      "unicode": "U+4F50",
+      "train_images": 45,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 26,
+      "class_name": "何",
+      "unicode": "U+4F55",
+      "train_images": 78,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 27,
+      "class_name": "作",
+      "unicode": "U+4F5C",
+      "train_images": 79,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 28,
+      "class_name": "使",
+      "unicode": "U+4F7F",
+      "train_images": 92,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 29,
+      "class_name": "來",
+      "unicode": "U+4F86",
+      "train_images": 150,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 30,
+      "class_name": "侯",
+      "unicode": "U+4FAF",
+      "train_images": 114,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 31,
+      "class_name": "候",
+      "unicode": "U+5019",
+      "train_images": 948,
+      "freq_bucket": "Head",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 32,
+      "class_name": "元",
+      "unicode": "U+5143",
+      "train_images": 161,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 33,
+      "class_name": "光",
+      "unicode": "U+5149",
+      "train_images": 41,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 34,
+      "class_name": "入",
+      "unicode": "U+5165",
+      "train_images": 279,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 35,
+      "class_name": "兩",
+      "unicode": "U+5169",
+      "train_images": 107,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 36,
+      "class_name": "六",
+      "unicode": "U+516D",
+      "train_images": 713,
+      "freq_bucket": "Head",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 37,
+      "class_name": "其",
+      "unicode": "U+5176",
+      "train_images": 167,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 38,
+      "class_name": "具",
+      "unicode": "U+5177",
+      "train_images": 118,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 39,
+      "class_name": "再",
+      "unicode": "U+518D",
+      "train_images": 100,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 40,
+      "class_name": "利",
+      "unicode": "U+5229",
+      "train_images": 44,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 41,
+      "class_name": "前",
+      "unicode": "U+524D",
+      "train_images": 93,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 42,
+      "class_name": "勞",
+      "unicode": "U+52DE",
+      "train_images": 36,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 43,
+      "class_name": "匈",
+      "unicode": "U+5308",
+      "train_images": 20,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 44,
+      "class_name": "十",
+      "unicode": "U+5341",
+      "train_images": 1573,
+      "freq_bucket": "Head",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 45,
+      "class_name": "千",
+      "unicode": "U+5343",
+      "train_images": 346,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 46,
+      "class_name": "卅",
+      "unicode": "U+5345",
+      "train_images": 245,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 47,
+      "class_name": "升",
+      "unicode": "U+5347",
+      "train_images": 199,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 48,
+      "class_name": "午",
+      "unicode": "U+5348",
+      "train_images": 139,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 49,
+      "class_name": "卌",
+      "unicode": "U+534C",
+      "train_images": 94,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 50,
+      "class_name": "卒",
+      "unicode": "U+5352",
+      "train_images": 864,
+      "freq_bucket": "Head",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 51,
+      "class_name": "南",
+      "unicode": "U+5357",
+      "train_images": 97,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 52,
+      "class_name": "卯",
+      "unicode": "U+536F",
+      "train_images": 120,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 53,
+      "class_name": "印",
+      "unicode": "U+5370",
+      "train_images": 96,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 54,
+      "class_name": "即",
+      "unicode": "U+5373",
+      "train_images": 82,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 55,
+      "class_name": "卿",
+      "unicode": "U+537F",
+      "train_images": 145,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 56,
+      "class_name": "去",
+      "unicode": "U+53BB",
+      "train_images": 76,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 57,
+      "class_name": "又",
+      "unicode": "U+53C8",
+      "train_images": 70,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 58,
+      "class_name": "及",
+      "unicode": "U+53CA",
+      "train_images": 100,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 59,
+      "class_name": "取",
+      "unicode": "U+53D6",
+      "train_images": 300,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 60,
+      "class_name": "受",
+      "unicode": "U+53D7",
+      "train_images": 159,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 61,
+      "class_name": "叩",
+      "unicode": "U+53E9",
+      "train_images": 189,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 62,
+      "class_name": "可",
+      "unicode": "U+53EF",
+      "train_images": 75,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 63,
+      "class_name": "史",
+      "unicode": "U+53F2",
+      "train_images": 476,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 64,
+      "class_name": "右",
+      "unicode": "U+53F3",
+      "train_images": 109,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 65,
+      "class_name": "司",
+      "unicode": "U+53F8",
+      "train_images": 41,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 66,
+      "class_name": "同",
+      "unicode": "U+540C",
+      "train_images": 69,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 67,
+      "class_name": "名",
+      "unicode": "U+540D",
+      "train_images": 98,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 68,
+      "class_name": "吏",
+      "unicode": "U+540F",
+      "train_images": 451,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 69,
+      "class_name": "君",
+      "unicode": "U+541B",
+      "train_images": 251,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 70,
+      "class_name": "吞",
+      "unicode": "U+541E",
+      "train_images": 96,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 71,
+      "class_name": "和",
+      "unicode": "U+548C",
+      "train_images": 29,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 72,
+      "class_name": "善",
+      "unicode": "U+5584",
+      "train_images": 60,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 73,
+      "class_name": "嚴",
+      "unicode": "U+56B4",
+      "train_images": 44,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 74,
+      "class_name": "四",
+      "unicode": "U+56DB",
+      "train_images": 604,
+      "freq_bucket": "Head",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 75,
+      "class_name": "因",
+      "unicode": "U+56E0",
+      "train_images": 43,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 76,
+      "class_name": "國",
+      "unicode": "U+570B",
+      "train_images": 121,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 77,
+      "class_name": "在",
+      "unicode": "U+5728",
+      "train_images": 101,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 78,
+      "class_name": "坐",
+      "unicode": "U+5750",
+      "train_images": 61,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 79,
+      "class_name": "塞",
+      "unicode": "U+585E",
+      "train_images": 160,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 80,
+      "class_name": "士",
+      "unicode": "U+58EB",
+      "train_images": 145,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 81,
+      "class_name": "壬",
+      "unicode": "U+58EC",
+      "train_images": 153,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 82,
+      "class_name": "夜",
+      "unicode": "U+591C",
+      "train_images": 44,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 83,
+      "class_name": "天",
+      "unicode": "U+5929",
+      "train_images": 93,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 84,
+      "class_name": "奴",
+      "unicode": "U+5974",
+      "train_images": 43,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 85,
+      "class_name": "如",
+      "unicode": "U+5982",
+      "train_images": 190,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 86,
+      "class_name": "始",
+      "unicode": "U+59CB",
+      "train_images": 152,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 87,
+      "class_name": "子",
+      "unicode": "U+5B50",
+      "train_images": 358,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 88,
+      "class_name": "孫",
+      "unicode": "U+5B6B",
+      "train_images": 77,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 89,
+      "class_name": "它",
+      "unicode": "U+5B83",
+      "train_images": 59,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 90,
+      "class_name": "守",
+      "unicode": "U+5B88",
+      "train_images": 241,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 91,
+      "class_name": "完",
+      "unicode": "U+5B8C",
+      "train_images": 80,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 92,
+      "class_name": "官",
+      "unicode": "U+5B98",
+      "train_images": 604,
+      "freq_bucket": "Head",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 93,
+      "class_name": "宜",
+      "unicode": "U+5B9C",
+      "train_images": 49,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 94,
+      "class_name": "寅",
+      "unicode": "U+5BC5",
+      "train_images": 127,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 95,
+      "class_name": "將",
+      "unicode": "U+5C07",
+      "train_images": 89,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 96,
+      "class_name": "尉",
+      "unicode": "U+5C09",
+      "train_images": 293,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 97,
+      "class_name": "尊",
+      "unicode": "U+5C0A",
+      "train_images": 51,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 98,
+      "class_name": "少",
+      "unicode": "U+5C11",
+      "train_images": 204,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 99,
+      "class_name": "居",
+      "unicode": "U+5C45",
+      "train_images": 386,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 100,
+      "class_name": "己",
+      "unicode": "U+5DF1",
+      "train_images": 132,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 101,
+      "class_name": "已",
+      "unicode": "U+5DF2",
+      "train_images": 170,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 102,
+      "class_name": "巳",
+      "unicode": "U+5DF3",
+      "train_images": 135,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 103,
+      "class_name": "平",
+      "unicode": "U+5E73",
+      "train_images": 128,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 104,
+      "class_name": "年",
+      "unicode": "U+5E74",
+      "train_images": 761,
+      "freq_bucket": "Head",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 105,
+      "class_name": "幸",
+      "unicode": "U+5E78",
+      "train_images": 60,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 106,
+      "class_name": "庭",
+      "unicode": "U+5EAD",
+      "train_images": 55,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 107,
+      "class_name": "廣",
+      "unicode": "U+5EE3",
+      "train_images": 49,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 108,
+      "class_name": "延",
+      "unicode": "U+5EF6",
+      "train_images": 359,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 109,
+      "class_name": "建",
+      "unicode": "U+5EFA",
+      "train_images": 272,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 110,
+      "class_name": "廿",
+      "unicode": "U+5EFF",
+      "train_images": 384,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 111,
+      "class_name": "弩",
+      "unicode": "U+5F29",
+      "train_images": 104,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 112,
+      "class_name": "張",
+      "unicode": "U+5F35",
+      "train_images": 221,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 113,
+      "class_name": "律",
+      "unicode": "U+5F8B",
+      "train_images": 113,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 114,
+      "class_name": "徐",
+      "unicode": "U+5F90",
+      "train_images": 71,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 115,
+      "class_name": "忠",
+      "unicode": "U+5FE0",
+      "train_images": 50,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 116,
+      "class_name": "戊",
+      "unicode": "U+620A",
+      "train_images": 216,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 117,
+      "class_name": "戌",
+      "unicode": "U+620C",
+      "train_images": 121,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 118,
+      "class_name": "戍",
+      "unicode": "U+620D",
+      "train_images": 132,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 119,
+      "class_name": "所",
+      "unicode": "U+6240",
+      "train_images": 291,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 120,
+      "class_name": "掾",
+      "unicode": "U+63BE",
+      "train_images": 196,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 121,
+      "class_name": "收",
+      "unicode": "U+6536",
+      "train_images": 50,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 122,
+      "class_name": "故",
+      "unicode": "U+6545",
+      "train_images": 100,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 123,
+      "class_name": "數",
+      "unicode": "U+6578",
+      "train_images": 55,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 124,
+      "class_name": "文",
+      "unicode": "U+6587",
+      "train_images": 37,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 125,
+      "class_name": "斛",
+      "unicode": "U+659B",
+      "train_images": 83,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 126,
+      "class_name": "斤",
+      "unicode": "U+65A4",
+      "train_images": 40,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 127,
+      "class_name": "新",
+      "unicode": "U+65B0",
+      "train_images": 49,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 128,
+      "class_name": "日",
+      "unicode": "U+65E5",
+      "train_images": 680,
+      "freq_bucket": "Head",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 129,
+      "class_name": "明",
+      "unicode": "U+660E",
+      "train_images": 56,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 130,
+      "class_name": "昭",
+      "unicode": "U+662D",
+      "train_images": 45,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 131,
+      "class_name": "時",
+      "unicode": "U+6642",
+      "train_images": 196,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 132,
+      "class_name": "曰",
+      "unicode": "U+66F0",
+      "train_images": 112,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 133,
+      "class_name": "曲",
+      "unicode": "U+66F2",
+      "train_images": 41,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 134,
+      "class_name": "書",
+      "unicode": "U+66F8",
+      "train_images": 411,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 135,
+      "class_name": "會",
+      "unicode": "U+6703",
+      "train_images": 70,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 136,
+      "class_name": "月",
+      "unicode": "U+6708",
+      "train_images": 1687,
+      "freq_bucket": "Head",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 137,
+      "class_name": "有",
+      "unicode": "U+6709",
+      "train_images": 191,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 138,
+      "class_name": "朔",
+      "unicode": "U+6714",
+      "train_images": 212,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 139,
+      "class_name": "木",
+      "unicode": "U+6728",
+      "train_images": 96,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 140,
+      "class_name": "未",
+      "unicode": "U+672A",
+      "train_images": 241,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 141,
+      "class_name": "李",
+      "unicode": "U+674E",
+      "train_images": 85,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 142,
+      "class_name": "枚",
+      "unicode": "U+679A",
+      "train_images": 90,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 143,
+      "class_name": "桼",
+      "unicode": "U+687C",
+      "train_images": 85,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 144,
+      "class_name": "橐",
+      "unicode": "U+6A50",
+      "train_images": 32,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 145,
+      "class_name": "檄",
+      "unicode": "U+6A84",
+      "train_images": 82,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 146,
+      "class_name": "欲",
+      "unicode": "U+6B32",
+      "train_images": 50,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 147,
+      "class_name": "正",
+      "unicode": "U+6B63",
+      "train_images": 138,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 148,
+      "class_name": "武",
+      "unicode": "U+6B66",
+      "train_images": 155,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 149,
+      "class_name": "歲",
+      "unicode": "U+6B72",
+      "train_images": 127,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 150,
+      "class_name": "死",
+      "unicode": "U+6B7B",
+      "train_images": 174,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 151,
+      "class_name": "毋",
+      "unicode": "U+6BCB",
+      "train_images": 350,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 152,
+      "class_name": "水",
+      "unicode": "U+6C34",
+      "train_images": 38,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 153,
+      "class_name": "永",
+      "unicode": "U+6C38",
+      "train_images": 59,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 154,
+      "class_name": "河",
+      "unicode": "U+6CB3",
+      "train_images": 67,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 155,
+      "class_name": "治",
+      "unicode": "U+6CBB",
+      "train_images": 91,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 156,
+      "class_name": "渠",
+      "unicode": "U+6E20",
+      "train_images": 567,
+      "freq_bucket": "Head",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 157,
+      "class_name": "溝",
+      "unicode": "U+6E9D",
+      "train_images": 64,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 158,
+      "class_name": "火",
+      "unicode": "U+706B",
+      "train_images": 57,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 159,
+      "class_name": "爰",
+      "unicode": "U+7230",
+      "train_images": 54,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 160,
+      "class_name": "爲",
+      "unicode": "U+7232",
+      "train_images": 282,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 161,
+      "class_name": "牛",
+      "unicode": "U+725B",
+      "train_images": 67,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 162,
+      "class_name": "物",
+      "unicode": "U+7269",
+      "train_images": 76,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 163,
+      "class_name": "狀",
+      "unicode": "U+72C0",
+      "train_images": 83,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 164,
+      "class_name": "王",
+      "unicode": "U+738B",
+      "train_images": 243,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 165,
+      "class_name": "用",
+      "unicode": "U+7528",
+      "train_images": 114,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 166,
+      "class_name": "田",
+      "unicode": "U+7530",
+      "train_images": 129,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 167,
+      "class_name": "甲",
+      "unicode": "U+7532",
+      "train_images": 771,
+      "freq_bucket": "Head",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 168,
+      "class_name": "申",
+      "unicode": "U+7533",
+      "train_images": 119,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 169,
+      "class_name": "男",
+      "unicode": "U+7537",
+      "train_images": 63,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 170,
+      "class_name": "界",
+      "unicode": "U+754C",
+      "train_images": 58,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 171,
+      "class_name": "留",
+      "unicode": "U+7559",
+      "train_images": 74,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 172,
+      "class_name": "癸",
+      "unicode": "U+7678",
+      "train_images": 151,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 173,
+      "class_name": "皆",
+      "unicode": "U+7686",
+      "train_images": 145,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 174,
+      "class_name": "盡",
+      "unicode": "U+76E1",
+      "train_images": 196,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 175,
+      "class_name": "直",
+      "unicode": "U+76F4",
+      "train_images": 219,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 176,
+      "class_name": "相",
+      "unicode": "U+76F8",
+      "train_images": 99,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 177,
+      "class_name": "省",
+      "unicode": "U+7701",
+      "train_images": 53,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 178,
+      "class_name": "矢",
+      "unicode": "U+77E2",
+      "train_images": 99,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 179,
+      "class_name": "知",
+      "unicode": "U+77E5",
+      "train_images": 61,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 180,
+      "class_name": "石",
+      "unicode": "U+77F3",
+      "train_images": 545,
+      "freq_bucket": "Head",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 181,
+      "class_name": "私",
+      "unicode": "U+79C1",
+      "train_images": 71,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 182,
+      "class_name": "移",
+      "unicode": "U+79FB",
+      "train_images": 211,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 183,
+      "class_name": "穀",
+      "unicode": "U+7A40",
+      "train_images": 121,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 184,
+      "class_name": "積",
+      "unicode": "U+7A4D",
+      "train_images": 187,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 185,
+      "class_name": "章",
+      "unicode": "U+7AE0",
+      "train_images": 73,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 186,
+      "class_name": "籍",
+      "unicode": "U+7C4D",
+      "train_images": 51,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 187,
+      "class_name": "粟",
+      "unicode": "U+7C9F",
+      "train_images": 171,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 188,
+      "class_name": "縣",
+      "unicode": "U+7E23",
+      "train_images": 77,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 189,
+      "class_name": "罪",
+      "unicode": "U+7F6A",
+      "train_images": 150,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 190,
+      "class_name": "署",
+      "unicode": "U+7F72",
+      "train_images": 74,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 191,
+      "class_name": "者",
+      "unicode": "U+8005",
+      "train_images": 263,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 192,
+      "class_name": "胡",
+      "unicode": "U+80E1",
+      "train_images": 68,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 193,
+      "class_name": "能",
+      "unicode": "U+80FD",
+      "train_images": 37,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 194,
+      "class_name": "臨",
+      "unicode": "U+81E8",
+      "train_images": 157,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 195,
+      "class_name": "自",
+      "unicode": "U+81EA",
+      "train_images": 235,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 196,
+      "class_name": "至",
+      "unicode": "U+81F3",
+      "train_images": 101,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 197,
+      "class_name": "與",
+      "unicode": "U+8207",
+      "train_images": 106,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 198,
+      "class_name": "舉",
+      "unicode": "U+8209",
+      "train_images": 57,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 199,
+      "class_name": "舍",
+      "unicode": "U+820D",
+      "train_images": 53,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 200,
+      "class_name": "良",
+      "unicode": "U+826F",
+      "train_images": 84,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 201,
+      "class_name": "萬",
+      "unicode": "U+842C",
+      "train_images": 156,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 202,
+      "class_name": "薪",
+      "unicode": "U+85AA",
+      "train_images": 44,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 203,
+      "class_name": "蘭",
+      "unicode": "U+862D",
+      "train_images": 71,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 204,
+      "class_name": "虜",
+      "unicode": "U+865C",
+      "train_images": 98,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 205,
+      "class_name": "行",
+      "unicode": "U+884C",
+      "train_images": 309,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 206,
+      "class_name": "衣",
+      "unicode": "U+8863",
+      "train_images": 86,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 207,
+      "class_name": "見",
+      "unicode": "U+898B",
+      "train_images": 187,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 208,
+      "class_name": "視",
+      "unicode": "U+8996",
+      "train_images": 32,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 209,
+      "class_name": "解",
+      "unicode": "U+89E3",
+      "train_images": 39,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 210,
+      "class_name": "觻",
+      "unicode": "U+89FB",
+      "train_images": 27,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 211,
+      "class_name": "言",
+      "unicode": "U+8A00",
+      "train_images": 654,
+      "freq_bucket": "Head",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 212,
+      "class_name": "記",
+      "unicode": "U+8A18",
+      "train_images": 93,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 213,
+      "class_name": "詡",
+      "unicode": "U+8A61",
+      "train_images": 46,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 214,
+      "class_name": "詣",
+      "unicode": "U+8A63",
+      "train_images": 197,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 215,
+      "class_name": "請",
+      "unicode": "U+8ACB",
+      "train_images": 80,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 216,
+      "class_name": "謂",
+      "unicode": "U+8B02",
+      "train_images": 71,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 217,
+      "class_name": "謹",
+      "unicode": "U+8B39",
+      "train_images": 194,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 218,
+      "class_name": "證",
+      "unicode": "U+8B49",
+      "train_images": 40,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 219,
+      "class_name": "責",
+      "unicode": "U+8CAC",
+      "train_images": 68,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 220,
+      "class_name": "貰",
+      "unicode": "U+8CB0",
+      "train_images": 41,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 221,
+      "class_name": "買",
+      "unicode": "U+8CB7",
+      "train_images": 58,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 222,
+      "class_name": "賈",
+      "unicode": "U+8CC8",
+      "train_images": 40,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 223,
+      "class_name": "賣",
+      "unicode": "U+8CE3",
+      "train_images": 47,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 224,
+      "class_name": "趙",
+      "unicode": "U+8D99",
+      "train_images": 61,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 225,
+      "class_name": "足",
+      "unicode": "U+8DB3",
+      "train_images": 51,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 226,
+      "class_name": "軍",
+      "unicode": "U+8ECD",
+      "train_images": 30,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 227,
+      "class_name": "辛",
+      "unicode": "U+8F9B",
+      "train_images": 160,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 228,
+      "class_name": "迹",
+      "unicode": "U+8FF9",
+      "train_images": 174,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 229,
+      "class_name": "迺",
+      "unicode": "U+8FFA",
+      "train_images": 58,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 230,
+      "class_name": "過",
+      "unicode": "U+904E",
+      "train_images": 52,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 231,
+      "class_name": "遠",
+      "unicode": "U+9060",
+      "train_images": 88,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 232,
+      "class_name": "遣",
+      "unicode": "U+9063",
+      "train_images": 116,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 233,
+      "class_name": "還",
+      "unicode": "U+9084",
+      "train_images": 77,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 234,
+      "class_name": "郡",
+      "unicode": "U+90E1",
+      "train_images": 131,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 235,
+      "class_name": "郭",
+      "unicode": "U+90ED",
+      "train_images": 45,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 236,
+      "class_name": "鄣",
+      "unicode": "U+9123",
+      "train_images": 144,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 237,
+      "class_name": "酉",
+      "unicode": "U+9149",
+      "train_images": 124,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 238,
+      "class_name": "里",
+      "unicode": "U+91CC",
+      "train_images": 322,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 239,
+      "class_name": "錢",
+      "unicode": "U+9322",
+      "train_images": 351,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 240,
+      "class_name": "門",
+      "unicode": "U+9580",
+      "train_images": 56,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 241,
+      "class_name": "關",
+      "unicode": "U+95DC",
+      "train_images": 29,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 242,
+      "class_name": "陽",
+      "unicode": "U+967D",
+      "train_images": 114,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 243,
+      "class_name": "隧",
+      "unicode": "U+96A7",
+      "train_images": 536,
+      "freq_bucket": "Head",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 244,
+      "class_name": "領",
+      "unicode": "U+9818",
+      "train_images": 84,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 245,
+      "class_name": "頭",
+      "unicode": "U+982D",
+      "train_images": 224,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 246,
+      "class_name": "食",
+      "unicode": "U+98DF",
+      "train_images": 319,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 247,
+      "class_name": "餘",
+      "unicode": "U+9918",
+      "train_images": 94,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 248,
+      "class_name": "馬",
+      "unicode": "U+99AC",
+      "train_images": 200,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 249,
+      "class_name": "騎",
+      "unicode": "U+9A0E",
+      "train_images": 59,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 250,
+      "class_name": "驗",
+      "unicode": "U+9A57",
+      "train_images": 57,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 251,
+      "class_name": "魏",
+      "unicode": "U+9B4F",
+      "train_images": 52,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 252,
+      "class_name": "黃",
+      "unicode": "U+9EC3",
+      "train_images": 58,
+      "freq_bucket": "Tail",
+      "agent_eligible": 1
+    },
+    {
+      "class_id": 253,
+      "class_name": "𨼾",
+      "unicode": "U+28F3E",
+      "train_images": 361,
+      "freq_bucket": "Medium",
+      "agent_eligible": 1
+    }
+  ],
+  "policy": {
+    "delete_images": false,
+    "exclusion_log_rows": 0,
+    "dedup_action": "only candidates; manual review required"
+  },
+  "elapsed_sec": 32.1
+}

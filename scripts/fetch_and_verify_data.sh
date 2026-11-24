@@ -29,7 +29,8 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
 DRY_RUN="${DRY_RUN:-0}"
 FORCE=0
-DATASETS="hust_obc"
+PRESET="p0"
+DATASETS=""          # 为空时按 preset 决定；默认 P0 = hust_obc,chubs
 TIMEOUT_SEC="${TIMEOUT_SEC:-900}"
 MIN_SPEED_KB="${MIN_SPEED_KB:-200}"
 MIN_DISK_GB="${MIN_DISK_GB:-30}"
@@ -38,6 +39,7 @@ TS="$(date +%Y%m%d_%H%M%S)"
 LOG="${REPORT_DIR}/logs/fetch_${TS}.log"
 REPORT="${REPORT_DIR}/fetch_report_${TS}.json"
 HF_ENDPOINT="${HF_ENDPOINT:-https://huggingface.co}"
+UA="Mozilla/5.0 (compatible; dsh-fetch/1.0; +https://gitee.com/hsndhaxkdbh/lz_env)"
 
 ALL_DATASETS=(uda_hs_1k chubs hust_obc obimd evobc)
 FIGSHARE_HUST="25040543"
@@ -50,10 +52,11 @@ die()  { echo "[fetch][ERROR] $*" | tee -a "$LOG" >&2; exit "${2:-2}"; }
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --datasets)   DATASETS="$2"; shift 2 ;;
+    --preset)     PRESET="$2"; shift 2 ;;
     --data-root)  DATA_ROOT="$2"; shift 2 ;;
     --report-dir) REPORT_DIR="$2"; shift 2 ;;
     --force)      FORCE=1; shift ;;
-    -h|--help)    sed -n '2,30p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help)    sed -n '2,32p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' ; exit 0 ;;
     *)            die "未知参数：$1（--help 查看用法）" ;;
   esac
 done
@@ -61,7 +64,7 @@ done
 mkdir -p "${REPORT_DIR}/logs"
 : > "$LOG"
 info "===== fetch & verify @ $(date -Is) ====="
-info "DRY_RUN=${DRY_RUN} datasets=${DATASETS} TIMEOUT=${TIMEOUT_SEC}s MIN_SPEED=${MIN_SPEED_KB}KB/s"
+info "DRY_RUN=${DRY_RUN} preset=${PRESET} datasets=${DATASETS} TIMEOUT=${TIMEOUT_SEC}s MIN_SPEED=${MIN_SPEED_KB}KB/s"
 
 # --------------------------------------------------------------------------- #
 # 环境闸门
@@ -75,6 +78,17 @@ avail_gb=$(( ${avail_kb:-0} / 1024 / 1024 ))
 info "DATA_ROOT=${DATA_ROOT} 可用空间=${avail_gb} GB（要求 >= ${MIN_DISK_GB} GB）"
 (( avail_gb >= MIN_DISK_GB )) || die "磁盘不足：${avail_gb} GB < ${MIN_DISK_GB} GB" 4
 
+# preset 阶梯：p0 = 甲骨 + 双简牍主战；p1 追加双成像域；p2 追加跨时代
+case "$PRESET" in
+  p0) PRESET_SET="hust_obc,chubs" ;;
+  p1) PRESET_SET="hust_obc,chubs,obimd" ;;
+  p2) PRESET_SET="hust_obc,chubs,obimd,evobc" ;;
+  *)  die "未知 preset：$PRESET（可选 p0|p1|p2）" ;;
+esac
+if [[ -z "$DATASETS" ]]; then
+  DATASETS="$PRESET_SET"
+  info "未指定 --datasets，使用 preset ${PRESET} → ${DATASETS}（uda_hs_1k 需显式指定）"
+fi
 if [[ "$DATASETS" == "all" ]]; then
   DATASETS="$(IFS=,; echo "${ALL_DATASETS[*]}")"
 fi
@@ -91,7 +105,7 @@ done
 # --------------------------------------------------------------------------- #
 probe() {  # probe <label> <url> -> 0 if HTTP 2xx/3xx
   local label="$1" url="$2" code
-  code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 25 -L "$url" 2>/dev/null || echo 000)"
+  code="$(curl -sS -A "$UA" -o /dev/null -w '%{http_code}' --max-time 25 -L "$url" 2>/dev/null || echo 000)"
   if [[ "$code" =~ ^(2|3) ]]; then info "  ✅ ${label}: HTTP ${code}"; return 0; fi
   warn "  ❌ ${label}: HTTP ${code}"; return 1
 }
@@ -156,7 +170,7 @@ fetch_uda_hs_1k() {
   probe_head_ok "PDAN 仓库" "$repo" && repo_ok=1
   if [[ "$repo_ok" -eq 1 ]]; then
     local api rel
-    api="$(curl -sS --max-time 30 https://api.github.com/repos/Hedgehog-cc/PDAN/releases 2>/dev/null || echo '[]')"
+    api="$(curl -sS -A "$UA" --max-time 30 https://api.github.com/repos/Hedgehog-cc/PDAN/releases 2>/dev/null || echo '[]')"
     rel="$(printf '%s' "$api" | grep -o '"browser_download_url": *"[^"]*"' | sed 's/.*"\(https[^"]*\)"/\1/' | head -5)"
     if [[ -n "$rel" ]]; then
       info "  发现 Release 资产：$(echo "$rel" | wc -l | tr -d ' ') 个"
@@ -242,7 +256,7 @@ fetch_hust_obc() {
   warn "  ModelScope git 失败，尝试 Figshare API"
   mkdir -p "${target}/_dl"
   local urls
-  urls="$(curl -sS --max-time 30 "https://api.figshare.com/v2/articles/${FIGSHARE_HUST}" 2>/dev/null \
+  urls="$(curl -sS -A "$UA" --max-time 30 "https://api.figshare.com/v2/articles/${FIGSHARE_HUST}" 2>/dev/null \
           | python3 -c 'import json,sys
 try: d=json.load(sys.stdin)
 except Exception: sys.exit(1)
@@ -280,7 +294,7 @@ fetch_evobc() {
   fi
   mkdir -p "${target}/_dl"
   local urls
-  urls="$(curl -sS --max-time 30 "https://api.figshare.com/v2/articles/${FIGSHARE_EVOBC}" 2>/dev/null \
+  urls="$(curl -sS -A "$UA" --max-time 30 "https://api.figshare.com/v2/articles/${FIGSHARE_EVOBC}" 2>/dev/null \
           | python3 -c 'import json,sys
 try: d=json.load(sys.stdin)
 except Exception: sys.exit(1)

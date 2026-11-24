@@ -1,0 +1,11 @@
+﻿group_id,class_name,source_id,split,relpath,phash,group_size,group_classes
+PH11,一,6317,train,train/一/6317_0.jpg,3be2441dbbe2441d,2,一|七
+PH11,七,2868,test,test/七/2868_4.jpg,3be2441dbbe2441d,2,一|七
+PH13,五,2826,train,train/五/2826_9.jpg,73b10c4ef3b10c4e,2,五|士
+PH13,士,632,train,train/士/632_10.jpg,73b10c4ef3b10c4e,2,五|士
+PH14,令,4600,train,train/令/4600_35.jpg,4c99336699669966,2,令|年
+PH14,年,7582,train,train/年/7582_4.jpg,4c99336699669966,2,令|年
+PH15,四,7143,train,train/四/7143_5.jpg,3ec0413fbec0413f,2,一|四
+PH15,一,1487,test,test/一/1487_7.jpg,3ec0413fbec0413f,2,一|四
+PH16,年,7617,train,train/年/7617_3.jpg,4c99996633669966,2,事|年
+PH16,事,7463,test,test/事/7463_1.jpg,4c99996633669966,2,事|年
