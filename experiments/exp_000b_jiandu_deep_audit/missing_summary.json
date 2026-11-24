@@ -1,0 +1,787 @@
+{
+  "manifest_rows": 58509,
+  "missing_total": 300,
+  "missing_by_split": {
+    "train": 72,
+    "val": 19,
+    "test": 209
+  },
+  "missing_rate_by_split": {
+    "train": 0.00155,
+    "val": 0.00311,
+    "test": 0.03531
+  },
+  "missing_manifest_totals_by_split": {
+    "train": 46478,
+    "val": 6112,
+    "test": 5919
+  },
+  "top15_missing_classes": [
+    [
+      "丿",
+      95
+    ],
+    [
+      "候",
+      25
+    ],
+    [
+      "官",
+      13
+    ],
+    [
+      "兩",
+      6
+    ],
+    [
+      "吏",
+      6
+    ],
+    [
+      "甲",
+      6
+    ],
+    [
+      "來",
+      5
+    ],
+    [
+      "卅",
+      4
+    ],
+    [
+      "取",
+      4
+    ],
+    [
+      "叩",
+      4
+    ],
+    [
+      "居",
+      4
+    ],
+    [
+      "建",
+      4
+    ],
+    [
+      "斛",
+      4
+    ],
+    [
+      "渠",
+      4
+    ],
+    [
+      "癸",
+      4
+    ]
+  ],
+  "missing_unique_source_ids": 193,
+  "top10_missing_sources": [
+    [
+      "3387",
+      10
+    ],
+    [
+      "2675",
+      7
+    ],
+    [
+      "5091",
+      6
+    ],
+    [
+      "5264",
+      6
+    ],
+    [
+      "2706",
+      5
+    ],
+    [
+      "110",
+      5
+    ],
+    [
+      "5259",
+      4
+    ],
+    [
+      "5490",
+      4
+    ],
+    [
+      "892",
+      4
+    ],
+    [
+      "2911",
+      4
+    ]
+  ],
+  "source_file_still_exists_count": 300,
+  "high_risk_test_classes": [
+    {
+      "class_name": "丿",
+      "manifest_train": 72,
+      "actual_train": 0,
+      "manifest_val": 18,
+      "actual_val": 0,
+      "manifest_test_count": 5,
+      "actual_test_count": 0,
+      "missing_test_count": 5,
+      "missing_test_rate": 1.0,
+      "missing_source_count": 3,
+      "missing_total": 95,
+      "high_risk": true
+    },
+    {
+      "class_name": "領",
+      "manifest_train": 84,
+      "actual_train": 84,
+      "manifest_val": 14,
+      "actual_val": 14,
+      "manifest_test_count": 8,
+      "actual_test_count": 4,
+      "missing_test_count": 4,
+      "missing_test_rate": 0.5,
+      "missing_source_count": 2,
+      "missing_total": 4,
+      "high_risk": true
+    },
+    {
+      "class_name": "舍",
+      "manifest_train": 53,
+      "actual_train": 53,
+      "manifest_val": 14,
+      "actual_val": 14,
+      "manifest_test_count": 5,
+      "actual_test_count": 3,
+      "missing_test_count": 2,
+      "missing_test_rate": 0.4,
+      "missing_source_count": 1,
+      "missing_total": 2,
+      "high_risk": true
+    },
+    {
+      "class_name": "軍",
+      "manifest_train": 30,
+      "actual_train": 30,
+      "manifest_val": 10,
+      "actual_val": 10,
+      "manifest_test_count": 5,
+      "actual_test_count": 3,
+      "missing_test_count": 2,
+      "missing_test_rate": 0.4,
+      "missing_source_count": 2,
+      "missing_total": 2,
+      "high_risk": true
+    },
+    {
+      "class_name": "門",
+      "manifest_train": 56,
+      "actual_train": 56,
+      "manifest_val": 12,
+      "actual_val": 12,
+      "manifest_test_count": 5,
+      "actual_test_count": 3,
+      "missing_test_count": 2,
+      "missing_test_rate": 0.4,
+      "missing_source_count": 2,
+      "missing_total": 2,
+      "high_risk": true
+    },
+    {
+      "class_name": "兩",
+      "manifest_train": 107,
+      "actual_train": 107,
+      "manifest_val": 12,
+      "actual_val": 12,
+      "manifest_test_count": 17,
+      "actual_test_count": 11,
+      "missing_test_count": 6,
+      "missing_test_rate": 0.3529,
+      "missing_source_count": 4,
+      "missing_total": 6,
+      "high_risk": true
+    },
+    {
+      "class_name": "癸",
+      "manifest_train": 151,
+      "actual_train": 151,
+      "manifest_val": 14,
+      "actual_val": 14,
+      "manifest_test_count": 13,
+      "actual_test_count": 9,
+      "missing_test_count": 4,
+      "missing_test_rate": 0.3077,
+      "missing_source_count": 3,
+      "missing_total": 4,
+      "high_risk": true
+    },
+    {
+      "class_name": "還",
+      "manifest_train": 77,
+      "actual_train": 77,
+      "manifest_val": 6,
+      "actual_val": 6,
+      "manifest_test_count": 11,
+      "actual_test_count": 8,
+      "missing_test_count": 3,
+      "missing_test_rate": 0.2727,
+      "missing_source_count": 3,
+      "missing_total": 3,
+      "high_risk": true
+    },
+    {
+      "class_name": "來",
+      "manifest_train": 150,
+      "actual_train": 150,
+      "manifest_val": 26,
+      "actual_val": 26,
+      "manifest_test_count": 20,
+      "actual_test_count": 15,
+      "missing_test_count": 5,
+      "missing_test_rate": 0.25,
+      "missing_source_count": 5,
+      "missing_total": 5,
+      "high_risk": true
+    },
+    {
+      "class_name": "過",
+      "manifest_train": 52,
+      "actual_train": 52,
+      "manifest_val": 8,
+      "actual_val": 8,
+      "manifest_test_count": 8,
+      "actual_test_count": 6,
+      "missing_test_count": 2,
+      "missing_test_rate": 0.25,
+      "missing_source_count": 2,
+      "missing_total": 2,
+      "high_risk": true
+    },
+    {
+      "class_name": "皆",
+      "manifest_train": 145,
+      "actual_train": 145,
+      "manifest_val": 17,
+      "actual_val": 17,
+      "manifest_test_count": 13,
+      "actual_test_count": 10,
+      "missing_test_count": 3,
+      "missing_test_rate": 0.2308,
+      "missing_source_count": 3,
+      "missing_total": 3,
+      "high_risk": true
+    },
+    {
+      "class_name": "賣",
+      "manifest_train": 47,
+      "actual_train": 47,
+      "manifest_val": 10,
+      "actual_val": 10,
+      "manifest_test_count": 13,
+      "actual_test_count": 10,
+      "missing_test_count": 3,
+      "missing_test_rate": 0.2308,
+      "missing_source_count": 2,
+      "missing_total": 3,
+      "high_risk": true
+    },
+    {
+      "class_name": "何",
+      "manifest_train": 78,
+      "actual_train": 78,
+      "manifest_val": 13,
+      "actual_val": 13,
+      "manifest_test_count": 9,
+      "actual_test_count": 7,
+      "missing_test_count": 2,
+      "missing_test_rate": 0.2222,
+      "missing_source_count": 2,
+      "missing_total": 2,
+      "high_risk": true
+    },
+    {
+      "class_name": "平",
+      "manifest_train": 128,
+      "actual_train": 128,
+      "manifest_val": 19,
+      "actual_val": 19,
+      "manifest_test_count": 14,
+      "actual_test_count": 11,
+      "missing_test_count": 3,
+      "missing_test_rate": 0.2143,
+      "missing_source_count": 3,
+      "missing_total": 3,
+      "high_risk": true
+    },
+    {
+      "class_name": "候",
+      "manifest_train": 948,
+      "actual_train": 948,
+      "manifest_val": 124,
+      "actual_val": 124,
+      "manifest_test_count": 122,
+      "actual_test_count": 97,
+      "missing_test_count": 25,
+      "missing_test_rate": 0.2049,
+      "missing_source_count": 22,
+      "missing_total": 25,
+      "high_risk": true
+    },
+    {
+      "class_name": "溝",
+      "manifest_train": 64,
+      "actual_train": 64,
+      "manifest_val": 8,
+      "actual_val": 8,
+      "manifest_test_count": 5,
+      "actual_test_count": 4,
+      "missing_test_count": 1,
+      "missing_test_rate": 0.2,
+      "missing_source_count": 1,
+      "missing_total": 1,
+      "high_risk": true
+    },
+    {
+      "class_name": "卿",
+      "manifest_train": 145,
+      "actual_train": 145,
+      "manifest_val": 19,
+      "actual_val": 19,
+      "manifest_test_count": 11,
+      "actual_test_count": 9,
+      "missing_test_count": 2,
+      "missing_test_rate": 0.1818,
+      "missing_source_count": 2,
+      "missing_total": 2,
+      "high_risk": true
+    },
+    {
+      "class_name": "可",
+      "manifest_train": 75,
+      "actual_train": 75,
+      "manifest_val": 8,
+      "actual_val": 8,
+      "manifest_test_count": 18,
+      "actual_test_count": 15,
+      "missing_test_count": 3,
+      "missing_test_rate": 0.1667,
+      "missing_source_count": 3,
+      "missing_total": 3,
+      "high_risk": true
+    },
+    {
+      "class_name": "律",
+      "manifest_train": 113,
+      "actual_train": 113,
+      "manifest_val": 16,
+      "actual_val": 16,
+      "manifest_test_count": 12,
+      "actual_test_count": 10,
+      "missing_test_count": 2,
+      "missing_test_rate": 0.1667,
+      "missing_source_count": 2,
+      "missing_total": 2,
+      "high_risk": true
+    },
+    {
+      "class_name": "奴",
+      "manifest_train": 43,
+      "actual_train": 43,
+      "manifest_val": 9,
+      "actual_val": 9,
+      "manifest_test_count": 6,
+      "actual_test_count": 5,
+      "missing_test_count": 1,
+      "missing_test_rate": 0.1667,
+      "missing_source_count": 1,
+      "missing_total": 1,
+      "high_risk": true
+    },
+    {
+      "class_name": "曲",
+      "manifest_train": 41,
+      "actual_train": 41,
+      "manifest_val": 8,
+      "actual_val": 8,
+      "manifest_test_count": 6,
+      "actual_test_count": 5,
+      "missing_test_count": 1,
+      "missing_test_rate": 0.1667,
+      "missing_source_count": 1,
+      "missing_total": 1,
+      "high_risk": true
+    },
+    {
+      "class_name": "見",
+      "manifest_train": 187,
+      "actual_train": 187,
+      "manifest_val": 21,
+      "actual_val": 21,
+      "manifest_test_count": 25,
+      "actual_test_count": 21,
+      "missing_test_count": 4,
+      "missing_test_rate": 0.16,
+      "missing_source_count": 3,
+      "missing_total": 4,
+      "high_risk": true
+    },
+    {
+      "class_name": "今",
+      "manifest_train": 163,
+      "actual_train": 163,
+      "manifest_val": 26,
+      "actual_val": 26,
+      "manifest_test_count": 19,
+      "actual_test_count": 16,
+      "missing_test_count": 3,
+      "missing_test_rate": 0.1579,
+      "missing_source_count": 3,
+      "missing_total": 3,
+      "high_risk": true
+    },
+    {
+      "class_name": "即",
+      "manifest_train": 82,
+      "actual_train": 82,
+      "manifest_val": 13,
+      "actual_val": 13,
+      "manifest_test_count": 13,
+      "actual_test_count": 11,
+      "missing_test_count": 2,
+      "missing_test_rate": 0.1538,
+      "missing_source_count": 2,
+      "missing_total": 2,
+      "high_risk": true
+    },
+    {
+      "class_name": "卯",
+      "manifest_train": 120,
+      "actual_train": 120,
+      "manifest_val": 14,
+      "actual_val": 14,
+      "manifest_test_count": 20,
+      "actual_test_count": 17,
+      "missing_test_count": 3,
+      "missing_test_rate": 0.15,
+      "missing_source_count": 3,
+      "missing_total": 3,
+      "high_risk": true
+    },
+    {
+      "class_name": "官",
+      "manifest_train": 604,
+      "actual_train": 604,
+      "manifest_val": 88,
+      "actual_val": 88,
+      "manifest_test_count": 89,
+      "actual_test_count": 76,
+      "missing_test_count": 13,
+      "missing_test_rate": 0.1461,
+      "missing_source_count": 11,
+      "missing_total": 13,
+      "high_risk": true
+    },
+    {
+      "class_name": "斛",
+      "manifest_train": 83,
+      "actual_train": 83,
+      "manifest_val": 13,
+      "actual_val": 13,
+      "manifest_test_count": 28,
+      "actual_test_count": 24,
+      "missing_test_count": 4,
+      "missing_test_rate": 0.1429,
+      "missing_source_count": 2,
+      "missing_total": 4,
+      "high_risk": true
+    },
+    {
+      "class_name": "明",
+      "manifest_train": 56,
+      "actual_train": 56,
+      "manifest_val": 7,
+      "actual_val": 7,
+      "manifest_test_count": 7,
+      "actual_test_count": 6,
+      "missing_test_count": 1,
+      "missing_test_rate": 0.1429,
+      "missing_source_count": 1,
+      "missing_total": 1,
+      "high_risk": true
+    },
+    {
+      "class_name": "河",
+      "manifest_train": 67,
+      "actual_train": 67,
+      "manifest_val": 12,
+      "actual_val": 12,
+      "manifest_test_count": 7,
+      "actual_test_count": 6,
+      "missing_test_count": 1,
+      "missing_test_rate": 0.1429,
+      "missing_source_count": 1,
+      "missing_total": 1,
+      "high_risk": true
+    },
+    {
+      "class_name": "省",
+      "manifest_train": 53,
+      "actual_train": 53,
+      "manifest_val": 5,
+      "actual_val": 5,
+      "manifest_test_count": 7,
+      "actual_test_count": 6,
+      "missing_test_count": 1,
+      "missing_test_rate": 0.1429,
+      "missing_source_count": 1,
+      "missing_total": 1,
+      "high_risk": true
+    },
+    {
+      "class_name": "臨",
+      "manifest_train": 157,
+      "actual_train": 157,
+      "manifest_val": 8,
+      "actual_val": 8,
+      "manifest_test_count": 23,
+      "actual_test_count": 20,
+      "missing_test_count": 3,
+      "missing_test_rate": 0.1304,
+      "missing_source_count": 3,
+      "missing_total": 3,
+      "high_risk": true
+    },
+    {
+      "class_name": "叩",
+      "manifest_train": 189,
+      "actual_train": 189,
+      "manifest_val": 31,
+      "actual_val": 31,
+      "manifest_test_count": 31,
+      "actual_test_count": 27,
+      "missing_test_count": 4,
+      "missing_test_rate": 0.129,
+      "missing_source_count": 4,
+      "missing_total": 4,
+      "high_risk": true
+    },
+    {
+      "class_name": "如",
+      "manifest_train": 190,
+      "actual_train": 190,
+      "manifest_val": 32,
+      "actual_val": 32,
+      "manifest_test_count": 24,
+      "actual_test_count": 21,
+      "missing_test_count": 3,
+      "missing_test_rate": 0.125,
+      "missing_source_count": 3,
+      "missing_total": 3,
+      "high_risk": true
+    },
+    {
+      "class_name": "及",
+      "manifest_train": 100,
+      "actual_train": 100,
+      "manifest_val": 12,
+      "actual_val": 12,
+      "manifest_test_count": 8,
+      "actual_test_count": 7,
+      "missing_test_count": 1,
+      "missing_test_rate": 0.125,
+      "missing_source_count": 1,
+      "missing_total": 1,
+      "high_risk": true
+    },
+    {
+      "class_name": "善",
+      "manifest_train": 60,
+      "actual_train": 60,
+      "manifest_val": 10,
+      "actual_val": 10,
+      "manifest_test_count": 8,
+      "actual_test_count": 7,
+      "missing_test_count": 1,
+      "missing_test_rate": 0.125,
+      "missing_source_count": 1,
+      "missing_total": 1,
+      "high_risk": true
+    },
+    {
+      "class_name": "男",
+      "manifest_train": 63,
+      "actual_train": 63,
+      "manifest_val": 9,
+      "actual_val": 9,
+      "manifest_test_count": 8,
+      "actual_test_count": 7,
+      "missing_test_count": 1,
+      "missing_test_rate": 0.125,
+      "missing_source_count": 1,
+      "missing_total": 1,
+      "high_risk": true
+    },
+    {
+      "class_name": "胡",
+      "manifest_train": 68,
+      "actual_train": 68,
+      "manifest_val": 11,
+      "actual_val": 11,
+      "manifest_test_count": 8,
+      "actual_test_count": 7,
+      "missing_test_count": 1,
+      "missing_test_rate": 0.125,
+      "missing_source_count": 1,
+      "missing_total": 1,
+      "high_risk": true
+    },
+    {
+      "class_name": "卅",
+      "manifest_train": 245,
+      "actual_train": 245,
+      "manifest_val": 31,
+      "actual_val": 31,
+      "manifest_test_count": 34,
+      "actual_test_count": 30,
+      "missing_test_count": 4,
+      "missing_test_rate": 0.1176,
+      "missing_source_count": 2,
+      "missing_total": 4,
+      "high_risk": true
+    },
+    {
+      "class_name": "盡",
+      "manifest_train": 196,
+      "actual_train": 196,
+      "manifest_val": 14,
+      "actual_val": 14,
+      "manifest_test_count": 27,
+      "actual_test_count": 24,
+      "missing_test_count": 3,
+      "missing_test_rate": 0.1111,
+      "missing_source_count": 3,
+      "missing_total": 3,
+      "high_risk": true
+    },
+    {
+      "class_name": "國",
+      "manifest_train": 121,
+      "actual_train": 121,
+      "manifest_val": 12,
+      "actual_val": 12,
+      "manifest_test_count": 18,
+      "actual_test_count": 16,
+      "missing_test_count": 2,
+      "missing_test_rate": 0.1111,
+      "missing_source_count": 2,
+      "missing_total": 2,
+      "high_risk": true
+    },
+    {
+      "class_name": "將",
+      "manifest_train": 89,
+      "actual_train": 89,
+      "manifest_val": 16,
+      "actual_val": 16,
+      "manifest_test_count": 9,
+      "actual_test_count": 8,
+      "missing_test_count": 1,
+      "missing_test_rate": 0.1111,
+      "missing_source_count": 1,
+      "missing_total": 1,
+      "high_risk": true
+    },
+    {
+      "class_name": "火",
+      "manifest_train": 57,
+      "actual_train": 57,
+      "manifest_val": 9,
+      "actual_val": 9,
+      "manifest_test_count": 9,
+      "actual_test_count": 8,
+      "missing_test_count": 1,
+      "missing_test_rate": 0.1111,
+      "missing_source_count": 1,
+      "missing_total": 1,
+      "high_risk": true
+    },
+    {
+      "class_name": "記",
+      "manifest_train": 93,
+      "actual_train": 93,
+      "manifest_val": 16,
+      "actual_val": 16,
+      "manifest_test_count": 9,
+      "actual_test_count": 8,
+      "missing_test_count": 1,
+      "missing_test_rate": 0.1111,
+      "missing_source_count": 1,
+      "missing_total": 1,
+      "high_risk": true
+    },
+    {
+      "class_name": "賈",
+      "manifest_train": 40,
+      "actual_train": 40,
+      "manifest_val": 5,
+      "actual_val": 5,
+      "manifest_test_count": 9,
+      "actual_test_count": 8,
+      "missing_test_count": 1,
+      "missing_test_rate": 0.1111,
+      "missing_source_count": 1,
+      "missing_total": 1,
+      "high_risk": true
+    },
+    {
+      "class_name": "吏",
+      "manifest_train": 451,
+      "actual_train": 451,
+      "manifest_val": 46,
+      "actual_val": 46,
+      "manifest_test_count": 56,
+      "actual_test_count": 50,
+      "missing_test_count": 6,
+      "missing_test_rate": 0.1071,
+      "missing_source_count": 6,
+      "missing_total": 6,
+      "high_risk": true
+    },
+    {
+      "class_name": "取",
+      "manifest_train": 300,
+      "actual_train": 300,
+      "manifest_val": 42,
+      "actual_val": 42,
+      "manifest_test_count": 38,
+      "actual_test_count": 34,
+      "missing_test_count": 4,
+      "missing_test_rate": 0.1053,
+      "missing_source_count": 2,
+      "missing_total": 4,
+      "high_risk": true
+    },
+    {
+      "class_name": "建",
+      "manifest_train": 272,
+      "actual_train": 272,
+      "manifest_val": 45,
+      "actual_val": 45,
+      "manifest_test_count": 39,
+      "actual_test_count": 35,
+      "missing_test_count": 4,
+      "missing_test_rate": 0.1026,
+      "missing_source_count": 4,
+      "missing_total": 4,
+      "high_risk": true
+    }
+  ],
+  "whole_slip_level_losses": 227,
+  "root_cause": "源文件仍在：300/300 条缺失记录的 source_path 在原目录 Jiandu_Classification 中均存在，说明不是源数据丢失，而是 254 类筛选后的复制/搬运环节漏拷（局部丢文件），且未做逐条校验（build_summary.json 的 verification_passed 只用汇总数自证，未按清单核对）"
+}

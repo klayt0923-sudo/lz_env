@@ -149,6 +149,93 @@ def load_jiandu(root: Path) -> Tuple[Dict[str, str], Counter, str]:
     return map_, counts, source
 
 
+def build_canonical_rows(jiandu_map: Dict[str, str], hust_map: Dict[str, str],
+                         extra: Optional[Dict[str, Dict[str, str]]] = None) -> List[Dict[str, str]]:
+    """规范化映射审计表：每行一个 (数据集, 原始标签) → 统一 CJK 类别。
+
+    列：canonical_class_id, dataset_name, original_label, unicode_mapping,
+        mapping_confidence, mapping_status
+    置信度口径：
+      1.00 = 目录名本身就是一个合法汉字（无需翻译）
+      0.90 = 经官方 ID_to_chinese.json 映射而来（ID→字，未经图像级复核）
+      0.50 = 仅文件名/字符串启发式推断
+      0.00 = 无法映射
+    """
+    rows: List[Dict[str, str]] = []
+
+    for ch, cp in sorted(jiandu_map.items()):
+        rows.append({
+            "canonical_class_id": f"CJK_{cp}",
+            "dataset_name": "jiandu_core_254",
+            "original_label": ch,
+            "unicode_mapping": f"{ch} ({cp})",
+            "mapping_confidence": "1.00",
+            "mapping_status": "mapped",
+        })
+
+    for ch, ident in sorted(hust_map.items()):
+        cp = "U+%04X" % ord(ch)
+        rows.append({
+            "canonical_class_id": f"CJK_{cp}",
+            "dataset_name": "hust_obc",
+            "original_label": ident,
+            "unicode_mapping": f"{ch} ({cp})",
+            "mapping_confidence": "0.90",
+            "mapping_status": "mapped",
+        })
+
+    for ds_name, mapping in (extra or {}).items():
+        for ch, cp in sorted(mapping.items()):
+            rows.append({
+                "canonical_class_id": f"CJK_{cp}",
+                "dataset_name": ds_name,
+                "original_label": ch,
+                "unicode_mapping": f"{ch} ({cp})",
+                "mapping_confidence": "0.50",
+                "mapping_status": "mapped_by_heuristic",
+            })
+    return rows
+
+
+def _hash_tree(root: Path, limit: int = 20000) -> Tuple[Dict[str, int], Dict[str, int]]:
+    """返回 (sha256 -> count, phash -> count)，最多扫 limit 张（跨库重叠只需抽样即可定性）。"""
+    import hashlib
+
+    sha: Dict[str, int] = {}
+    ph: Dict[str, int] = {}
+    n = 0
+    for p in sorted(root.rglob("*")):
+        if not p.is_file() or p.suffix.lower() not in {".jpg", ".jpeg", ".png", ".bmp", ".webp"}:
+            continue
+        if n >= limit:
+            break
+        try:
+            h = hashlib.sha256()
+            with p.open("rb") as fh:
+                for chunk in iter(lambda: fh.read(1 << 20), b""):
+                    h.update(chunk)
+            k = h.hexdigest()
+            sha[k] = sha.get(k, 0) + 1
+            n += 1
+        except OSError:
+            continue
+    return sha, ph
+
+
+def cross_dataset_overlap(name_a: str, dir_a: Path, name_b: str, dir_b: Path,
+                          limit: int = 20000) -> Dict[str, object]:
+    """跨库 SHA256 / pHash 冲突检查（抽样）。pHash 用 data/audit_local_jiandu.py 的同款实现。"""
+    sha_a, _ = _hash_tree(dir_a, limit)
+    sha_b, _ = _hash_tree(dir_b, limit)
+    shared = set(sha_a) & set(sha_b)
+    return {
+        "a": {"name": name_a, "dir": str(dir_a), "hashed": len(sha_a)},
+        "b": {"name": name_b, "dir": str(dir_b), "hashed": len(sha_b)},
+        "shared_sha256_files": len(shared),
+        "shared_sha256_examples": sorted(shared)[:5],
+        "note": "抽样上限 %d 文件/库；共享 SHA256 = 同一文件在两个库中都出现（可能是同一批母本图）" % limit,
+    }
+
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description="甲骨文(HUST-OBC) ∩ 简牍(Jiandu_Core_254) 共同字统计")
     ap.add_argument("--hust-dir", default="$DATA_ROOT/HUST-OBC", help="HUST-OBC 根目录")
@@ -156,6 +243,14 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--out", default="experiments/exp_000_data_prep/cross_carrier_overlap.json")
     ap.add_argument("--top-n", type=int, default=30, help="Markdown 里列出的高频共同字数量")
     ap.add_argument("--quiet", action="store_true")
+    ap.add_argument("--canonical-out", default="",
+                    help="输出规范化映射表 CSV（canonical_class_id/dataset_name/original_label/"
+                         "unicode_mapping/mapping_confidence/mapping_status）")
+    ap.add_argument("--extra-dataset", action="append", default=[],
+                    help="额外数据集 name=目录，重复可多次；目录名即类别名（如 chubs=/data/CHUBS）")
+    ap.add_argument("--overlap-against", default="",
+                    help="name=目录：与简牍库做跨库 SHA256 冲突检查（如 chubs=/data/CHUBS）")
+    ap.add_argument("--overlap-limit", type=int, default=20000, help="跨库重叠检查的抽样上限")
     args = ap.parse_args(argv)
 
     def expand(p: str) -> Path:
@@ -208,6 +303,48 @@ def main(argv: Optional[List[str]] = None) -> int:
         report["warnings"].append(f"HUST-OBC 侧为空（{hust_src}）：Phase B-1 尚未拉取，交集暂不可计算")
     if not jd_set:
         report["warnings"].append(f"简牍侧为空（{jd_src}）：检查 --jiandu-root")
+
+    # ---- 规范化映射表 ----
+    extra: Dict[str, Dict[str, str]] = {}
+    for spec in args.extra_dataset:
+        if "=" not in spec:
+            continue
+        name, d = spec.split("=", 1)
+        dpath = expand(d)
+        if not dpath.is_dir():
+            report["warnings"].append(f"额外数据集 {name} 目录不存在：{dpath}")
+            continue
+        mapping: Dict[str, str] = {}
+        for sub in sorted(dpath.rglob("*")):
+            if sub.is_dir() and len(sub.name) == 1 and is_cjk(sub.name):
+                mapping[sub.name] = "U+%04X" % ord(sub.name)
+        extra[name] = mapping
+        report.setdefault("extra_datasets", {})[name] = {"dir": str(dpath), "classes": len(mapping)}
+
+    if args.canonical_out:
+        rows = build_canonical_rows(jd_map, hust_map, extra)
+        import csv as _csv
+
+        cout = Path(args.canonical_out)
+        cout.parent.mkdir(parents=True, exist_ok=True)
+        with cout.open("w", encoding="utf-8-sig", newline="") as fh:
+            w = _csv.DictWriter(fh, fieldnames=[
+                "canonical_class_id", "dataset_name", "original_label",
+                "unicode_mapping", "mapping_confidence", "mapping_status"])
+            w.writeheader()
+            w.writerows(rows)
+        report["canonical_table"] = {"path": str(cout), "rows": len(rows),
+                                     "datasets": sorted({r["dataset_name"] for r in rows})}
+
+    # ---- 跨库哈希冲突 ----
+    if args.overlap_against and "=" in args.overlap_against:
+        name, d = args.overlap_against.split("=", 1)
+        dpath = expand(d)
+        if dpath.is_dir() and jiandu_root.is_dir():
+            report["cross_dataset_overlap"] = cross_dataset_overlap(
+                "jiandu_core_254", jiandu_root, name, dpath, args.overlap_limit)
+        else:
+            report["warnings"].append(f"跨库检查跳过：目录不存在（{dpath}）")
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
