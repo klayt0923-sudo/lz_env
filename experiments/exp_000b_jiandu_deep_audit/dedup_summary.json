@@ -1,0 +1,469 @@
+{
+  "images_hashed": 58209,
+  "level1_sha256": {
+    "dup_groups": 0,
+    "extra_files": 0
+  },
+  "level2_phash_exact": {
+    "dup_groups": 16,
+    "extra_files": 19,
+    "cross_split_groups": 7,
+    "cross_class_groups": 5,
+    "groups": [
+      {
+        "group_id": "PH1",
+        "size": 2,
+        "cross_split": false,
+        "cross_class": false,
+        "classes": [
+          "一"
+        ],
+        "splits": [
+          "train"
+        ],
+        "members": [
+          {
+            "relpath": "train\\一\\142_29.jpg",
+            "class": "一",
+            "source_id": "142",
+            "split": "train"
+          },
+          {
+            "relpath": "train\\一\\355_45.jpg",
+            "class": "一",
+            "source_id": "355",
+            "split": "train"
+          }
+        ]
+      },
+      {
+        "group_id": "PH2",
+        "size": 2,
+        "cross_split": false,
+        "cross_class": false,
+        "classes": [
+          "一"
+        ],
+        "splits": [
+          "train"
+        ],
+        "members": [
+          {
+            "relpath": "train\\一\\2857_7.jpg",
+            "class": "一",
+            "source_id": "2857",
+            "split": "train"
+          },
+          {
+            "relpath": "train\\一\\326_12.jpg",
+            "class": "一",
+            "source_id": "326",
+            "split": "train"
+          }
+        ]
+      },
+      {
+        "group_id": "PH3",
+        "size": 3,
+        "cross_split": true,
+        "cross_class": false,
+        "classes": [
+          "一"
+        ],
+        "splits": [
+          "test",
+          "train"
+        ],
+        "members": [
+          {
+            "relpath": "train\\一\\2989_69.jpg",
+            "class": "一",
+            "source_id": "2989",
+            "split": "train"
+          },
+          {
+            "relpath": "train\\一\\6397_2.jpg",
+            "class": "一",
+            "source_id": "6397",
+            "split": "train"
+          },
+          {
+            "relpath": "test\\一\\6877_2.jpg",
+            "class": "一",
+            "source_id": "6877",
+            "split": "test"
+          }
+        ]
+      },
+      {
+        "group_id": "PH4",
+        "size": 4,
+        "cross_split": false,
+        "cross_class": false,
+        "classes": [
+          "一"
+        ],
+        "splits": [
+          "train"
+        ],
+        "members": [
+          {
+            "relpath": "train\\一\\3002_2.jpg",
+            "class": "一",
+            "source_id": "3002",
+            "split": "train"
+          },
+          {
+            "relpath": "train\\一\\3183_11.jpg",
+            "class": "一",
+            "source_id": "3183",
+            "split": "train"
+          },
+          {
+            "relpath": "train\\一\\4359_1.jpg",
+            "class": "一",
+            "source_id": "4359",
+            "split": "train"
+          },
+          {
+            "relpath": "train\\一\\4692_2.jpg",
+            "class": "一",
+            "source_id": "4692",
+            "split": "train"
+          }
+        ]
+      },
+      {
+        "group_id": "PH5",
+        "size": 2,
+        "cross_split": false,
+        "cross_class": false,
+        "classes": [
+          "一"
+        ],
+        "splits": [
+          "train"
+        ],
+        "members": [
+          {
+            "relpath": "train\\一\\3096_9.jpg",
+            "class": "一",
+            "source_id": "3096",
+            "split": "train"
+          },
+          {
+            "relpath": "train\\一\\7952_7.jpg",
+            "class": "一",
+            "source_id": "7952",
+            "split": "train"
+          }
+        ]
+      },
+      {
+        "group_id": "PH6",
+        "size": 2,
+        "cross_split": false,
+        "cross_class": false,
+        "classes": [
+          "一"
+        ],
+        "splits": [
+          "train"
+        ],
+        "members": [
+          {
+            "relpath": "train\\一\\3183_13.jpg",
+            "class": "一",
+            "source_id": "3183",
+            "split": "train"
+          },
+          {
+            "relpath": "train\\一\\7612_2.jpg",
+            "class": "一",
+            "source_id": "7612",
+            "split": "train"
+          }
+        ]
+      },
+      {
+        "group_id": "PH7",
+        "size": 2,
+        "cross_split": false,
+        "cross_class": false,
+        "classes": [
+          "一"
+        ],
+        "splits": [
+          "train"
+        ],
+        "members": [
+          {
+            "relpath": "train\\一\\3186_2.jpg",
+            "class": "一",
+            "source_id": "3186",
+            "split": "train"
+          },
+          {
+            "relpath": "train\\一\\355_2.jpg",
+            "class": "一",
+            "source_id": "355",
+            "split": "train"
+          }
+        ]
+      },
+      {
+        "group_id": "PH8",
+        "size": 2,
+        "cross_split": true,
+        "cross_class": false,
+        "classes": [
+          "一"
+        ],
+        "splits": [
+          "train",
+          "val"
+        ],
+        "members": [
+          {
+            "relpath": "train\\一\\3688_4.jpg",
+            "class": "一",
+            "source_id": "3688",
+            "split": "train"
+          },
+          {
+            "relpath": "val\\一\\3641_6.jpg",
+            "class": "一",
+            "source_id": "3641",
+            "split": "val"
+          }
+        ]
+      },
+      {
+        "group_id": "PH9",
+        "size": 2,
+        "cross_split": true,
+        "cross_class": false,
+        "classes": [
+          "一"
+        ],
+        "splits": [
+          "train",
+          "val"
+        ],
+        "members": [
+          {
+            "relpath": "train\\一\\3810_25.jpg",
+            "class": "一",
+            "source_id": "3810",
+            "split": "train"
+          },
+          {
+            "relpath": "val\\一\\3592_16.jpg",
+            "class": "一",
+            "source_id": "3592",
+            "split": "val"
+          }
+        ]
+      },
+      {
+        "group_id": "PH10",
+        "size": 2,
+        "cross_split": false,
+        "cross_class": false,
+        "classes": [
+          "一"
+        ],
+        "splits": [
+          "train"
+        ],
+        "members": [
+          {
+            "relpath": "train\\一\\3811_16.jpg",
+            "class": "一",
+            "source_id": "3811",
+            "split": "train"
+          },
+          {
+            "relpath": "train\\一\\6569_2.jpg",
+            "class": "一",
+            "source_id": "6569",
+            "split": "train"
+          }
+        ]
+      },
+      {
+        "group_id": "PH11",
+        "size": 2,
+        "cross_split": true,
+        "cross_class": true,
+        "classes": [
+          "一",
+          "七"
+        ],
+        "splits": [
+          "test",
+          "train"
+        ],
+        "members": [
+          {
+            "relpath": "train\\一\\6317_0.jpg",
+            "class": "一",
+            "source_id": "6317",
+            "split": "train"
+          },
+          {
+            "relpath": "test\\七\\2868_4.jpg",
+            "class": "七",
+            "source_id": "2868",
+            "split": "test"
+          }
+        ]
+      },
+      {
+        "group_id": "PH12",
+        "size": 2,
+        "cross_split": true,
+        "cross_class": false,
+        "classes": [
+          "一"
+        ],
+        "splits": [
+          "test",
+          "train"
+        ],
+        "members": [
+          {
+            "relpath": "train\\一\\7440_9.jpg",
+            "class": "一",
+            "source_id": "7440",
+            "split": "train"
+          },
+          {
+            "relpath": "test\\一\\1525_2.jpg",
+            "class": "一",
+            "source_id": "1525",
+            "split": "test"
+          }
+        ]
+      },
+      {
+        "group_id": "PH13",
+        "size": 2,
+        "cross_split": false,
+        "cross_class": true,
+        "classes": [
+          "五",
+          "士"
+        ],
+        "splits": [
+          "train"
+        ],
+        "members": [
+          {
+            "relpath": "train\\五\\2826_9.jpg",
+            "class": "五",
+            "source_id": "2826",
+            "split": "train"
+          },
+          {
+            "relpath": "train\\士\\632_10.jpg",
+            "class": "士",
+            "source_id": "632",
+            "split": "train"
+          }
+        ]
+      },
+      {
+        "group_id": "PH14",
+        "size": 2,
+        "cross_split": false,
+        "cross_class": true,
+        "classes": [
+          "令",
+          "年"
+        ],
+        "splits": [
+          "train"
+        ],
+        "members": [
+          {
+            "relpath": "train\\令\\4600_35.jpg",
+            "class": "令",
+            "source_id": "4600",
+            "split": "train"
+          },
+          {
+            "relpath": "train\\年\\7582_4.jpg",
+            "class": "年",
+            "source_id": "7582",
+            "split": "train"
+          }
+        ]
+      },
+      {
+        "group_id": "PH15",
+        "size": 2,
+        "cross_split": true,
+        "cross_class": true,
+        "classes": [
+          "一",
+          "四"
+        ],
+        "splits": [
+          "test",
+          "train"
+        ],
+        "members": [
+          {
+            "relpath": "train\\四\\7143_5.jpg",
+            "class": "四",
+            "source_id": "7143",
+            "split": "train"
+          },
+          {
+            "relpath": "test\\一\\1487_7.jpg",
+            "class": "一",
+            "source_id": "1487",
+            "split": "test"
+          }
+        ]
+      },
+      {
+        "group_id": "PH16",
+        "size": 2,
+        "cross_split": true,
+        "cross_class": true,
+        "classes": [
+          "事",
+          "年"
+        ],
+        "splits": [
+          "test",
+          "train"
+        ],
+        "members": [
+          {
+            "relpath": "train\\年\\7617_3.jpg",
+            "class": "年",
+            "source_id": "7617",
+            "split": "train"
+          },
+          {
+            "relpath": "test\\事\\7463_1.jpg",
+            "class": "事",
+            "source_id": "7463",
+            "split": "test"
+          }
+        ]
+      }
+    ]
+  },
+  "level2_phash_le2_cross_split": {
+    "pairs": 36,
+    "cross_class_pairs": 19,
+    "note": "只导候选，不删图；跨 split 同字近重复需人工/Level-3 特征复核"
+  },
+  "policy": "严禁 pHash<=6 全库自动删除；Level 3 用 data/audit_dinov2_neardup.py 输出候选池",
+  "cache_hits": 58209,
+  "sheet_png": "experiments\\exp_000b_jiandu_deep_audit\\dedup_candidates_sheet.png"
+}

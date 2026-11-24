@@ -42,7 +42,9 @@
 *.webm
 
 # ---------- 3. 数据集与训练中间产物 ----------
-data/
+data/*
+!data/*.py
+!data/README.md
 datasets/
 数据集/
 checkpoints/
@@ -102,3 +104,7 @@ Thumbs.db
 desktop.ini
 *.tmp
 *.bak
+
+# 审计中间缓存（可重建，不入库）
+**/hash_cache.csv
+experiments/**/logs/

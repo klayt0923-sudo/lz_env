@@ -1,0 +1,535 @@
+{
+  "meta": {
+    "generated_at": "2026-11-24T17:54:57+08:00",
+    "script": "data/audit_local_jiandu.py",
+    "read_only": true,
+    "root": "D:\\刘圳\\第二篇论文【废】\\数据集\\Jiandu_Core_254",
+    "image_probe": true,
+    "images_probed": 58209,
+    "workers": 12,
+    "max_images": "all",
+    "near_hamming": 6,
+    "near_blank_std": 8.0
+  },
+  "structure": {
+    "top_level_entries": [
+      "reports",
+      "test",
+      "train",
+      "val"
+    ],
+    "split_dirs": [
+      "train",
+      "val",
+      "test"
+    ],
+    "images_per_split": {
+      "train": 46406,
+      "val": 6093,
+      "test": 5710
+    },
+    "classes_per_split": {
+      "train": 253,
+      "val": 253,
+      "test": 253
+    },
+    "classes_union": 253,
+    "classes_missing_in_some_split": [],
+    "flat_layout_images": 0,
+    "total_images_on_disk": 58209,
+    "meta_files": [
+      "reports\\all_class_audit.csv",
+      "reports\\build_summary.json",
+      "reports\\class_mapping.csv",
+      "reports\\core_class_stats.csv",
+      "reports\\dataset_summary.json",
+      "reports\\selected_classes.txt",
+      "reports\\split_manifest.csv"
+    ],
+    "has_predefined_split": true
+  },
+  "labels": {
+    "label_source": "父目录名（单字）",
+    "num_classes_on_disk": 253,
+    "non_single_char_classes": [],
+    "unicode_map_sample": {
+      "一": "U+4E00",
+      "七": "U+4E03",
+      "三": "U+4E09",
+      "上": "U+4E0A",
+      "下": "U+4E0B",
+      "世": "U+4E16",
+      "中": "U+4E2D",
+      "主": "U+4E3B",
+      "之": "U+4E4B",
+      "乙": "U+4E59",
+      "九": "U+4E5D",
+      "予": "U+4E88",
+      "事": "U+4E8B",
+      "五": "U+4E94",
+      "井": "U+4E95",
+      "亖": "U+4E96",
+      "亡": "U+4EA1",
+      "亥": "U+4EA5",
+      "亭": "U+4EAD",
+      "人": "U+4EBA"
+    },
+    "has_unknown_box_char": false,
+    "unknown_box_classes": [],
+    "non_cjk_or_multi_classes": []
+  },
+  "naming": {
+    "patterns": {
+      "<source_id>_<slice_index>": 58209
+    },
+    "parsed_source_id_images": 58209,
+    "unique_source_ids_from_filename": 7172,
+    "top_source_ids_by_slices": [
+      [
+        "6845",
+        93
+      ],
+      [
+        "3204",
+        87
+      ],
+      [
+        "5717",
+        82
+      ],
+      [
+        "6393",
+        82
+      ],
+      [
+        "2571",
+        79
+      ],
+      [
+        "4881",
+        76
+      ],
+      [
+        "3264",
+        75
+      ],
+      [
+        "1713",
+        74
+      ],
+      [
+        "3056",
+        69
+      ],
+      [
+        "2000",
+        67
+      ]
+    ],
+    "unparsed_samples": [],
+    "files_per_source_id": {
+      "min": 1,
+      "median": 6.0,
+      "max": 93
+    }
+  },
+  "images": {
+    "corrupt_images": 0,
+    "corrupt_samples": [],
+    "mode_distribution": {
+      "RGB": 58209
+    },
+    "width_quantiles_p0_p10_p50_p90_p100": [
+      19.0,
+      69.0,
+      118.0,
+      167.0,
+      1129.0
+    ],
+    "height_quantiles_p0_p10_p50_p90_p100": [
+      19.0,
+      69.0,
+      118.0,
+      167.0,
+      1129.0
+    ],
+    "std_quantiles_p0_p10_p50_p90_p100": [
+      13.9939,
+      55.9069,
+      78.7016,
+      98.6968,
+      125.4181
+    ],
+    "min_side_lt_32px_images": 85,
+    "near_blank_images": 0,
+    "near_blank_samples": []
+  },
+  "long_tail": {
+    "min": 30,
+    "p25": 77,
+    "median": 129.0,
+    "p75": 246,
+    "max": 2097,
+    "lt_5_classes": 0,
+    "lt_10_classes": 0,
+    "ge_100_classes": 162,
+    "imbalance_ratio_max_min": 69.9,
+    "gini": 0.503,
+    "head_10": [
+      [
+        "月",
+        2097
+      ],
+      [
+        "十",
+        1993
+      ],
+      [
+        "三",
+        1605
+      ],
+      [
+        "一",
+        1571
+      ],
+      [
+        "候",
+        1169
+      ],
+      [
+        "五",
+        1141
+      ],
+      [
+        "卒",
+        1121
+      ],
+      [
+        "年",
+        973
+      ],
+      [
+        "甲",
+        965
+      ],
+      [
+        "六",
+        867
+      ]
+    ],
+    "tail_10": [
+      [
+        "勞",
+        48
+      ],
+      [
+        "能",
+        48
+      ],
+      [
+        "橐",
+        46
+      ],
+      [
+        "視",
+        45
+      ],
+      [
+        "軍",
+        43
+      ],
+      [
+        "關",
+        43
+      ],
+      [
+        "和",
+        42
+      ],
+      [
+        "觻",
+        37
+      ],
+      [
+        "仲",
+        36
+      ],
+      [
+        "匈",
+        30
+      ]
+    ]
+  },
+  "duplicates": {
+    "method": "md5 字节级 + pHash64(DCT) 精确 + pHash 汉明≤6 近似；dHash 仅对照",
+    "exact_md5": {
+      "dup_groups": 0,
+      "extra_files": 0,
+      "rate": 0.0,
+      "cross_class_groups": 0,
+      "cross_split_groups": 0,
+      "largest_groups": []
+    },
+    "phash_exact": {
+      "dup_groups": 16,
+      "extra_files": 19,
+      "rate": 0.00033,
+      "cross_class_groups": 5,
+      "cross_split_groups": 7,
+      "largest_groups": [
+        {
+          "size": 4,
+          "sample": [
+            "train\\一\\3002_2.jpg",
+            "train\\一\\3183_11.jpg",
+            "train\\一\\4359_1.jpg"
+          ]
+        },
+        {
+          "size": 3,
+          "sample": [
+            "train\\一\\2989_69.jpg",
+            "train\\一\\6397_2.jpg",
+            "test\\一\\6877_2.jpg"
+          ]
+        },
+        {
+          "size": 2,
+          "sample": [
+            "train\\一\\142_29.jpg",
+            "train\\一\\355_45.jpg"
+          ]
+        },
+        {
+          "size": 2,
+          "sample": [
+            "train\\一\\2857_7.jpg",
+            "train\\一\\326_12.jpg"
+          ]
+        },
+        {
+          "size": 2,
+          "sample": [
+            "train\\一\\3096_9.jpg",
+            "train\\一\\7952_7.jpg"
+          ]
+        }
+      ]
+    },
+    "phash_near": {
+      "hamming_threshold": 6,
+      "dup_groups": 3729,
+      "extra_files": 3987,
+      "cross_class_groups": 2127,
+      "cross_split_groups": 1292,
+      "rate": 0.06849,
+      "largest_groups": [
+        {
+          "size": 5,
+          "sample": [
+            "train\\一\\2755_7.jpg",
+            "train\\一\\3002_2.jpg",
+            "train\\一\\3183_11.jpg"
+          ]
+        },
+        {
+          "size": 5,
+          "sample": [
+            "train\\一\\3002_2.jpg",
+            "train\\一\\3183_11.jpg",
+            "train\\一\\4359_1.jpg"
+          ]
+        },
+        {
+          "size": 5,
+          "sample": [
+            "train\\一\\3002_2.jpg",
+            "train\\一\\3183_11.jpg",
+            "train\\一\\4359_1.jpg"
+          ]
+        },
+        {
+          "size": 5,
+          "sample": [
+            "train\\一\\3002_2.jpg",
+            "train\\一\\3183_11.jpg",
+            "train\\一\\4359_1.jpg"
+          ]
+        },
+        {
+          "size": 5,
+          "sample": [
+            "train\\一\\3002_2.jpg",
+            "train\\一\\3183_11.jpg",
+            "train\\一\\4359_1.jpg"
+          ]
+        }
+      ]
+    },
+    "dhash_exact": {
+      "dup_groups": 75,
+      "extra_files": 363,
+      "rate": 0.00624,
+      "cross_class_groups": 71,
+      "cross_split_groups": 33,
+      "largest_groups": [
+        {
+          "size": 118,
+          "sample": [
+            "train\\中\\5261_20.jpg",
+            "train\\中\\7636_0.jpg",
+            "train\\中\\7690_1.jpg"
+          ]
+        },
+        {
+          "size": 94,
+          "sample": [
+            "train\\三\\7453_5.jpg",
+            "train\\下\\4924_23.jpg",
+            "train\\下\\5123_9.jpg"
+          ]
+        },
+        {
+          "size": 22,
+          "sample": [
+            "train\\十\\1893_3.jpg",
+            "train\\十\\2627_15.jpg",
+            "train\\十\\5467_17.jpg"
+          ]
+        },
+        {
+          "size": 14,
+          "sample": [
+            "train\\三\\276_4.jpg",
+            "train\\事\\4930_4.jpg",
+            "train\\事\\895_30.jpg"
+          ]
+        },
+        {
+          "size": 10,
+          "sample": [
+            "train\\令\\6817_10.jpg",
+            "train\\十\\1628_1.jpg",
+            "train\\十\\2758_6.jpg"
+          ]
+        }
+      ]
+    }
+  },
+  "metadata": {
+    "manifest_file": "reports\\split_manifest.csv",
+    "manifest_fields": [
+      "split",
+      "class_name",
+      "unicode_codepoint",
+      "source_id",
+      "filename",
+      "source_path",
+      "output_path"
+    ],
+    "manifest_rows": 58509,
+    "manifest_rows_per_split": {
+      "train": 46478,
+      "val": 6112,
+      "test": 5919
+    },
+    "manifest_source_ids_per_split": {
+      "train": 5731,
+      "val": 727,
+      "test": 720
+    },
+    "classes_in_manifest": 254,
+    "classes_on_disk": 253,
+    "classes_in_manifest_but_not_on_disk": [
+      "丿"
+    ],
+    "has_source_id_column": true,
+    "has_unicode_column": true,
+    "has_whole_slip_id": true,
+    "disk_vs_manifest": {
+      "missing_on_disk": 300,
+      "missing_by_split": {
+        "test": 209,
+        "train": 72,
+        "val": 19
+      },
+      "missing_by_class_top10": [
+        [
+          "丿",
+          95
+        ],
+        [
+          "候",
+          25
+        ],
+        [
+          "官",
+          13
+        ],
+        [
+          "兩",
+          6
+        ],
+        [
+          "吏",
+          6
+        ],
+        [
+          "甲",
+          6
+        ],
+        [
+          "來",
+          5
+        ],
+        [
+          "建",
+          4
+        ],
+        [
+          "居",
+          4
+        ],
+        [
+          "卅",
+          4
+        ]
+      ],
+      "not_in_manifest": 0
+    }
+  },
+  "leakage": {
+    "global_source_id_overlap": {
+      "train_val": {
+        "shared_source_ids": 0,
+        "examples": []
+      },
+      "train_test": {
+        "shared_source_ids": 0,
+        "examples": []
+      },
+      "val_test": {
+        "shared_source_ids": 0,
+        "examples": []
+      }
+    },
+    "classes_with_cross_split_source_id": [],
+    "num_classes_with_leak": 0,
+    "group_split_supported": true
+  },
+  "assessment": {
+    "group_split_supported": true,
+    "group_split_evidence": "split_manifest.csv 含 source_id 列，且文件名 `<source_id>_<index>.jpg` 可 100% 反向解析整简 ID",
+    "current_split_leak_free_by_source_id": true,
+    "unknown_box_removed": true,
+    "class_count_consistent": false,
+    "scale_verdict": "够用（>4 万训练切片、254 类）",
+    "risk_notes": [
+      "manifest 有 300 条记录在磁盘上缺失（split={'test': 209, 'train': 72, 'val': 19}，类=[('丿', 95), ('候', 25), ('官', 13)]）",
+      "类别数不一致：磁盘 253 vs manifest 254（缺 ['丿']）",
+      "pHash 近似重复 3729 组（多出 3987 张，占 6.85%），需在训练前去重",
+      "长尾失衡：最多/最少类比 69.9:1，Gini 0.503",
+      "85 张图短边 < 32px（分辨率偏低的尾部）"
+    ]
+  }
+}

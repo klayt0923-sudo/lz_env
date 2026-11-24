@@ -1,0 +1,76 @@
+{
+  "step_0_source_metadata": {
+    "source_root": "D:\\刘圳\\第二篇论文【废】\\数据集\\Jiandu_Classification\\Jiandu_Classification",
+    "raw_classes": 1964,
+    "raw_images_total": 81446,
+    "raw_images_by_split": {
+      "train": 66496,
+      "val": 7723,
+      "test": 7227
+    },
+    "note": "reports/all_class_audit.csv 逐行求和，覆盖全部 1964 个候选类别"
+  },
+  "step_1_usable_labels": {
+    "rule": "目录名必须是单个 Unicode 汉字（literal_single_unicode_letter_folder=true）",
+    "classes_passed": 1964,
+    "excluded_unknown_box": 0
+  },
+  "step_2_min_images": {
+    "rule": "train>=20 / val>=5 / test>=5 张",
+    "classes_passed": 254,
+    "images_in_passed_classes": 58509
+  },
+  "step_3_min_sources": {
+    "rule": "train>=10 / val>=3 / test>=3 个独立整简",
+    "classes_passed_after_step2": 254,
+    "images_after_step3": 58509
+  },
+  "step_4_selected": {
+    "selected_classes_summary_json": 254,
+    "selected_classes_flag_count": 254,
+    "selected_classes_txt_lines": 254,
+    "class_mapping_rows": 254,
+    "core_class_stats_rows": 254,
+    "images_from_summary_json": 58509,
+    "images_by_split_from_summary": {
+      "train": 46478,
+      "val": 6112,
+      "test": 5919,
+      "total": 58509
+    }
+  },
+  "step_5_manifest": {
+    "manifest_rows": 58509,
+    "expected_equals_step4": true
+  },
+  "step_6_disk": {
+    "disk_images": {
+      "train": 46406,
+      "val": 6093,
+      "test": 5710
+    },
+    "disk_total": 58209,
+    "manifest_minus_disk": {
+      "train": 72,
+      "val": 19,
+      "test": 209
+    },
+    "total_gap": 300
+  },
+  "documented_rules": {
+    "excluded_codepoints": [],
+    "expected_classes": 254,
+    "source_overlap_declared": {
+      "train_val": 0,
+      "train_test": 0,
+      "val_test": 0
+    },
+    "verification_passed": true
+  },
+  "missing_in_metadata": [
+    "99,852 这个数字在 reports/ 的任何文件中都没有出现（最大总数是 81,446）——若论文要引用 99,852 必须追溯到 DeepJiandu 原始发布说明，否则以 81,446 为准",
+    "reports/ 未记录 81,446 → 66,496/7,723/7,227（按 split 的分层前数字）的划分随机种子与脚本",
+    "reports/ 未记录 58,509 → 58,209（磁盘实际）这 300 张为何丢失的任何日志",
+    "reports/ 未记录 254 类之外被排除的 1,710 类各自的剔除原因明细（只给了聚合规则）"
+  ]
+}

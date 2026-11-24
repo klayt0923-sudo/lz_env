@@ -1,0 +1,87 @@
+{
+  "phase": "T3 五分区 Group Split 演练（preview，不冻结）",
+  "rule": {
+    "unit": "source_id（整简不可拆）",
+    "train": "train_backbone : train_policy = 80 : 20（图像量）",
+    "val": "val_model : val_agent = 50 : 50（图像量）",
+    "eligibility": "AgentEligible(c) = (G_backbone(c) >= 2 AND G_policy(c) >= 2)",
+    "head_medium_tail": "Head >= 500 图 / Medium 100-499 / Tail < 100"
+  },
+  "gc_train": {
+    "num_classes": 253,
+    "min": 20,
+    "p10": 41.0,
+    "median": 92,
+    "mean": 156.32,
+    "max": 1344,
+    "lt2_classes": 0,
+    "lt4_classes": 0,
+    "ge4_classes": 253,
+    "total_train_sources": 39550,
+    "total_train_images": 46406
+  },
+  "partitions": {
+    "train_backbone": {
+      "images": 37125,
+      "sources": 31958
+    },
+    "train_policy": {
+      "images": 9281,
+      "sources": 7592
+    },
+    "val_model": {
+      "images": 3046
+    },
+    "val_agent": {
+      "images": 3047
+    },
+    "test_frozen": {
+      "images": 5710
+    }
+  },
+  "ratios": {
+    "train_policy_image_ratio": 0.2,
+    "train_policy_target": 0.2,
+    "val_agent_image_ratio": 0.5001,
+    "val_agent_target": 0.5,
+    "per_class_policy_dev_mean": 0.0085,
+    "per_class_policy_dev_p90": 0.0206
+  },
+  "integrity": {
+    "within_split_source_conflicts": 0,
+    "cross_split_source_overlap": 0,
+    "classes_with_G1_train": 0
+  },
+  "agent_eligible": {
+    "classes": 253,
+    "total_classes": 253,
+    "class_ratio": 1.0,
+    "by_bucket": {
+      "Head": {
+        "classes": 19,
+        "agent_eligible_classes": 19,
+        "class_coverage": 1.0,
+        "images": 16064,
+        "eligible_images": 16064,
+        "image_coverage": 0.3462
+      },
+      "Medium": {
+        "classes": 112,
+        "agent_eligible_classes": 112,
+        "class_coverage": 1.0,
+        "images": 22777,
+        "eligible_images": 22777,
+        "image_coverage": 0.4908
+      },
+      "Tail": {
+        "classes": 122,
+        "agent_eligible_classes": 122,
+        "class_coverage": 1.0,
+        "images": 7565,
+        "eligible_images": 7565,
+        "image_coverage": 0.163
+      }
+    }
+  },
+  "note": "本文件是算法演练结果；最终 clean_manifest.csv 待 Gemini 确认后再冻结。"
+}
