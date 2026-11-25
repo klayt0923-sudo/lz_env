@@ -48,10 +48,11 @@ from data.jiandu_manifest import (DEFAULT_MANIFEST, MANIFEST_SHA256, build_index
 from models.glyphprobe_backbone import (GlyphProbeBaseline, count_trainable,
                                         load_dinov2_vitb14)
 from models.losses import build_criterion, build_log_prior
-from utils.metrics import compute_all_metrics, format_metrics
+from utils.metrics import (class_buckets_from_train_counts, compute_all_metrics,
+                          format_metrics, negative_log_likelihood, softmax as np_softmax)
 
 MAX_EPOCHS = 15
-PATIENCE = 4
+PATIENCE = 15   # SPEC exp_001b：取消早停（余弦调度中段会误杀）
 HARD_LIMIT_HOURS = 7.5
 MAX_MEM_GB = 22.0
 MIN_EPOCH2_TOP1 = 0.05
@@ -167,7 +168,8 @@ def move(batch: Dict[str, Any], device: torch.device) -> Dict[str, Any]:
 @torch.no_grad()
 def evaluate(model: torch.nn.Module, loader: DataLoader, device: torch.device,
              class_names: List[str], log_prior: torch.Tensor, gamma: float,
-             num_classes: int = 254) -> Tuple[Dict[str, float], np.ndarray, np.ndarray, List[str], List[str]]:
+             num_classes: int = 254, class_buckets=None,
+             class_train_counts=None) -> Tuple[Dict[str, float], np.ndarray, np.ndarray, List[str], List[str]]:
     model.eval()
     logits_all: List[np.ndarray] = []
     targets_all: List[np.ndarray] = []
@@ -189,7 +191,9 @@ def evaluate(model: torch.nn.Module, loader: DataLoader, device: torch.device,
     targets = np.concatenate(targets_all, 0) if targets_all else np.zeros((0,), dtype=np.int64)
     metrics = compute_all_metrics(logits, targets, class_names, freq_all, res_all,
                                   log_prior=log_prior.cpu().numpy(), gamma=gamma,
-                                  num_classes=num_classes)
+                                  num_classes=num_classes,
+                                  class_buckets=class_buckets,
+                                  class_train_counts=class_train_counts)
     model.train()
     return metrics, logits, targets, freq_all, res_all
 
@@ -259,6 +263,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     outdir.mkdir(parents=True, exist_ok=True)
 
     train_loader, val_loader, counts = build_loaders(args)
+    class_buckets = class_buckets_from_train_counts(counts)
     steps_per_epoch = max(1, len(train_loader) // max(1, args.grad_accum))
     total_steps = steps_per_epoch * args.epochs
     if args.max_steps > 0:
@@ -406,7 +411,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         if is_main():
             metrics, logits, targets, freq_b, res_b = evaluate(model, val_loader, device,
                                                                class_names, log_prior, args.gamma,
-                                                               len(counts))
+                                                               len(counts), class_buckets, counts)
             score = metrics["balanced_macro_f1"]
             log(f"[val] epoch={epoch} " + format_metrics(metrics))
             history.append({"epoch": epoch, "step": global_step, "val_model": metrics,
@@ -451,21 +456,59 @@ def main(argv: Optional[List[str]] = None) -> int:
             "elapsed_min": round((time.time() - t_start) / 60, 2),
         }
         best_path = ckpt_dir / "best_val_macro_f1.pt"
+        last_path = ckpt_dir / "last.pt"
+        ckpt_audit = {
+            "best_exists": best_path.is_file(),
+            "last_exists": last_path.is_file(),
+            "loaded": None, "loaded_epoch": None, "loaded_best_metric": None,
+        }
         if best_path.is_file() and not args.eval_only:
             state = torch.load(best_path, map_location="cpu", weights_only=False)
             raw_model.load_state_dict(state["model"])
+            ckpt_audit.update(loaded="best_val_macro_f1.pt",
+                              loaded_epoch=int(state.get("epoch", -1)),
+                              loaded_best_metric=float(state.get("best_metric", -1.0)))
             log(f"[final] 载入 best checkpoint（epoch={state.get('epoch')}，"
                 f"val_macro_f1={state.get('best_metric')}）")
+        elif args.eval_only:
+            ckpt_audit.update(loaded="--resume 指定文件",
+                              loaded_epoch=None,
+                              loaded_best_metric=float(best_metric))
+        else:
+            ckpt_audit.update(loaded="当前权重（警告：best 缺失）")
+            log("[WARN] 未找到 best_val_macro_f1.pt，本次评估使用当前权重")
 
         test_ds = JianduDataset(args.data_root, "test_frozen", args.manifest,
                                 transform=build_transform(False, args.img_size, args.grayscale),
                                 grayscale=args.grayscale, verify_manifest=False)
         test_loader = DataLoader(test_ds, batch_size=args.batch_size, shuffle=False,
                                  num_workers=max(2, args.num_workers // 2), pin_memory=True)
-        test_metrics, _, _, _, _ = evaluate(model, test_loader, device, class_names, log_prior,
-                                            args.gamma, len(counts))
+        # 温度标定：只在 val_model 上拟合 T*（最小化 NLL），再一次性应用到 test_frozen
+        val_metrics, val_logits, val_targets, _, _ = evaluate(
+            model, val_loader, device, class_names, log_prior, args.gamma, len(counts),
+            class_buckets, counts)
+        T_star, val_nll_T, best_nll = 1.0, float("nan"), float("inf")
+        for t in np.linspace(0.5, 5.0, 181):
+            nll_t = negative_log_likelihood(np_softmax(val_logits / t), val_targets)
+            if nll_t < best_nll:
+                best_nll, T_star, val_nll_T = float(nll_t), float(t), float(nll_t)
+        log(f"[calibration] T*={T_star:.2f}（val NLL={val_nll_T:.4f}）")
+
+        test_metrics, test_logits, test_targets, test_freq, test_res = evaluate(
+            model, test_loader, device, class_names, log_prior, args.gamma, len(counts),
+            class_buckets, counts)
+        calibrated = compute_all_metrics(
+            test_logits / T_star, test_targets, class_names, test_freq, test_res,
+            log_prior=log_prior.cpu().numpy(), gamma=args.gamma, num_classes=len(counts),
+            class_buckets=class_buckets, class_train_counts=None)
         summary["test_frozen"] = test_metrics
+        summary["test_frozen_calibrated"] = {k: v for k, v in calibrated.items() if not k.startswith("_")}
+        summary["temperature"] = {"T": round(T_star, 3), "val_nll_at_T": round(val_nll_T, 4)}
+        summary["checkpoint_audit"] = ckpt_audit
+        summary["val_model"] = val_metrics
         log("[test_frozen] " + format_metrics(test_metrics))
+        log("[test_frozen@T*] " + format_metrics(
+            {k: v for k, v in calibrated.items() if not k.startswith("_")}))
         (outdir / f"metrics_{args.exp_name}.json").write_text(
             json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
 
