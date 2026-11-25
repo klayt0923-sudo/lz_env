@@ -108,9 +108,16 @@ def brier_score(probs: np.ndarray, targets: np.ndarray, num_classes: int) -> flo
 
 def _bucket_macro_f1(preds: np.ndarray, targets: np.ndarray, mask: np.ndarray,
                      num_classes: int) -> float:
+    """桶内 Macro-F1。
+
+    注意：必须只对「该桶真实出现过的类别」取平均。v1 直接对 254 类取平均时，
+    模型误预测到桶外类会制造大量 tp=0/fp>0 的零 F1 类，把 Head 的 0.88 稀释成 0.11
+    （服务器实测暴露的 bug）。
+    """
     if not mask.any():
         return float("nan")
-    return macro_f1(preds[mask], targets[mask], num_classes)
+    present = np.unique(targets[mask])
+    return macro_f1(preds[mask], targets[mask], num_classes, classes=present)
 
 
 def compute_all_metrics(logits: np.ndarray, targets: np.ndarray, class_names: Sequence[str],
