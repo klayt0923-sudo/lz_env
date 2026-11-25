@@ -125,17 +125,37 @@ def main() -> int:
         "note": "若每类仅来自单一来源前缀，则可按前缀做 Group Split；否则需按 source_id 规则另建",
     }
 
-    # ---- 与 Jiandu-254 的 Unicode 交集 ----
+    # ---- 与 Jiandu-254 的 Unicode 交集（需先经 ID_to_chinese.json 映射目录 ID）----
+    id2char = {}
+    cand = dec / "ID_to_chinese.json" if dec.is_dir() else None
+    if cand is not None and cand.is_file():
+        try:
+            raw = json.loads(cand.read_text(encoding="utf-8", errors="ignore"))
+            id2char = {str(k): str(v) for k, v in raw.items()}
+        except Exception:  # noqa: BLE001
+            id2char = {}
+    hust_chars = set()
+    unmapped = 0
+    for cls in per_class_prefix:
+        ch = id2char.get(str(cls).lstrip("0") or "0") or id2char.get(str(cls))
+        if ch:
+            hust_chars.add(ch)
+        else:
+            unmapped += 1
+
     jd = Path(args.jiandu_class_stats)
-    inter = []
     if jd.is_file():
         with jd.open("r", encoding="utf-8-sig", newline="") as fh:
             jd_names = {r["class_name"] for r in csv.DictReader(fh)}
-        hust_names = set(per_class_prefix.keys())
-        inter = sorted(jd_names & hust_names)
+        inter = sorted(jd_names & hust_chars)
         report["unicode_intersection"] = {
-            "jiandu_classes": len(jd_names), "hust_deciphered_classes": len(hust_names),
-            "intersection": len(inter), "examples": inter[:20],
+            "jiandu_classes": len(jd_names),
+            "hust_deciphered_class_dirs": len(per_class_prefix),
+            "hust_mapped_chars": len(hust_chars),
+            "hust_unmapped_dirs": unmapped,
+            "id2char_entries": len(id2char),
+            "intersection": len(inter),
+            "examples": inter[:30],
         }
     else:
         report["unicode_intersection"] = {"error": f"未找到 {jd}"}
