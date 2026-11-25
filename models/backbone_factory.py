@@ -169,7 +169,8 @@ def build_model(arch: str, num_classes: int = 254, proj_dim: int = 512,
     family = ARCH_FAMILY[arch]
     drop_path = ARCH_DROP_PATH.get(arch, 0.0)
 
-    if arch.startswith("dinov2"):
+    if arch in ("dinov2_b14_last4", "dinov2_b14_full"):   # 本地无 registers 的 DINOv2；
+        # dinov2_reg4_full 走 timm（带 4 个 register tokens），不能落进这个分支
         from models.glyphprobe_backbone import load_dinov2_vitb14
 
         backbone = load_dinov2_vitb14(ckpt=backbone_ckpt or None, torch_home=torch_home)
@@ -195,7 +196,13 @@ def build_model(arch: str, num_classes: int = 254, proj_dim: int = 512,
             backbone, embed_dim, loader_note = _load_siglip2(torch_home)
         else:
             backbone = _load_timm(arch, pretrained, drop_path)
-            embed_dim = int(getattr(backbone, "num_features", 0) or backbone.feature_info.channels()[-1])
+            # 用一次 dry forward 探测真实输出维度（timm 的 num_features 对部分模型不准）
+            try:
+                with torch.no_grad():
+                    _probe = backbone(torch.zeros(1, 3, 224, 224))
+                embed_dim = int(_probe.shape[-1])
+            except Exception:
+                embed_dim = int(getattr(backbone, "num_features", 0) or backbone.feature_info.channels()[-1])
         is_dinov2 = False
         for p in backbone.parameters():
             p.requires_grad = True

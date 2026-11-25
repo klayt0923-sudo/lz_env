@@ -140,37 +140,56 @@ def posthoc_tau_table(name: str, val: Dict[str, np.ndarray], test: Dict[str, np.
 # --------------------------------------------------------------------------- #
 # P0-2 步数 / LR 轨迹审计
 # --------------------------------------------------------------------------- #
-def audit_steps_and_lr(log_dir: Path) -> Dict[str, object]:
-    out: Dict[str, object] = {"experiments": {}, "logs_scanned": []}
+def _parse_section(name: str, text: str) -> Dict[str, object]:
+    m = re.search(r"steps/epoch=(\d+) total_steps=(\d+)", text)
+    steps_per_epoch = int(m.group(1)) if m else None
+    total_steps = int(m.group(2)) if m else None
+    m2 = re.search(r"bs/卡=(\d+) accum=(\d+) world=(\d+)", text)
+    micro, accum, world = (int(m2.group(1)), int(m2.group(2)), int(m2.group(3))) if m2 else (None, None, 1)
+    lrs = []
+    for line in text.splitlines():
+        mm = re.search(r"\[train\] epoch=(\d+) step=(\d+) loss=[\d.]+ lr_bb=([\d.eE+-]+)", line)
+        if mm:
+            lrs.append((int(mm.group(1)), int(mm.group(2)), float(mm.group(3))))
+    picks = {}
+    for target_epoch in (0, 4, 9, 14):
+        seg = [(st, lr) for (e, st, lr) in lrs if e == target_epoch]
+        if seg:
+            picks[f"epoch_{target_epoch + 1}"] = {
+                "lr_first": round(seg[0][1], 10), "lr_mid": round(seg[len(seg) // 2][1], 10),
+                "lr_last": round(seg[-1][1], 10),
+                "steps_logged": len(seg), "step_first": seg[0][0], "step_last": seg[-1][0]}
+    return {
+        "steps_per_epoch_from_log": steps_per_epoch, "total_steps_from_log": total_steps,
+        "world": world, "micro_batch": micro, "grad_accum": accum,
+        "effective_batch": (micro * accum * world) if micro else None,
+        "lr_trajectory": picks,
+        "train_log_lines": len(lrs),
+    }
+
+
+def audit_steps_and_lr(log_dir: Path, combined_log: Path | None = None) -> Dict[str, object]:
+    out: Dict[str, object] = {"experiments": {}, "logs_scanned": [], "source": []}
     for log_path in sorted(glob.glob(str(log_dir / "B_*.log"))):
         name = Path(log_path).stem
         text = Path(log_path).read_text(encoding="utf-8", errors="ignore")
-        m = re.search(r"steps/epoch=(\d+) total_steps=(\d+)", text)
-        steps_per_epoch = int(m.group(1)) if m else None
-        total_steps = int(m.group(2)) if m else None
-        m2 = re.search(r"world=(\d+) bs/卡=(\d+) accum=(\d+)", text)
-        world, micro, accum = (int(m2.group(1)), int(m2.group(2)), int(m2.group(3))) if m2 else (1, None, None)
-        lrs = []
-        for line in text.splitlines():
-            mm = re.search(r"\[train\] epoch=(\d+) step=(\d+) loss=[\d.]+ lr_bb=([\d.eE+-]+)", line)
-            if mm:
-                lrs.append((int(mm.group(1)), int(mm.group(2)), float(mm.group(3))))
-        picks = {}
-        for target_epoch in (0, 4, 9, 14):
-            seg = [(s, lr) for (e, s, lr) in lrs if e == target_epoch]
-            if seg:
-                picks[f"epoch_{target_epoch + 1}"] = {
-                    "lr_first": round(seg[0][1], 10), "lr_mid": round(seg[len(seg) // 2][1], 10),
-                    "lr_last": round(seg[-1][1], 10),
-                    "steps_logged": len(seg), "step_first": seg[0][0], "step_last": seg[-1][0]}
-        out["experiments"][name] = {
-            "steps_per_epoch_from_log": steps_per_epoch, "total_steps_from_log": total_steps,
-            "world": world, "micro_batch": micro, "grad_accum": accum,
-            "effective_batch": (micro * accum * world) if micro else None,
-            "lr_trajectory": picks,
-            "train_log_lines": len(lrs),
-        }
+        out["experiments"][name] = _parse_section(name, text)
         out["logs_scanned"].append(str(Path(log_path).name))
+        out["source"].append(f"file:{Path(log_path).name}")
+
+    # 回退：从合并日志（orchestrator tee 的完整 stdout）按 "---- FULL <exp>" 切段
+    if combined_log is not None and Path(combined_log).is_file():
+        text = Path(combined_log).read_text(encoding="utf-8", errors="ignore")
+        chunks = re.split(r"\n(?=\[\d{2}:\d{2}:\d{2}\] ---- FULL )", text)
+        for chunk in chunks:
+            m = re.search(r"---- FULL (\S+) \(arch=", chunk)
+            if not m:
+                continue
+            name = m.group(1)
+            if name in out["experiments"]:
+                continue
+            out["experiments"][name] = _parse_section(name, chunk)
+            out["source"].append(f"combined:{name}")
     return out
 
 
@@ -284,6 +303,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="exp_001c P0 审计")
     ap.add_argument("--npz-dir", default="experiments/exp_001_jiandu_baseline")
     ap.add_argument("--log-dir", default="experiments/exp_001b_backbone_benchmark/logs")
+    ap.add_argument("--combined-log", default=str(Path.home() / "data/LZ/logs/exp001b_bench.out"))
     ap.add_argument("--manifest", default=DEFAULT_MANIFEST)
     ap.add_argument("--outdir", default="experiments/exp_001c_audit_modern_baselines_a080")
     ap.add_argument("--archs", default="resnet50,convnext_base,swin_base,clip_vitb16,"
@@ -358,11 +378,15 @@ def main() -> int:
 
     # ---- P0-2 ----
     print("\nP0-2 步数与 LR 轨迹审计（exp_001b 日志）")
-    steps = audit_steps_and_lr(log_dir)
+    combined = Path(args.combined_log)
+    steps = audit_steps_and_lr(log_dir, combined)
+    print(f"  日志来源：{steps.get('source')}")
     for name, rec in steps["experiments"].items():
-        print(f"  {name:26s} len(loader)={rec['steps_per_epoch_from_log']:5} micro={rec['micro_batch']} "
-              f"accum={rec['grad_accum']} eff={rec['effective_batch']:4} "
-              f"steps/ep={rec['steps_per_epoch_from_log']} total={rec['total_steps_from_log']}")
+        spe = rec["steps_per_epoch_from_log"]
+        tot = rec["total_steps_from_log"]
+        batches = (spe * rec["grad_accum"]) if (spe and rec["grad_accum"]) else None
+        print(f"  {name:26s} batches/ep≈{batches} micro={rec['micro_batch']} accum={rec['grad_accum']} "
+              f"eff_batch={rec['effective_batch']} opt_steps/ep={spe} total_opt_steps={tot}")
         for ep, lr in rec["lr_trajectory"].items():
             print(f"      {ep:8s} lr_first={lr['lr_first']:.3e} lr_mid={lr['lr_mid']:.3e} lr_last={lr['lr_last']:.3e}")
     result["steps_lr"] = steps
