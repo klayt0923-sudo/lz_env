@@ -39,10 +39,13 @@ IMAGENET_MEAN = (0.485, 0.456, 0.406)
 IMAGENET_STD = (0.229, 0.224, 0.225)
 
 
-def build_transform(train: bool, size: int = 224, grayscale: bool = False):
-    """返回 torchvision transform。"""
+def build_transform(train: bool, size: int = 224, grayscale: bool = False,
+                     mean=None, std=None):
+    """返回 torchvision transform；mean/std 可按骨干切换（CLIP 必须用官方统计量）。"""
     from torchvision import transforms
 
+    mean = tuple(mean) if mean is not None else IMAGENET_MEAN
+    std = tuple(std) if std is not None else IMAGENET_STD
     ops: List[Any] = [transforms.Resize((size, size), interpolation=transforms.InterpolationMode.BICUBIC,
                                         antialias=True)]
     if train:
@@ -50,7 +53,7 @@ def build_transform(train: bool, size: int = 224, grayscale: bool = False):
     if grayscale:
         ops.append(transforms.Grayscale(num_output_channels=3))
     ops.append(transforms.ToTensor())
-    ops.append(transforms.Normalize(mean=IMAGENET_MEAN, std=IMAGENET_STD))
+    ops.append(transforms.Normalize(mean=mean, std=std))
     return transforms.Compose(ops)
 
 
