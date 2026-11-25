@@ -50,7 +50,8 @@ def load_dinov2_vitb14(ckpt: Optional[str] = None, torch_home: Optional[str] = N
         model = timm.create_model("vit_base_patch14_dinov2.lvd142m", pretrained=True, num_classes=0)
     else:
         if torch_home:
-            torch.hub.set_dir(torch_home)
+            # 与 torch.hub 默认语义一致：TORCH_HOME 下再套一层 hub/
+            torch.hub.set_dir(str(Path(torch_home) / "hub"))
         model = torch.hub.load("facebookresearch/dinov2", "dinov2_vitb14", pretrained=True,
                                trust_repo=True)
 

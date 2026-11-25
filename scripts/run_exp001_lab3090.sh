@@ -68,7 +68,7 @@ export CUDA_VISIBLE_DEVICES="$GPUS"
 export OMP_NUM_THREADS="${OMP_NUM_THREADS:-8}"
 
 mkdir -p "$CKPT_ROOT" "$OUT_ROOT/logs"
-info "DATA_ROOT=${DATA_ROOT} GPUS=${GPUS} NPROC=${NPROC} manifest=${MANIFEST}"
+info "DATA_ROOT=${DATA_ROOT} (数据集: ${DATA_ROOT}/Jiandu_Core_254) GPUS=${GPUS} NPROC=${NPROC} manifest=${MANIFEST}"
 
 # --------------------------------------------------------------------------- #
 # 1) 清单 SHA256（解压态权威口径）
@@ -108,7 +108,7 @@ info "✅ 双卡空闲检查通过"
 run_torchrun() {
   local exp="$1"; shift
   torchrun --nproc_per_node="$NPROC" --master_port="${MASTER_PORT:-29531}" \
-    train_baseline.py --exp-name "$exp" --data-root "$DATA_ROOT" --manifest "$MANIFEST" \
+    train_baseline.py --exp-name "$exp" --data-root "${DATA_ROOT}/Jiandu_Core_254" --manifest "$MANIFEST" \
     --ckpt-dir "${CKPT_ROOT}/${exp}" --outdir "$OUT_ROOT" \
     "$@"
 }
