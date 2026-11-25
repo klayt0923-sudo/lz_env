@@ -127,6 +127,29 @@ def log(msg: str) -> None:
         print(msg, flush=True)
 
 
+def json_safe(obj):
+    """把 metrics/pred 等含 numpy 的科学计数结构转成可 JSON 序列化的形式。
+
+    规则：丢弃以下划线开头的内部字段（如 _per_class_f1 / _pred_balanced），
+    ndarray → list，numpy 标量 → python 标量，NaN → None。
+    """
+    import math as _math
+
+    import numpy as _np
+
+    if isinstance(obj, dict):
+        return {k: json_safe(v) for k, v in obj.items() if not str(k).startswith("_")}
+    if isinstance(obj, (list, tuple)):
+        return [json_safe(v) for v in obj]
+    if isinstance(obj, _np.ndarray):
+        return json_safe(obj.tolist())
+    if isinstance(obj, _np.generic):
+        obj = obj.item()
+    if isinstance(obj, float) and _math.isnan(obj):
+        return None
+    return obj
+
+
 def set_seed(seed: int) -> None:
     random.seed(seed)
     np.random.seed(seed)
@@ -425,7 +448,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                                                                len(counts), class_buckets, counts)
             score = metrics["balanced_macro_f1"]
             log(f"[val] epoch={epoch} " + format_metrics(metrics))
-            history.append({"epoch": epoch, "step": global_step, "val_model": metrics,
+            history.append({"epoch": epoch, "step": global_step, "val_model": json_safe(metrics),
                             "seconds": round(time.time() - t_epoch, 1)})
             (outdir / "history.json").write_text(json.dumps(history, ensure_ascii=False, indent=2),
                                                  encoding="utf-8")
@@ -512,14 +535,13 @@ def main(argv: Optional[List[str]] = None) -> int:
             test_logits / T_star, test_targets, class_names, test_freq, test_res,
             log_prior=log_prior.cpu().numpy(), gamma=args.gamma, num_classes=len(counts),
             class_buckets=class_buckets, class_train_counts=None)
-        summary["test_frozen"] = test_metrics
-        summary["test_frozen_calibrated"] = {k: v for k, v in calibrated.items() if not k.startswith("_")}
+        summary["test_frozen"] = json_safe(test_metrics)
+        summary["test_frozen_calibrated"] = json_safe(calibrated)
         summary["temperature"] = {"T": round(T_star, 3), "val_nll_at_T": round(val_nll_T, 4)}
         summary["checkpoint_audit"] = ckpt_audit
-        summary["val_model"] = val_metrics
+        summary["val_model"] = json_safe(val_metrics)
         log("[test_frozen] " + format_metrics(test_metrics))
-        log("[test_frozen@T*] " + format_metrics(
-            {k: v for k, v in calibrated.items() if not k.startswith("_")}))
+        log("[test_frozen@T*] " + format_metrics(json_safe(calibrated)))
         (outdir / f"metrics_{args.exp_name}.json").write_text(
             json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
 
