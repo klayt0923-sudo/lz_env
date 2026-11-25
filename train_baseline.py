@@ -373,6 +373,21 @@ def main(argv: Optional[List[str]] = None) -> int:
                 best_metric = float(state.get("best_metric", -1.0))
                 log("[eval-only] 载入 " + str(fb) + " best=" + f"{best_metric:.4f}")
 
+    n_batches = len(train_loader)
+    opt_steps_per_epoch = max(1, n_batches // max(1, args.grad_accum))
+    train_audit = {
+        "len_train_loader": n_batches,
+        "micro_batch_size": args.batch_size,
+        "grad_accum": args.grad_accum,
+        "effective_batch_per_step": args.batch_size * args.grad_accum * world_size(),
+        "opt_steps_per_epoch": opt_steps_per_epoch,
+        "sched_steps_per_epoch": opt_steps_per_epoch,
+        "total_opt_steps": total_steps,
+        "warmup_steps": int(total_steps * args.warmup_ratio),
+        "dataset_train_size": len(train_loader.dataset),
+    }
+    log("[audit] " + json.dumps(train_audit, ensure_ascii=False))
+
     history: List[Dict[str, Any]] = []
     tokens_seen = 0
     t_start = time.time()
@@ -448,8 +463,13 @@ def main(argv: Optional[List[str]] = None) -> int:
                                                                len(counts), class_buckets, counts)
             score = metrics["balanced_macro_f1"]
             log(f"[val] epoch={epoch} " + format_metrics(metrics))
+            _lrs = [g["lr"] for g in optimizer.param_groups]
             history.append({"epoch": epoch, "step": global_step, "val_model": json_safe(metrics),
-                            "seconds": round(time.time() - t_epoch, 1)})
+                            "seconds": round(time.time() - t_epoch, 1),
+                            "lr_max": max(_lrs), "lr_min": min(_lrs),
+                            "opt_steps_done": global_step,
+                            "sched_steps_done": scheduler.last_epoch,
+                            "epoch_audit": train_audit})
             (outdir / "history.json").write_text(json.dumps(history, ensure_ascii=False, indent=2),
                                                  encoding="utf-8")
 
