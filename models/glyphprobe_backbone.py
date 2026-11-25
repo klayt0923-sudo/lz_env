@@ -57,9 +57,17 @@ def load_dinov2_vitb14(ckpt: Optional[str] = None, torch_home: Optional[str] = N
     assert model is not None
     model.eval()
 
-    # 结构校验：寄存器变体多一个 register_tokens / 257 个 token
-    if hasattr(model, "register_tokens"):
-        raise PatchShapeError("加载到的是 dinov2 的 registers 变体，SPEC 要求无 registers 版本")
+    # 结构校验：真·registers 变体会带非空 register_tokens（token 数 257）。
+    # 注意：非 registers 的 vitb14 也定义了 register_tokens 参数，但其 numel()==0，
+    # 所以不能只用 hasattr 判断（v1 代码就曾因此误报）。
+    reg = getattr(model, "register_tokens", None)
+    n_reg = int(getattr(model, "n_register_tokens", 0) or 0)
+    reg_numel = int(reg.numel()) if reg is not None and hasattr(reg, "numel") else 0
+    if n_reg > 0 or reg_numel > 0:
+        raise PatchShapeError(
+            f"加载到的是 dinov2 的 registers 变体（n_register_tokens={n_reg}, numel={reg_numel}），"
+            "SPEC 要求无 registers 版本")
+    print(f"[backbone] registers=0（非 registers 变体），patch tokens 期望 256")
     n_blocks = len(getattr(model, "blocks", []))
     if n_blocks != 12:
         raise PatchShapeError(f"block 数 {n_blocks} != 12")
