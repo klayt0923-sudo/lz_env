@@ -261,8 +261,9 @@ def main() -> int:
         result["policy_oof"][name] = {"policy_top1": pol[0], "policy_macro_f1": pol[1],
                                       "val_top1": val[0], "val_macro_f1": val[1],
                                       "test_top1": test[0], "test_macro_f1": test[1]}
-        print(f"  {name:14s} policy {pol[0]:.4f}/{pol[1]:.4f}  val {val[0]:.4f}/{val[1]:.4f}  "
-              f"test {test[0]:.4f}/{test[1]:.4f}")
+        fmt = lambda v: "n/a" if v is None else f"{v:.4f}"
+        print(f"  {name:14s} policy {fmt(pol[0])}/{fmt(pol[1])}  val {fmt(val[0])}/{fmt(val[1])}  "
+              f"test {fmt(test[0])}/{fmt(test[1])}")
 
     out = Path(args.out) if args.out else outdir / "analysis_v1.json"
     out.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
