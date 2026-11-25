@@ -94,6 +94,8 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
                     help="结束时在 train_policy/val_model/test_frozen 导出预测 logits（A1_80 用）")
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--no-ddp", action="store_true", help="单卡调试")
+    ap.add_argument("--eval-only", action="store_true",
+                    help="跳过训练，直接评测 --resume 指定的 checkpoint 并导出 logits（补算指标用）")
     return ap.parse_args(argv)
 
 
@@ -303,7 +305,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     start_epoch, global_step, best_metric = 0, 0, -1.0
     ckpt = resume_path(ckpt_dir, args.resume)
     if ckpt is not None:
-        state = torch.load(ckpt, map_location="cpu")
+        state = torch.load(ckpt, map_location="cpu", weights_only=False)
         raw_model.load_state_dict(state["model"])
         optimizer.load_state_dict(state["optimizer"])
         if state.get("scheduler") and scheduler is not None:
@@ -320,6 +322,17 @@ def main(argv: Optional[List[str]] = None) -> int:
     _rows = read_rows(args.manifest, verify=False)
     _names = {r["class_id"]: r["class_name"] for r in _rows}
     class_names = [_names[str(i)] for i in range(len(counts))]
+
+    if args.eval_only:
+        log("[eval-only] 跳过训练，直接评测 --resume 指定的 checkpoint")
+        start_epoch = args.epochs
+        if ckpt is None:
+            fb = ckpt_dir / "best_val_macro_f1.pt"
+            if fb.is_file():
+                state = torch.load(fb, map_location="cpu", weights_only=False)
+                raw_model.load_state_dict(state["model"])
+                best_metric = float(state.get("best_metric", -1.0))
+                log("[eval-only] 载入 " + str(fb) + " best=" + f"{best_metric:.4f}")
 
     history: List[Dict[str, Any]] = []
     tokens_seen = 0
@@ -438,8 +451,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             "elapsed_min": round((time.time() - t_start) / 60, 2),
         }
         best_path = ckpt_dir / "best_val_macro_f1.pt"
-        if best_path.is_file():
-            state = torch.load(best_path, map_location="cpu")
+        if best_path.is_file() and not args.eval_only:
+            state = torch.load(best_path, map_location="cpu", weights_only=False)
             raw_model.load_state_dict(state["model"])
             log(f"[final] 载入 best checkpoint（epoch={state.get('epoch')}，"
                 f"val_macro_f1={state.get('best_metric')}）")
