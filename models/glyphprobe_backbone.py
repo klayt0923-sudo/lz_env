@@ -52,8 +52,16 @@ def load_dinov2_vitb14(ckpt: Optional[str] = None, torch_home: Optional[str] = N
         if torch_home:
             # 与 torch.hub 默认语义一致：TORCH_HOME 下再套一层 hub/
             torch.hub.set_dir(str(Path(torch_home) / "hub"))
-        model = torch.hub.load("facebookresearch/dinov2", "dinov2_vitb14", pretrained=True,
-                               trust_repo=True)
+        hub_dir = Path(torch.hub.get_dir())
+        local_repo = hub_dir / "facebookresearch_dinov2_main"
+        if (local_repo / "hubconf.py").is_file():
+            # 完全离线：直接加载本地已缓存的 dinov2 仓库代码（不再访问 GitHub API）
+            print(f"[backbone] 使用本地仓库缓存：{local_repo}")
+            model = torch.hub.load(str(local_repo), "dinov2_vitb14", source="local", pretrained=True)
+        else:
+            # 显式指定 ref，避免 torch.hub 去 GitHub API 解析分支（国内网络经常卡死在这里）
+            model = torch.hub.load("facebookresearch/dinov2:main", "dinov2_vitb14",
+                                   pretrained=True, trust_repo=True)
 
     assert model is not None
     model.eval()
