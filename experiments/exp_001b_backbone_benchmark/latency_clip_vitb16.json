@@ -1,0 +1,11 @@
+{
+  "arch": "clip_vitb16",
+  "params_total": 86323201,
+  "params_trainable": 86323201,
+  "latency_ms_per_img_b1": 5.359,
+  "throughput_samples_s_b32": 422.2,
+  "peak_mem_gb": 0.57,
+  "batch_size": 32,
+  "embed_dim": 768,
+  "family": "vit"
+}

@@ -1,0 +1,11 @@
+{
+  "arch": "convnext_base",
+  "params_total": 88221313,
+  "params_trainable": 88221313,
+  "latency_ms_per_img_b1": 10.879,
+  "throughput_samples_s_b32": 412.7,
+  "peak_mem_gb": 0.88,
+  "batch_size": 32,
+  "embed_dim": 1024,
+  "family": "convnext"
+}

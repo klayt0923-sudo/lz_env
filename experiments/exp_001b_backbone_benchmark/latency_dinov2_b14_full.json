@@ -1,0 +1,11 @@
+{
+  "arch": "dinov2_b14_full",
+  "params_total": 87104257,
+  "params_trainable": 87104257,
+  "latency_ms_per_img_b1": 7.292,
+  "throughput_samples_s_b32": 306.4,
+  "peak_mem_gb": 0.61,
+  "batch_size": 32,
+  "embed_dim": 768,
+  "family": "vit"
+}

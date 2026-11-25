@@ -1,0 +1,11 @@
+{
+  "arch": "resnet50",
+  "params_total": 24687169,
+  "params_trainable": 24687169,
+  "latency_ms_per_img_b1": 6.177,
+  "throughput_samples_s_b32": 1442.2,
+  "peak_mem_gb": 0.43,
+  "batch_size": 32,
+  "embed_dim": 2048,
+  "family": "cnn"
+}
