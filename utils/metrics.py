@@ -290,8 +290,9 @@ def paired_source_cluster_bootstrap(y_true: np.ndarray, pred_a: np.ndarray, pred
         idx = np.concatenate([idx_of[s] for s in sample])
         yt = y_true[idx]
         pa, pb = pred_a[idx], pred_b[idx]
-        d_top1[i] = (pa == yt).mean() - (pb == yt).mean()
-        d_f1[i] = _macro_f1_fixed(yt, pa, num_classes) - _macro_f1_fixed(yt, pb, num_classes)
+        # 统一为 b - a，保证 CI / p 与 delta_b_minus_a 同向
+        d_top1[i] = (pb == yt).mean() - (pa == yt).mean()
+        d_f1[i] = _macro_f1_fixed(yt, pb, num_classes) - _macro_f1_fixed(yt, pa, num_classes)
 
     def pack(base_a, base_b, d):
         lo, hi = np.quantile(d, [0.025, 0.975])
