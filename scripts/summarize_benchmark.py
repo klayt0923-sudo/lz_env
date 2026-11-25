@@ -54,9 +54,10 @@ def main() -> int:
         d = json.loads(mf.read_text(encoding="utf-8"))
         v, t = d.get("val_model", {}), d.get("test_frozen", {})
         lat = {}
-        lf = outdir / f"latency_{name}.json"
-        if lf.is_file():
-            lat = json.loads(lf.read_text(encoding="utf-8"))
+        for cand in (outdir / f"latency_{label}.json", outdir / f"latency_{name}.json"):
+            if cand.is_file():
+                lat = json.loads(cand.read_text(encoding="utf-8"))
+                break
         row = {
             "exp": name, "arch": label,
             "val_top1": v.get("balanced_top1"), "val_macro_f1": v.get("balanced_macro_f1"),
