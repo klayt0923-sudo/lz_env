@@ -154,7 +154,7 @@ def main() -> int:
     ap.add_argument("--cache", default="experiments/exp_002_comparator_and_gate3/cache")
     ap.add_argument("--splits", default="experiments/exp_002_comparator_and_gate3/splits")
     ap.add_argument("--out", default="experiments/exp_002_comparator_and_gate3/results")
-    ap.add_argument("--epochs", type=int, default=30)
+    ap.add_argument("--epochs", type=int, default=20)
     ap.add_argument("--batch", type=int, default=256)
     ap.add_argument("--lr", type=float, default=3e-4)
     ap.add_argument("--wd", type=float, default=1e-2)
@@ -162,7 +162,8 @@ def main() -> int:
     ap.add_argument("--lambda-loc", type=float, default=0.2)
     ap.add_argument("--lambda-cue", type=float, default=0.1)
     ap.add_argument("--neg-per-sample", type=int, default=3)
-    ap.add_argument("--patience", type=int, default=6)
+    ap.add_argument("--patience", type=int, default=5)
+    ap.add_argument("--dev-subset", type=int, default=320, help="pair_dev 早停子集大小（0=全量）")
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--max-steps", type=int, default=20)
     ap.add_argument("--resume", default="auto")
@@ -226,6 +227,13 @@ def main() -> int:
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.wd)
     fit = load_cache(cache, "pair_fit")
     dev = load_cache(cache, "pair_dev")
+    # dev 只用于早停 → 取固定子集即可（完整 1,063 张每 epoch 评估会拖慢 5-8 倍）
+    if args.dev_subset and dev["z"].shape[0] > args.dev_subset:
+        rng = np.random.default_rng(0)
+        sel = np.sort(rng.choice(dev["z"].shape[0], size=args.dev_subset, replace=False))
+        sel_t = torch.as_tensor(sel, dtype=torch.long)
+        dev = {k: (v[sel_t] if isinstance(v, torch.Tensor) else [v[int(i)] for i in sel])
+               for k, v in dev.items()}
     n_fit = fit["z"].shape[0]
     print(f"[{args.variant}] pair_fit={n_fit}，pair_dev={dev['z'].shape[0]}")
 
@@ -328,7 +336,7 @@ def main() -> int:
         with torch.no_grad():
             dev_m = evaluate_split(model, dev, protos, e_pair, best_T, masks, device)
         dev_hist.append(dev_m["macro_f1"])
-        print(f"[{args.variant}] epoch {epoch} dev macro_f1={dev_m['macro_f1']:.4f}")
+        print(f"[{args.variant}] epoch {epoch} dev macro_f1={dev_m['macro_f1']:.4f}", flush=True)
         torch.save({"model": model.state_dict(), "optimizer": opt.state_dict(), "epoch": epoch,
                     "best_dev": max(best_dev, dev_m["macro_f1"])}, ckpt_path)
         if dev_m["macro_f1"] > best_dev:
