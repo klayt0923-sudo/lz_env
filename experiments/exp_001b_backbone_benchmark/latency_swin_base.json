@@ -1,0 +1,11 @@
+{
+  "arch": "swin_base",
+  "params_total": 87398073,
+  "params_trainable": 87398073,
+  "latency_ms_per_img_b1": 20.575,
+  "throughput_samples_s_b32": 334.8,
+  "peak_mem_gb": 0.97,
+  "batch_size": 32,
+  "embed_dim": 1024,
+  "family": "swin"
+}

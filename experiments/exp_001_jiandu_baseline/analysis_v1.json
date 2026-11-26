@@ -1,0 +1,412 @@
+{
+  "experiments": [
+    "A0_100",
+    "A1_100",
+    "A1_80_s42",
+    "A1_80_s3407"
+  ],
+  "bootstrap": {
+    "A1_100_vs_A0_100": {
+      "top1": {
+        "base": 0.7165,
+        "compare": 0.7483,
+        "delta": 0.0318,
+        "ci95": [
+          0.0243,
+          0.0392
+        ],
+        "p_two_sided": 0.0,
+        "p_gt0": 1.0
+      },
+      "macro_f1": {
+        "base": 0.6555,
+        "compare": 0.6763,
+        "delta": 0.0207,
+        "ci95": [
+          0.0119,
+          0.0369
+        ],
+        "p_two_sided": 0.0,
+        "p_gt0": 1.0
+      },
+      "n_boot": 2000,
+      "seed": 17,
+      "note": "A1_100 - A0_100"
+    },
+    "A1_80_s3407_vs_A1_80_s42": {
+      "top1": {
+        "base": 0.7388,
+        "compare": 0.7305,
+        "delta": -0.0083,
+        "ci95": [
+          -0.0159,
+          -0.0003
+        ],
+        "p_two_sided": 0.047,
+        "p_gt0": 0.0205
+      },
+      "macro_f1": {
+        "base": 0.6646,
+        "compare": 0.6533,
+        "delta": -0.0113,
+        "ci95": [
+          -0.0236,
+          0.0004
+        ],
+        "p_two_sided": 0.058,
+        "p_gt0": 0.029
+      },
+      "n_boot": 2000,
+      "seed": 17,
+      "note": "A1_80_s3407 - A1_80_s42"
+    },
+    "A1_100_vs_A1_80_s42": {
+      "top1": {
+        "base": 0.7388,
+        "compare": 0.7483,
+        "delta": 0.0095,
+        "ci95": [
+          0.0027,
+          0.0162
+        ],
+        "p_two_sided": 0.006,
+        "p_gt0": 0.997
+      },
+      "macro_f1": {
+        "base": 0.6646,
+        "compare": 0.6763,
+        "delta": 0.0117,
+        "ci95": [
+          0.0006,
+          0.0224
+        ],
+        "p_two_sided": 0.04,
+        "p_gt0": 0.98
+      },
+      "n_boot": 2000,
+      "seed": 17,
+      "note": "A1_100 - A1_80_s42"
+    }
+  },
+  "temperature": {
+    "A0_100": {
+      "T": 1.1,
+      "test_ece_before": 0.0347,
+      "test_ece_after": 0.0175,
+      "test_nll_before": 1.2201,
+      "test_nll_after": 1.2063,
+      "val_nll_at_T": 1.1978
+    },
+    "A1_100": {
+      "T": 1.5,
+      "test_ece_before": 0.0924,
+      "test_ece_after": 0.0181,
+      "test_nll_before": 1.383,
+      "test_nll_after": 1.2104,
+      "val_nll_at_T": 1.2213
+    },
+    "A1_80_s42": {
+      "T": 1.475,
+      "test_ece_before": 0.0926,
+      "test_ece_after": 0.0178,
+      "test_nll_before": 1.4239,
+      "test_nll_after": 1.2588,
+      "val_nll_at_T": 1.2822
+    },
+    "A1_80_s3407": {
+      "T": 1.45,
+      "test_ece_before": 0.0983,
+      "test_ece_after": 0.0182,
+      "test_nll_before": 1.4368,
+      "test_nll_after": 1.2729,
+      "val_nll_at_T": 1.28
+    }
+  },
+  "confusion": {
+    "A1_100": {
+      "top_pairs": [
+        {
+          "true": "十",
+          "pred": "七",
+          "count": 17,
+          "true_id": 44,
+          "pred_id": 1
+        },
+        {
+          "true": "七",
+          "pred": "十",
+          "count": 14,
+          "true_id": 1,
+          "pred_id": 44
+        },
+        {
+          "true": "入",
+          "pred": "人",
+          "count": 11,
+          "true_id": 34,
+          "pred_id": 20
+        },
+        {
+          "true": "隧",
+          "pred": "𨼾",
+          "count": 11,
+          "true_id": 243,
+          "pred_id": 253
+        },
+        {
+          "true": "人",
+          "pred": "入",
+          "count": 10,
+          "true_id": 20,
+          "pred_id": 34
+        },
+        {
+          "true": "侯",
+          "pred": "候",
+          "count": 7,
+          "true_id": 30,
+          "pred_id": 31
+        },
+        {
+          "true": "己",
+          "pred": "已",
+          "count": 6,
+          "true_id": 100,
+          "pred_id": 101
+        },
+        {
+          "true": "曰",
+          "pred": "日",
+          "count": 6,
+          "true_id": 132,
+          "pred_id": 128
+        },
+        {
+          "true": "𨼾",
+          "pred": "隧",
+          "count": 6,
+          "true_id": 253,
+          "pred_id": 243
+        },
+        {
+          "true": "已",
+          "pred": "巳",
+          "count": 5,
+          "true_id": 101,
+          "pred_id": 102
+        },
+        {
+          "true": "王",
+          "pred": "壬",
+          "count": 5,
+          "true_id": 164,
+          "pred_id": 81
+        },
+        {
+          "true": "石",
+          "pred": "下",
+          "count": 5,
+          "true_id": 180,
+          "pred_id": 4
+        },
+        {
+          "true": "人",
+          "pred": "以",
+          "count": 4,
+          "true_id": 20,
+          "pred_id": 23
+        },
+        {
+          "true": "令",
+          "pred": "今",
+          "count": 4,
+          "true_id": 22,
+          "pred_id": 21
+        },
+        {
+          "true": "十",
+          "pred": "一",
+          "count": 4,
+          "true_id": 44,
+          "pred_id": 0
+        },
+        {
+          "true": "吏",
+          "pred": "史",
+          "count": 4,
+          "true_id": 68,
+          "pred_id": 63
+        },
+        {
+          "true": "壬",
+          "pred": "王",
+          "count": 4,
+          "true_id": 81,
+          "pred_id": 164
+        },
+        {
+          "true": "戍",
+          "pred": "文",
+          "count": 4,
+          "true_id": 118,
+          "pred_id": 124
+        },
+        {
+          "true": "日",
+          "pred": "月",
+          "count": 4,
+          "true_id": 128,
+          "pred_id": 136
+        },
+        {
+          "true": "日",
+          "pred": "曰",
+          "count": 4,
+          "true_id": 128,
+          "pred_id": 132
+        }
+      ],
+      "worst_classes": [
+        {
+          "class_id": 30,
+          "class_name": "侯",
+          "n": 8,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        {
+          "class_id": 71,
+          "class_name": "和",
+          "n": 5,
+          "recall": 0.2,
+          "f1": 0.3333
+        },
+        {
+          "class_id": 146,
+          "class_name": "欲",
+          "n": 8,
+          "recall": 0.25,
+          "f1": 0.4
+        },
+        {
+          "class_id": 55,
+          "class_name": "卿",
+          "n": 11,
+          "recall": 0.2727,
+          "f1": 0.4286
+        },
+        {
+          "class_id": 221,
+          "class_name": "買",
+          "n": 7,
+          "recall": 0.2857,
+          "f1": 0.4444
+        },
+        {
+          "class_id": 121,
+          "class_name": "收",
+          "n": 10,
+          "recall": 0.3,
+          "f1": 0.4615
+        },
+        {
+          "class_id": 81,
+          "class_name": "壬",
+          "n": 12,
+          "recall": 0.3333,
+          "f1": 0.5
+        },
+        {
+          "class_id": 102,
+          "class_name": "巳",
+          "n": 12,
+          "recall": 0.3333,
+          "f1": 0.5
+        },
+        {
+          "class_id": 143,
+          "class_name": "桼",
+          "n": 18,
+          "recall": 0.3333,
+          "f1": 0.5
+        },
+        {
+          "class_id": 224,
+          "class_name": "趙",
+          "n": 9,
+          "recall": 0.3333,
+          "f1": 0.5
+        },
+        {
+          "class_id": 244,
+          "class_name": "領",
+          "n": 8,
+          "recall": 0.375,
+          "f1": 0.5455
+        },
+        {
+          "class_id": 8,
+          "class_name": "丿",
+          "n": 5,
+          "recall": 0.4,
+          "f1": 0.5714
+        },
+        {
+          "class_id": 33,
+          "class_name": "光",
+          "n": 5,
+          "recall": 0.4,
+          "f1": 0.5714
+        },
+        {
+          "class_id": 100,
+          "class_name": "己",
+          "n": 15,
+          "recall": 0.4,
+          "f1": 0.5714
+        },
+        {
+          "class_id": 101,
+          "class_name": "已",
+          "n": 20,
+          "recall": 0.4,
+          "f1": 0.5714
+        }
+      ]
+    }
+  },
+  "policy_oof": {
+    "A0_100": {
+      "policy_top1": 0.8428,
+      "policy_macro_f1": 0.8307,
+      "val_top1": 0.717,
+      "val_macro_f1": 0.6545,
+      "test_top1": 0.7165,
+      "test_macro_f1": 0.6555
+    },
+    "A1_100": {
+      "policy_top1": 0.9996,
+      "policy_macro_f1": 0.9996,
+      "val_top1": 0.7271,
+      "val_macro_f1": 0.6516,
+      "test_top1": 0.7483,
+      "test_macro_f1": 0.6763
+    },
+    "A1_80_s42": {
+      "policy_top1": 0.726,
+      "policy_macro_f1": 0.6496,
+      "val_top1": 0.714,
+      "val_macro_f1": 0.6348,
+      "test_top1": 0.7388,
+      "test_macro_f1": 0.6646
+    },
+    "A1_80_s3407": {
+      "policy_top1": 0.7279,
+      "policy_macro_f1": 0.6543,
+      "val_top1": 0.7199,
+      "val_macro_f1": 0.6478,
+      "test_top1": 0.7305,
+      "test_macro_f1": 0.6533
+    }
+  }
+}

@@ -108,3 +108,6 @@ desktop.ini
 # 审计中间缓存（可重建，不入库）
 **/hash_cache.csv
 experiments/**/logs/
+
+# 服务器快照（体积大，不入库；npz/checkpoint 备份放这里）
+_server_snapshots/

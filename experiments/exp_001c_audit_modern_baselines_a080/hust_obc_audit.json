@@ -1,0 +1,139 @@
+{
+  "root": "/home/lhdx/data/LZ/data/HUST-OBC",
+  "exists": true,
+  "sections": {
+    "deciphered": {
+      "images": 77064,
+      "classes": 1588,
+      "class_counts_top10": [
+        [
+          "0678_0679",
+          357
+        ],
+        [
+          "1589_1590_1591",
+          318
+        ],
+        [
+          "0508",
+          307
+        ],
+        [
+          "0815_0816",
+          298
+        ],
+        [
+          "1174",
+          295
+        ],
+        [
+          "0787_0788_0789",
+          247
+        ],
+        [
+          "1115_1116",
+          246
+        ],
+        [
+          "1182",
+          246
+        ],
+        [
+          "1389_1390",
+          227
+        ],
+        [
+          "1029_1030",
+          212
+        ]
+      ],
+      "classes_lt10": 329,
+      "classes_lt10_ratio": 0.2072,
+      "min_class": 1,
+      "max_class": 357,
+      "median_class": 35
+    },
+    "undeciphered": {
+      "images": 62989,
+      "classes": 3,
+      "class_counts_top10": [
+        [
+          "Y+H",
+          52051
+        ],
+        [
+          "X",
+          6494
+        ],
+        [
+          "L",
+          4444
+        ]
+      ],
+      "classes_lt10": 0,
+      "classes_lt10_ratio": 0.0,
+      "min_class": 4444,
+      "max_class": 52051,
+      "median_class": 6494
+    }
+  },
+  "guoxuedashi_1390": {
+    "exists": true,
+    "images": 5019,
+    "note": "独立子集，建议从主训练池排除或单列评估"
+  },
+  "source_prefix": {
+    "distinct_prefixes": 1,
+    "top20": [
+      [
+        "<other>",
+        77064
+      ]
+    ],
+    "classes_with_multiple_prefixes": 0,
+    "classes_total_considered": 1588,
+    "group_split_feasible": false,
+    "note": "若每类仅来自单一来源前缀，则可按前缀做 Group Split；否则需按 source_id 规则另建"
+  },
+  "unicode_intersection": {
+    "jiandu_classes": 254,
+    "hust_deciphered_class_dirs": 1588,
+    "hust_mapped_chars": 1415,
+    "hust_unmapped_dirs": 173,
+    "id2char_entries": 1781,
+    "intersection": 142,
+    "examples": [
+      "一",
+      "七",
+      "三",
+      "上",
+      "下",
+      "中",
+      "主",
+      "之",
+      "乙",
+      "九",
+      "五",
+      "井",
+      "亡",
+      "亥",
+      "人",
+      "今",
+      "令",
+      "仲",
+      "何",
+      "來",
+      "元",
+      "光",
+      "入",
+      "兩",
+      "六",
+      "具",
+      "再",
+      "利",
+      "勞",
+      "十"
+    ]
+  },
+  "total_images": 140053
+}
