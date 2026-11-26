@@ -96,7 +96,8 @@ def deltas_for_candidates(model, patches: torch.Tensor, z: torch.Tensor, protos:
             for s in range(0, len(jobs), chunk):
                 e = min(len(jobs), s + chunk)
                 idx_cpu = ti[s:e].cpu()
-                out = model(patches[idx_cpu].to(device), z[idx_cpu].to(device), pu[s:e], pv[s:e])
+                out = model(patches[idx_cpu].float().to(device), z[idx_cpu].float().to(device),
+                            pu[s:e], pv[s:e])
                 for k in range(s, e):
                     t, a, b, K = meta[k]
                     if len(outs) <= t:
