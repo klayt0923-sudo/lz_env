@@ -1,0 +1,1005 @@
+{
+  "n": 100,
+  "pairs": [
+    {
+      "true_id": 49,
+      "true": "卌",
+      "pred_id": 46,
+      "pred": "卅",
+      "count": 5,
+      "seed_consistency": 3,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 117,
+      "true": "戌",
+      "pred_id": 116,
+      "pred": "戊",
+      "count": 4,
+      "seed_consistency": 3,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 12,
+      "true": "予",
+      "pred_id": 87,
+      "pred": "子",
+      "count": 2,
+      "seed_consistency": 3,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 84,
+      "true": "奴",
+      "pred_id": 86,
+      "pred": "始",
+      "count": 2,
+      "seed_consistency": 3,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 229,
+      "true": "迺",
+      "pred_id": 108,
+      "pred": "延",
+      "count": 2,
+      "seed_consistency": 3,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 39,
+      "true": "再",
+      "pred_id": 11,
+      "pred": "九",
+      "count": 1,
+      "seed_consistency": 3,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 106,
+      "true": "庭",
+      "pred_id": 60,
+      "pred": "受",
+      "count": 1,
+      "seed_consistency": 3,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 127,
+      "true": "新",
+      "pred_id": 13,
+      "pred": "事",
+      "count": 1,
+      "seed_consistency": 3,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 168,
+      "true": "申",
+      "pred_id": 6,
+      "pred": "中",
+      "count": 1,
+      "seed_consistency": 3,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 190,
+      "true": "署",
+      "pred_id": 90,
+      "pred": "守",
+      "count": 1,
+      "seed_consistency": 3,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 220,
+      "true": "貰",
+      "pred_id": 46,
+      "pred": "卅",
+      "count": 1,
+      "seed_consistency": 3,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 224,
+      "true": "趙",
+      "pred_id": 86,
+      "pred": "始",
+      "count": 1,
+      "seed_consistency": 3,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 225,
+      "true": "足",
+      "pred_id": 108,
+      "pred": "延",
+      "count": 1,
+      "seed_consistency": 3,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 236,
+      "true": "鄣",
+      "pred_id": 185,
+      "pred": "章",
+      "count": 1,
+      "seed_consistency": 3,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 67,
+      "true": "名",
+      "pred_id": 191,
+      "pred": "者",
+      "count": 2,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 116,
+      "true": "戊",
+      "pred_id": 117,
+      "pred": "戌",
+      "count": 2,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 219,
+      "true": "責",
+      "pred_id": 239,
+      "pred": "錢",
+      "count": 2,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 5,
+      "true": "世",
+      "pred_id": 46,
+      "pred": "卅",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 18,
+      "true": "亥",
+      "pred_id": 32,
+      "pred": "元",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 26,
+      "true": "何",
+      "pred_id": 119,
+      "pred": "所",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 51,
+      "true": "南",
+      "pred_id": 22,
+      "pred": "令",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 56,
+      "true": "去",
+      "pred_id": 80,
+      "pred": "士",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 58,
+      "true": "及",
+      "pred_id": 45,
+      "pred": "千",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 62,
+      "true": "可",
+      "pred_id": 22,
+      "pred": "令",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 64,
+      "true": "右",
+      "pred_id": 11,
+      "pred": "九",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 72,
+      "true": "善",
+      "pred_id": 134,
+      "pred": "書",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 73,
+      "true": "嚴",
+      "pred_id": 94,
+      "pred": "寅",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 78,
+      "true": "坐",
+      "pred_id": 81,
+      "pred": "壬",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 88,
+      "true": "孫",
+      "pred_id": 13,
+      "pred": "事",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 96,
+      "true": "尉",
+      "pred_id": 54,
+      "pred": "即",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 112,
+      "true": "張",
+      "pred_id": 66,
+      "pred": "同",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 122,
+      "true": "故",
+      "pred_id": 118,
+      "pred": "戍",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 143,
+      "true": "桼",
+      "pred_id": 29,
+      "pred": "來",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 152,
+      "true": "水",
+      "pred_id": 11,
+      "pred": "九",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 155,
+      "true": "治",
+      "pred_id": 86,
+      "pred": "始",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 158,
+      "true": "火",
+      "pred_id": 23,
+      "pred": "以",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 177,
+      "true": "省",
+      "pred_id": 191,
+      "pred": "者",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 185,
+      "true": "章",
+      "pred_id": 227,
+      "pred": "辛",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 189,
+      "true": "罪",
+      "pred_id": 129,
+      "pred": "明",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 197,
+      "true": "與",
+      "pred_id": 23,
+      "pred": "以",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 202,
+      "true": "薪",
+      "pred_id": 214,
+      "pred": "詣",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 210,
+      "true": "觻",
+      "pred_id": 184,
+      "pred": "積",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 212,
+      "true": "記",
+      "pred_id": 11,
+      "pred": "九",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 221,
+      "true": "買",
+      "pred_id": 94,
+      "pred": "寅",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 237,
+      "true": "酉",
+      "pred_id": 119,
+      "pred": "所",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Tai"
+    },
+    {
+      "true_id": 253,
+      "true": "𨼾",
+      "pred_id": 243,
+      "pred": "隧",
+      "count": 13,
+      "seed_consistency": 3,
+      "n_seeds": 3,
+      "pair_type": "Med-Med"
+    },
+    {
+      "true_id": 34,
+      "true": "入",
+      "pred_id": 20,
+      "pred": "人",
+      "count": 10,
+      "seed_consistency": 3,
+      "n_seeds": 3,
+      "pair_type": "Med-Med"
+    },
+    {
+      "true_id": 20,
+      "true": "人",
+      "pred_id": 34,
+      "pred": "入",
+      "count": 9,
+      "seed_consistency": 3,
+      "n_seeds": 3,
+      "pair_type": "Med-Med"
+    },
+    {
+      "true_id": 81,
+      "true": "壬",
+      "pred_id": 164,
+      "pred": "王",
+      "count": 9,
+      "seed_consistency": 3,
+      "n_seeds": 3,
+      "pair_type": "Med-Med"
+    },
+    {
+      "true_id": 243,
+      "true": "隧",
+      "pred_id": 253,
+      "pred": "𨼾",
+      "count": 8,
+      "seed_consistency": 3,
+      "n_seeds": 3,
+      "pair_type": "Med-Med"
+    },
+    {
+      "true_id": 101,
+      "true": "已",
+      "pred_id": 102,
+      "pred": "巳",
+      "count": 6,
+      "seed_consistency": 3,
+      "n_seeds": 3,
+      "pair_type": "Med-Med"
+    },
+    {
+      "true_id": 102,
+      "true": "巳",
+      "pred_id": 101,
+      "pred": "已",
+      "count": 6,
+      "seed_consistency": 3,
+      "n_seeds": 3,
+      "pair_type": "Med-Med"
+    },
+    {
+      "true_id": 85,
+      "true": "如",
+      "pred_id": 151,
+      "pred": "毋",
+      "count": 3,
+      "seed_consistency": 3,
+      "n_seeds": 3,
+      "pair_type": "Med-Med"
+    },
+    {
+      "true_id": 164,
+      "true": "王",
+      "pred_id": 81,
+      "pred": "壬",
+      "count": 3,
+      "seed_consistency": 3,
+      "n_seeds": 3,
+      "pair_type": "Med-Med"
+    },
+    {
+      "true_id": 63,
+      "true": "史",
+      "pred_id": 68,
+      "pred": "吏",
+      "count": 2,
+      "seed_consistency": 3,
+      "n_seeds": 3,
+      "pair_type": "Med-Med"
+    },
+    {
+      "true_id": 48,
+      "true": "午",
+      "pred_id": 45,
+      "pred": "千",
+      "count": 1,
+      "seed_consistency": 3,
+      "n_seeds": 3,
+      "pair_type": "Med-Med"
+    },
+    {
+      "true_id": 90,
+      "true": "守",
+      "pred_id": 21,
+      "pred": "今",
+      "count": 1,
+      "seed_consistency": 3,
+      "n_seeds": 3,
+      "pair_type": "Med-Med"
+    },
+    {
+      "true_id": 150,
+      "true": "死",
+      "pred_id": 101,
+      "pred": "已",
+      "count": 1,
+      "seed_consistency": 3,
+      "n_seeds": 3,
+      "pair_type": "Med-Med"
+    },
+    {
+      "true_id": 238,
+      "true": "里",
+      "pred_id": 37,
+      "pred": "其",
+      "count": 1,
+      "seed_consistency": 3,
+      "n_seeds": 3,
+      "pair_type": "Med-Med"
+    },
+    {
+      "true_id": 140,
+      "true": "未",
+      "pred_id": 29,
+      "pred": "來",
+      "count": 3,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Med"
+    },
+    {
+      "true_id": 22,
+      "true": "令",
+      "pred_id": 21,
+      "pred": "今",
+      "count": 2,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Med"
+    },
+    {
+      "true_id": 59,
+      "true": "取",
+      "pred_id": 23,
+      "pred": "以",
+      "count": 2,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Med"
+    },
+    {
+      "true_id": 100,
+      "true": "己",
+      "pred_id": 101,
+      "pred": "已",
+      "count": 2,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Med"
+    },
+    {
+      "true_id": 110,
+      "true": "廿",
+      "pred_id": 1,
+      "pred": "七",
+      "count": 2,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Med"
+    },
+    {
+      "true_id": 174,
+      "true": "盡",
+      "pred_id": 134,
+      "pred": "書",
+      "count": 2,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Med"
+    },
+    {
+      "true_id": 175,
+      "true": "直",
+      "pred_id": 228,
+      "pred": "迹",
+      "count": 2,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Med"
+    },
+    {
+      "true_id": 180,
+      "true": "石",
+      "pred_id": 4,
+      "pred": "下",
+      "count": 2,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Med"
+    },
+    {
+      "true_id": 6,
+      "true": "中",
+      "pred_id": 10,
+      "pred": "乙",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Med"
+    },
+    {
+      "true_id": 23,
+      "true": "以",
+      "pred_id": 20,
+      "pred": "人",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Med"
+    },
+    {
+      "true_id": 29,
+      "true": "來",
+      "pred_id": 156,
+      "pred": "渠",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Med"
+    },
+    {
+      "true_id": 68,
+      "true": "吏",
+      "pred_id": 29,
+      "pred": "來",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Med"
+    },
+    {
+      "true_id": 92,
+      "true": "官",
+      "pred_id": 22,
+      "pred": "令",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Med"
+    },
+    {
+      "true_id": 118,
+      "true": "戍",
+      "pred_id": 23,
+      "pred": "以",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Med"
+    },
+    {
+      "true_id": 160,
+      "true": "爲",
+      "pred_id": 11,
+      "pred": "九",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Med"
+    },
+    {
+      "true_id": 173,
+      "true": "皆",
+      "pred_id": 134,
+      "pred": "書",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Med"
+    },
+    {
+      "true_id": 214,
+      "true": "詣",
+      "pred_id": 86,
+      "pred": "始",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Med"
+    },
+    {
+      "true_id": 239,
+      "true": "錢",
+      "pred_id": 59,
+      "pred": "取",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Med-Med"
+    },
+    {
+      "true_id": 128,
+      "true": "日",
+      "pred_id": 132,
+      "pred": "曰",
+      "count": 6,
+      "seed_consistency": 3,
+      "n_seeds": 3,
+      "pair_type": "Hea-Tai"
+    },
+    {
+      "true_id": 30,
+      "true": "侯",
+      "pred_id": 31,
+      "pred": "候",
+      "count": 5,
+      "seed_consistency": 3,
+      "n_seeds": 3,
+      "pair_type": "Hea-Tai"
+    },
+    {
+      "true_id": 132,
+      "true": "曰",
+      "pred_id": 128,
+      "pred": "日",
+      "count": 4,
+      "seed_consistency": 3,
+      "n_seeds": 3,
+      "pair_type": "Hea-Tai"
+    },
+    {
+      "true_id": 204,
+      "true": "虜",
+      "pred_id": 211,
+      "pred": "言",
+      "count": 2,
+      "seed_consistency": 3,
+      "n_seeds": 3,
+      "pair_type": "Hea-Tai"
+    },
+    {
+      "true_id": 8,
+      "true": "丿",
+      "pred_id": 0,
+      "pred": "一",
+      "count": 1,
+      "seed_consistency": 3,
+      "n_seeds": 3,
+      "pair_type": "Hea-Tai"
+    },
+    {
+      "true_id": 27,
+      "true": "作",
+      "pred_id": 31,
+      "pred": "候",
+      "count": 1,
+      "seed_consistency": 3,
+      "n_seeds": 3,
+      "pair_type": "Hea-Tai"
+    },
+    {
+      "true_id": 33,
+      "true": "光",
+      "pred_id": 14,
+      "pred": "五",
+      "count": 1,
+      "seed_consistency": 3,
+      "n_seeds": 3,
+      "pair_type": "Hea-Tai"
+    },
+    {
+      "true_id": 57,
+      "true": "又",
+      "pred_id": 14,
+      "pred": "五",
+      "count": 1,
+      "seed_consistency": 3,
+      "n_seeds": 3,
+      "pair_type": "Hea-Tai"
+    },
+    {
+      "true_id": 154,
+      "true": "河",
+      "pred_id": 2,
+      "pred": "三",
+      "count": 1,
+      "seed_consistency": 3,
+      "n_seeds": 3,
+      "pair_type": "Hea-Tai"
+    },
+    {
+      "true_id": 252,
+      "true": "黃",
+      "pred_id": 31,
+      "pred": "候",
+      "count": 1,
+      "seed_consistency": 3,
+      "n_seeds": 3,
+      "pair_type": "Hea-Tai"
+    },
+    {
+      "true_id": 31,
+      "true": "候",
+      "pred_id": 30,
+      "pred": "侯",
+      "count": 2,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Hea-Tai"
+    },
+    {
+      "true_id": 15,
+      "true": "井",
+      "pred_id": 128,
+      "pred": "日",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Hea-Tai"
+    },
+    {
+      "true_id": 43,
+      "true": "匈",
+      "pred_id": 136,
+      "pred": "月",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Hea-Tai"
+    },
+    {
+      "true_id": 83,
+      "true": "天",
+      "pred_id": 14,
+      "pred": "五",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Hea-Tai"
+    },
+    {
+      "true_id": 111,
+      "true": "弩",
+      "pred_id": 14,
+      "pred": "五",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Hea-Tai"
+    },
+    {
+      "true_id": 125,
+      "true": "斛",
+      "pred_id": 0,
+      "pred": "一",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Hea-Tai"
+    },
+    {
+      "true_id": 153,
+      "true": "永",
+      "pred_id": 36,
+      "pred": "六",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Hea-Tai"
+    },
+    {
+      "true_id": 163,
+      "true": "狀",
+      "pred_id": 31,
+      "pred": "候",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Hea-Tai"
+    },
+    {
+      "true_id": 169,
+      "true": "男",
+      "pred_id": 0,
+      "pred": "一",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Hea-Tai"
+    },
+    {
+      "true_id": 186,
+      "true": "籍",
+      "pred_id": 104,
+      "pred": "年",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Hea-Tai"
+    },
+    {
+      "true_id": 193,
+      "true": "能",
+      "pred_id": 104,
+      "pred": "年",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Hea-Tai"
+    },
+    {
+      "true_id": 198,
+      "true": "舉",
+      "pred_id": 44,
+      "pred": "十",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Hea-Tai"
+    },
+    {
+      "true_id": 206,
+      "true": "衣",
+      "pred_id": 50,
+      "pred": "卒",
+      "count": 1,
+      "seed_consistency": 2,
+      "n_seeds": 3,
+      "pair_type": "Hea-Tai"
+    }
+  ]
+}
