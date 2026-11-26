@@ -73,8 +73,8 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     ap.add_argument("--num-workers", type=int, default=8)
     ap.add_argument("--img-size", type=int, default=224)
     ap.add_argument("--arch", default="dinov2_b14_last4",
-                    choices=["dinov2_b14_last4", "dinov2_b14_full", "resnet50",
-                             "convnext_base", "swin_base", "clip_vitb16"])
+                    choices=sorted(ARCH_FAMILY.keys()),
+                    help="骨干类型（含 exp_001c 新增的 2024–2025 前沿架构）")
     ap.add_argument("--top-lr", type=float, default=None, help="覆盖该 arch 的骨干顶层学习率")
     ap.add_argument("--llrd", type=float, default=None, help="覆盖 Layer-wise LR Decay 系数")
     ap.add_argument("--head-lr", type=float, default=None, help="覆盖 proj/head 学习率")
