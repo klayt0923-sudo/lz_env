@@ -79,7 +79,7 @@ def deltas_for_candidates(model, patches: torch.Tensor, z: torch.Tensor, protos:
     i = 0
     n = patches.shape[0]
     while i < n:
-        j = min(n, i + 64)
+        j = min(n, i + 32)
         idx = list(range(i, j))
         jobs = []
         meta = []
@@ -96,16 +96,18 @@ def deltas_for_candidates(model, patches: torch.Tensor, z: torch.Tensor, protos:
             for s in range(0, len(jobs), chunk):
                 e = min(len(jobs), s + chunk)
                 idx_cpu = ti[s:e].cpu()
-                out = model(patches[idx_cpu].float().to(device), z[idx_cpu].float().to(device),
-                            pu[s:e], pv[s:e])
+                with torch.no_grad():    # 关键：否则每个 chunk 的 autograd 图会累积 → OOM
+                    out = model(patches[idx_cpu].float().to(device), z[idx_cpu].float().to(device),
+                                pu[s:e], pv[s:e])
                 for k in range(s, e):
                     t, a, b, K = meta[k]
                     if len(outs) <= t:
                         outs.extend([None] * (t + 1 - len(outs)))  # type: ignore[arg-type]
                     if outs[t] is None:
                         outs[t] = torch.zeros(K, K, device=device)
-                    outs[t][a, b] = out["delta"][k - s]
-                    outs[t][b, a] = -out["delta"][k - s]
+                    d = out["delta"][k - s].detach()
+                    outs[t][a, b] = d
+                    outs[t][b, a] = -d
         i = j
     return outs
 
