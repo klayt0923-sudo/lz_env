@@ -124,7 +124,10 @@ def evaluate_variant(name: str, logits: np.ndarray, cands: List[List[int]], delt
         if delta_mats[i] is None or alpha == 0.0:
             scores = zc / T_star
         else:
-            scores, _r = zero_sum_candidate_rerank(zc, delta_mats[i], T_star, alpha)
+            dm = delta_mats[i]
+            if dm.device != zc.device:
+                dm = dm.to(zc.device)
+            scores, _r = zero_sum_candidate_rerank(zc, dm, T_star, alpha)
         best = int(c[int(torch.argmax(scores))])
         pred[i] = best
         top5_ok += int(y[i] in c[:5])
