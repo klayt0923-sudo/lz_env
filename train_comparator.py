@@ -28,7 +28,7 @@ from utils.metrics import confusion_matrix, per_class_f1_from_cm
 
 NUM_CLASSES = 254
 BUCKETS = ("Head", "Medium", "Tail")
-ALPHAS = (0.0, 0.25, 0.5, 1.0, 2.0, 4.0)   # 4.0 用于确认是否已到网格边界
+ALPHAS = (0.0, 0.25, 0.5, 1.0, 2.0, 4.0, 8.0)   # 逐步外扩以避开网格边界
 
 
 # --------------------------------------------------------------------------- #
@@ -401,11 +401,13 @@ def main() -> int:
     return 0
 
 
-def evaluate_split(model, split: Dict, protos, e_pair, T_star, masks, device) -> Dict[str, object]:
+def evaluate_split(model, split: Dict, protos, e_pair, T_star, masks, device,
+                   alpha: float = 1.0) -> Dict[str, object]:
+    """pair_dev 评估：必须含比较器贡献（α>0），否则指标与模型无关、早停失效。"""
     cands = build_candidates(split["logits"].numpy(), e_pair)
     deltas = deltas_for_candidates(model, split["patches"], split["z"].float(), protos, cands, device)
     return evaluate_variant("dev", split["logits"].numpy(), cands, deltas, split["y"].numpy(),
-                            0.0, T_star, masks, 0.0)
+                            alpha, T_star, masks, 0.0)
 
 
 if __name__ == "__main__":
