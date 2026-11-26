@@ -86,7 +86,7 @@ def main() -> int:
                        verify_manifest=False)
     # 每类最多 per-class 张
     per_class: dict[int, list[int]] = {}
-    for i, s in enumerate(ds.samples):
+    for i, s in enumerate(ds.rows):
         c = int(s["class_id"])
         per_class.setdefault(c, [])
         if len(per_class[c]) < args.per_class:

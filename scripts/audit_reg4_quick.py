@@ -77,13 +77,13 @@ def main() -> int:
     tr = JianduDataset(args.data_root, "train_backbone", args.manifest, transform=tf, verify_manifest=False)
     va = JianduDataset(args.data_root, "val_model", args.manifest, transform=tf, verify_manifest=False)
     per = {}
-    for i, s in enumerate(tr.samples):
+    for i, s in enumerate(tr.rows):
         c = int(s["class_id"])
         per.setdefault(c, [])
         if len(per[c]) < args.per_class_train:
             per[c].append(i)
     tr_idx = [i for v in per.values() for i in v][: args.per_class_train * NUM_CLASSES]
-    va_idx = list(range(min(args.n_val, len(va.samples))))
+    va_idx = list(range(min(args.n_val, len(va.rows))))
 
     def embed(ds, idx):
         loader = DataLoader(torch.utils.data.Subset(ds, idx), batch_size=32, num_workers=8)

@@ -35,7 +35,7 @@ class SubsetRows(Dataset):
 
     def __init__(self, base: JianduDataset, keep_ids: set):
         self.base = base
-        self.index = [i for i, s in enumerate(base.samples) if str(s["sample_id"]) in keep_ids]
+        self.index = [i for i, s in enumerate(base.rows) if str(s["sample_id"]) in keep_ids]
 
     def __len__(self) -> int:
         return len(self.index)
