@@ -533,7 +533,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             log("[WARN] 未找到 best_val_macro_f1.pt，本次评估使用当前权重")
 
         test_ds = JianduDataset(args.data_root, "test_frozen", args.manifest,
-                                transform=build_transform(False, args.img_size, args.grayscale),
+                                transform=build_transform(False, args.img_size, args.grayscale,
+                                                          mean=arch_meta["mean"], std=arch_meta["std"]),
                                 grayscale=args.grayscale, verify_manifest=False)
         test_loader = DataLoader(test_ds, batch_size=args.batch_size, shuffle=False,
                                  num_workers=max(2, args.num_workers // 2), pin_memory=True)
@@ -568,7 +569,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         if args.export_logits:
             for split in ("train_policy", "val_model", "test_frozen"):
                 ds = JianduDataset(args.data_root, split, args.manifest,
-                                   transform=build_transform(False, args.img_size, args.grayscale),
+                                   transform=build_transform(False, args.img_size, args.grayscale,
+                                                             mean=arch_meta["mean"], std=arch_meta["std"]),
                                    grayscale=args.grayscale, verify_manifest=False)
                 loader = DataLoader(ds, batch_size=args.batch_size, shuffle=False,
                                     num_workers=max(2, args.num_workers // 2), pin_memory=True)
