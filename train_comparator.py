@@ -28,7 +28,7 @@ from utils.metrics import confusion_matrix, per_class_f1_from_cm
 
 NUM_CLASSES = 254
 BUCKETS = ("Head", "Medium", "Tail")
-ALPHAS = (0.0, 0.25, 0.5, 1.0, 2.0, 4.0, 8.0)   # 逐步外扩以避开网格边界
+ALPHAS = (0.0, 0.25, 0.5, 1.0, 2.0, 4.0, 8.0, 16.0)   # 逐步外扩以避开网格边界
 
 
 # --------------------------------------------------------------------------- #
@@ -333,14 +333,15 @@ def main() -> int:
 
         # ---- pair_dev 早停 ----
         model.eval()
-        with torch.no_grad():
-            dev_m = evaluate_split(model, dev, protos, e_pair, best_T, masks, device)
-        dev_hist.append(dev_m["macro_f1"])
-        print(f"[{args.variant}] epoch {epoch} dev macro_f1={dev_m['macro_f1']:.4f}", flush=True)
+        dev_m = dev_ranking_acc(model, dev, protos, device)
+        score = dev_m["acc_all"]
+        dev_hist.append(score)
+        print(f"[{args.variant}] epoch {epoch} dev_rank_acc={score:.4f} "
+              f"(wrong-only={dev_m['acc_wrong']:.4f}, n_wrong={dev_m['n_wrong']})", flush=True)
         torch.save({"model": model.state_dict(), "optimizer": opt.state_dict(), "epoch": epoch,
-                    "best_dev": max(best_dev, dev_m["macro_f1"])}, ckpt_path)
-        if dev_m["macro_f1"] > best_dev:
-            best_dev = dev_m["macro_f1"]
+                    "best_dev": max(best_dev, score)}, ckpt_path)
+        if score > best_dev:
+            best_dev = score
             torch.save({"model": model.state_dict(), "epoch": epoch, "best_dev": best_dev},
                        out / f"best_{args.variant}.pt")
         elif len(dev_hist) > args.patience and max(dev_hist[-args.patience:]) <= dev_hist[0]:
@@ -400,13 +401,38 @@ def main() -> int:
                 "top5_coverage": res["top5_coverage"],
                 "comparator_params_M": round(sum(p.numel() for p in model.parameters()) / 1e6, 3),
                 "alpha_scan_tune": scan, "elapsed_min": round((time.time() - t_start) / 60, 1),
-                "dev_curve": dev_hist})
+                "dev_curve_rank_acc": dev_hist})
     (out / f"{args.variant}.json").write_text(json.dumps(res, ensure_ascii=False, indent=2),
                                               encoding="utf-8")
     print(f"[{args.variant}] eval α*={alpha_star}: top1 {b0['top1']:.4f}→{res['top1']:.4f}, "
           f"macroF1 {b0['macro_f1']:.4f}→{res['macro_f1']:.4f}, "
           f"W→C={w2c}, C→W={c2w}, net={w2c-c2w}")
     return 0
+
+
+@torch.no_grad()
+def dev_ranking_acc(model, split: Dict, protos, device, chunk: int = 32) -> Dict[str, float]:
+    """α-free 指标：比较器是否更偏好真实类而非模型当前 top-1（对错样本分别统计）。
+
+    δ(y, top1) > 0 ⇔ 比较器认为真类更可能是"这个字"。这个指标与 α 无关，
+    因此不会被融合尺度绑架，适合做早停。
+    """
+    logits = split["logits"].numpy()
+    y = split["y"].numpy()
+    top1 = logits.argmax(1)
+    n = len(y)
+    pos = np.zeros(n, dtype=bool)
+    for i in range(0, n, chunk):
+        j = min(n, i + chunk)
+        patches = split["patches"][i:j].float().to(device)
+        z = split["z"][i:j].float().to(device)
+        pu = protos[torch.as_tensor(y[i:j], device=device)]
+        pv = protos[torch.as_tensor(top1[i:j], device=device)]
+        d = model(patches, z, pu, pv)["delta"]
+        pos[i:j] = (d > 0).cpu().numpy()
+    wrong = top1 != y
+    return {"acc_all": float(pos.mean()), "acc_wrong": float(pos[wrong].mean()) if wrong.any() else float("nan"),
+            "n_wrong": int(wrong.sum())}
 
 
 def evaluate_split(model, split: Dict, protos, e_pair, T_star, masks, device,
