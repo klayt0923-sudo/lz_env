@@ -1,0 +1,24 @@
+{
+  "baseline": 0.764,
+  "veto": 0.769,
+  "rows": [
+    {
+      "exp": "B_mambaout_b",
+      "val_macro_f1": 0.7188178718520694
+    },
+    {
+      "exp": "B_siglip2_b16",
+      "val_macro_f1": 0.7001679657856731
+    },
+    {
+      "exp": "B_eva02_b",
+      "val_macro_f1": 0.6958391540389028
+    },
+    {
+      "exp": "B_dinov2_reg4",
+      "val_macro_f1": 0.7425293814703942
+    }
+  ],
+  "missing": [],
+  "tripped": []
+}
