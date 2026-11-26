@@ -28,7 +28,7 @@ from utils.metrics import confusion_matrix, per_class_f1_from_cm
 
 NUM_CLASSES = 254
 BUCKETS = ("Head", "Medium", "Tail")
-ALPHAS = (0.0, 0.25, 0.5, 1.0, 2.0)
+ALPHAS = (0.0, 0.25, 0.5, 1.0, 2.0, 4.0)   # 4.0 用于确认是否已到网格边界
 
 
 # --------------------------------------------------------------------------- #
@@ -377,7 +377,10 @@ def main() -> int:
         if ev_deltas[i] is None or alpha_star == 0.0:
             scores = zc / best_T
         else:
-            scores, _ = zero_sum_candidate_rerank(zc, ev_deltas[i], best_T, alpha_star)
+            dm = ev_deltas[i]
+            if dm.device != zc.device:
+                dm = dm.to(zc.device)
+            scores, _ = zero_sum_candidate_rerank(zc, dm, best_T, alpha_star)
         pred_alpha.append(int(c[int(torch.argmax(scores))]))
     pred_alpha = np.asarray(pred_alpha)
     y = ev["y"].numpy()
