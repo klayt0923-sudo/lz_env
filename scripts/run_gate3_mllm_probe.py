@@ -166,8 +166,11 @@ def main() -> int:
                                                   max_pixels=args.max_pixels)
     except Exception as exc:  # noqa: BLE001
         status = f"model_load_failed: {type(exc).__name__}: {str(exc)[:200]}"
-        (out / "gate3_summary.json").write_text(json.dumps({"status": status}, ensure_ascii=False, indent=2),
-                                                encoding="utf-8")
+        (out / "gate3_summary.json").write_text(json.dumps(
+            {"status": status, "gate3a_pass": False, "gate3b_pass": False,
+             "valid_json_rate": 0.0, "cue_consistency_t1_t2": 0.0, "swap_direction_rate_t2_t3": 0.0,
+             "grid_jaccard_median_independent": 0.0, "grid_jaccard_median_swap": 0.0,
+             "effective_pairs_r_ge_0.5": 0}, ensure_ascii=False, indent=2), encoding="utf-8")
         print("[gate3]", status)
         return 0
 

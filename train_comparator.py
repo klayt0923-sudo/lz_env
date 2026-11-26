@@ -95,7 +95,8 @@ def deltas_for_candidates(model, patches: torch.Tensor, z: torch.Tensor, protos:
             pv = protos[torch.tensor([x[2] for x in jobs], device=device)]
             for s in range(0, len(jobs), chunk):
                 e = min(len(jobs), s + chunk)
-                out = model(patches[ti[s:e]].to(device), z[ti[s:e]].to(device), pu[s:e], pv[s:e])
+                idx_cpu = ti[s:e].cpu()
+                out = model(patches[idx_cpu].to(device), z[idx_cpu].to(device), pu[s:e], pv[s:e])
                 for k in range(s, e):
                     t, a, b, K = meta[k]
                     if len(outs) <= t:
@@ -291,7 +292,7 @@ def main() -> int:
                 gv = rule[vi].to(device)
                 g = (gu - gv).abs().flatten(1)
                 g = g / g.sum(dim=1, keepdim=True).clamp(min=1e-8)
-                g4 = g.view(-1, 4, 16, 4, 16).sum(dim=(2, 4))
+                g4 = g.view(-1, 4, 16, 4, 16).sum(dim=(2, 4)).flatten(1)
                 g4 = g4 / g4.sum(dim=1, keepdim=True).clamp(min=1e-8)
                 kl = (g4 * (torch.log(g4 + 1e-8) - torch.log(out_m["attn_4x4"] + 1e-8))).sum(1).mean()
                 loss = loss + args.lambda_loc * kl
