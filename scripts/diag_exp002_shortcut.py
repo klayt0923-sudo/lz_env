@@ -249,7 +249,7 @@ def main() -> int:
 
         def mask_fn_rand(pi, model, pu, pv):
             k = int(0.2 * pi.shape[1])
-            idx = torch.randint(0, pi.shape[1], (pi.shape[0], k), generator=g)
+            idx = torch.randint(0, pi.shape[1], (pi.shape[0], k), generator=g, device=pi.device)
             pi = pi.clone()
             pi.scatter_(1, idx.unsqueeze(-1).expand(-1, -1, pi.shape[-1]), 0.0)
             return pi

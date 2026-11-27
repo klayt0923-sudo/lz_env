@@ -31,24 +31,31 @@ class ResidualStructureAdapter(nn.Module):
 
 # --------------------------------------------------------------------------- #
 def _sauvola(gray: np.ndarray, k: float = 0.2, r: float = 0.5, win: int = 15) -> np.ndarray:
-    """Sauvola 二值化（积分图实现，O(HW)）。gray ∈ [0,1]。"""
+    """Sauvola 二值化（积分图实现，O(HW)）。输出尺寸严格等于输入。"""
     h, w = gray.shape
     pad = win // 2
     g = np.pad(gray, pad, mode="reflect")
-    ii = g.cumsum(0).cumsum(1)
-    ii2 = (g ** 2).cumsum(0).cumsum(1)
+    ii = np.zeros((g.shape[0] + 1, g.shape[1] + 1), dtype=np.float64)
+    ii[1:, 1:] = g.cumsum(0).cumsum(1)
+    ii2 = np.zeros_like(ii)
+    ii2[1:, 1:] = (g ** 2).cumsum(0).cumsum(1)
 
     def box(a: np.ndarray) -> np.ndarray:
-        return (a[win:, win:] - a[:-win, win:] - a[win:, :-win] + a[:-win, :-win])
+        # 对每个像素 (y,x) 取以它为中心的 win×win 窗口（含边界），输出 h×w
+        return (a[win:win + h, win:win + w] - a[0:h, win:win + w]
+                - a[win:win + h, 0:w] + a[0:h, 0:w])
 
-    n = win * win
+    n = float(win * win)
     s = box(ii)
     s2 = box(ii2)
     mean = s / n
     var = np.maximum(s2 / n - mean ** 2, 0.0)
     std = np.sqrt(var)
     thr = mean * (1.0 + k * (std / max(r, 1e-6) - 1.0))
-    return (gray < thr).astype(np.float32)
+    out = (gray < thr).astype(np.float32)
+    if out.shape != gray.shape:
+        raise AssertionError(f"sauvola 尺寸不一致 {out.shape} vs {gray.shape}")
+    return out
 
 
 def _dist_transform(mask: np.ndarray, iters: int = 6) -> np.ndarray:
@@ -69,6 +76,7 @@ def build_struct_view(gray: np.ndarray) -> np.ndarray:
         g = g / 255.0
     sau = _sauvola(g)
     dist = _dist_transform(sau)
+    assert sau.shape == g.shape and dist.shape == g.shape, (sau.shape, dist.shape, g.shape)
     return np.stack([g, sau, dist], axis=0).astype(np.float32)
 
 

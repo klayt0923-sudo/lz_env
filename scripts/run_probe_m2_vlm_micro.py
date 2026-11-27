@@ -196,6 +196,13 @@ def main() -> int:
     res["B_single_token"] = {"token_ids": tids}
 
     bank = torch.load(args.bank, map_location="cpu") if Path(args.bank).is_file() else None
+    # B0 的 logits 直接从 exp_002 缓存取（缓存与 val_rank_eval 行顺序一致）
+    cache_file = Path("experiments/exp_002_comparator_and_gate3/cache/val_rank_eval.pt")
+    b0_logits_c, b0_y_c = None, None
+    if cache_file.is_file():
+        _c = torch.load(cache_file, map_location="cpu")
+        b0_logits_c = _c["logits"].numpy().astype(np.float32)
+        b0_y_c = _c["y"].numpy()
     import csv as _csv
     _all = {}
     for _sp in ("train_backbone", "train_policy", "val_model"):
@@ -211,12 +218,9 @@ def main() -> int:
     hard = []
     if bank is not None:
         meta = json.loads((out / "stage23_hr_struct.json").read_text()) if (out / "stage23_hr_struct.json").is_file() else None
-        b0_logits = None
-        p = out / "logits_B0.npz"
-        if p.is_file():
-            b0_logits = np.load(p)["logits"].astype(np.float32)
+        b0_logits = b0_logits_c
+        y = b0_y_c
         if b0_logits is not None:
-            y = np.load(p)["targets"]
             top5 = np.argsort(-b0_logits, axis=1)[:, :5]
             wrong = b0_logits.argmax(1) != y
             rec = [i for i in range(len(y)) if wrong[i] and y[i] in top5[i]]
