@@ -1,0 +1,118 @@
+{
+  "tools": [
+    "HR1",
+    "HR2-336",
+    "HR2-Control-224",
+    "S1",
+    "S2",
+    "S3"
+  ],
+  "n": 1581,
+  "acc": {
+    "HR1": 0.8039,
+    "HR2-336": 0.8033,
+    "HR2-Control-224": 0.8083,
+    "S1": 0.8134,
+    "S2": 0.8039,
+    "S3": 0.8058
+  },
+  "pairwise": {
+    "HR1|HR2-336": {
+      "wrong_intersection": 260,
+      "wrong_union": 361,
+      "jaccard": 0.7202,
+      "both_correct": 1220
+    },
+    "HR1|HR2-Control-224": {
+      "wrong_intersection": 253,
+      "wrong_union": 360,
+      "jaccard": 0.7028,
+      "both_correct": 1221
+    },
+    "HR1|S1": {
+      "wrong_intersection": 252,
+      "wrong_union": 353,
+      "jaccard": 0.7139,
+      "both_correct": 1228
+    },
+    "HR1|S2": {
+      "wrong_intersection": 259,
+      "wrong_union": 361,
+      "jaccard": 0.7175,
+      "both_correct": 1220
+    },
+    "HR1|S3": {
+      "wrong_intersection": 254,
+      "wrong_union": 363,
+      "jaccard": 0.6997,
+      "both_correct": 1218
+    },
+    "HR2-336|HR2-Control-224": {
+      "wrong_intersection": 257,
+      "wrong_union": 357,
+      "jaccard": 0.7199,
+      "both_correct": 1224
+    },
+    "HR2-336|S1": {
+      "wrong_intersection": 261,
+      "wrong_union": 345,
+      "jaccard": 0.7565,
+      "both_correct": 1236
+    },
+    "HR2-336|S2": {
+      "wrong_intersection": 258,
+      "wrong_union": 363,
+      "jaccard": 0.7107,
+      "both_correct": 1218
+    },
+    "HR2-336|S3": {
+      "wrong_intersection": 262,
+      "wrong_union": 356,
+      "jaccard": 0.736,
+      "both_correct": 1225
+    },
+    "HR2-Control-224|S1": {
+      "wrong_intersection": 257,
+      "wrong_union": 341,
+      "jaccard": 0.7537,
+      "both_correct": 1240
+    },
+    "HR2-Control-224|S2": {
+      "wrong_intersection": 269,
+      "wrong_union": 344,
+      "jaccard": 0.782,
+      "both_correct": 1237
+    },
+    "HR2-Control-224|S3": {
+      "wrong_intersection": 268,
+      "wrong_union": 342,
+      "jaccard": 0.7836,
+      "both_correct": 1239
+    },
+    "S1|S2": {
+      "wrong_intersection": 264,
+      "wrong_union": 341,
+      "jaccard": 0.7742,
+      "both_correct": 1240
+    },
+    "S1|S3": {
+      "wrong_intersection": 259,
+      "wrong_union": 343,
+      "jaccard": 0.7551,
+      "both_correct": 1238
+    },
+    "S2|S3": {
+      "wrong_intersection": 268,
+      "wrong_union": 349,
+      "jaccard": 0.7679,
+      "both_correct": 1232
+    }
+  },
+  "oracle_union": {
+    "HR1+S1": 0.8406,
+    "HR1+S1+S3": 0.852,
+    "HR1+HR2-336+S2+S3": 0.8583,
+    "HR1+HR2-336+S1+S2+S3": 0.8608,
+    "HR1+HR2-336+HR2-Control-224+S1+S2+S3": 0.8621
+  }
+}
