@@ -47,6 +47,8 @@ def main() -> int:
     ap.add_argument("--manifest", default="experiments/exp_000d_jiandu_strict_split/jiandu_254_v1_clean_manifest.csv.gz")
     ap.add_argument("--out", default="experiments/exp_004_mllm_lora_and_ensemble_audit/data")
     ap.add_argument("--seed", type=int, default=17)
+    ap.add_argument("--easy-frac", type=float, default=0.0, help=">0 时按该比例把两个干扰项换成随机类（降低难度）")
+    ap.add_argument("--tag", default="")
     args = ap.parse_args()
 
     out = Path(args.out)
@@ -113,6 +115,10 @@ def main() -> int:
             p = pb0 if task == "A" else pf
             top3 = list(np.argsort(-p)[:3])
             y = int(r["class_id"])
+            if args.easy_frac > 0 and split == "train_policy" and rng.random() < args.easy_frac:
+                others = [c for c in range(NUM_CLASSES) if c != y]
+                top3 = [int(y)] + [int(c) for c in rng.choice(others, size=2, replace=False)]
+                rng.shuffle(top3)
             if y not in top3:
                 continue
             cands = [int(x) for x in top3]
@@ -172,8 +178,10 @@ def main() -> int:
             out_items.extend(pool[int(i)] for i in pick)
         return out_items
 
-    train = sample_mix(taskA + taskB, args.n_train if hasattr(args, "n_train") else 1600)
-    with (out / "train.jsonl").open("w", encoding="utf-8") as fh:
+    ap.add_argument = None  # noqa
+    up = getattr(args, "n_train", 0)
+    train = sample_mix(taskA + taskB, up) if up else (taskA + taskB)
+    with (out / f"train{args.tag}.jsonl").open("w", encoding="utf-8") as fh:
         for it in train:
             fh.write(json.dumps(it, ensure_ascii=False) + "\n")
 

@@ -345,9 +345,16 @@ def main() -> int:
         pred0 = z_ev.argmax(1)
         w2c = int(((pred0 != y_ev) & (m["pred"] == y_ev)).sum())
         c2w = int(((pred0 == y_ev) & (m["pred"] != y_ev)).sum())
-        ens[en].update({"cv": pair_cv[en], "g_star": g, "top1": m["top1"], "macro_f1": m["macro_f1"],
-                        "f1_head": m["f1_head"], "f1_medium": m["f1_medium"], "f1_tail": m["f1_tail"],
-                        "wrong2correct": w2c, "correct2wrong": c2w, "net": w2c - c2w})
+        ens[en] = {**ens[en],
+                   "uniform": {k: ens[en][k] for k in ("top1", "macro_f1", "f1_head", "f1_medium",
+                                                       "f1_tail", "wrong2correct", "correct2wrong", "net")},
+                   "cv": pair_cv[en], "g_star": g,
+                   "cv_g": {"top1": m["top1"], "macro_f1": m["macro_f1"], "f1_head": m["f1_head"],
+                            "f1_medium": m["f1_medium"], "f1_tail": m["f1_tail"],
+                            "wrong2correct": w2c, "correct2wrong": c2w, "net": w2c - c2w},
+                   "top1": m["top1"], "macro_f1": m["macro_f1"], "f1_head": m["f1_head"],
+                   "f1_medium": m["f1_medium"], "f1_tail": m["f1_tail"],
+                   "wrong2correct": w2c, "correct2wrong": c2w, "net": w2c - c2w}
         print(f"[A7] {en} g*={g}: top1={m['top1']:.4f} macro={m['macro_f1']:.4f} net={w2c-c2w}")
 
     # 互补性指标（B0 vs 各专家）

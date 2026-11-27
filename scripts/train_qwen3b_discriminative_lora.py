@@ -94,9 +94,8 @@ class ChoiceRunner:
         from qwen_vl_utils import process_vision_info
         imgs_in, vids = process_vision_info(msgs)
         inputs = self.proc(text=[text], images=imgs_in, videos=vids, return_tensors="pt").to("cuda:0")
-        # y 在 permuted 顺序下的槽位
-        inv = np.argsort(order)
-        y_slot = int(np.where(inv == item["y_slot"])[0][0])
+        # y 在 permuted 顺序下的槽位：slot s 满足 order[s] == 原候选序号
+        y_slot = int(order.index(item["y_slot"]))
         return inputs, y_slot, order
 
     def choice_logits(self, inputs) -> torch.Tensor:
@@ -148,6 +147,7 @@ def main() -> int:
     ap.add_argument("--resume", default="auto")
     ap.add_argument("--max-eval", type=int, default=200)
     ap.add_argument("--no-lora", action="store_true", help="M0 零样本对照：不加载 LoRA 适配器")
+    ap.add_argument("--train-file", default="train.jsonl")
     args = ap.parse_args()
 
     out = Path(args.out)
@@ -163,7 +163,7 @@ def main() -> int:
     tok = runner.proc.tokenizer
     print(f"[env] 载入完成 {time.time()-t0:.0f}s, token ids={runner.tids}", flush=True)
 
-    train_items = load_items(data_dir / "train.jsonl")
+    train_items = load_items(data_dir / args.train_file)
 
     # ---------------- probe ----------------
     if args.stage == "probe":
@@ -206,19 +206,26 @@ def main() -> int:
         if not ad.is_dir():
             ad = adapter_dir / "last_adapter"
         assert ad.is_dir(), f"找不到适配器目录：{ad}"
-        runner.model = PeftModel.from_pretrained(model, str(ad), is_trainable=False)
+        base = model.get_base_model() if hasattr(model, "get_base_model") else model
+        runner.model = PeftModel.from_pretrained(base, str(ad), is_trainable=False)
+        runner.model.eval()
         model = runner.model
         print(f"[eval] 已加载适配器 {ad}", flush=True)
     model.gradient_checkpointing_enable()
     if hasattr(model, "enable_input_require_grads"):
         model.enable_input_require_grads()   # 冻结基座 + checkpointing 必须显式开启，否则计算图被截断
     model.config.use_cache = False
-    info = verify_only_lm_lora_trainable(model) if not (args.stage == "eval" and args.no_lora) else {"total": 0, "trainable": 0, "ratio": 0.0, "sample": []}
+    if args.stage == "eval":
+        info = {"mode": "eval_inference", "total": 0, "trainable": 0, "ratio": 0.0, "sample": []}
+    else:
+        info = verify_only_lm_lora_trainable(model)
     print(f"[lora] {info['trainable']/1e6:.2f}M trainable ({info['ratio']*100:.3f}%), "
           f"耗时 {time.time()-t0:.0f}s", flush=True)
     print(f"[lora] sample={info['sample']}", flush=True)
 
-    opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=args.lr, weight_decay=args.wd)
+    trainables = [p for p in model.parameters() if p.requires_grad]
+    opt = (torch.optim.AdamW(trainables, lr=args.lr, weight_decay=args.wd) if trainables
+           else torch.optim.AdamW([torch.zeros(1, requires_grad=True)], lr=args.lr))
     total_updates = max(1, int(len(train_items) / (args.micro_batch * args.grad_accum) * args.epochs))
     warmup = max(1, int(total_updates * 0.05))
 
@@ -231,7 +238,7 @@ def main() -> int:
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lr_lambda)
     state_path = adapter_dir / "trainer_state.pt"
     start_update, best_dev = 0, -1.0
-    if args.resume != "off" and state_path.is_file():
+    if args.stage != "eval" and args.resume != "off" and state_path.is_file():
         st = torch.load(state_path, map_location="cpu", weights_only=False)
         model.load_state_dict(st["model"], strict=False)
         opt.load_state_dict(st["optimizer"])
@@ -281,6 +288,7 @@ def main() -> int:
         correct = 0
         slot_correct = np.zeros(3)
         slot_total = np.zeros(3)
+        pred_slot_count = np.zeros(3)
         lat = []
         perms = 0
         consistent = 0
@@ -296,6 +304,7 @@ def main() -> int:
             correct += int(pred == y_slot)
             slot_correct[y_orig] += int(pred == y_slot)
             slot_total[y_orig] += 1
+            pred_slot_count[pred] += 1
             # 排列一致性：随机重排再读，映射回原序比较
             perm = list(np.random.default_rng(it.get("seed", 0) + n).permutation(3))
             inp2, y2, order2 = runner.build_inputs(it, perm)
@@ -307,6 +316,7 @@ def main() -> int:
             n += 1
         return {"n": n, "acc": round(correct / max(1, n), 4),
                 "slot_acc": [round(float(slot_correct[i] / slot_total[i]), 4) if slot_total[i] else None for i in range(3)],
+                "pred_slot_dist": [int(x) for x in pred_slot_count],
                 "perm_consistency": round(consistent / max(1, perms), 4),
                 "latency_ms_p50": round(float(np.percentile(lat, 50)), 1) if lat else None,
                 "latency_ms_p95": round(float(np.percentile(lat, 95)), 1) if lat else None,
@@ -344,7 +354,9 @@ def main() -> int:
     while upd < total_updates:
         for it in train_items:
             use_perm = rng.random() < args.perm_ratio
-            perm = list(rng.permutation(3)) if (use_perm or rng.random() < 0.5) else [0, 1, 2]
+            perm = [int(x) for x in rng.permutation(3)]      # 永远重排 → y_slot 均匀，杜绝"永远选 A"
+            if perm == [0, 1, 2]:
+                perm = [1, 2, 0]
             inp, y_slot, order = runner.build_inputs(it, perm)
             lg = runner.choice_logits(inp)
             loss = F.cross_entropy(lg.unsqueeze(0), torch.tensor([y_slot], device=lg.device))

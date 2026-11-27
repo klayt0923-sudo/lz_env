@@ -1,0 +1,38 @@
+{
+  "bucket_manifest": {
+    "bucket_class_counts": {
+      "Head": 12,
+      "Medium": 95,
+      "Tail": 147
+    },
+    "classes_with_support": 246,
+    "classes_without_support": 8,
+    "eval_support_by_bucket": {
+      "Head": 452,
+      "Medium": 753,
+      "Tail": 376
+    }
+  },
+  "bucket_assignment_diff_classes": 31,
+  "resolution_support_val_rank_eval": {
+    "96_160": 913,
+    "160_256": 141,
+    "64_96": 360,
+    "lt64": 149,
+    "gt256": 18
+  },
+  "b0_bucket_f1": {
+    "by_train_backbone_buckets": {
+      "Head": 0.8448213619798545,
+      "Medium": 0.7795639656638942,
+      "Tail": 0.6790593004878719
+    },
+    "by_train_full_buckets": {
+      "Head": 0.84910978119319,
+      "Medium": 0.7655554220358717,
+      "Tail": 0.667828106852497
+    },
+    "n_classes_switching_bucket": 31,
+    "explanation": "exp_002 用 train_full 频数定义桶、exp_003 用 train_backbone 频数定义桶；共 31 个类因 20% 样本被划走而降级到更低频桶，导致 Head 变小、Tail 变大，从而出现 0.8491/0.7641/0.6692 与 0.8448/0.7796/0.6791 的差异。本轮回执起，全局统一使用 bucket_manifest.csv（train_backbone 口径）。"
+  }
+}

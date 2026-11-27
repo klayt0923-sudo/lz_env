@@ -1,0 +1,82 @@
+{
+  "eval_pair_dev_TaskA": {
+    "n": 200,
+    "acc": 0.355,
+    "slot_acc": [
+      0.3425,
+      0.6154,
+      0.1667
+    ],
+    "pred_slot_dist": [
+      67,
+      105,
+      28
+    ],
+    "perm_consistency": 0.47,
+    "latency_ms_p50": 362.6,
+    "latency_ms_p95": 368.1,
+    "latency_ms_p99": 372.4,
+    "latency_ms_mean": 363.0,
+    "tag": "eval_pair_dev_TaskA"
+  },
+  "eval_pair_dev_TaskB": {
+    "n": 200,
+    "acc": 0.355,
+    "slot_acc": [
+      0.3425,
+      0.6154,
+      0.1667
+    ],
+    "pred_slot_dist": [
+      67,
+      105,
+      28
+    ],
+    "perm_consistency": 0.47,
+    "latency_ms_p50": 366.3,
+    "latency_ms_p95": 372.5,
+    "latency_ms_p99": 375.2,
+    "latency_ms_mean": 366.4,
+    "tag": "eval_pair_dev_TaskB"
+  },
+  "eval_val_rank_eval_TaskA": {
+    "n": 200,
+    "acc": 0.34,
+    "slot_acc": [
+      0.3315,
+      0.4444,
+      0.25
+    ],
+    "pred_slot_dist": [
+      64,
+      108,
+      28
+    ],
+    "perm_consistency": 0.425,
+    "latency_ms_p50": 369.1,
+    "latency_ms_p95": 376.5,
+    "latency_ms_p99": 380.8,
+    "latency_ms_mean": 370.0,
+    "tag": "eval_val_rank_eval_TaskA"
+  },
+  "eval_val_rank_eval_TaskB": {
+    "n": 200,
+    "acc": 0.405,
+    "slot_acc": [
+      0.407,
+      0.5,
+      0.0
+    ],
+    "pred_slot_dist": [
+      79,
+      99,
+      22
+    ],
+    "perm_consistency": 0.46,
+    "latency_ms_p50": 369.8,
+    "latency_ms_p95": 376.6,
+    "latency_ms_p99": 380.1,
+    "latency_ms_mean": 370.1,
+    "tag": "eval_val_rank_eval_TaskB"
+  }
+}
