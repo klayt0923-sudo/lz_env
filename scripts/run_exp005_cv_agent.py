@@ -190,39 +190,50 @@ def main() -> int:
             srt = np.sort(tables["B0"], axis=1)[:, ::-1]
             margin = srt[:, 0] - srt[:, 1]
 
-            def threshold_policy(score: np.ndarray, actions: List[str]) -> Dict[str, np.ndarray]:
-                best_q, best_gap = 0.0, 1e9
-                for q in np.linspace(0.0, 1.0, 41):
-                    thr = float(np.quantile(score[tr], q))
-                    sel = score[te] <= thr
-                    c = 1.0 + sel.sum() / max(1, len(sel)) * sum(costs[a] for a in actions)
-                    if abs(float(c) - target) < best_gap:
-                        best_q, best_gap = float(q), abs(float(c) - target)
-                thr = float(np.quantile(score[tr], best_q))
-                sel = score[te] <= thr
+            def threshold_policy(risk: np.ndarray, actions: List[str]) -> Dict[str, np.ndarray]:
+                """风险分越高越先升级；选取分位阈值使平均成本贴近目标预算。"""
+                extra = sum(costs[a] for a in actions)
+                # 目标升级比例（受动作总成本限制）
+                want_rate = float(np.clip((target - 1.0) / max(1e-9, extra), 0.0, 1.0))
+                thr = float(np.quantile(risk[tr], 1.0 - want_rate))
+                sel = risk[te] >= thr
                 out = pred_b0[te].copy()
                 te_idx = np.flatnonzero(te)
                 for j in np.flatnonzero(sel):
                     i = te_idx[j]
                     acc = [tables["B0"][i]] + [tables[ACTIONS[a]["tool"]][i] for a in actions]
                     out[j] = np.mean(acc, axis=0).argmax()
-                cost = np.where(sel, 1.0 + sum(costs[a] for a in actions), 1.0)
+                cost = np.where(sel, 1.0 + extra, 1.0)
                 return {"pred": out, "cost": cost, "rate": float(sel.mean())}
 
             p3 = threshold_policy(ent, ["A1_S1"])
             p4 = threshold_policy(-margin, ["A1_S1"])
-            p6 = threshold_policy(-margin, ["A4_s3407", "A5_s2026"])
+            p6_actions = ["A4_s3407"] if target < 2.9 else ["A4_s3407", "A5_s2026"]
+            p6 = threshold_policy(-margin, p6_actions)
 
-            # Oracle：预算内事后最优（单动作或双动作组合）
-            combos = [[]] + [[a] for a in ACTIONS] + [list(c) for c in __import__("itertools").combinations(ACTIONS, 2)]
-            combos = [c for c in combos if len(c) <= args.max_actions and 1.0 + sum(costs[a] for a in c) <= target + 1e-9]
-            best_acc = -1.0
+            # Oracle：预算受限的**配额分配**上界（每样本最多 2 动作，平均预算 = target）
+            import itertools as _it
+            y_te = y[te]
+            base_ok = (pred_b0[te] == y_te).astype(np.float64)
+            base_acc = float(base_ok.mean())
+            extra_budget = max(0.0, target - 1.0)
+            best_acc = base_acc
+            combos = [[a] for a in ACTIONS] + [list(c) for c in _it.combinations(ACTIONS, 2)]
             for c in combos:
-                if not c:
-                    acc = float((pred_b0[te] == y[te]).mean())
-                else:
-                    pr = np.mean([tables["B0"][te]] + [tables[ACTIONS[a]["tool"]][te] for a in c], axis=0)
-                    acc = float((pr.argmax(1) == y[te]).mean())
+                if len(c) > args.max_actions:
+                    continue
+                c_cost = sum(costs[a] for a in c)
+                if c_cost <= 0:
+                    continue
+                frac = min(1.0, extra_budget / c_cost)
+                pr = np.mean([tables["B0"][te]] + [tables[ACTIONS[a]["tool"]][te] for a in c], axis=0)
+                with_ok = (pr.argmax(1) == y_te).astype(np.float64)
+                gain = with_ok - base_ok
+                k = int(np.floor(frac * len(y_te)))
+                if k <= 0:
+                    continue
+                top = np.sort(gain)[::-1][:k]
+                acc = base_acc + float(top.sum()) / len(y_te)
                 best_acc = max(best_acc, acc)
 
             key = f"fold{fold}"
@@ -231,12 +242,14 @@ def main() -> int:
                                "cost_P4": p4["cost"], "cost_P3": p3["cost"],
                                "oracle_acc": best_acc, "lam": best_lam}
             results["folds"].setdefault(key, {})[bname] = {
-                "P8": eval_policy(pred_p8, y[te], cost_p8, buckets[te]),
-                "P6": eval_policy(p6["pred"], y[te], p6["cost"], buckets[te]),
-                "P4": eval_policy(p4["pred"], y[te], p4["cost"], buckets[te]),
-                "P3": eval_policy(p3["pred"], y[te], p3["cost"], buckets[te]),
+                "P8": eval_policy(pred_p8, y[te], cost_p8, buckets_all),
+                "P6": eval_policy(p6["pred"], y[te], p6["cost"], buckets_all),
+                "P4": eval_policy(p4["pred"], y[te], p4["cost"], buckets_all),
+                "P3": eval_policy(p3["pred"], y[te], p3["cost"], buckets_all),
                 "oracle_acc": round(best_acc, 6), "lam": best_lam,
                 "action_rate_P8": {a: round(float(np.mean([a in s for s in seq])), 4) for a in ACTIONS},
+                "sel_rate": {"P3": round(p3["rate"], 4), "P4": round(p4["rate"], 4),
+                             "P6": round(p6["rate"], 4)},
             }
         print(f"[CV] fold{fold} done: P8={results['folds'][f'fold{fold}']['1.5x']['P8']['top1']:.4f} "
               f"P6={results['folds'][f'fold{fold}']['1.5x']['P6']['top1']:.4f} "
@@ -250,8 +263,7 @@ def main() -> int:
             ys = np.concatenate([oof[bname][f"fold{k}"]["y"] for k in range(5)])
             srcs = np.concatenate([sources[folds == k] for k in range(5)])
             costs = np.concatenate([oof[bname][f"fold{k}"][f"cost_{pol}"] for k in range(5)])
-            bk = buckets_all[ys]
-            met = eval_policy(preds, ys, costs, bk)
+            met = eval_policy(preds, ys, costs, buckets_all)
             met["source_bootstrap"] = {}
             agg[pol] = met
             agg[pol]["_pred"] = preds
@@ -261,7 +273,8 @@ def main() -> int:
         # B0 折外预测
         pred_b0_oof = np.concatenate([tables["B0"].argmax(1)[folds == k] for k in range(5)])
         acc_b0_oof = float((pred_b0_oof == y_all).mean())
-        oracle_acc = float(np.mean([oof[bname][f"fold{k}"]["oracle_acc"] * (folds == k).sum() for k in range(5)]) / len(y_all))
+        oracle_acc = float(sum(oof[bname][f"fold{k}"]["oracle_acc"] * int((folds == k).sum())
+                               for k in range(5)) / len(y_all))
         for pol in ("P3", "P4", "P6", "P8"):
             d = (agg[pol]["_pred"] == y_all).astype(np.float64) - (pred_b0_oof == y_all).astype(np.float64)
             agg[pol]["source_bootstrap"] = bootstrap_ci(d, agg[pol]["_src"])

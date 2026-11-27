@@ -1,0 +1,125 @@
+{
+  "N": 1581,
+  "ensembles": {
+    "E0": {
+      "members": [
+        "B0"
+      ],
+      "top1": 0.808349,
+      "macro_f1": 0.724481,
+      "wrong_to_correct": 0,
+      "correct_to_wrong": 0,
+      "net": 0,
+      "delta_acc": 0.0,
+      "assert_ok": true
+    },
+    "E1": {
+      "members": [
+        "B0",
+        "HR2-Control-224"
+      ],
+      "top1": 0.815939,
+      "macro_f1": 0.737495,
+      "wrong_to_correct": 21,
+      "correct_to_wrong": 9,
+      "net": 12,
+      "delta_acc": 0.00759,
+      "assert_ok": true
+    },
+    "E2": {
+      "members": [
+        "B0",
+        "A0_80_full_s3407"
+      ],
+      "top1": 0.814674,
+      "macro_f1": 0.737822,
+      "wrong_to_correct": 41,
+      "correct_to_wrong": 31,
+      "net": 10,
+      "delta_acc": 0.006325,
+      "assert_ok": true
+    },
+    "E3": {
+      "members": [
+        "B0",
+        "A0_80_full_s3407",
+        "A0_80_full_s2026"
+      ],
+      "top1": 0.815307,
+      "macro_f1": 0.73888,
+      "wrong_to_correct": 41,
+      "correct_to_wrong": 30,
+      "net": 11,
+      "delta_acc": 0.006958,
+      "assert_ok": true
+    },
+    "E4": {
+      "members": [
+        "B0",
+        "S1"
+      ],
+      "top1": 0.817204,
+      "macro_f1": 0.736999,
+      "wrong_to_correct": 25,
+      "correct_to_wrong": 11,
+      "net": 14,
+      "delta_acc": 0.008855,
+      "assert_ok": true
+    },
+    "E5": {
+      "members": [
+        "B0",
+        "S3"
+      ],
+      "top1": 0.813409,
+      "macro_f1": 0.733661,
+      "wrong_to_correct": 22,
+      "correct_to_wrong": 14,
+      "net": 8,
+      "delta_acc": 0.00506,
+      "assert_ok": true
+    },
+    "E6": {
+      "members": [
+        "B0",
+        "HR2-336"
+      ],
+      "top1": 0.814674,
+      "macro_f1": 0.741665,
+      "wrong_to_correct": 29,
+      "correct_to_wrong": 19,
+      "net": 10,
+      "delta_acc": 0.006325,
+      "assert_ok": true
+    },
+    "E7": {
+      "members": [
+        "B0",
+        "S1",
+        "S3"
+      ],
+      "top1": 0.815307,
+      "macro_f1": 0.73564,
+      "wrong_to_correct": 25,
+      "correct_to_wrong": 14,
+      "net": 11,
+      "delta_acc": 0.006958,
+      "assert_ok": true
+    },
+    "E8": {
+      "members": [
+        "B0",
+        "S1",
+        "HR2-336",
+        "S3"
+      ],
+      "top1": 0.812777,
+      "macro_f1": 0.737225,
+      "wrong_to_correct": 26,
+      "correct_to_wrong": 19,
+      "net": 7,
+      "delta_acc": 0.004428,
+      "assert_ok": true
+    }
+  }
+}

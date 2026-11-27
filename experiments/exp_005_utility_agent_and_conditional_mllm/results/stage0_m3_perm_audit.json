@@ -1,0 +1,302 @@
+{
+  "n_query": 3,
+  "n_fully_consistent": 0,
+  "all_6_perm_consistency_rate": 0.0,
+  "slot_bias": [
+    3,
+    15,
+    0
+  ],
+  "failure_type": "Representation/Capacity Failure",
+  "adapter_loaded": "checkpoints/exp_004_lora/best_pair_dev_adapter",
+  "rows": [
+    {
+      "query_sid": "000-1827-5",
+      "y_slot": 0,
+      "all_6_consistent": false,
+      "slot_pred_dist": [
+        2,
+        4,
+        0
+      ],
+      "per_perm": [
+        {
+          "perm": [
+            0,
+            1,
+            2
+          ],
+          "slot_probs": [
+            0.319168,
+            0.361664,
+            0.319168
+          ],
+          "canonical_pred": 1,
+          "slot_pred": 1
+        },
+        {
+          "perm": [
+            0,
+            2,
+            1
+          ],
+          "slot_probs": [
+            0.331604,
+            0.375757,
+            0.292639
+          ],
+          "canonical_pred": 2,
+          "slot_pred": 1
+        },
+        {
+          "perm": [
+            1,
+            0,
+            2
+          ],
+          "slot_probs": [
+            0.331604,
+            0.375757,
+            0.292639
+          ],
+          "canonical_pred": 0,
+          "slot_pred": 1
+        },
+        {
+          "perm": [
+            1,
+            2,
+            0
+          ],
+          "slot_probs": [
+            0.346921,
+            0.346921,
+            0.306157
+          ],
+          "canonical_pred": 1,
+          "slot_pred": 0
+        },
+        {
+          "perm": [
+            2,
+            0,
+            1
+          ],
+          "slot_probs": [
+            0.331604,
+            0.375757,
+            0.292639
+          ],
+          "canonical_pred": 0,
+          "slot_pred": 1
+        },
+        {
+          "perm": [
+            2,
+            1,
+            0
+          ],
+          "slot_probs": [
+            0.346921,
+            0.346921,
+            0.306157
+          ],
+          "canonical_pred": 1,
+          "slot_pred": 0
+        }
+      ]
+    },
+    {
+      "query_sid": "037-1827-4",
+      "y_slot": 0,
+      "all_6_consistent": false,
+      "slot_pred_dist": [
+        1,
+        5,
+        0
+      ],
+      "per_perm": [
+        {
+          "perm": [
+            0,
+            1,
+            2
+          ],
+          "slot_probs": [
+            0.292639,
+            0.375757,
+            0.331604
+          ],
+          "canonical_pred": 1,
+          "slot_pred": 1
+        },
+        {
+          "perm": [
+            0,
+            2,
+            1
+          ],
+          "slot_probs": [
+            0.319168,
+            0.361664,
+            0.319168
+          ],
+          "canonical_pred": 2,
+          "slot_pred": 1
+        },
+        {
+          "perm": [
+            1,
+            0,
+            2
+          ],
+          "slot_probs": [
+            0.304504,
+            0.390991,
+            0.304504
+          ],
+          "canonical_pred": 0,
+          "slot_pred": 1
+        },
+        {
+          "perm": [
+            1,
+            2,
+            0
+          ],
+          "slot_probs": [
+            0.304504,
+            0.390991,
+            0.304504
+          ],
+          "canonical_pred": 2,
+          "slot_pred": 1
+        },
+        {
+          "perm": [
+            2,
+            0,
+            1
+          ],
+          "slot_probs": [
+            0.346921,
+            0.346921,
+            0.306157
+          ],
+          "canonical_pred": 0,
+          "slot_pred": 0
+        },
+        {
+          "perm": [
+            2,
+            1,
+            0
+          ],
+          "slot_probs": [
+            0.280265,
+            0.359867,
+            0.359867
+          ],
+          "canonical_pred": 0,
+          "slot_pred": 1
+        }
+      ]
+    },
+    {
+      "query_sid": "068-1827-3",
+      "y_slot": 0,
+      "all_6_consistent": false,
+      "slot_pred_dist": [
+        0,
+        6,
+        0
+      ],
+      "per_perm": [
+        {
+          "perm": [
+            0,
+            1,
+            2
+          ],
+          "slot_probs": [
+            0.306157,
+            0.346921,
+            0.346921
+          ],
+          "canonical_pred": 1,
+          "slot_pred": 1
+        },
+        {
+          "perm": [
+            0,
+            2,
+            1
+          ],
+          "slot_probs": [
+            0.319168,
+            0.361664,
+            0.319168
+          ],
+          "canonical_pred": 2,
+          "slot_pred": 1
+        },
+        {
+          "perm": [
+            1,
+            0,
+            2
+          ],
+          "slot_probs": [
+            0.319168,
+            0.361664,
+            0.319168
+          ],
+          "canonical_pred": 0,
+          "slot_pred": 1
+        },
+        {
+          "perm": [
+            1,
+            2,
+            0
+          ],
+          "slot_probs": [
+            0.306157,
+            0.346921,
+            0.346921
+          ],
+          "canonical_pred": 0,
+          "slot_pred": 1
+        },
+        {
+          "perm": [
+            2,
+            0,
+            1
+          ],
+          "slot_probs": [
+            0.331604,
+            0.375757,
+            0.292639
+          ],
+          "canonical_pred": 0,
+          "slot_pred": 1
+        },
+        {
+          "perm": [
+            2,
+            1,
+            0
+          ],
+          "slot_probs": [
+            0.292639,
+            0.375757,
+            0.331604
+          ],
+          "canonical_pred": 1,
+          "slot_pred": 1
+        }
+      ]
+    }
+  ]
+}

@@ -61,8 +61,11 @@ def fix_ensembles(e4: Path, out: Path) -> Dict[str, object]:
         return softmax(d["logits"])[[{s: i for i, s in enumerate(d["sid"])}[s] for s in ids]], None
 
     experts: Dict[str, np.ndarray] = {"B0": softmax(base["logits"])}
+    e3 = Path("experiments/exp_003_complementary_evidence_probes/results")
     for nm in ("HR2-Control-224", "HR2-336", "S1", "S3", "A0_80_full_s3407", "A0_80_full_s2026"):
         p = e4 / f"logits_{nm}.npz"
+        if not p.is_file():
+            p = e3 / f"logits_{nm}.npz"
         if not p.is_file():
             continue
         d = load_npz(p)
@@ -125,7 +128,7 @@ def m3_perm_audit(out: Path, model_path: str, data_root: str, data_dir: str, n_q
             inp, y_slot, order = runner.build_inputs(it, list(perm))
             with torch.inference_mode():
                 lg = runner.choice_logits(inp)
-            p = torch.softmax(lg, dim=-1).numpy()
+            p = torch.softmax(lg, dim=-1).detach().cpu().numpy()
             canon = np.zeros(3)
             for slot_idx, orig in enumerate(perm):
                 canon[orig] = p[slot_idx]
