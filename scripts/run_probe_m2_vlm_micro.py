@@ -234,11 +234,6 @@ def main() -> int:
         pick = [cls] + list(rng.choice(others, size=2, replace=False))
         rng.shuffle(pick)
         imgs = []
-        for c in pick:
-            idx = (bank["class"] == c).nonzero(as_tuple=True)[0].tolist() if bank is not None else []
-            if not idx:
-                break
-            imgs.append(load(bank["sample_id"][idx[0]] if "sample_id" in bank else ""))
         # medoid 的 sample_id 是 train_backbone 的 id，需要 rel_path：用 manifest 反查
         for c in pick:
             idx = (bank["class"] == c).nonzero(as_tuple=True)[0].tolist() if bank is not None else []
