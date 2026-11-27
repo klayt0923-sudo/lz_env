@@ -84,7 +84,28 @@ class ViewNet(nn.Module):
 
 
 # --------------------------------------------------------------------------- #
-def rows_for(index, split: str) -> List[dict]:
+def rows_for(index, split: str, splits_dir: Path | None = None) -> List[dict]:
+    """manifest 五分区直接用 index；派生的 val_rank_tune / val_rank_eval 从 exp_002 splits CSV 读，
+    并用 manifest 行补 width/height/freq_bucket（分辨率分桶需要）。"""
+    if split in ("val_rank_tune", "val_rank_eval", "pair_fit", "pair_dev", "agent_train"):
+        if splits_dir is None:
+            raise ValueError("派生分区需要 splits_dir")
+        all_rows = {}
+        for sp in ("train_backbone", "train_policy", "val_model"):
+            for r in index.rows(sp):
+                all_rows[r["sample_id"]] = r
+        import csv as _csv
+        out = []
+        with (splits_dir / f"rows_{split}.csv").open("r", encoding="utf-8-sig", newline="") as fh:
+            for r in _csv.DictReader(fh):
+                base = all_rows.get(r["sample_id"], {})
+                merged = dict(base)
+                merged.update(r)
+                for k in ("width", "height", "freq_bucket", "resolution_bucket"):
+                    if not merged.get(k) and base.get(k):
+                        merged[k] = base[k]
+                out.append(merged)
+        return out
     return index.rows(split)
 
 
@@ -106,11 +127,16 @@ def eval_split(model: ViewNet, root: str, rows: List[dict], mode: str, size: int
 
 def metrics_from_logits(logits: np.ndarray, y: np.ndarray, rows: List[dict],
                         train_counts: List[int], masks) -> Dict[str, object]:
-    freq = [r.get("freq_bucket", "") for r in rows]
-    res = [r.get("resolution_bucket", "") for r in rows]
-    if any(x == "" for x in res):
-        from data.jiandu_dataset import resolution_bucket
-        res = [resolution_bucket(int(r["width"]), int(r["height"])) for r in rows]
+    from data.jiandu_dataset import resolution_bucket
+    freq = [r.get("freq_bucket") or "Medium" for r in rows]
+    res = []
+    for r in rows:
+        if r.get("resolution_bucket"):
+            res.append(r["resolution_bucket"])
+        elif r.get("width") and r.get("height"):
+            res.append(resolution_bucket(int(r["width"]), int(r["height"])))
+        else:
+            res.append("96_160")
     priors = np.asarray(train_counts, dtype=np.float64)
     priors = np.log(np.clip(priors / priors.sum(), 1e-12, None))
     m = compute_all_metrics(logits, y, [f"c{i}" for i in range(NUM_CLASSES)], freq, res,
@@ -166,7 +192,7 @@ def train_one(name: str, mode: str, size: int, args, index, train_counts, device
         start_epoch, gstep, best_tune = s["epoch"] + 1, s["gstep"], s.get("best_tune", -1e9)
         print(f"[{name}] resume epoch={start_epoch} gstep={gstep} best={best_tune:.4f}", flush=True)
 
-    tune_rows = rows_for(index, "val_rank_tune")
+    tune_rows = rows_for(index, "val_rank_tune", Path(args.splits_dir))
     print(f"[{name}] mode={mode} size={size} micro={micro} accum={accum} "
           f"steps/ep={steps_per_epoch} total={total_steps}", flush=True)
 
@@ -244,6 +270,7 @@ def main() -> int:
     ap.add_argument("--head-lr", type=float, default=1e-4)
     ap.add_argument("--llrd", type=float, default=0.75)
     ap.add_argument("--p-struct", type=float, default=0.15)
+    ap.add_argument("--splits-dir", default="experiments/exp_002_comparator_and_gate3/splits")
     ap.add_argument("--resume", default="auto")
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--max-steps", type=int, default=0, help=">0 时只跑这么多 optimizer step（smoke 用）")
@@ -271,7 +298,7 @@ def main() -> int:
     results: Dict[str, object] = {}
     ckpt_root = Path(args.ckpt_dir)
     ckpt_root.mkdir(parents=True, exist_ok=True)
-    eval_rows = rows_for(index, "val_rank_eval")
+    eval_rows = rows_for(index, "val_rank_eval", Path(args.splits_dir))
 
     for name in [v.strip() for v in args.variants.split(",") if v.strip()]:
         if name == "HR0":
