@@ -20,8 +20,12 @@ import numpy as np
 import torch
 
 NUM_CLASSES = 254
-ARCH_CKPT = {"convnext": ("checkpoints/exp_006a/ConvNeXt_80_s42/best_val_macro_f1.pt", "convnext_base"),
-             "swin": ("checkpoints/exp_006a/Swin_80_s42/best_val_macro_f1.pt", "swin_base")}
+ARCH_CKPT = {"convnext": (["checkpoints/exp_006a/best_val_macro_f1.pt",
+                          "checkpoints/exp_006a/convnext/best_val_macro_f1.pt",
+                          "checkpoints/exp_006a/ConvNeXt_80_s42/best_val_macro_f1.pt"], "convnext_base"),
+             "swin": (["checkpoints/exp_006a/swin/best_val_macro_f1.pt",
+                      "checkpoints/exp_006a/Swin_80_s42/best_val_macro_f1.pt",
+                      "checkpoints/exp_006a/best_val_macro_f1.pt"], "swin_base")}
 SPLITS = ("pair_fit", "pair_dev", "val_rank_tune", "val_rank_eval", "agent_train")
 
 
@@ -67,11 +71,13 @@ def do_export(args) -> int:
     out.mkdir(parents=True, exist_ok=True)
     splits_dir = Path(args.splits)
 
-    for tag, (ckpt, arch) in ARCH_CKPT.items():
-        cp = Path(ckpt)
-        if not cp.is_file():
-            print(f"[export] 缺 {cp}，跳过 {tag}")
+    for tag, (ckpts, arch) in ARCH_CKPT.items():
+        cand = [Path(c) for c in (ckpts if isinstance(ckpts, list) else [ckpts])]
+        cp = next((c for c in cand if c.is_file()), None)
+        if cp is None:
+            print(f"[export] 缺 checkpoint（候选 {[str(c) for c in cand]}），跳过 {tag}")
             continue
+        print(f"[export] {tag} 使用 {cp}")
         model, meta = build_model(arch, num_classes=NUM_CLASSES, torch_home=args.torch_home)
         st = torch.load(cp, map_location="cpu", weights_only=False)
         model.load_state_dict(st["model"])
@@ -193,11 +199,28 @@ def do_audit(args) -> int:
             buckets[int(r["class_id"])] = ["Head", "Medium", "Tail"].index(r["bucket_name"])
     with (Path(args.splits) / "rows_agent_train.csv").open("r", encoding="utf-8-sig", newline="") as fh:
         rows = {r["sample_id"]: r for r in csv.DictReader(fh)}
+    # manifest 回填 width/height（只读 train_backbone / train_policy / val_model 三个源分区）
+    from data.jiandu_manifest import build_index, read_rows
+    _idx = build_index(read_rows(args.manifest, verify=False), allow_sealed=False)
+    _manifest_row = {}
+    for _sp in ("train_backbone", "train_policy", "val_model"):
+        for _r in _idx.rows(_sp):
+            _manifest_row[_r["sample_id"]] = _r
     from data.jiandu_dataset import resolution_bucket
     res_bucket = {}
     for s in sids:
         r = rows[s]
-        res_bucket[s] = r.get("resolution_bucket") or resolution_bucket(int(r["width"]), int(r["height"]))
+        if r.get("resolution_bucket"):
+            res_bucket[s] = r["resolution_bucket"]
+        elif r.get("width") and r.get("height"):
+            res_bucket[s] = resolution_bucket(int(r["width"]), int(r["height"]))
+        else:
+            # 派生分区 CSV 不含 width/height：从 manifest 回填
+            mrow = _manifest_row.get(s, {})
+            if mrow.get("width") and mrow.get("height"):
+                res_bucket[s] = resolution_bucket(int(mrow["width"]), int(mrow["height"]))
+            else:
+                res_bucket[s] = "unknown"
     srcs = np.asarray([rows[s]["source_id"] for s in sids])
 
     pred = {k: v.argmax(1) for k, v in P.items()}
@@ -322,15 +345,13 @@ def do_audit(args) -> int:
                     rate = min(1.0, extra / len(tools))
                     thr = np.quantile(margin[~te], 1.0 - rate) if (~te).any() else -np.inf
                     sel = te & (margin <= thr)
-                    pred = pred["B0"].copy()
-                    for t in tools:
-                        pred[sel] = np.where(correct[t][sel], pred[sel], pred[sel])  # 占位
-                    # 融合（概率平均）
+                    pred_k = pred["B0"].copy()
+                    # 融合（在所选样本上做概率平均）
                     idx_sel = np.flatnonzero(sel)
                     if len(idx_sel):
                         mix = np.mean([b0p[idx_sel]] + [P[t][idx_sel] for t in tools], axis=0)
-                        pred[idx_sel] = mix.argmax(1)
-                    accs.append(pred[te])
+                        pred_k[idx_sel] = mix.argmax(1)
+                    accs.append(pred_k[te])
                 allp = np.concatenate(accs)
                 ys = np.concatenate([y[folds == k] for k in range(5)])
                 mf, _ = macro_f1(allp, ys)
