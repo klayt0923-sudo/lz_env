@@ -62,6 +62,13 @@ class Scorer(nn.Module):
         return 0.5 * (self.g(patches, z, p_u, p_v) - self.g(patches, z, p_v, p_u))
 
 
+def _delta_of(model, patches, z, pu, pv):
+    """兼容两种模型：Scorer（自带 .delta）与 PairwiseSpatialComparator（forward 返回 dict）。"""
+    if hasattr(model, "delta"):
+        return model.delta(patches, z, pu, pv)
+    return model(patches, z, pu, pv)["delta"]
+
+
 # --------------------------------------------------------------------------- #
 def deltas_generic(model, patches: torch.Tensor, z: torch.Tensor, protos: torch.Tensor,
                    cands: List[List[int]], device, mode: str = "pairwise",
@@ -79,7 +86,7 @@ def deltas_generic(model, patches: torch.Tensor, z: torch.Tensor, protos: torch.
             if patch_fn is not None:
                 pi = patch_fn(pi, model, pu, pv)
             zz = z[i:i + 1].expand(len(pairs), -1).float().to(device)
-            d = model.delta(pi, zz, pu, pv)
+            d = _delta_of(model, pi, zz, pu, pv)
             D = torch.zeros(K, K, device=device)
             D[bi, bj] = d
             D[bj, bi] = -d
@@ -131,7 +138,7 @@ def two_choice_acc(model, split: Dict, protos, device, mode: str, cands: List[Li
             pv = protos[torch.tensor([int(top1[i]), int(y[i])], device=device)]
             if patch_fn is not None:
                 pi = patch_fn(pi, model, pu, pv)
-            d = model.delta(pi, zz, pu, pv)
+            d = _delta_of(model, pi, zz, pu, pv)
             pos[i] = bool(float(d[0]) > 0)
     return {"PairOracleAcc": round(float(pos[wrong].mean()), 4),
             "RecoverablePairAcc": round(float(pos[recoverable].mean()), 4) if recoverable.any() else float("nan"),

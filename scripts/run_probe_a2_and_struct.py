@@ -186,7 +186,7 @@ def train_one(name: str, mode: str, size: int, args, index, train_counts, device
     best_tune = -1e9
     if args.resume != "off" and last_p.is_file():
         s = torch.load(last_p, map_location="cpu", weights_only=False)
-        model.backbone.load_state_dict(s["backbone"])
+        model.backbone.load_state_dict(s.get("backbone") or s["model"])   # 兼容旧格式
         if model.adapter is not None and s.get("adapter") is not None:
             model.adapter.load_state_dict(s["adapter"])
         opt.load_state_dict(s["optimizer"])
@@ -320,7 +320,7 @@ def main() -> int:
         bp = ckpt_root / name / "best_val_rank_tune.pt"
         if do_train and bp.is_file():
             st = torch.load(bp, map_location="cpu", weights_only=False)
-            model.backbone.load_state_dict(st["backbone"])
+            model.backbone.load_state_dict(st.get("backbone") or st["model"])
             if model.adapter is not None and st.get("adapter") is not None:
                 model.adapter.load_state_dict(st["adapter"])
         else:
