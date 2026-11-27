@@ -96,7 +96,10 @@ def rerank_metrics(logits: np.ndarray, cands: List[List[int]], deltas: List[torc
         if deltas[i] is None or alpha == 0.0:
             sc = zc / T_star
         else:
-            sc, _ = T.zero_sum_candidate_rerank(zc, deltas[i], T_star, alpha)
+            dm = deltas[i]
+            if dm.device != zc.device:
+                dm = dm.to(zc.device)
+            sc, _ = T.zero_sum_candidate_rerank(zc, dm, T_star, alpha)
         pred[i] = int(c[int(torch.argmax(sc))])
     mf1, f1 = T.macro_f1(pred, y)
     base = logits.argmax(1)
