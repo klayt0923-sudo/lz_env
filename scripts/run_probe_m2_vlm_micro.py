@@ -196,7 +196,18 @@ def main() -> int:
     res["B_single_token"] = {"token_ids": tids}
 
     bank = torch.load(args.bank, map_location="cpu") if Path(args.bank).is_file() else None
-    ev_rows = index.rows("val_rank_eval")
+    import csv as _csv
+    _all = {}
+    for _sp in ("train_backbone", "train_policy", "val_model"):
+        for _r in index.rows(_sp):
+            _all[_r["sample_id"]] = _r
+    ev_rows = []
+    with (Path("experiments/exp_002_comparator_and_gate3/splits") / "rows_val_rank_eval.csv").open(
+            "r", encoding="utf-8-sig", newline="") as _fh:
+        for _r in _csv.DictReader(_fh):
+            base = _all.get(_r["sample_id"], {})
+            m = dict(base); m.update(_r)
+            ev_rows.append(m)
     hard = []
     if bank is not None:
         meta = json.loads((out / "stage23_hr_struct.json").read_text()) if (out / "stage23_hr_struct.json").is_file() else None

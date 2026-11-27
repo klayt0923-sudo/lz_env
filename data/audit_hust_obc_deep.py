@@ -109,9 +109,35 @@ def main() -> int:
             pat["alpha_numeric"] += 1
         else:
             pat["other"] += 1
+    # 官方来源：Source.txt 明确"文件名首字母 = 来源"
+    #   X = 新编甲骨文合集, L = 甲骨文六位数字码, G = 国学大师, Y = 殷契文渊, H = HWOBC
+    src_letter = Counter()
+    src_class = defaultdict(set)
+    dec_root = dec if dec.is_dir() else None
+    if dec_root is not None:
+        for p_ in list(dec_root.rglob("*"))[:60000]:
+            if p_.is_file() and p_.suffix.lower() in IMG_EXT:
+                letter = p_.stem[:1].upper()
+                if letter in "XLGYH":
+                    src_letter[letter] += 1
+                    src_class[letter].add(p_.parent.name)
+    source_txt = ""
+    st = H / "Source.txt"
+    if st.is_file():
+        source_txt = st.read_text(encoding="utf-8", errors="ignore").strip()[:600]
+    class_sets = {k: v for k, v in src_class.items()}
+    shared = set()
+    keys = list(class_sets)
+    for i in range(len(keys)):
+        for j in range(i + 1, len(keys)):
+            shared |= (class_sets[keys[i]] & class_sets[keys[j]])
     res["source_hints"] = {"filename_patterns": dict(pat),
-                           "has_official_source_id": bool(pat.get("alpha_numeric", 0) > 0.1 * max(1, len(stems))),
-                           "note": "若 alpha_numeric 占比高，说明文件名自带来源前缀，可据此做 Group Split"}
+                           "official_source_letters": dict(src_letter),
+                           "classes_per_source": {k: len(v) for k, v in class_sets.items()},
+                           "classes_shared_across_sources": len(shared),
+                           "group_split_feasible": bool(len(src_letter) >= 2),
+                           "source_txt": source_txt,
+                           "note": "Source.txt 规定文件名首字母即来源；可据此做 source-level Group Split（同一字跨来源时应整字归入单一 fold）"}
 
     # ---------- 2. 142 类共同字表 ----------
     from data.jiandu_manifest import build_index, class_counts, read_rows

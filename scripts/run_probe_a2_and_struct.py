@@ -186,7 +186,9 @@ def train_one(name: str, mode: str, size: int, args, index, train_counts, device
     best_tune = -1e9
     if args.resume != "off" and last_p.is_file():
         s = torch.load(last_p, map_location="cpu", weights_only=False)
-        model.load_state_dict(s["model"])
+        model.backbone.load_state_dict(s["backbone"])
+        if model.adapter is not None and s.get("adapter") is not None:
+            model.adapter.load_state_dict(s["adapter"])
         opt.load_state_dict(s["optimizer"])
         sched.load_state_dict(s["scheduler"])
         start_epoch, gstep, best_tune = s["epoch"] + 1, s["gstep"], s.get("best_tune", -1e9)
@@ -242,12 +244,16 @@ def train_one(name: str, mode: str, size: int, args, index, train_counts, device
         tune_m = metrics_from_logits(tl, ty, tune_rows, train_counts, None)
         print(f"[{name}] epoch {epoch} tune macro-F1={tune_m['balanced_macro_f1']:.4f} "
               f"top1={tune_m['balanced_top1']:.4f} ({(time.time()-t0)/60:.1f} min)", flush=True)
-        torch.save({"model": model.state_dict(), "optimizer": opt.state_dict(),
-                    "scheduler": sched.state_dict(), "epoch": epoch, "gstep": gstep,
+        torch.save({"backbone": model.backbone.state_dict(),
+                    "adapter": (model.adapter.state_dict() if model.adapter is not None else None),
+                    "optimizer": opt.state_dict(), "scheduler": sched.state_dict(),
+                    "epoch": epoch, "gstep": gstep,
                     "best_tune": max(best_tune, tune_m["balanced_macro_f1"])}, last_p)
         if tune_m["balanced_macro_f1"] > best_tune:
             best_tune = tune_m["balanced_macro_f1"]
-            torch.save({"model": model.state_dict(), "epoch": epoch, "best_tune": best_tune}, best_p)
+            torch.save({"backbone": model.backbone.state_dict(),
+                        "adapter": (model.adapter.state_dict() if model.adapter is not None else None),
+                        "epoch": epoch, "best_tune": best_tune}, best_p)
     return {"name": name, "mode": mode, "size": size, "epochs": args.epochs,
             "best_tune_macro_f1": round(float(best_tune), 4),
             "minutes": round((time.time() - t0) / 60, 1), "steps_per_epoch": steps_per_epoch}
@@ -310,13 +316,16 @@ def main() -> int:
             results[name] = info
         # ---- 评估 ----
         backbone, _ = build_model("dinov2_b14_full", num_classes=NUM_CLASSES, torch_home=args.torch_home)
-        if do_train and (ckpt_root / name / "best_val_rank_tune.pt").is_file():
-            st = torch.load(ckpt_root / name / "best_val_rank_tune.pt", map_location="cpu", weights_only=False)
-            backbone.load_state_dict(st["model"])
+        model = ViewNet(backbone, mode).to(device)
+        bp = ckpt_root / name / "best_val_rank_tune.pt"
+        if do_train and bp.is_file():
+            st = torch.load(bp, map_location="cpu", weights_only=False)
+            model.backbone.load_state_dict(st["backbone"])
+            if model.adapter is not None and st.get("adapter") is not None:
+                model.adapter.load_state_dict(st["adapter"])
         else:
             st = torch.load(args.init_ckpt, map_location="cpu", weights_only=False)
-            backbone.load_state_dict(st["model"])
-        model = ViewNet(backbone, mode).to(device)
+            model.backbone.load_state_dict(st["model"])
         ev_mode = "rgb" if name == "S3" else mode
         tl, ty, sids = eval_split(model, args.data_root, eval_rows, ev_mode, size, device)
         m = metrics_from_logits(tl, ty, eval_rows, train_counts, masks)
