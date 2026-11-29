@@ -1,0 +1,8 @@
+{
+  "delta_mean": 0.0,
+  "ci_low": 0.0,
+  "ci_high": 0.0,
+  "p_gt0": 0.0,
+  "n_boot": 300,
+  "n_clusters": 8637
+}
