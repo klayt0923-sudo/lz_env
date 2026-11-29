@@ -1,0 +1,25 @@
+{
+  "224px": {
+    "load_gb": 15.45,
+    "peak_gb": 16.13,
+    "latency_ms_mean": 544.9,
+    "p50": 414.9,
+    "p95": 960.1,
+    "p99": 1069.1,
+    "vision_tokens": 431,
+    "oom": false
+  },
+  "336px": {
+    "load_gb": 15.45,
+    "peak_gb": 18.45,
+    "latency_ms_mean": 1054.1,
+    "p50": 1046.0,
+    "p95": 1102.1,
+    "p99": 1111.4,
+    "vision_tokens": 947,
+    "oom": false
+  },
+  "448px": {
+    "oom": true
+  }
+}

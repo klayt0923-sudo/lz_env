@@ -1,0 +1,13 @@
+{
+  "n": 20,
+  "candidate_acc": 0.25,
+  "valid_rate": 1.0,
+  "latency_ms_mean": 1067.8,
+  "vision_tokens": 941,
+  "letter_dist": {
+    "A": 3,
+    "E": 9,
+    "D": 7,
+    "C": 1
+  }
+}

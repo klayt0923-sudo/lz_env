@@ -1,0 +1,98 @@
+{
+  "A": [
+    {
+      "variant": "A",
+      "ids": [
+        32
+      ],
+      "single": true
+    },
+    {
+      "variant": " A",
+      "ids": [
+        362
+      ],
+      "single": true
+    }
+  ],
+  "B": [
+    {
+      "variant": "B",
+      "ids": [
+        33
+      ],
+      "single": true
+    },
+    {
+      "variant": " B",
+      "ids": [
+        425
+      ],
+      "single": true
+    }
+  ],
+  "C": [
+    {
+      "variant": "C",
+      "ids": [
+        34
+      ],
+      "single": true
+    },
+    {
+      "variant": " C",
+      "ids": [
+        356
+      ],
+      "single": true
+    }
+  ],
+  "D": [
+    {
+      "variant": "D",
+      "ids": [
+        35
+      ],
+      "single": true
+    },
+    {
+      "variant": " D",
+      "ids": [
+        422
+      ],
+      "single": true
+    }
+  ],
+  "E": [
+    {
+      "variant": "E",
+      "ids": [
+        36
+      ],
+      "single": true
+    },
+    {
+      "variant": " E",
+      "ids": [
+        468
+      ],
+      "single": true
+    }
+  ],
+  "F": [
+    {
+      "variant": "F",
+      "ids": [
+        37
+      ],
+      "single": true
+    },
+    {
+      "variant": " F",
+      "ids": [
+        434
+      ],
+      "single": true
+    }
+  ]
+}
