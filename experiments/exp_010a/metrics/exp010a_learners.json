@@ -1,0 +1,315 @@
+{
+  "B0_C3": {
+    "macro_f1": 0.713334,
+    "top1": 0.716108,
+    "ece": 0.663688,
+    "rescue_damage": {
+      "rescue": 0,
+      "damage": 0,
+      "net": 0
+    },
+    "buckets": {
+      "Head": {
+        "n": 4891,
+        "macro_f1": 0.714617,
+        "top1": 0.677571
+      },
+      "Medium": {
+        "n": 2814,
+        "macro_f1": 0.730009,
+        "top1": 0.769723
+      },
+      "Tail": {
+        "n": 1626,
+        "macro_f1": 0.695342,
+        "top1": 0.739237
+      }
+    },
+    "per_source": {
+      "G": {
+        "macro_f1": 0.66913,
+        "delta_pp": 0.0
+      },
+      "H": {
+        "macro_f1": 0.755908,
+        "delta_pp": 0.0
+      },
+      "L": {
+        "macro_f1": 0.544754,
+        "delta_pp": 0.0
+      },
+      "X": {
+        "macro_f1": 0.641282,
+        "delta_pp": 0.0
+      }
+    }
+  },
+  "B4_proto": {
+    "macro_f1": 0.713334,
+    "top1": 0.716108,
+    "ece": 0.663688,
+    "rescue_damage": {
+      "rescue": 0,
+      "damage": 0,
+      "net": 0
+    },
+    "buckets": {
+      "Head": {
+        "n": 4891,
+        "macro_f1": 0.714617,
+        "top1": 0.677571
+      },
+      "Medium": {
+        "n": 2814,
+        "macro_f1": 0.730009,
+        "top1": 0.769723
+      },
+      "Tail": {
+        "n": 1626,
+        "macro_f1": 0.695342,
+        "top1": 0.739237
+      }
+    },
+    "per_source": {
+      "G": {
+        "macro_f1": 0.66913,
+        "delta_pp": 0.0
+      },
+      "H": {
+        "macro_f1": 0.755908,
+        "delta_pp": 0.0
+      },
+      "L": {
+        "macro_f1": 0.544754,
+        "delta_pp": 0.0
+      },
+      "X": {
+        "macro_f1": 0.641282,
+        "delta_pp": 0.0
+      }
+    }
+  },
+  "B5_local": {
+    "macro_f1": 0.740622,
+    "top1": 0.748151,
+    "ece": 0.678322,
+    "rescue_damage": {
+      "rescue": 478,
+      "damage": 179,
+      "net": 299
+    },
+    "buckets": {
+      "Head": {
+        "n": 4891,
+        "macro_f1": 0.749489,
+        "top1": 0.707217
+      },
+      "Medium": {
+        "n": 2814,
+        "macro_f1": 0.758215,
+        "top1": 0.804193
+      },
+      "Tail": {
+        "n": 1626,
+        "macro_f1": 0.713936,
+        "top1": 0.774293
+      }
+    },
+    "per_source": {
+      "G": {
+        "macro_f1": 0.701637,
+        "delta_pp": 3.251
+      },
+      "H": {
+        "macro_f1": 0.781311,
+        "delta_pp": 2.54
+      },
+      "L": {
+        "macro_f1": 0.598949,
+        "delta_pp": 5.419
+      },
+      "X": {
+        "macro_f1": 0.667897,
+        "delta_pp": 2.662
+      }
+    }
+  },
+  "B6_proto_local": {
+    "macro_f1": 0.738542,
+    "top1": 0.746544,
+    "ece": 0.675844,
+    "rescue_damage": {
+      "rescue": 483,
+      "damage": 199,
+      "net": 284
+    },
+    "buckets": {
+      "Head": {
+        "n": 4891,
+        "macro_f1": 0.746587,
+        "top1": 0.701493
+      },
+      "Medium": {
+        "n": 2814,
+        "macro_f1": 0.758523,
+        "top1": 0.808813
+      },
+      "Tail": {
+        "n": 1626,
+        "macro_f1": 0.710308,
+        "top1": 0.774293
+      }
+    },
+    "per_source": {
+      "G": {
+        "macro_f1": 0.702997,
+        "delta_pp": 3.387
+      },
+      "H": {
+        "macro_f1": 0.780469,
+        "delta_pp": 2.456
+      },
+      "L": {
+        "macro_f1": 0.58665,
+        "delta_pp": 4.19
+      },
+      "X": {
+        "macro_f1": 0.661807,
+        "delta_pp": 2.053
+      }
+    }
+  },
+  "B7a_linear": {
+    "macro_f1": 0.763916,
+    "top1": 0.769264,
+    "ece": 0.678322,
+    "rescue_damage": {
+      "rescue": 692,
+      "damage": 196,
+      "net": 496
+    },
+    "buckets": {
+      "Head": {
+        "n": 4891,
+        "macro_f1": 0.772937,
+        "top1": 0.733183
+      },
+      "Medium": {
+        "n": 2814,
+        "macro_f1": 0.773641,
+        "top1": 0.822672
+      },
+      "Tail": {
+        "n": 1626,
+        "macro_f1": 0.74494,
+        "top1": 0.785363
+      }
+    },
+    "per_source": {
+      "G": {
+        "macro_f1": 0.723157,
+        "delta_pp": 5.403
+      },
+      "H": {
+        "macro_f1": 0.796749,
+        "delta_pp": 4.084
+      },
+      "L": {
+        "macro_f1": 0.60966,
+        "delta_pp": 6.491
+      },
+      "X": {
+        "macro_f1": 0.685415,
+        "delta_pp": 4.413
+      }
+    }
+  },
+  "B7b_mlp": {
+    "macro_f1": 0.767165,
+    "top1": 0.7713,
+    "ece": 0.678322,
+    "rescue_damage": {
+      "rescue": 749,
+      "damage": 234,
+      "net": 515
+    },
+    "buckets": {
+      "Head": {
+        "n": 4891,
+        "macro_f1": 0.775627,
+        "top1": 0.736659
+      },
+      "Medium": {
+        "n": 2814,
+        "macro_f1": 0.776102,
+        "top1": 0.823738
+      },
+      "Tail": {
+        "n": 1626,
+        "macro_f1": 0.749549,
+        "top1": 0.784748
+      }
+    },
+    "per_source": {
+      "G": {
+        "macro_f1": 0.723618,
+        "delta_pp": 5.449
+      },
+      "H": {
+        "macro_f1": 0.791438,
+        "delta_pp": 3.553
+      },
+      "L": {
+        "macro_f1": 0.622024,
+        "delta_pp": 7.727
+      },
+      "X": {
+        "macro_f1": 0.695408,
+        "delta_pp": 5.413
+      }
+    }
+  },
+  "bootstrap": {
+    "B5_minus_C3": {
+      "delta_pp": 2.729,
+      "ci_low_pp": 2.107,
+      "ci_high_pp": 3.324,
+      "p_gt0": 1.0
+    },
+    "B6_minus_C3": {
+      "delta_pp": 2.521,
+      "ci_low_pp": 1.904,
+      "ci_high_pp": 3.122,
+      "p_gt0": 1.0
+    },
+    "B7a_minus_C3": {
+      "delta_pp": 5.058,
+      "ci_low_pp": 4.322,
+      "ci_high_pp": 5.795,
+      "p_gt0": 1.0
+    },
+    "B7b_minus_C3": {
+      "delta_pp": 5.383,
+      "ci_low_pp": 4.627,
+      "ci_high_pp": 6.146,
+      "p_gt0": 1.0
+    },
+    "B7b_minus_B5": {
+      "delta_pp": 2.654,
+      "ci_low_pp": 2.05,
+      "ci_high_pp": 3.252,
+      "p_gt0": 1.0
+    }
+  },
+  "gate_x4b": {
+    "best_fusion": "B5_local",
+    "delta_macro_pp": 2.729,
+    "delta_top1_pp": 3.204,
+    "tail_delta_pp": 1.859,
+    "ece_before": 0.663688,
+    "ece_after": 0.678322,
+    "local_independent_gain_pp": 2.729,
+    "ci_low_pp": 2.107,
+    "pass": true
+  }
+}
