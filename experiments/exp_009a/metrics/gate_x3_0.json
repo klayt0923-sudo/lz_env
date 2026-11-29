@@ -1,0 +1,8 @@
+{
+  "C3_macro_f1": 0.65203,
+  "C3_top1": 0.694164,
+  "best_oracle5_global_delta_pp": 12.309,
+  "best_oracle10_global_delta_pp": 15.368,
+  "threshold_pp": 2.0,
+  "pass_x3_0": true
+}

@@ -1,0 +1,5 @@
+﻿fold,n_query,n_support,support_classes,min_shots,group_overlap,query_source_all_held,Y_in_support,Y_in_query,pass
+X,2810,630,126,0,0,True,0,0,False
+G,2451,645,129,5,0,True,0,0,True
+H,3456,605,121,0,0,True,0,0,False
+L,896,645,129,5,0,True,0,0,True
