@@ -1,0 +1,85 @@
+{
+  "n_query": 9331,
+  "n_classes": 118,
+  "Q1_training_mask_uses_outer": false,
+  "Q2_global_standardisation": true,
+  "Q3_hyperparams_from_inner": "fixed（未调参，未使用外层信息）",
+  "Q4_outer_source_in_training": false,
+  "Q6_bootstrap_cluster": "group_id",
+  "Q5_local_patch_group_disjoint": {
+    "X": {
+      "n_support_groups": 630,
+      "n_query_groups": 2672,
+      "overlap": 0,
+      "pass": true
+    },
+    "G": {
+      "n_support_groups": 645,
+      "n_query_groups": 2306,
+      "overlap": 0,
+      "pass": true
+    },
+    "H": {
+      "n_support_groups": 605,
+      "n_query_groups": 3060,
+      "overlap": 0,
+      "pass": true
+    },
+    "L": {
+      "n_support_groups": 645,
+      "n_query_groups": 670,
+      "overlap": 0,
+      "pass": true
+    }
+  },
+  "Q5_pass": true,
+  "results": {
+    "global_std": {
+      "B7a_linear": {
+        "macro_f1": 0.763916,
+        "top1": 0.769264
+      },
+      "B7b_mlp": {
+        "macro_f1": 0.767165,
+        "top1": 0.7713,
+        "rescue": 749,
+        "damage": 234
+      },
+      "B7b_minus_C3": {
+        "delta_pp": 5.383,
+        "ci_low_pp": 4.614,
+        "ci_high_pp": 6.173,
+        "p_gt0": 1.0
+      }
+    },
+    "strict_perfold_std": {
+      "B7a_linear": {
+        "macro_f1": 0.764177,
+        "top1": 0.769371
+      },
+      "B7b_mlp": {
+        "macro_f1": 0.767798,
+        "top1": 0.772157,
+        "rescue": 749,
+        "damage": 226
+      },
+      "B7b_minus_C3": {
+        "delta_pp": 5.446,
+        "ci_low_pp": 4.693,
+        "ci_high_pp": 6.222,
+        "p_gt0": 1.0
+      }
+    }
+  },
+  "verdict": {
+    "leak_found": true,
+    "leak_type": "特征标准化使用了全体（含外层留出源）的均值/方差",
+    "impact_pp_macro": -0.063,
+    "corrected_baseline": {
+      "macro_f1": 0.767798,
+      "top1": 0.772157,
+      "rescue": 749,
+      "damage": 226
+    }
+  }
+}
