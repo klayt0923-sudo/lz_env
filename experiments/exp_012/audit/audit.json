@@ -1,0 +1,50 @@
+{
+  "seed0": {
+    "macro_f1": 0.767129,
+    "top1": 0.771514
+  },
+  "seed42": {
+    "macro_f1": 0.766776,
+    "top1": 0.770978
+  },
+  "seed2026": {
+    "macro_f1": 0.767246,
+    "top1": 0.771943
+  },
+  "exp011_A0_saved": {
+    "macro_f1": 0.767129,
+    "top1": 0.771514
+  },
+  "disagreement_exp011A0_vs_seed0": 0,
+  "disagreement_seed0_vs_seed42": 108,
+  "disagreement_seed0_vs_seed2026": 139,
+  "sha256": {
+    "exp_009b_c3_oof": "78ec92aa61ed374c17be959850a55c5a543c5eb7b1977861b60d4611d6f6bc41",
+    "exp_010a_components": "c8a03b9d3e81768ddea084b46258d8f5cc471351bc7b0340669d9cd05b7e8d5a",
+    "exp_010a_patches": "e9d7eabdfc35f1a28b3663db6029a8783ec3e656d71077c28089e6c5d7e5b9bd",
+    "folds_5shot_cache": "46d5e4528681f84348856483894cc20405cf3de8ce8b819dc353e6532051909a",
+    "dinov2_cache": "f46c1d4de87db636220edb041c462d9dba8d490f91d06d009121b7960ad97eba"
+  },
+  "query_ids_sha256": "fb2d0e9a8f75f35ffa77049d94b609a269bc9749b84e84d72cf7a34976fc0148",
+  "n_query": 9331,
+  "n_classes": 118,
+  "folds": {
+    "G": 2426,
+    "H": 3289,
+    "L": 888,
+    "X": 2728
+  },
+  "sources": {
+    "G": 2426,
+    "H": 3289,
+    "L": 888,
+    "X": 2728
+  },
+  "configs": {
+    "mlp": "Linear(6,32)-GELU-Linear(32,1), Adam lr=0.02 wd=1e-3, 400 epochs, 5-way softmax over candidates",
+    "standardisation": "per-fold, fit on train partition only (strict)",
+    "exp010b_audit_seed": 0,
+    "exp011_A0_seed": 0,
+    "note": "B7b(0.7678) 与 exp_011 A0(0.7671) 的唯一差异是 MLP 初始化的 torch RNG 状态不同导致的最优解浮动"
+  }
+}
