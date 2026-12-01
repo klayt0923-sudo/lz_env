@@ -1,0 +1,12 @@
+编号,模块,原始输入→输出,参数量(适配后),主要机制,外部依赖,适配难度,本轮状态
+210,GAM Geometric Affine Modulation,(target,reference)→C×H×W,246657,reference 全局池化→1×1 预测(γ,β)→y=x(1+γ)+β,无,低(双输入/候选条件化),Pilot+全量
+216,SMMM Structural-Aware Multi-Scale Masking,(encoder,decoder)→C×H×W,459393,共享多尺度深度卷积(k3/k5/k7)+MaskLayer(k1/k3/k5 通道 softmax 掩码)+空洞融合+GN,GroupNorm,中(双输入),Pilot+全量
+220,DIFF Dynamic Interaction Feed-Forward,C×H×W→C×H×W,301698,PixelShuffle(r=2)+5×5 DW+空洞3×3 DW+mish(ctx)·local 门控+特征分解+PixelUnshuffle,Mish,中(通道算术需重算),Pilot+全量
+235,BIM Brain-Inspired Module,C×H×W→C×H×W,340200,local 3×3/context 9×9 双分支+通道余弦相似度矩阵+MLP 通道注意力+一/二/三阶乘性交互,无,低,Pilot+全量
+-,-(identity 对照),C×H×W→C×H×W,197121,无机制模块：仅 768→128→768 适配+GN 残差,无,-,Pilot+全量(关键对照)
+207,PartialAttentionCH,-,-,部分通道卷积+通道统计注意力,待查,-,未启动
+208,PartialAttentionSA,-,-,部分通道空间注意力,待查,-,未启动
+255,Salient Feature Calibrator,-,-,双感受野+空间/通道注意力,待查,-,未启动
+256,Component-wise Attention,-,-,7×7 DW+1×1 映射+分量级注意力,待查,-,未启动
+239,Sparse Prompt Module,-,-,稀疏专家路由+可学习视觉 Prompt,待查,-,未启动(按协议仅在有正信号时)
+226,Cluster-Centric Scanning,-,-,聚类中心扫描+全局空间建模,需 mamba_ssm(仓库内 selective_scan_fallback 非真 Mamba),高,未启动(无 mamba_ssm 不得用 fallback 宣称验证)

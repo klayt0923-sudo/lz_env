@@ -1,0 +1,68 @@
+{
+  "module": "smmm",
+  "per_fold": {
+    "G": {
+      "val_src": "H",
+      "A0_3x3": {
+        "macro_f1": 0.841076,
+        "top1": 0.888,
+        "n": 500
+      },
+      "smmm": {
+        "macro_f1": 0.902137,
+        "top1": 0.938,
+        "n": 500
+      },
+      "delta_pp": 6.106
+    },
+    "H": {
+      "val_src": "G",
+      "A0_3x3": {
+        "macro_f1": 0.710402,
+        "top1": 0.904,
+        "n": 500
+      },
+      "smmm": {
+        "macro_f1": 0.714335,
+        "top1": 0.928,
+        "n": 500
+      },
+      "delta_pp": 0.393
+    },
+    "L": {
+      "val_src": "G",
+      "A0_3x3": {
+        "macro_f1": 0.692264,
+        "top1": 0.902,
+        "n": 500
+      },
+      "smmm": {
+        "macro_f1": 0.707149,
+        "top1": 0.912,
+        "n": 500
+      },
+      "delta_pp": 1.489
+    },
+    "X": {
+      "val_src": "G",
+      "A0_3x3": {
+        "macro_f1": 0.712898,
+        "top1": 0.912,
+        "n": 500
+      },
+      "smmm": {
+        "macro_f1": 0.6949,
+        "top1": 0.9,
+        "n": 500
+      },
+      "delta_pp": -1.8
+    }
+  },
+  "mean_delta_pp": 1.547,
+  "n_positive": 3,
+  "n_folds": 4,
+  "a1_mean_macro": 0.73916,
+  "module_mean_macro": 0.75463,
+  "pilot_pass": true,
+  "pilot_stop": false
+}

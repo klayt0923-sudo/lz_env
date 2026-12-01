@@ -1,0 +1,137 @@
+[
+  {
+    "module": "none",
+    "pilot_delta_pp": 1.56,
+    "full_A0": 0.793995,
+    "full_model": 0.794141,
+    "full_delta_pp": 0.015,
+    "ci": [
+      -0.243,
+      0.271
+    ],
+    "p_gt0": 0.533,
+    "top1_delta": -0.043,
+    "tail_delta": 0.032,
+    "src_pos": 3,
+    "pass": false,
+    "buckets_model": {
+      "Head": 0.804429,
+      "Medium": 0.806837,
+      "Tail": 0.770893
+    },
+    "per_source_model": {
+      "G": 0.762826,
+      "H": 0.824408,
+      "L": 0.643998,
+      "X": 0.723061
+    }
+  },
+  {
+    "module": "gam",
+    "pilot_delta_pp": 1.569,
+    "full_A0": 0.793995,
+    "full_model": 0.793258,
+    "full_delta_pp": -0.074,
+    "ci": [
+      -0.359,
+      0.221
+    ],
+    "p_gt0": 0.321,
+    "top1_delta": -0.064,
+    "tail_delta": 0.128,
+    "src_pos": 2,
+    "pass": false,
+    "buckets_model": {
+      "Head": 0.802152,
+      "Medium": 0.805541,
+      "Tail": 0.771854
+    },
+    "per_source_model": {
+      "G": 0.748309,
+      "H": 0.823738,
+      "L": 0.642493,
+      "X": 0.724381
+    }
+  },
+  {
+    "module": "smmm",
+    "pilot_delta_pp": 1.547,
+    "full_A0": 0.793995,
+    "full_model": 0.79041,
+    "full_delta_pp": -0.359,
+    "ci": [
+      -0.68,
+      -0.045
+    ],
+    "p_gt0": 0.009,
+    "top1_delta": -0.236,
+    "tail_delta": -0.124,
+    "src_pos": 1,
+    "pass": false,
+    "buckets_model": {
+      "Head": 0.801727,
+      "Medium": 0.799882,
+      "Tail": 0.769329
+    },
+    "per_source_model": {
+      "G": 0.747845,
+      "H": 0.822096,
+      "L": 0.638187,
+      "X": 0.711874
+    }
+  },
+  {
+    "module": "diff",
+    "pilot_delta_pp": 1.65,
+    "full_A0": 0.793995,
+    "full_model": 0.795592,
+    "full_delta_pp": 0.16,
+    "ci": [
+      -0.136,
+      0.462
+    ],
+    "p_gt0": 0.8575,
+    "top1_delta": 0.172,
+    "tail_delta": 0.292,
+    "src_pos": 3,
+    "pass": false,
+    "buckets_model": {
+      "Head": 0.807587,
+      "Medium": 0.805386,
+      "Tail": 0.773494
+    },
+    "per_source_model": {
+      "G": 0.74824,
+      "H": 0.832345,
+      "L": 0.649757,
+      "X": 0.722443
+    }
+  },
+  {
+    "module": "bim",
+    "pilot_delta_pp": 1.627,
+    "full_A0": 0.793995,
+    "full_model": 0.797559,
+    "full_delta_pp": 0.356,
+    "ci": [
+      0.064,
+      0.655
+    ],
+    "p_gt0": 0.9925,
+    "top1_delta": 0.3,
+    "tail_delta": 0.79,
+    "src_pos": 3,
+    "pass": false,
+    "buckets_model": {
+      "Head": 0.807134,
+      "Medium": 0.806831,
+      "Tail": 0.778467
+    },
+    "per_source_model": {
+      "G": 0.747398,
+      "H": 0.832322,
+      "L": 0.650373,
+      "X": 0.724979
+    }
+  }
+]
