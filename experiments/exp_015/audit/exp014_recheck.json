@@ -1,0 +1,104 @@
+{
+  "Q1_E_vs_C": {
+    "point_C_minus_E_pp": 0.1632,
+    "boot_mean_pp": 0.157,
+    "ci_low_pp": -0.088,
+    "ci_high_pp": 0.405,
+    "p_gt0": 0.8905,
+    "verdict": "exp_014 标签写成 E−C 但数值与 CI 实为 C−E；符号已修正，结论不变（宽度效应不显著）"
+  },
+  "Q2_interaction": {
+    "point_pp": 1.3107,
+    "boot_mean_pp": 1.3323,
+    "ci_low_pp": 0.745,
+    "ci_high_pp": 1.929,
+    "p_gt0": 1.0,
+    "significant": true
+  },
+  "Q3_lambda_matched": {
+    "lambda_0.2": {
+      "A_prime_macro": 0.740622,
+      "B_macro": 0.751977,
+      "delta_pp": 1.135,
+      "ci_low_pp": 0.819,
+      "ci_high_pp": 1.451,
+      "p_gt0": 1.0
+    },
+    "lambda_0.3": {
+      "A_prime_macro": 0.738311,
+      "B_macro": 0.75419,
+      "delta_pp": 1.588,
+      "ci_low_pp": 1.242,
+      "ci_high_pp": 1.939,
+      "p_gt0": 1.0
+    },
+    "inner_optimal_lambda": {
+      "raw": {
+        "G": 0.2,
+        "H": 0.2,
+        "L": 0.2,
+        "X": 0.2
+      },
+      "3x3": {
+        "G": 0.3,
+        "H": 0.3,
+        "L": 0.5,
+        "X": 0.3
+      }
+    },
+    "inner_optimal": {
+      "delta_pp": 1.299,
+      "ci_low_pp": 0.912,
+      "ci_high_pp": 1.663,
+      "p_gt0": 1.0,
+      "note": "λ 不匹配（A'=0.2, B=0.3/0.3/0.5/0.3），B−A' 可能含 λ 差异"
+    }
+  },
+  "Q4_training_graph": {
+    "enhancer_objective": "118 类池化特征交叉熵（head = nn.Linear(768, n_c)），**不是** 5 路证据损失",
+    "evidence_mlp_trained_separately": "是：MLP 在缓存的 8 维证据上单独训练，增强模块已冻结",
+    "joint_training": false,
+    "evidence_code_exp012": [
+      "loss = F.cross_entropy(logits, lab_idx[keep])"
+    ],
+    "evidence_code_exp011": [
+      "loss = F.cross_entropy(logits, lab_idx[keep])"
+    ],
+    "implication": "B（λ 融合，无 MLP）使用的是**由 118 类 CE 训练、与证据 MLP 目标不同**的增强特征；它是合法的『无证据-MLP 聚合』条件，但不是『与 MLP 无关地训练出的增强器』"
+  },
+  "Q5_exp012_A1_two_numbers": {
+    "mlp_seed42": {
+      "macro_f1": 0.794501,
+      "top1": 0.799378
+    },
+    "mlp_seed0": {
+      "macro_f1": 0.795304,
+      "top1": 0.799593
+    },
+    "note": "exp_012 主表用 MLP seed=42（eval_exp012.py: train_mlp(..., seed=args.seed)），三种子表用 MLP seed=0（/tmp/dump_e12c.py: train_mlp(..., seed=0)）；**3×3 增强模块 checkpoint 完全相同**，差异只来自证据 MLP 的初始化"
+  },
+  "Q6_B7b_two_numbers": {
+    "mlp_seed0": {
+      "macro_f1": 0.767129,
+      "top1": 0.771514
+    },
+    "mlp_seed42": {
+      "macro_f1": 0.766776,
+      "top1": 0.770978
+    },
+    "exp010b_audit": 0.767798,
+    "note": "exp_010b 审计（0.7678）与 exp_014 的 E（0.7668）差 0.1 pp，源于 MLP 初始化 + float 精度"
+  },
+  "predictions_used": {
+    "A_C3": 0.713334,
+    "Ap": 0.740622,
+    "B": 0.753608,
+    "E": 0.766776,
+    "C": 0.768408,
+    "D": 0.794501,
+    "Ap_lam0.2": 0.740622,
+    "B_lam0.2": 0.751977,
+    "Ap_lam0.3": 0.738311,
+    "B_lam0.3": 0.75419
+  }
+}

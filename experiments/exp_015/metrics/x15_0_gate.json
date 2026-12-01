@@ -1,0 +1,21 @@
+{
+  "B0": {
+    "params": 321,
+    "allclose_rate": 1.0,
+    "argmax_equivalence": 1.0,
+    "finite": true
+  },
+  "B1": {
+    "params": 1863,
+    "allclose_rate": 1.0,
+    "argmax_equivalence": 1.0,
+    "finite": true
+  },
+  "B2": {
+    "params": 1865,
+    "allclose_rate": 1.0,
+    "argmax_equivalence": 1.0,
+    "finite": true
+  },
+  "pass": true
+}
