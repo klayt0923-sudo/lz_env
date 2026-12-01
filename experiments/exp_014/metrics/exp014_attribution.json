@@ -1,0 +1,179 @@
+{
+  "table": {
+    "A_C3": {
+      "macro_f1": 0.713334,
+      "top1": 0.716108,
+      "rescue_vs_C3": 0,
+      "damage_vs_C3": 0,
+      "buckets": {
+        "Head": 0.714617,
+        "Medium": 0.730009,
+        "Tail": 0.695342
+      },
+      "per_source": {
+        "G": 0.66913,
+        "H": 0.755908,
+        "L": 0.544754,
+        "X": 0.641282
+      }
+    },
+    "A2_lambda_raw": {
+      "macro_f1": 0.740622,
+      "top1": 0.748151,
+      "rescue_vs_C3": 478,
+      "damage_vs_C3": 179,
+      "buckets": {
+        "Head": 0.749489,
+        "Medium": 0.758215,
+        "Tail": 0.713936
+      },
+      "per_source": {
+        "G": 0.701637,
+        "H": 0.781311,
+        "L": 0.598949,
+        "X": 0.667897
+      }
+    },
+    "B_lambda_3x3": {
+      "macro_f1": 0.753608,
+      "top1": 0.762726,
+      "rescue_vs_C3": 621,
+      "damage_vs_C3": 186,
+      "buckets": {
+        "Head": 0.766104,
+        "Medium": 0.77012,
+        "Tail": 0.72428
+      },
+      "per_source": {
+        "G": 0.716294,
+        "H": 0.799922,
+        "L": 0.598028,
+        "X": 0.674089
+      }
+    },
+    "E_mlp6_raw": {
+      "macro_f1": 0.766776,
+      "top1": 0.770978,
+      "rescue_vs_C3": 741,
+      "damage_vs_C3": 229,
+      "buckets": {
+        "Head": 0.776097,
+        "Medium": 0.774647,
+        "Tail": 0.749346
+      },
+      "per_source": {
+        "G": 0.723141,
+        "H": 0.792516,
+        "L": 0.620186,
+        "X": 0.693707
+      }
+    },
+    "C_mlp8_raw": {
+      "macro_f1": 0.768408,
+      "top1": 0.772586,
+      "rescue_vs_C3": 750,
+      "damage_vs_C3": 223,
+      "buckets": {
+        "Head": 0.775914,
+        "Medium": 0.781536,
+        "Tail": 0.747582
+      },
+      "per_source": {
+        "G": 0.730125,
+        "H": 0.796324,
+        "L": 0.614232,
+        "X": 0.696826
+      }
+    },
+    "D_mlp8_3x3": {
+      "macro_f1": 0.794501,
+      "top1": 0.799378,
+      "rescue_vs_C3": 937,
+      "damage_vs_C3": 160,
+      "buckets": {
+        "Head": 0.803871,
+        "Medium": 0.809054,
+        "Tail": 0.770338
+      },
+      "per_source": {
+        "G": 0.752138,
+        "H": 0.83052,
+        "L": 0.63445,
+        "X": 0.7212
+      }
+    }
+  },
+  "attribution": {
+    "3x3_at_no_MLP_B_minus_A2": {
+      "delta_pp": 1.299,
+      "ci_low_pp": 0.944,
+      "ci_high_pp": 1.66,
+      "p_gt0": 1.0
+    },
+    "3x3_at_MLP_D_minus_C": {
+      "delta_pp": 2.609,
+      "ci_low_pp": 2.116,
+      "ci_high_pp": 3.154,
+      "p_gt0": 1.0
+    },
+    "MLP_on_raw_C_minus_A2": {
+      "delta_pp": 2.779,
+      "ci_low_pp": 2.189,
+      "ci_high_pp": 3.368,
+      "p_gt0": 1.0
+    },
+    "MLP_on_3x3_D_minus_B": {
+      "delta_pp": 4.089,
+      "ci_low_pp": 3.516,
+      "ci_high_pp": 4.753,
+      "p_gt0": 1.0
+    },
+    "width_E_minus_C": {
+      "delta_pp": 0.163,
+      "ci_low_pp": -0.088,
+      "ci_high_pp": 0.417,
+      "p_gt0": 0.8935
+    },
+    "total_D_minus_A": {
+      "delta_pp": 8.117,
+      "ci_low_pp": 7.379,
+      "ci_high_pp": 8.906,
+      "p_gt0": 1.0
+    },
+    "A2_minus_A": {
+      "delta_pp": 2.729,
+      "ci_low_pp": 2.106,
+      "ci_high_pp": 3.354,
+      "p_gt0": 1.0
+    },
+    "E_minus_A": {
+      "delta_pp": 5.344,
+      "ci_low_pp": 4.571,
+      "ci_high_pp": 6.15,
+      "p_gt0": 1.0
+    },
+    "C_minus_A": {
+      "delta_pp": 5.507,
+      "ci_low_pp": 4.77,
+      "ci_high_pp": 6.282,
+      "p_gt0": 1.0
+    }
+  },
+  "lambda": {
+    "A2_lambda_raw": {
+      "G": 0.2,
+      "H": 0.2,
+      "L": 0.2,
+      "X": 0.2
+    },
+    "B_lambda_3x3": {
+      "G": 0.3,
+      "H": 0.3,
+      "L": 0.5,
+      "X": 0.3
+    }
+  },
+  "n_query": 9331,
+  "n_classes": 118,
+  "note": "C 的 8 维 = 6 维 + 同一局部证据的候选内 z-score（宽度匹配、无新信息），故 D−C 干净隔离 3×3 效应"
+}
