@@ -1,0 +1,122 @@
+{
+  "V1_A1_two_numbers": {
+    "all_inner": {
+      "macro_f1": 0.794501,
+      "top1": 0.799378,
+      "train_sizes": [
+        6098,
+        5253,
+        7565,
+        5924
+      ]
+    },
+    "n3000": {
+      "macro_f1": 0.793995,
+      "top1": 0.798414,
+      "train_sizes": [
+        3000,
+        3000,
+        3000,
+        3000
+      ]
+    },
+    "n1200": {
+      "macro_f1": 0.797113,
+      "top1": 0.799593,
+      "train_sizes": [
+        1200,
+        1200,
+        1200,
+        1200
+      ]
+    }
+  },
+  "V2_evidence_source": {
+    "recalc_evidence_macro_f1": 0.794501,
+    "evidence_identical": true,
+    "pred_identical": true,
+    "max_abs_diff_evidence": 0.0
+  },
+  "V3_alignment": {
+    "canonical": {
+      "n_q": 9331,
+      "n_lab": 118,
+      "y": "b7f18474c9dc7bf3",
+      "gid": "ba0ac89a36356f48",
+      "fold": "b0a34199a4959c03",
+      "source": "b0a34199a4959c03"
+    },
+    "exp_012_pred": {
+      "n": 9331,
+      "y": "b7f18474c9dc7bf3",
+      "gid": "ba0ac89a36356f48",
+      "fold": "b0a34199a4959c03",
+      "source": "b0a34199a4959c03"
+    },
+    "exp_014_pred": {
+      "n": 9331,
+      "y": "b7f18474c9dc7bf3",
+      "gid": "ba0ac89a36356f48",
+      "fold": "b0a34199a4959c03",
+      "source": "b0a34199a4959c03"
+    },
+    "exp_015_pred": {
+      "n": 9331,
+      "y": "b7f18474c9dc7bf3",
+      "gid": "ba0ac89a36356f48",
+      "fold": "b0a34199a4959c03",
+      "source": "b0a34199a4959c03"
+    },
+    "exp_016_pred_none": {
+      "n": 9331,
+      "y": "b7f18474c9dc7bf3",
+      "gid": "ba0ac89a36356f48",
+      "fold": "b0a34199a4959c03",
+      "source": "b0a34199a4959c03"
+    }
+  },
+  "V4_params": {
+    "identity_adapter": 197121,
+    "a1_3x3_enhancer": 201601,
+    "gam": 246657,
+    "smmm": 459393,
+    "diff": 301698,
+    "bim": 340200,
+    "a1_evidence_mlp": 321
+  },
+  "V6_BIM": {
+    "per_seed": {
+      "seed42": {
+        "A0": 0.793995,
+        "BIM": 0.797559,
+        "delta_pp": 0.356,
+        "ci_low_pp": 0.064,
+        "ci_high_pp": 0.655,
+        "p_gt0": 0.9925,
+        "n_sources_positive": 3
+      },
+      "seed2026": {
+        "A0": 0.793753,
+        "BIM": 0.795228,
+        "delta_pp": 0.147,
+        "ci_low_pp": -0.133,
+        "ci_high_pp": 0.463,
+        "p_gt0": 0.848,
+        "n_sources_positive": 3
+      },
+      "seed3407": {
+        "A0": 0.795313,
+        "BIM": 0.799345,
+        "delta_pp": 0.403,
+        "ci_low_pp": 0.073,
+        "ci_high_pp": 0.738,
+        "p_gt0": 0.992,
+        "n_sources_positive": 2
+      }
+    },
+    "mean_delta_pp": 0.302,
+    "std_delta_pp": 0.111,
+    "n_seeds": 3,
+    "note": "单个种子的 CI 是该种子配对 bootstrap 的 CI，**不能**当作三种子均值的 CI；三种子均值只有 3 个观测，无法给出可靠的 95% CI，只能报告均值±标准差与逐种子 CI"
+  }
+}
