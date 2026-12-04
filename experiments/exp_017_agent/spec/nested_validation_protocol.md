@@ -77,10 +77,25 @@ objective = SelectiveAccuracy(90% coverage) − 0.01 × ActivationRate(ACT-VERIF
 
 ### 3.3 **H1a / H1b 的 `q25` 分别冻结**（v3.1，P0-5）
 
-| 量 | 定义 | 计算域 |
-|---|---|---|
-| **`q25_A`** | 子集 A（**CV-A1 错** ∧ 真类∈Top-5）的 A1 margin 的 25% 分位 | 内层 train 的 CV-A1 预测 |
-| **`q25_B`** | 子集 B（**CV-A1 对**）的 A1 margin 的 25% 分位 | 内层 train 的 CV-A1 预测 |
+| 量 | 定义 | **计算域（v3.1.1 严格隔离，P0-4）** |
+|---|---|---|---|
+| **`q25_A`** | 子集 A（**CV-A1 错** ∧ 真类∈Top-5）的 A1 margin 的 25% 分位 | **该外层折专属的 inner OOF 预测**中属于子集 A 的样本 |
+| **`q25_B`** | 子集 B（**CV-A1 对**）的 A1 margin 的 25% 分位 | **该外层折专属的 inner OOF 预测**中属于子集 B 的样本 |
+
+**来源禁令（P0-4，必须逐条满足）**
+
+| 禁止使用 | 原因 |
+|---|---|
+| 外层 `held` 折的任何预测（含其 A1 margin） | 直接泄漏 |
+| **外层 OOF 预测**（`c3_oof_predictions.npz` 中 fold==held 的部分） | 该预测由"用全部其余 3 源训练"的模型产生，已含内层验证源信息 |
+| 未经交叉拟合的训练集内预测 | 乐观偏移，会污染分位数 |
+| 其他外层折的 inner OOF | 跨折混用（§2 已禁止） |
+
+**允许使用**：当前外层折 **inner OOF**（3 轮内层验证预测拼接、按 `query_id` 去重后）里，
+由**该轮内层模型**对其**验证来源**产生的 CV-A1 预测与 margin。
+
+写入位置：`frozen_thresholds.json` 的 `q25_A`、`q25_B` 字段，并附
+`{"n_A": …, "n_B": …, "source": "inner_oof_fold_<held>", "rounds": 3}`。
 
 - 两者**不是同一个数**，必须分别计算、分别冻结、分别写入 `frozen_thresholds.json`；
 - 若某个子集在内层样本 < 100，则记录 `INSUFFICIENT` 并在报告中标注该折 H1 不可评估；

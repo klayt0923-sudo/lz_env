@@ -64,15 +64,42 @@ cost(P3 动作) = t_vision_encoder(该动作的卡片图像) + t_pool + t_tool(+
 
 ---
 
-## 4. 主对照预算点 `B*`（v3.1，P0-2）
+## 4. 主对照预算点 `B*` 与视觉预算公平性（v3.1.1，P0-1 / P0-2）
+
+### 4.1 `B*` 只是"上限 + F6 节点"，不是"已对齐"的证明
 
 ```
 B* = min{ b ∈ B : b ≥ C_agent(P1)实测 }      # 向上取整到最近的预算点
 ```
 
-- **C4（P4 vs P1）在 `B*` 上比较**（保证"同成本"）；
-- 其余 `B` 点只用于 **F6 曲线**，不参与主表显著性；
-- `B*` 写入 `preflight/cost_baseline.json` 后**冻结**，不得因结果好看而改。
+- `B*` 写入 `preflight/cost_baseline.json` 后**冻结**；
+- **C4（P4 vs P1）在 `B*` 上比较**，但 `B*` 本身**不保证**公平——必须逐条核对 §4.2 的四项；
+- 其余 `B ∈ {1,2,4,6,8}` 只用于 **F6 曲线**，不参与主表显著性。
+
+### 4.2 C4 的四项**实测**前置条件（缺一不可）
+
+| # | 条件 | 判据 |
+|---|---|---|
+| 1 | `C_agent` 差异 | `|C_agent(P4) − C_agent(P1)| / C_agent(P1) ≤ 10%` |
+| 2 | 同一视觉 Token 上限 | 两者 `v_max_episode` 相同（1536），且 `V_used(P4) ≤ V_used(P1)` |
+| 3 | 同一初始证据与候选集 | 初始 `a1_top5` 完全一致；可访问的 Evidence Card 集合**同一生成器、同一可见范围** |
+| 4 | 同一停止规则 | 同 `τ_hi/τ_lo/δ`（内层冻结）+ 同预算拒绝逻辑 |
+
+> 若 §4.2 任一项不满足 → **C4 无效**，必须在报告中标注 `C4_INVALID` 且不得据此对 P4 下结论。
+
+### 4.3 视觉预算受限规则（P0-1）
+
+若 Qwen **单次调用**无法容纳与 P1 同量的证据（即 `V_used(P1) > 512`，被拆成多次）：
+
+- **P4 的 Episode 预算受限于 P1 单次实际可用预算**（`V_used(P4) ≤ V_used(P1)`），
+  以保证"P4 不比 P1 看更多";
+- 该限制下的 `B` 记作 `B*`，其余预算点仅作曲线；
+- 双方必须记录 `n_evidence / n_card / n_image / v_used` 四项（见 `EpisodeLog.visual_budget`）。
+
+### 4.4 停步红线（P0-2）
+
+> **若 P1 实测 `C_agent` 超过 8 个 CV-A1 单位 → 立即停步重审预算**，
+> 不得继续 E11-1，不得自行放大 `B` 网格。
 
 ---
 
@@ -138,10 +165,15 @@ B* = min{ b ∈ B : b ≥ C_agent(P1)实测 }      # 向上取整到最近的预
 
 | 阶段 | 内容 | 产物 |
 |---|---|---|
-| **S1** | 环境/硬件快照（torch/transformers、GPU、显存） | `preflight/env.json` |
-| **S2** | Qwen 加载（eval、无梯度）+ 卡片→视觉编码器真实前向 + 实测单图 token 数 | `preflight/model_load.json`、`preflight/vision_path.json` |
-| **S3** | Schema/分层输出/120 排列等变/Q-S 互换/重放/ID 去重/初始状态一致 | `preflight/schema_check.json`、`preflight/equivariance.json`、`preflight/replay.json` |
-| **S4** | 四类证据动作 + Qwen 推理 + 终态执行开销；**`Qwen 单次决策 / CV-A1 单次` 比值**；封存计数；SHA256 | `preflight/cost_baseline.json`、`preflight/compliance.json`、`preflight/sha256_manifest.json` |
+| **S1 环境** | torch/transformers/CUDA、GPU 型号、显存、驱动 | `env.json` |
+| **S2 模型与视觉通路** | Qwen 加载（eval、无梯度）；卡片→视觉编码器真实前向；单图 token 数实测 | `model_load.json`、`vision_path.json` |
+| **S3 协议与重放** | JSON Schema 正反例；分层输出；120 排列等变；Q/S 互换；ActionEvent 重放；Evidence ID 去重；初始状态一致 | `schema_check.json`、`equivariance.json`、`replay.json` |
+| **S4 成本与合规** | 四类证据动作 + Qwen 推理 + 终态开销；`Qwen/CV-A1` 比值；封存计数；SHA256 | `cost_baseline.json`、`compliance.json`、`sha256_manifest.json` |
+| **汇总** | 四阶段结论、失败项、是否放行 E11-1 | **`REPORT.md`** |
+
+**`preflight/` = 9 份 JSON + 1 份 `REPORT.md`**：
+`env.json`、`model_load.json`、`vision_path.json`、`schema_check.json`、`equivariance.json`、
+`replay.json`、`cost_baseline.json`、`compliance.json`、`sha256_manifest.json` + `REPORT.md`。
 
 **第一优先判据**：`Qwen 单次决策成本 / CV-A1 单次推理成本` 是否落在 `B={1,2,4,6,8}` 的可行域。
 若比值 > 8 → `B` 需重新标定并**在 E11-1 之前**提交修订，不得带病进入 Pilot。

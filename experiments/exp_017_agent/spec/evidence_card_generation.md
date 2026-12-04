@@ -45,6 +45,23 @@
 **`(support_id, query_patch_index, support_patch_index)`**，其中 `support_id ∈ [0,5)`、
 两个 patch 索引 `∈ [0,256)`。
 
+**特征索引与向量加法（v3.1.1 统一，P1-2）**
+
+设 `F_q ∈ R^{256×768}` 为查询图 patch 特征，`F_s^{(m)} ∈ R^{256×768}` 为第 `m` 张支持图（`m ∈ [0,5)`），
+均由**冻结缓存**直接索引得到（`cache[query_index]` / `cache[support_global_index]`），**不重算特征**。
+
+对一条证据的 patch 对集合 `P = {(m_k, i_k, j_k)}`：
+
+```
+a_k = L2norm(F_q[i_k])            # 逐 patch 归一化，∈ R^768
+b_k = L2norm(F_s^{(m_k)}[j_k])    # 同上
+pair_vec_k = (a_k + b_k) / 2      # ★ 统一为"归一化后逐 patch 相加再取平均"（不是先加再归一化）
+mean_patch_vec = (1/|P|) · Σ_k pair_vec_k        # ∈ R^768
+```
+
+> **一致性要求**：`d_ch` 使用的 `mean_patch_vec` 必须与 `ACT-LOCAL` 生成卡片时使用的同一实现，
+> 且实现版本写入 `tool_version`；任何"先加后归一化"的变体都会改变 `d_ch`，视为不同工具。
+
 **Chamfer 分数**（仅用于 `scalar`）：
 
 ```
@@ -93,13 +110,18 @@ float32 计算，保留 **12 位有效数字**再入哈希。
 | `support_crop` | 84×84 | 支持局部 |
 | `overlay` | 84×84 | 查询 + 匹配框 |
 
-### 5.2 Token 计数规则（P0-2）
+### 5.2 **三级计数**：Evidence → Card → 图像 → Token（v3.1.1，P1-1）
 
-| 量 | 定义 | 上限 |
-|---|---|---|
-| **Card 数** `N_card` | 生成的卡片个数 | ≤ 6 / episode |
-| **实际图像数** `N_img` | `3 × N_card`（每卡 3 图） | ≤ 18 / episode，且 ≤ 3 图 / 单次调用 |
-| **视觉 token 数** `V_used` | 由 Qwen 视觉编码器对每张 84×84 图像实际产生的 token 数 × `N_img` | **≤ 1536 / episode** |
+| 计量 | 符号 | 定义 | 上限 |
+|---|---|---|---|
+| **证据数** | `N_evidence` | `Evidence` 记录数（`LOCAL_MATCH` 每条对应一次局部比对） | 不设硬上限（受动作数 ≤6 约束） |
+| **Card 数** | `N_card` | 1 条 `LOCAL_MATCH` → **恰好 1 张** `VisualEvidenceCard` | ≤ 6 / episode |
+| **图像数** | `N_img` | **每卡 3 图**（`query_crop` + `support_crop` + `overlay`） | ≤ 18 / episode，单次 ≤ 3 图 |
+| **视觉 token** | `V_used` | Qwen 视觉编码器对每张 84×84 图实际产生的 token × `N_img` | **≤ 1536 / episode**，单次 ≤ 512 |
+
+> **禁止混淆**：`Card ≠ Evidence`。`SUPPORT_RETRIEVAL` / `GLOBAL` / `CONFLICT` 类证据**不产生卡片**，
+> 因此 `N_card ≤ N_evidence` 恒成立；`N_img = 3 × N_card` 是硬等式。
+> `EpisodeLog.visual_budget` 必须同时记录 `n_evidence / n_card / n_image / v_used`。
 
 - 单张 84×84 图像的 token 数由视觉编码器的 patch 划分决定，**必须在 E11-0 实测**并写入 `preflight/vision_path.json`；
 - 单次调用上限 **512 token**（≈ 3 图），episode 上限 **1536 token**（≈ 3 次调用）；
