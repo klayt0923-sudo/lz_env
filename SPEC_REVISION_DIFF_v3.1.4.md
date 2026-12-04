@@ -91,6 +91,15 @@
 
 ---
 
+## 5.1 v3.1.4-final 追加闭合（工程就绪复核时发现的两处实质冲突）
+
+| # | 问题 | 处理 |
+|---|---|---|
+| **F-1** | `cost_accounting_protocol.md` **同时存在两张终态表**：旧的"每条规则对应唯一终态"表（R1→COMMIT / R2→FALLBACK_CV / R3→ABSTAIN）与 v3.1.4 新增的"允许集"表。实现者若读旧表，会把 R1 实现为"必 COMMIT"，与允许集规则冲突 | 删除旧表，§4.5.1 改为**指针**（"表在 §4.5.2，旧表已作废"）；§4.5.2 标注为**唯一权威表**；主规格 §6 标题同步强化。核验：两文件各 **3 行 R 表**且归一化后完全一致 |
+| **F-2** | `evidence_card_generation.md` 哈希块仍用旧变量名 `query_crop_png` / `support_crop_png` / `overlay_png`，与已删除的旧 dataclass 字段同名，易被误读为字段 | 改为 `query_png_bytes` / `support_png_bytes` / `overlay_png_bytes`，并注明对应落盘文件名 |
+
+> dataclass 复核：**恰好 12 字段**，与 Schema `VisualEvidenceCard.required` 逐项一致。
+
 ## 6. 合规声明（本轮）
 
 - ❌ 无 GPU 调用、无 CUDA 初始化、无权重加载、无前向/延迟测量

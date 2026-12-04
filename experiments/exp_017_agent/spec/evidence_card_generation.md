@@ -238,9 +238,9 @@ Card.support_ids    == tuple(sorted(set(p[0] for p in Evidence.patch_pairs)))
 
 sha256_card = sha256(canonical({
     "evidence_id":    evidence_id,          # ★ 1:1 绑定键
-    "query_crop":     sha256(query_crop_png),
-    "support_crop":   sha256(support_crop_png),
-    "overlay":        sha256(overlay_png),
+    "query_crop":     sha256(query_png_bytes),     # 文件 {card_id}_query.png 的字节
+    "support_crop":   sha256(support_png_bytes),   # 文件 {card_id}_support.png 的字节
+    "overlay":        sha256(overlay_png_bytes),   # 文件 {card_id}_overlay.png 的字节
     "primary_pair":   primary_pair,         # 决定三张图的唯一依据
     "attached_pairs": attached_pairs,       # 仅元数据，参与哈希但不产图
     "scores":         round12(scores),
