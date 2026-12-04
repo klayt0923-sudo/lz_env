@@ -1,0 +1,26 @@
+{
+  "n_images": 1300,
+  "n_classes": 130,
+  "confirm_source": "Y",
+  "allowed_classes": 130,
+  "B0": {
+    "closed_set_acc": 0.19,
+    "open_set_acc": 0.1592,
+    "n": 1300
+  },
+  "S1": {
+    "closed_set_acc": 0.1923,
+    "open_set_acc": 0.16,
+    "n": 1300
+  },
+  "S3": {
+    "closed_set_acc": 0.1862,
+    "open_set_acc": 0.1569,
+    "n": 1300
+  },
+  "HR2-336": {
+    "closed_set_acc": 0.1838,
+    "open_set_acc": 0.1585,
+    "n": 1300
+  }
+}

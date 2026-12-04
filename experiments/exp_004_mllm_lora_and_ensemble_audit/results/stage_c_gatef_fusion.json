@@ -1,0 +1,16 @@
+{
+  "TaskA": {
+    "n": 200,
+    "mllm_acc": 0.21,
+    "cv_base_acc": 0.87,
+    "best_fusion": {
+      "g": 0.7,
+      "top1": 0.885,
+      "macro_f1": 0.3091,
+      "rescue": 4,
+      "damage": 1,
+      "net": 3
+    },
+    "cand_coverage": 200
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "variant": "B1",
+  "eval_rank_acc": {
+    "acc_all": 0.07906388361796332,
+    "acc_wrong": 0.41254125412541254,
+    "n_wrong": 303
+  },
+  "base_top1": 0.8083,
+  "base_macro_f1": 0.7245,
+  "alpha_scan_on_eval_DIAGNOSTIC_ONLY": [
+    {
+      "alpha": 0.0,
+      "top1": 0.8083,
+      "macro_f1": 0.724,
+      "d_top1": -0.0,
+      "d_macro": -0.0005
+    },
+    {
+      "alpha": 0.25,
+      "top1": 0.8115,
+      "macro_f1": 0.7303,
+      "d_top1": 0.0032,
+      "d_macro": 0.0058
+    },
+    {
+      "alpha": 0.5,
+      "top1": 0.8128,
+      "macro_f1": 0.7305,
+      "d_top1": 0.0045,
+      "d_macro": 0.006
+    },
+    {
+      "alpha": 1.0,
+      "top1": 0.8109,
+      "macro_f1": 0.7331,
+      "d_top1": 0.0026,
+      "d_macro": 0.0086
+    },
+    {
+      "alpha": 2.0,
+      "top1": 0.802,
+      "macro_f1": 0.7206,
+      "d_top1": -0.0063,
+      "d_macro": -0.0039
+    },
+    {
+      "alpha": 4.0,
+      "top1": 0.7774,
+      "macro_f1": 0.6745,
+      "d_top1": -0.0309,
+      "d_macro": -0.05
+    }
+  ]
+}

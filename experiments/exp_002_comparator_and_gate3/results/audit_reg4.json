@@ -1,0 +1,58 @@
+{
+  "model": {
+    "name": "vit_base_patch14_reg4_dinov2.lvd142m",
+    "patch_size": 14,
+    "img_size": [
+      224,
+      224
+    ],
+    "num_prefix_tokens": 5,
+    "global_pool": "token",
+    "embed_dim": 768,
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ]
+  },
+  "weight_check": {
+    "pretrained_norm": 9.76617431640625,
+    "random_norm": 16.003307342529297,
+    "relative_diff": 1.1731821298599243,
+    "loaded": true
+  },
+  "token_shape": {
+    "forward_features_shape": [
+      1,
+      261,
+      768
+    ],
+    "expected_patches": 256,
+    "expected_tokens_incl_prefix": 261,
+    "reg_tokens_excluded_from_pool": true
+  },
+  "pooling_1nn": {
+    "cls_token_acc": 0.1138,
+    "mean_patch_acc": 0.1238,
+    "n_train_proto_imgs": 5076,
+    "n_val": 800
+  },
+  "state_dict": {
+    "missing": 0,
+    "unexpected": 0,
+    "missing_examples": [],
+    "unexpected_examples": []
+  },
+  "verdict": {
+    "uses_registers": true,
+    "registers_excluded_from_head": true,
+    "weights_loaded": true,
+    "better_pooling": "mean_patch",
+    "recommendation": "若 downstream 用 CLS，请确认 timm global_pool 与训练时的池化一致（本仓库 UnifiedCosineClassifier 对 timm 走 pooled 输出）"
+  }
+}

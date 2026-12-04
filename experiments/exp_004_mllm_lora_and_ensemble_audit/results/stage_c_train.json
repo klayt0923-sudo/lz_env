@@ -1,0 +1,20 @@
+{
+  "optimizer_updates": 120,
+  "micro_steps": 1920,
+  "best_dev_acc": 0.2667,
+  "minutes": 34.9,
+  "peak_mem_gb": 8.1,
+  "lora": {
+    "total": 3761995776,
+    "trainable": 7372800,
+    "ratio": 0.001959810812929525,
+    "sample": [
+      "base_model.model.model.layers.0.self_attn.q_proj.lora_A.default.weight",
+      "base_model.model.model.layers.0.self_attn.q_proj.lora_B.default.weight",
+      "base_model.model.model.layers.0.self_attn.k_proj.lora_A.default.weight",
+      "base_model.model.model.layers.0.self_attn.k_proj.lora_B.default.weight",
+      "base_model.model.model.layers.0.self_attn.v_proj.lora_A.default.weight",
+      "base_model.model.model.layers.0.self_attn.v_proj.lora_B.default.weight"
+    ]
+  }
+}
