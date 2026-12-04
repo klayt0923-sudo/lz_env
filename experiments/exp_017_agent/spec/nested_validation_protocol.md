@@ -1,6 +1,6 @@
-# 嵌套验证协议（v3.1.2）
+# 嵌套验证协议（v3.1.3）
 
-> 适用：`exp_017_agent` v3.1.2。**纯规格文档**，本轮不执行任何训练/阈值搜索。
+> 适用：`exp_017_agent` v3.1.3。**纯规格文档**，本轮不执行任何训练/阈值搜索。
 > **v3.1 变更**：外层评测采用**方案 B**（冻结内层配置 → 在全部三个内层来源上重拟合最终模型/策略头）；
 > 每折**独立维护** inner OOF（不跨折取首次预测）；H1a/H1b 的 `q25` **分别**冻结。
 
@@ -77,7 +77,7 @@ objective = SelectiveAccuracy(90% coverage) − 0.01 × ActivationRate(ACT-VERIF
 
 ### 3.3 **H1a / H1b 的 `q25` 分别冻结**（v3.1，P0-5）
 
-| 量 | 定义 | **计算域（v3.1.2 严格隔离，P0-4 / P1-1）** |
+| 量 | 定义 | **计算域（v3.1.3 严格隔离，P0-4）** |
 |---|---|---|---|
 | **`q25_A`** | 子集 A（**CV-A1 错** ∧ 真类∈Top-5）的 A1 margin 的 25% 分位 | **该外层折专属的 inner OOF 预测**中属于子集 A 的样本 |
 | **`q25_B`** | 子集 B（**CV-A1 对**）的 A1 margin 的 25% 分位 | **该外层折专属的 inner OOF 预测**中属于子集 B 的样本 |
@@ -98,27 +98,48 @@ objective = SelectiveAccuracy(90% coverage) − 0.01 × ActivationRate(ACT-VERIF
 `{"n_A": …, "n_B": …, "source": "inner_oof_fold_<held>", "rounds": 3}`。
 
 - 两者**独立计算、独立冻结、独立记录**，且**禁止共享同一次计算结果**（不得先算一个再复制给另一个）；
-- **不要求 `q25_A ≠ q25_B`**（v3.1.2 移除该硬性失败判定：两个子集的 margin 分布可以在数值上恰好接近，
+- **不要求 `q25_A ≠ q25_B`**（v3.1.2 起重已移除该硬性失败判定：两个子集的 margin 分布可以在数值上恰好接近，
   这本身不构成错误）；改为要求**各自可审计**；
 - 若某个子集在内层样本 < 100，记录 `INSUFFICIENT` 并在报告中标注该折 H1 不可评估；
 - **禁止**用外层 margin 分位数。
 
-**每个分位数的审计记录（`frozen_thresholds.json`）**
+**每个分位数的审计记录（`frozen_thresholds.json`，v3.1.3 修订）**
+
+对**排序后的 `(query_id, margin)` 序列**计算 SHA256（不是只对 margin 数组），并要求两子集的 `query_id` **不相交**：
 
 ```json
 {
-  "q25_A": {"value": 0.0123, "n_samples": 417, "source": "inner_oof_fold_X", "rounds": 3,
-            "predictor": "cv_a1_inner", "hash": "<sha256 of the sorted margin array>",
-            "computed_at": "<ISO8601>"},
-  "q25_B": {"value": 0.0456, "n_samples": 1483, "source": "inner_oof_fold_X", "rounds": 3,
-            "predictor": "cv_a1_inner", "hash": "<sha256>", "computed_at": "<ISO8601>"}
+  "q25_A": {
+    "value": 0.0123, "n_samples": 417,
+    "source": "inner_oof_fold_X", "rounds": 3, "predictor": "cv_a1_inner",
+    "subset_def": "cv_a1_wrong AND label_in_top5",
+    "hash_of_sorted_pairs": "<sha256 over [(query_id, margin)] sorted by query_id>",
+    "query_id_set_sha256": "<sha256 over sorted query_id list>",
+    "computed_at": "<ISO8601>"
+  },
+  "q25_B": {
+    "value": 0.0456, "n_samples": 1483,
+    "source": "inner_oof_fold_X", "rounds": 3, "predictor": "cv_a1_inner",
+    "subset_def": "cv_a1_correct",
+    "hash_of_sorted_pairs": "<sha256>",
+    "query_id_set_sha256": "<sha256>",
+    "computed_at": "<ISO8601>"
+  },
+  "q25_disjoint_check": {"disjoint": true, "n_intersection": 0}
 }
 ```
 
-> `hash` 是对**该分位数所用的排序后 margin 数组**做 SHA256（`float64`、12 位有效数字序列化），
-> 用于证明两者确实来自**不同的样本子集**（若 hash 相同则说明算子把两个子集混淆了 → 直接判失败）。
+**判定规则（替代旧的数值不等判据）**
 
----
+| 检查 | 判定 |
+|---|---|
+| `query_id_set_sha256(q25_A) != query_id_set_sha256(q25_B)` 且 `n_intersection == 0` | ✅ 通过（两子集互斥） |
+| `n_intersection > 0` | ❌ **失败**（子集定义重叠，算子错误） |
+| `hash_of_sorted_pairs` 相同 | ❌ **失败**（两次计算用了同一数组） |
+| `q25_A == q25_B`（数值巧合） | ✅ **不算失败**（该硬判据自 v3.1.2 起已删除） |
+
+> 注意：`q25_A` 与 `q25_B` 的样本集在定义上互斥（A = A1 错，B = A1 对），**理论上必不相交**；
+> 该检查用于捕获实现错误（如把"真类是否在 Top-5"的条件漏掉）。
 
 ## 4. 可学习组件的重训清单（P0-8）
 
@@ -137,22 +158,62 @@ objective = SelectiveAccuracy(90% coverage) − 0.01 × ActivationRate(ACT-VERIF
 
 ---
 
-## 5. 冲突模型（P0-9 / P0-4）
+### 4.1 P3 六维输出的标签与损失（v3.1.3，P0-5）
+
+**选择：互斥标签 + 双 softmax 的完整闭环**（不使用多标签 BCE，避免"同时选两个动作"的歧义）。
+
+| 头 | 输出维度 | 标签（仅内层 train） | 损失 |
+|---|---|---|---|
+| 动作头 | 3（`ACT-RETRIEVE` / `ACT-LOCAL` / `ACT-VERIFY`） | 对该状态做 k=3 次 rollout，取**平均最终正确率最高**的动作（并列按固定序 RETRIEVE→LOCAL→VERIFY） | 3 类 CE |
+| 终态头 | 3（`COMMIT` / `ABSTAIN` / `FALLBACK_CV`） | 效用表：`U(COMMIT)=rollout 平均正确`、`U(ABSTAIN)=0`、`U(FALLBACK_CV)=1[a1_pred==y]`，取 argmax（并列按 COMMIT→FALLBACK_CV→ABSTAIN） | 3 类 CE |
+
+```
+L = CE(action_3) + CE(terminal_3) + λ * L2(θ)
+```
+
+**终态 logits 的角色（三选一，不得混用）—— 本轮选定"参与选择，但限于规则允许子集"**：
+
+| 规则 | `allowed_terminals` | 终态 logits 的作用 |
+|---|---|---|
+| R1 高置信 | {`COMMIT`, `FALLBACK_CV`} | 在这 2 个里 argmax |
+| R2 资源耗尽 | {`FALLBACK_CV`, `ABSTAIN`} | 在这 2 个里 argmax |
+| R3 低置信 | {`ABSTAIN`, `FALLBACK_CV`} | 在这 2 个里 argmax |
+
+> 即：**规则决定"能否停、允许停成什么"，模型决定"在允许集合里选哪个"**。
+> 若实现改为"终态 logits 仅作辅助监督、推理不用"，或"完全剔除终态头"，必须在 SPEC 中显式声明并保持全套一致，
+> **不得在同一轮实验中两种用法并存**。
+
+## 5. 冲突模型（v3.1.3 公式统一，P0-4）
 
 **范围**：仅同候选的两条 `LOCAL_MATCH` 证据。
 
+### 5.1 `mean_patch_vec` 的规范形式
+
+设冻结缓存给出 `F_q ∈ R^{256×768}`（查询 patch）与 `F_s^{(m)} ∈ R^{256×768}`（第 `m` 张支持样本，`m ∈ [0,5)`）。
+对证据 `e` 的 patch 对集合 `P = {(m_k, i_k, j_k)}`：
+
 ```
-mean_patch_vec(e) = mean_k [ (F_q[i_k] + F_s{j_k}[j_k]) / 2 ]   # 逐 patch L2 归一化后平均，∈ R^768
-d_ch = 1 − cos(mean_patch_vec(e1), mean_patch_vec(e2))
-d_rk = |rank_{e1}(c) − rank_{e2}(c)| / 4
-d_sc = |z_inner(e1.scalar) − z_inner(e2.scalar)|              # z 的均值/方差只来自内层 train
-conflict = w1·d_ch + w2·d_rk + w3·d_sc
+a_k = L2norm( F_q[i_k] )                 # 行向量先做 L2 归一化
+b_k = L2norm( F_s^{(m_k)}[j_k] )         # 经 support_id 对应到冻结缓存索引
+pair_vec_k = (a_k + b_k) / 2             # 先归一化 → 再平均
+mean_patch_vec(e) = (1/|P|) * Σ_k pair_vec_k
 ```
 
-- `w` 由内层 train 的 L2 逻辑回归拟合（目标 = 该候选是否错误），λ 由内层 val 选；
-- `τ_c` 参与 §3.2 的联合选择；若不稳（跨轮方差 > 0.1）退化为 **固定 `τ_c = q70`**（内层冻结）。
+- 索引映射：`support_id = m_k` → 该候选类第 `m_k` 张支持样本在冻结缓存中的**全局行号**（来自 `folds_5shot_cache.json`）；
+- **禁止**先相加再归一化；**禁止**使用未归一化的 patch 向量；
+- 同一 `tool_version` 必须覆盖该实现。
 
----
+### 5.2 三路冲突
+
+```
+d_ch = 1 - cos( mean_patch_vec(e1), mean_patch_vec(e2) )
+d_rk = |rank_{e1}(c) - rank_{e2}(c)| / 4
+d_sc = |z_inner(e1.scalar) - z_inner(e2.scalar)|        # z 的均值/方差只来自内层 train
+conflict = w1*d_ch + w2*d_rk + w3*d_sc
+```
+
+- `w`：内层 **train** 的 L2 逻辑回归拟合，监督目标 = 该候选是否错误（`c != y`）；λ ∈ {1e-4,1e-3,1e-2} 由内层 **val** 按 log-loss 选；
+- `τ_c`：参与内层联合选择；跨轮方差 > 0.1 则固定 `q70`。
 
 ## 6. 终态与指标口径
 

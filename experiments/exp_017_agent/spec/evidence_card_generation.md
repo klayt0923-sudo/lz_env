@@ -1,9 +1,10 @@
-# Visual Evidence Card 生成协议（v3.1.2，冻结、确定性）
+# Visual Evidence Card 生成协议（v3.1.3，冻结、确定性）
 
-> 适用：`exp_017_agent` v3.1.2。**纯规格文档**，本轮不执行任何生成（无 GPU、无权重加载）。
+> 适用：`exp_017_agent` v3.1.3。**纯规格文档**，本轮不执行任何生成（无 GPU、无权重加载）。
 > 目的：让第三方仅凭本文件 + 冻结缓存即可**逐像素复现**每张卡。
-> **v3.1.2 变更**：卡与 Patch Pair **唯一绑定**（1 条 LOCAL_MATCH = 1 卡 = 3 图，`primary_pair` 唯一决定图像来源）；
-> 区分 `n_image_unique` 与 `n_image_processed`；版本标识统一为 v3.1.2。
+> **v3.1.3 变更**：补 **无有效 Patch Pair 的确定性降级链**、`evidence_id` 1:1 绑定与 R-18 一致性校验；
+> 卡与 Patch Pair **唯一绑定**（1 条 LOCAL_MATCH = 1 卡 = 3 图，`primary_pair` 唯一决定图像来源）；
+> 区分 `n_image_unique` 与 `n_image_processed`（后者 ≤ 3·n_card，仅无缓存时取等）；版本标识统一为 v3.1.3。
 
 ---
 
@@ -46,7 +47,7 @@
 **`(support_id, query_patch_index, support_patch_index)`**，其中 `support_id ∈ [0,5)`、
 两个 patch 索引 `∈ [0,256)`。
 
-**特征索引与向量加法（v3.1.2 统一，P1-2）**
+**特征索引与向量加法（v3.1.3 统一，P1-2）**
 
 设 `F_q ∈ R^{256×768}` 为查询图 patch 特征，`F_s^{(m)} ∈ R^{256×768}` 为第 `m` 张支持图（`m ∈ [0,5)`），
 均由**冻结缓存**直接索引得到（`cache[query_index]` / `cache[support_global_index]`），**不重算特征**。
@@ -73,6 +74,18 @@ r_pos  = 同式 × 位置权重 w(i,j) = exp(−||p_i − p_j||² / 18)
 float32 计算，保留 **12 位有效数字**再入哈希。
 
 ---
+
+### 2.1 无有效 Patch Pair 的确定性处理（v3.1.3，P0-3）
+
+互近邻集合可能为空（退化图、全白/全黑、极端模糊）。此时按**固定顺序**降级，全程确定：
+
+| 步骤 | 条件 | 结果 |
+|---|---|---|
+| 1 | 互近邻集合非空 | `patch_pair_source = "mutual_nn"`，取 Top-k |
+| 2 | 互近邻为空，但 `max M_s` 为有限值 | 取**非互近邻**的全局最优对（同 §2 排序键）作为唯一 patch 对，`patch_pair_source = "non_mutual_fallback"`，`k=1` |
+| 3 | 相似度全为 NaN/Inf 或候选无支持样本 | **不产卡**：`Evidence.valid = false`、`card_id = null`、`patch_pairs = []`、`patch_pair_source = "none"`；动作返回 `REJECTED_PRECONDITION` 并记录原因；`n_card` **不增加** |
+
+> 该降级链必须写入实现，并纳入 E11-0 的退化用例测试（§7）。
 
 ## 3. 裁剪 / 上采样 / 边界
 
@@ -111,7 +124,7 @@ float32 计算，保留 **12 位有效数字**再入哈希。
 | `support_crop` | 84×84 | 支持局部 |
 | `overlay` | 84×84 | 查询 + 匹配框 |
 
-### 5.2 **四级计数**：Evidence → Card → 图像 → Token（v3.1.2，P0-1 / P1-1）
+### 5.2 **四级计数**：Evidence → Card → 图像 → Token（v3.1.3，P0-1 / P0-6）
 
 | 计量 | 符号 | 定义 | 上限 |
 |---|---|---|---|
@@ -128,7 +141,7 @@ float32 计算，保留 **12 位有效数字**再入哈希。
 - 单次调用上限 **512 token**（≈ 3 图），episode 上限 **1536 token**（≈ 3 次调用）；
 - 若 `V_used` 将超限 → **拒绝该动作**（`REJECTED_BUDGET`），进入合法终态；**不得截断图像内容**。
 
-### 5.2b **卡与 Patch Pair 的唯一绑定**（v3.1.2，P0-2 选定方案 A）
+### 5.2b **卡与 Patch Pair 的唯一绑定**（v3.1.3，P0-2 方案 A）
 
 > **唯一关系**：**1 条 `LOCAL_MATCH` 证据 ↔ 恰好 1 张 `VisualEvidenceCard` ↔ 恰好 3 张图像。**
 
@@ -147,7 +160,8 @@ float32 计算，保留 **12 位有效数字**再入哈希。
 ```
 n_images_per_card = 3          （恒定）
 n_card            = n_local_match          （每条 LOCAL_MATCH 恰好一张卡）
-n_image_processed = 3 × n_card
+n_image_processed ≤ 3 × n_card        # 仅当 image_embedding_cache = false 时取等号
+#   若实现跨步缓存图像 embedding，则 processed 只计真实前向次数，可以小于 3×n_card
 ```
 
 > **为什么选方案 A**：若"每 Patch Pair 独立成卡"，一个 episode 的卡数会膨胀到 5×（Top-5 对 × 5 卡），
@@ -179,6 +193,26 @@ class VisualEvidenceCard:
 > Schema 中 `VisualEvidenceCard` 的 `required` 与上述字段**一一对应**；
 > `n_images` 为 `const 3`，`image_sources` 为 `const` 三键，防止实现漂移。
 
+### 5.2c 1:1 绑定与一致性校验（v3.1.3，P0-3）
+
+**绑定键**：`VisualEvidenceCard.evidence_id` ↔ `Evidence.evidence_id`，双向必须互指：
+
+```
+Evidence.valid == true   =>  Evidence.card_id != null  且  card(Evidence.card_id).evidence_id == Evidence.evidence_id
+Evidence.valid == false  =>  Evidence.card_id == null  且  不存在引用它的卡片
+Card.evidence_id         =>  必须解析到一条 valid == true 的 LOCAL_MATCH
+```
+
+**字段一致性（R-18）**：
+
+```
+Card.primary_pair   == Evidence.patch_pairs[0]
+Card.attached_pairs == Evidence.patch_pairs[1:]
+Card.support_ids    == tuple(sorted(set(p[0] for p in Evidence.patch_pairs)))
+```
+
+> 任一不成立 → 该 episode 判为**数据错误**，不得进入统计。
+
 ### 5.3 卡片结构
 
 ```python
@@ -199,11 +233,12 @@ class VisualEvidenceCard:
 
 ```
 sha256_card = sha256(canonical({
+    "evidence_id":    evidence_id,          # ★ 1:1 绑定键（v3.1.3）
     "query_crop":     sha256(query_crop_png),
     "support_crop":   sha256(support_crop_png),
     "overlay":        sha256(overlay_png),
-    "primary_pair":   primary_pair,        # 决定三张图的唯一依据
-    "attached_pairs": attached_pairs,      # 仅元数据，参与哈希但不产图
+    "primary_pair":   primary_pair,         # 决定三张图的唯一依据
+    "attached_pairs": attached_pairs,       # 仅元数据，参与哈希但不产图
     "scores":         round12(scores),
     "params":         params,
     "versions":       {"feature": feature_version, "tool": tool_version}

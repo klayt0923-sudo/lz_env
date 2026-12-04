@@ -1,6 +1,6 @@
-# 成本核算协议（v3.1.2）
+# 成本核算协议（v3.1.3）
 
-> 适用：`exp_017_agent` v3.1.2。**纯规格文档**，本轮不执行任何基准测试（无 GPU、无前向、无延迟测量）。
+> 适用：`exp_017_agent` v3.1.3。**纯规格文档**，本轮不执行任何基准测试（无 GPU、无前向、无延迟测量）。
 > **v3.1 变更**：`ACT-STOP` 计入 Qwen 推理成本；P3 计入 **Vision Encoder** 成本；
 > **超预算动作直接拒绝并进入合法终态**；主对照预算点 `B*` 与 P1 实际成本匹配。
 
@@ -64,7 +64,7 @@ cost(P3 动作) = t_vision_encoder(该动作的卡片图像) + t_pool + t_tool(+
 
 ---
 
-## 4. 主对照预算点 `B*` 与视觉预算公平性（v3.1.2，P0-1 / P0-2）
+## 4. 主对照预算点 `B*` 与视觉预算公平性（v3.1.3，P0-1 / P0-2）
 
 ### 4.1 `B*` 只是"上限 + F6 节点"，不是"已对齐"的证明
 
@@ -110,14 +110,20 @@ P1 定义为**一次** Qwen 调用。约束：
 
 > 若 §4.2 任一项不满足 → **C4 无效**，必须在报告中标注 `C4_INVALID` 且不得据此对 P4 下结论。
 
-### 4.3 视觉预算受限规则（P0-1）
+### 4.3 **P1 单次调用**：硬规则（v3.1.3，P0-1 清除旧多轮逻辑）
 
-若 Qwen **单次调用**无法容纳与 P1 同量的证据（即 `V_used(P1) > 512`，被拆成多次）：
+> **旧逻辑已作废**（v3.1.3 起）：P1 不再允许分散到多次调用；任何多次调用的实现一律判 `C4_INVALID`。
 
-- **P4 的 Episode 预算受限于 P1 单次实际可用预算**（`V_used(P4) ≤ V_used(P1)`），
-  以保证"P4 不比 P1 看更多";
-- 该限制下的 `B` 记作 `B*`，其余预算点仅作曲线；
-- 双方必须记录 `n_evidence / n_card / n_image / v_used` 四项（见 `EpisodeLog.visual_budget`）。
+| 规则 | 内容 |
+|---|---|
+| **R-P1-1** | P1 **最多只能有 1 次** Qwen 调用（`n_model_calls(P1) = 1`） |
+| **R-P1-2** | 若预登记静态证据集在 **512 token 内装不下** → 直接标 **`C4_INVALID`**，**不得**改为多轮 |
+| **R-P1-3** | 任何"P1 跑两次及以上"的日志 → 判 `C4_INVALID`，不得进入主表 |
+| **R-P1-4** | **`v_used_total(P4) ≤ v_used_total(P1)`**（P4 累计实际视觉 token 不得超过 P1） |
+| **R-P1-5** | 若需重定义对照（例如把 P1/P4 的可见卡片集都裁到 Top-3），必须**重新登记** `preflight/cost_baseline.json` 与 `frozen_thresholds.json`，旧登记作废 |
+
+**为什么不允许"P1 拆多次"**：P1 的定位是"**一次性静态证据**"参照。若允许它跑多次，
+"多轮取证"的增益就与"更多证据/更多 token"混在一起，C4 失去意义。
 
 ### 4.4 停步红线（P0-2）
 
@@ -139,17 +145,43 @@ P1 定义为**一次** Qwen 调用。约束：
 
 > 全序规则：R1 与 R2 同时成立取 **R1**；`EpisodeLog.terminal.priority_rule ∈ {R1_HIGH_CONF, R2_EXHAUSTED, R3_LOW_CONF}` 必须记录实际命中规则。
 
-### 4.5.2 终态由谁产生（模型 vs L4）与成本路径
+### 4.5.2 终态成本路径（v3.1.3，P0-2 统一）
 
-| 场景 | 终态来源 | `terminal_channel` | 成本 |
+**三种情形，计费方式互斥且必须显式标注**（`ActionEvent.terminal_charge`）：
+
+| 情形 | `terminal_charge` | `terminal_channel` | 计费 |
 |---|---|---|---|
-| R1 / R3 在模型调用后判定 | 模型输出 `terminal_head`，L4 校验 | `model` | **计入该次 Qwen/Vision 推理** |
-| R2 因预算/步数/token 耗尽 | **L4 直接构造**，不调用模型 | `rule_override` | **仅 `t_term`**（无模型成本） |
-| 模型输出违反优先级（如 R2 下仍报 `COMMIT`） | L4 **覆盖**按 R2 处理 | `rule_override` | 已发生的模型成本**照计**，另记 `status=INVALID_MODEL_OUTPUT` |
+| 终态与最后一次动作用**同一次模型响应**产生 | `same_call` | `model` | **只计一次模型推理**（同一 `model_call_id`，不重复计费） |
+| 终态需要**额外一次**模型调用 | `extra_call` | `model` | 计入该次调用；必须在 `per_call_visual_tokens` 追加一项并 +1 `n_model_calls` |
+| L4 **直接构造**终态（预算/步数/token 耗尽） | `rule_only` | `rule_override` | **只计终态执行成本 `t_term`**，无模型成本 |
 
-> **一致性**：`terminal_channel="model"` 必须对应该 episode 确有模型调用；否则判数据错误。
+**硬约束**
+1. **同一 `model_call_id` 只计费一次**（R-15）：`cost` 按 `model_call_id` 聚合，不按事件条数累加；
+2. `same_call` 时，`ACT-STOP` 事件的 `cost` 只含 `t_term`（模型成本已计在上一事件）；
+3. `extra_call` 时，`n_model_calls` 与 `per_call_visual_tokens` 必须**同步增加**，且 `v_used_total` 随之更新；
+4. `rule_only` 时，`per_call_visual_tokens` **不增加**；
+5. 若模型输出违反 R1/R2/R3 优先级（如在 R2 条件下仍报 `COMMIT`），L4 覆盖为 `rule_override`，
+   **已发生的模型成本照计**，并记 `status=INVALID_MODEL_OUTPUT`。
 
-## 5. 预算执行的硬规则（v3.1，P0-7）
+**四表对齐**：本节规则必须与 `AgentDecision.terminal_head`（`terminal_channel`/`priority_rule`/`allowed_terminals`）、
+`ActionEvent`（`model_call_id`/`terminal_charge`）、`EpisodeLog`（`n_model_calls`/`per_call_visual_tokens`/`terminal`）
+以及 Table 4 的 `Incremental` 列**逐项一致**。
+
+### 4.5.3 计数与上限的一致性（v3.1.3，P0-6）
+
+| 关系 | 规则 |
+|---|---|
+| `n_card` vs `n_local_match_valid` | **`n_card == n_local_match_valid`**（void 的 LOCAL_MATCH 不产卡、不计入）——R-1 |
+| `n_image_processed` vs `3 × n_card` | **`≤`**；仅当 `image_embedding_cache = false` 时取等号 |
+| `n_image_unique` | 按 `sha256` 去重后的图像数，**可小于** `n_image_processed`（跨步复用） |
+| `len(per_call_visual_tokens)` | **= `n_model_calls`**；`n_model_calls ≤ 7`（步数 6 + 至多 1 次额外终态调用） |
+| `events` 上限 | 7（含 ACT-STOP），与 `n_model_calls ≤ 7` 自洽 |
+| 每项 token | ≤ **512**；累计 ≤ **1536** |
+
+> **快速自查**：若出现 `n_image_processed > 3 × n_card` 或 `n_model_calls > len(per_call_visual_tokens)`，
+> 直接判数据错误（R-3 / R-5）。
+
+## 5. 预算执行的硬规则## 5. 预算执行的硬规则（v3.1，P0-7）
 
 | 情形 | 处理 |
 |---|---|

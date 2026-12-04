@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/klayt0923-sudo/lz_env/experiments/exp_017_agent/spec/Agent_Action_Schema.json",
-  "title": "exp_017_agent AgentDecision / Evidence / VisualEvidenceCard / ActionEvent schema (v3.1.2)",
-  "description": "Pure specification artifact. No runtime dependency, no GPU, no model weights. v3.1.2: ActionEvent now binds action<->action_params via if-then; runtime-arithmetic invariants (n_image=3*n_card etc.) are listed in $comment and belong to the runtime validator, not to JSON Schema.",
+  "title": "exp_017_agent AgentDecision / Evidence / VisualEvidenceCard / ActionEvent schema (v3.1.3)",
+  "description": "Pure specification artifact. No runtime dependency, no GPU, no model weights. v3.1.3: P3 keeps a normalized AgentDecision + policy-head weight hash (only Qwen-specific fields may be null); no-valid-patch-pair handling; image counting distinguishes unique/processed with an explicit cache flag; the terminal head selects only WITHIN a rule-allowed subset; one model_call_id is charged once.",
   "$defs": {
 
     "Sha256Hex": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
@@ -14,6 +14,7 @@
     "EvidenceKind": { "type": "string", "enum": ["GLOBAL", "SUPPORT_RETRIEVAL", "LOCAL_MATCH", "CONFLICT"] },
     "TerminalKind": { "type": "string", "enum": ["COMMIT", "ABSTAIN", "FALLBACK_CV"] },
     "TerminalChannel": { "type": "string", "enum": ["model", "rule_override"] },
+    "PriorityRule": { "type": "string", "enum": ["R1_HIGH_CONF", "R2_EXHAUSTED", "R3_LOW_CONF"] },
 
     "PatchPair": {
       "type": "array",
@@ -46,33 +47,44 @@
 
     "Evidence": {
       "type": "object", "additionalProperties": false,
-      "description": "One evidence record. 1 Evidence(LOCAL_MATCH) <-> 1 VisualEvidenceCard <-> 3 images (v3.1.2 unique binding, see evidence_card_generation.md §5).",
-      "required": ["evidence_id", "kind", "candidate", "query_id", "payload", "scalar", "support_ids", "patch_pairs", "cost", "created_step"],
+      "description": "One evidence record. v3.1.3: 1 valid Evidence(LOCAL_MATCH) <-> exactly 1 VisualEvidenceCard <-> 3 images. A void LOCAL_MATCH (no valid patch pair) has card_id=null and valid=false.",
+      "required": ["evidence_id", "kind", "candidate", "query_id", "payload", "scalar", "support_ids", "patch_pairs", "valid", "card_id", "cost", "created_step"],
       "properties": {
         "evidence_id": { "$ref": "#/$defs/EvidenceId" },
         "kind": { "$ref": "#/$defs/EvidenceKind" },
         "candidate": { "type": "integer", "minimum": 0, "maximum": 117 },
         "query_id": { "type": "integer", "minimum": 0 },
-        "payload": { "type": "object", "additionalProperties": true, "description": "RECURSIVELY IMMUTABLE at runtime (frozen dataclass + MappingProxyType + tuple)." },
+        "payload": { "type": "object", "additionalProperties": true, "description": "RECURSIVELY IMMUTABLE at runtime." },
         "scalar": { "type": "number" },
+        "valid": { "type": "boolean", "description": "false when no valid patch pair could be formed (degenerate image)." },
+        "card_id": { "oneOf": [{ "$ref": "#/$defs/CardId" }, { "type": "null" }], "description": "null iff valid=false; otherwise the 1:1 bound card." },
+        "patch_pair_source": { "type": "string", "enum": ["mutual_nn", "non_mutual_fallback", "none"] },
         "support_ids": { "type": "array", "items": { "type": "integer", "minimum": 0, "maximum": 4 }, "maxItems": 5 },
         "patch_pairs": { "type": "array", "items": { "$ref": "#/$defs/PatchPair" }, "maxItems": 5 },
         "cost": { "type": "number", "minimum": 0 },
         "created_step": { "type": "integer", "minimum": 0 }
-      }
+      },
+      "allOf": [
+        { "if": { "properties": { "valid": { "const": false } } },
+          "then": { "properties": { "card_id": { "type": "null" }, "patch_pairs": { "maxItems": 0 }, "patch_pair_source": { "const": "none" } } } },
+        { "if": { "properties": { "valid": { "const": true } } },
+          "then": { "properties": { "card_id": { "$ref": "#/$defs/CardId" }, "patch_pairs": { "minItems": 1 },
+                                    "patch_pair_source": { "enum": ["mutual_nn", "non_mutual_fallback"] } } } }
+      ]
     },
 
     "VisualEvidenceCard": {
       "type": "object", "additionalProperties": false,
-      "description": "Deterministic card for ONE LOCAL_MATCH evidence. Exactly 3 images, all uniquely determined by primary_pair (v3.1.2).",
-      "required": ["card_id", "query_id", "candidate", "support_ids", "primary_pair", "attached_pairs", "scores", "sha256", "params", "n_images", "image_sources"],
+      "description": "Deterministic card for ONE valid LOCAL_MATCH evidence; exactly 3 images, uniquely determined by primary_pair.",
+      "required": ["card_id", "evidence_id", "query_id", "candidate", "support_ids", "primary_pair", "attached_pairs", "scores", "sha256", "params", "n_images", "image_sources"],
       "properties": {
         "card_id": { "$ref": "#/$defs/CardId" },
+        "evidence_id": { "$ref": "#/$defs/EvidenceId", "description": "1:1 binding; equals Evidence.evidence_id and Evidence.card_id points back." },
         "query_id": { "type": "integer", "minimum": 0 },
         "candidate": { "type": "integer", "minimum": 0, "maximum": 117 },
         "support_ids": { "type": "array", "items": { "type": "integer", "minimum": 0, "maximum": 4 } },
-        "primary_pair": { "$ref": "#/$defs/PatchPair", "description": "Top-1 pair under the frozen sort key. It ALONE determines query_crop / support_crop / overlay." },
-        "attached_pairs": { "type": "array", "items": { "$ref": "#/$defs/PatchPair" }, "maxItems": 4, "description": "Pairs 2..k, metadata only; they do NOT generate additional images." },
+        "primary_pair": { "$ref": "#/$defs/PatchPair", "description": "Element 0 of Evidence.patch_pairs under the frozen sort. Uniquely determines the 3 images." },
+        "attached_pairs": { "type": "array", "items": { "$ref": "#/$defs/PatchPair" }, "maxItems": 4, "description": "Elements 1.. of Evidence.patch_pairs. Metadata only; generates NO images." },
         "scores": { "type": "object", "required": ["r_free", "r_pos", "a1_score", "a1_margin"], "additionalProperties": { "type": "number" } },
         "sha256": { "$ref": "#/$defs/Sha256Hex" },
         "params": { "type": "object", "additionalProperties": true },
@@ -92,7 +104,7 @@
     "AgentDecision": {
       "type": "object", "additionalProperties": false,
       "required": ["action_head", "terminal_head", "truncated"],
-      "description": "v3.1.2: P3 and P4 both emit this structure. should_stop and the terminal KIND are decided by L4's frozen priority rules; the model only supplies logits used to pick, among the allowed candidates.",
+      "description": "v3.1.3: the terminal head selects only WITHIN the rule-allowed subset (R1 -> {COMMIT, FALLBACK_CV}; R2/R3 -> {FALLBACK_CV, ABSTAIN}).",
       "properties": {
         "action_head": {
           "type": "object", "additionalProperties": false, "required": ["action", "params"],
@@ -103,16 +115,18 @@
         },
         "terminal_head": {
           "type": "object", "additionalProperties": false,
-          "required": ["should_stop", "terminal", "decision", "decision_source", "terminal_channel", "p_cal"],
+          "required": ["should_stop", "allowed_terminals", "terminal", "decision", "decision_source", "terminal_channel", "priority_rule", "p_cal"],
           "properties": {
             "should_stop": { "type": "boolean" },
+            "allowed_terminals": {
+              "type": "array", "items": { "$ref": "#/$defs/TerminalKind" }, "uniqueItems": true,
+              "description": "Rule-derived subset: non-empty iff should_stop=true; empty iff should_stop=false."
+            },
             "terminal": { "oneOf": [{ "$ref": "#/$defs/TerminalKind" }, { "type": "null" }] },
             "decision": { "type": ["integer", "null"], "minimum": 0, "maximum": 117 },
             "decision_source": { "oneOf": [{ "type": "string", "enum": ["agent", "a1"] }, { "type": "null" }] },
-            "terminal_channel": {
-              "oneOf": [{ "$ref": "#/$defs/TerminalChannel" }, { "type": "null" }],
-              "description": "'model' = the Qwen/P3 head produced it; 'rule_override' = L4 constructed it (budget/step/token exhaustion) without a model call."
-            },
+            "terminal_channel": { "oneOf": [{ "$ref": "#/$defs/TerminalChannel" }, { "type": "null" }] },
+            "priority_rule": { "oneOf": [{ "$ref": "#/$defs/PriorityRule" }, { "type": "null" }] },
             "p_cal": { "type": "number", "minimum": 0, "maximum": 1 }
           }
         },
@@ -132,11 +146,14 @@
         { "if": { "properties": { "terminal_head": { "properties": { "should_stop": { "const": true } }, "required": ["should_stop"] } } },
           "then": { "properties": {
             "action_head": { "properties": { "action": { "const": "ACT-STOP" } } },
-            "terminal_head": { "required": ["terminal", "terminal_channel"], "properties": { "terminal": { "$ref": "#/$defs/TerminalKind" } } } } } },
+            "terminal_head": { "required": ["terminal", "terminal_channel", "priority_rule"],
+                               "properties": { "terminal": { "$ref": "#/$defs/TerminalKind" },
+                                               "allowed_terminals": { "minItems": 1 } } } } } },
         { "if": { "properties": { "terminal_head": { "properties": { "should_stop": { "const": false } }, "required": ["should_stop"] } } },
           "then": { "properties": {
             "action_head": { "properties": { "action": { "$ref": "#/$defs/NonTerminalAction" } } },
-            "terminal_head": { "properties": { "terminal": { "type": "null" }, "decision": { "type": "null" }, "decision_source": { "type": "null" }, "terminal_channel": { "type": "null" } } } } } },
+            "terminal_head": { "properties": { "allowed_terminals": { "maxItems": 0 }, "terminal": { "type": "null" }, "decision": { "type": "null" },
+                                               "decision_source": { "type": "null" }, "terminal_channel": { "type": "null" }, "priority_rule": { "type": "null" } } } } } },
         { "if": { "properties": { "terminal_head": { "properties": { "terminal": { "const": "COMMIT" } }, "required": ["terminal"] } } },
           "then": { "properties": { "terminal_head": { "required": ["decision", "decision_source"], "properties": { "decision": { "type": "integer" }, "decision_source": { "const": "agent" } } } } } },
         { "if": { "properties": { "terminal_head": { "properties": { "terminal": { "const": "FALLBACK_CV" } }, "required": ["terminal"] } } },
@@ -148,7 +165,7 @@
 
     "ActionEvent": {
       "type": "object", "additionalProperties": false,
-      "description": "Exactly 21 required fields. v3.1.2 adds action<->action_params binding (5 if-then rules).",
+      "description": "Exactly 21 required fields + 5 action<->params bindings. v3.1.3 adds model_call_id / terminal_charge to make ACT-STOP cost attribution explicit.",
       "required": [
         "event_id", "step_id", "action", "input_evidence_ids", "output_evidence_ids",
         "candidate_ids", "action_params", "cost", "latency_ms", "status",
@@ -167,6 +184,9 @@
         "cost": { "type": "number", "minimum": 0 },
         "latency_ms": { "type": "number", "minimum": 0 },
         "status": { "type": "string", "enum": ["OK", "REJECTED_PRECONDITION", "REJECTED_BUDGET", "REJECTED_DEDUP", "INVALID_MODEL_OUTPUT"] },
+        "model_call_id": { "type": ["string", "null"], "description": "Groups events produced by ONE model response; the same id is charged once." },
+        "terminal_charge": { "type": "string", "enum": ["none", "same_call", "extra_call", "rule_only"],
+                             "description": "none=non-terminal; same_call=terminal inside the same model response (not charged twice); extra_call=terminal needed an additional model call; rule_only=L4 built it with no model call." },
         "input_state_hash": { "$ref": "#/$defs/Sha256Hex" },
         "output_state_hash": { "$ref": "#/$defs/Sha256Hex" },
         "visual_card_hashes": { "type": "array", "items": { "$ref": "#/$defs/Sha256Hex" } },
@@ -186,16 +206,11 @@
         "normalized_output": { "oneOf": [{ "$ref": "#/$defs/AgentDecision" }, { "type": "null" }] }
       },
       "allOf": [
-        { "if": { "properties": { "action": { "const": "ACT-EXPAND" } } },
-          "then": { "properties": { "action_params": { "$ref": "#/$defs/ExpandParams" } } } },
-        { "if": { "properties": { "action": { "const": "ACT-RETRIEVE" } } },
-          "then": { "properties": { "action_params": { "$ref": "#/$defs/RetrieveParams" } } } },
-        { "if": { "properties": { "action": { "const": "ACT-LOCAL" } } },
-          "then": { "properties": { "action_params": { "$ref": "#/$defs/LocalParams" } } } },
-        { "if": { "properties": { "action": { "const": "ACT-VERIFY" } } },
-          "then": { "properties": { "action_params": { "$ref": "#/$defs/VerifyParams" } } } },
-        { "if": { "properties": { "action": { "const": "ACT-STOP" } } },
-          "then": { "properties": { "action_params": { "$ref": "#/$defs/StopParams" } } } }
+        { "if": { "properties": { "action": { "const": "ACT-EXPAND" } } }, "then": { "properties": { "action_params": { "$ref": "#/$defs/ExpandParams" } } } },
+        { "if": { "properties": { "action": { "const": "ACT-RETRIEVE" } } }, "then": { "properties": { "action_params": { "$ref": "#/$defs/RetrieveParams" } } } },
+        { "if": { "properties": { "action": { "const": "ACT-LOCAL" } } }, "then": { "properties": { "action_params": { "$ref": "#/$defs/LocalParams" } } } },
+        { "if": { "properties": { "action": { "const": "ACT-VERIFY" } } }, "then": { "properties": { "action_params": { "$ref": "#/$defs/VerifyParams" } } } },
+        { "if": { "properties": { "action": { "const": "ACT-STOP" } } }, "then": { "properties": { "action_params": { "$ref": "#/$defs/StopParams" } } } }
       ]
     },
 
@@ -205,7 +220,7 @@
       "properties": {
         "query_id": { "type": "integer" },
         "fold": { "type": "string", "enum": ["X", "G", "H", "L"] },
-        "protocol_version": { "type": "string", "const": "exp_017_agent_v3.1.2" },
+        "protocol_version": { "type": "string", "const": "exp_017_agent_v3.1.3" },
         "initial_state": {
           "type": "object",
           "required": ["a1_pred", "a1_top5", "a1_scores", "a1_margin", "c3_top5", "c3_probs", "rank_disagreement", "budget_left"],
@@ -222,16 +237,19 @@
         },
         "visual_budget": {
           "type": "object", "additionalProperties": false,
-          "required": ["n_evidence", "n_local_match", "n_card", "n_image_unique", "n_image_processed", "v_used_total", "per_call_visual_tokens", "v_max_episode", "v_max_per_call"],
-          "description": "v3.1.2: unique vs processed image counts are separated; per-call token list makes the <=512 call cap auditable.",
+          "required": ["n_evidence", "n_local_match", "n_local_match_valid", "n_card", "n_image_unique", "n_image_processed",
+                       "image_embedding_cache", "v_used_total", "per_call_visual_tokens", "n_model_calls", "v_max_episode", "v_max_per_call"],
           "properties": {
             "n_evidence": { "type": "integer", "minimum": 0 },
             "n_local_match": { "type": "integer", "minimum": 0 },
-            "n_card": { "type": "integer", "minimum": 0 },
-            "n_image_unique": { "type": "integer", "minimum": 0, "description": "Distinct images actually referenced (dedup by sha256)." },
-            "n_image_processed": { "type": "integer", "minimum": 0, "description": "Total image forward passes; equals 3*n_card unless an image is reused across calls." },
-            "v_used_total": { "type": "integer", "minimum": 0, "description": "Cumulative vision tokens across the episode." },
-            "per_call_visual_tokens": { "type": "array", "items": { "type": "integer", "minimum": 0, "maximum": 512 }, "maxItems": 6 },
+            "n_local_match_valid": { "type": "integer", "minimum": 0 },
+            "n_card": { "type": "integer", "minimum": 0, "description": "= n_local_match_valid" },
+            "n_image_unique": { "type": "integer", "minimum": 0, "description": "Distinct images by sha256 (dedup across steps)." },
+            "n_image_processed": { "type": "integer", "minimum": 0, "description": "Actual encoder forwards. <= 3*n_card; equality iff image_embedding_cache=false." },
+            "image_embedding_cache": { "type": "boolean" },
+            "v_used_total": { "type": "integer", "minimum": 0 },
+            "per_call_visual_tokens": { "type": "array", "items": { "type": "integer", "minimum": 0, "maximum": 512 }, "maxItems": 7 },
+            "n_model_calls": { "type": "integer", "minimum": 0, "maximum": 7 },
             "v_max_episode": { "type": "integer", "const": 1536 },
             "v_max_per_call": { "type": "integer", "const": 512 }
           }
@@ -239,14 +257,14 @@
         "events": { "type": "array", "items": { "$ref": "#/$defs/ActionEvent" }, "maxItems": 7 },
         "terminal": {
           "type": "object",
-          "required": ["kind", "decision", "decision_source", "terminal_channel", "p_cal", "priority_rule"],
+          "required": ["kind", "decision", "decision_source", "terminal_channel", "priority_rule", "p_cal"],
           "properties": {
             "kind": { "$ref": "#/$defs/TerminalKind" },
             "decision": { "type": ["integer", "null"] },
             "decision_source": { "oneOf": [{ "type": "string", "enum": ["agent", "a1"] }, { "type": "null" }] },
             "terminal_channel": { "$ref": "#/$defs/TerminalChannel" },
-            "p_cal": { "type": "number" },
-            "priority_rule": { "type": "string", "enum": ["R1_HIGH_CONF", "R2_EXHAUSTED", "R3_LOW_CONF"] }
+            "priority_rule": { "$ref": "#/$defs/PriorityRule" },
+            "p_cal": { "type": "number" }
           }
         }
       }
@@ -263,29 +281,45 @@
   ],
 
   "$comment": [
-    "=== RUNTIME-ONLY INVARIANTS (NOT expressible in JSON Schema; enforced by the validator) ===",
-    "R-1  n_image_unique = |{sha256(query_crop), sha256(support_crop), sha256(overlay)} over all cards| (dedup)",
-    "R-2  n_card == n_local_match",
-    "R-3  n_image_processed == 3 * n_card",
+    "=== RUNTIME-ONLY INVARIANTS (validator, not JSON Schema) ===",
+    "R-1  n_card == n_local_match_valid",
+    "R-2  n_image_unique == |distinct sha256 over the 3 images of every card, deduped across steps|",
+    "R-3  n_image_processed <= 3*n_card ; equality iff image_embedding_cache == false",
     "R-4  v_used_total == sum(per_call_visual_tokens)",
-    "R-5  len(per_call_visual_tokens) == number of model calls in the episode",
-    "R-6  every per_call_visual_tokens[i] <= 512  and  v_used_total <= 1536",
-    "R-7  ActionEvent.action == ActionEvent.normalized_output.action_head.action   (for model-channel events)",
-    "R-8  ActionEvent.action_params == ActionEvent.normalized_output.action_head.params (deep equality)",
-    "R-9  COMMIT   => decision_source == 'agent' and decision == agent top-1",
-    "R-10 FALLBACK_CV => decision_source == 'a1' and decision == a1_pred",
-    "R-11 ABSTAIN  => decision is null",
-    "R-12 terminal.priority_rule consistent with the frozen L4 rule table (R1 > R2 > R3)",
-    "R-13 output_state_hash of event i == input_state_hash of event i+1",
-    "R-14 ActionEvent.visual_card_hashes are a subset of the episode's card hashes",
+    "R-5  len(per_call_visual_tokens) == n_model_calls",
+    "R-6  forall i: per_call_visual_tokens[i] <= 512 ; v_used_total <= 1536 ; n_model_calls <= 7",
+    "R-7  for EVERY event with normalized_output != null: event.action == normalized_output.action_head.action",
+    "R-8  for EVERY event with normalized_output != null: event.action_params == normalized_output.action_head.params (deep equality)",
+    "R-9  terminal==COMMIT      => decision_source=='agent' and decision == agent top-1",
+    "R-10 terminal==FALLBACK_CV => decision_source=='a1' and decision == a1_pred",
+    "R-11 terminal==ABSTAIN     => decision is null",
+    "R-12 terminal is an element of terminal_head.allowed_terminals ; allowed_terminals matches the rule table",
+    "     (R1->{COMMIT,FALLBACK_CV} ; R2->{FALLBACK_CV,ABSTAIN} ; R3->{ABSTAIN,FALLBACK_CV})",
+    "R-13 output_state_hash(i) == input_state_hash(i+1)",
+    "R-14 every ActionEvent.visual_card_hashes is a subset of the episode's card hashes",
+    "R-15 one model_call_id is charged ONCE: cost is aggregated per distinct model_call_id, never per event",
+    "R-16 terminal_charge semantics: 'same_call' => ACT-STOP adds NO extra model cost;",
+    "     'rule_only' => cost == t_term only ; 'extra_call' => n_model_calls already includes it",
+    "R-17 Evidence<->Card 1:1: every valid LOCAL_MATCH has card_id != null and a matching card whose evidence_id equals it;",
+    "     every card's evidence_id resolves to a valid LOCAL_MATCH; void evidences have card_id == null and produce no card",
+    "R-18 Card.primary_pair == Evidence.patch_pairs[0] and Card.attached_pairs == Evidence.patch_pairs[1:]",
     "",
-    "=== SERIALIZATION / ID (canonical, v3.1.2) ===",
+    "=== NON-QWEN BASELINE FIELD RULE (v3.1.3, P0-7) ===",
+    "P0 CV-A1 : model_version='N/A', prompt_hash=null, decoding_config=null, raw_model_response=null, normalized_output=null",
+    "P2 Rule  : same as P0 (no learned normalized output)",
+    "P3 Pooled-Visual: normalized_output REQUIRED (policy head emits AgentDecision);",
+    "          model_version='mlp_policy_head|<sha256(weights)>';",
+    "          raw_model_response=null, prompt_hash=null, decoding_config=null  (Qwen-specific fields ONLY)",
+    "P4 Qwen  : all fields populated",
+    "P5 Random: normalized_output=null (no learned output)",
+    "",
+    "=== SERIALIZATION / ID (canonical, v3.1.3) ===",
     "canonical = json.dumps(sort_keys=True, separators=(',',':'), ensure_ascii=False, allow_nan=False); floats 12 sig digits",
     "dedup_key = (action, candidate, canonical_input_evidence_ids, canonical_action_params)",
     "evidence_id = 'E' + sha256(canonical({kind,candidate,query_id,sorted(support_ids),canonical_action_params,tool_version}))[:32]",
     "",
-    "=== NON-QWEN BASELINE FIELDS (P0/P2/P3/P5) ===",
-    "model_version='N/A', prompt_hash=null, decoding_config=null, raw_model_response=null, normalized_output=null.",
-    "visual_card_hashes and tool_result_hashes remain REQUIRED."
+    "=== COUNTING CONTRACT (v3.1.3, P0-6) ===",
+    "1 valid LOCAL_MATCH = 1 card = 3 images. A void LOCAL_MATCH produces NO card and does not increment n_card.",
+    "Repeated images across steps are allowed: n_image_unique dedups them, n_image_processed reflects real forwards."
   ]
 }
