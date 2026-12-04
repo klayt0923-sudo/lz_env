@@ -5,7 +5,7 @@
 > **v3.1.4 变更**：仅保留**唯一** `VisualEvidenceCard` dataclass（12 字段，与 Schema 对齐）；新增 §2.2 卡片适用范围；
 > 无有效 Patch Pair 的确定性降级链、`evidence_id` 1:1 绑定与 R-18 一致性校验：
 > 卡与 Patch Pair **唯一绑定**（1 条 LOCAL_MATCH = 1 卡 = 3 图，`primary_pair` 唯一决定图像来源）；
-> 区分 `n_image_unique` 与 `n_image_processed`（后者 ≤ 3·n_card，仅无缓存时取等）；版本标识统一为 v3.1.3。
+> 区分 `n_image_unique` 与 `n_image_processed`（后者 ≤ 3·n_card，仅无缓存时取等）；版本标识统一为 v3.1.4。
 
 ---
 
@@ -48,7 +48,7 @@
 **`(support_id, query_patch_index, support_patch_index)`**，其中 `support_id ∈ [0,5)`、
 两个 patch 索引 `∈ [0,256)`。
 
-**特征索引与向量加法（v3.1.3 统一，P1-2）**
+**特征索引与向量加法（v3.1.4 统一，P1-2）**
 
 设 `F_q ∈ R^{256×768}` 为查询图 patch 特征，`F_s^{(m)} ∈ R^{256×768}` 为第 `m` 张支持图（`m ∈ [0,5)`），
 均由**冻结缓存**直接索引得到（`cache[query_index]` / `cache[support_global_index]`），**不重算特征**。
@@ -76,7 +76,7 @@ float32 计算，保留 **12 位有效数字**再入哈希。
 
 ---
 
-### 2.1 无有效 Patch Pair 的确定性处理（v3.1.3，P0-3）
+### 2.1 无有效 Patch Pair 的确定性处理（v3.1.4）
 
 互近邻集合可能为空（退化图、全白/全黑、极端模糊）。此时按**固定顺序**降级，全程确定：
 
@@ -106,7 +106,7 @@ float32 计算，保留 **12 位有效数字**再入哈希。
 | 裁剪窗口 | **2×2 patch = 28×28 px**，以 patch 中心扩展 |
 | 边界 | 越界**向图内平移**（不 padding、不镜像），窗口完整落在 [0,224)² |
 | 上采样 | **bicubic ×3 → 84×84** |
-| 多 patch | 每个 Top-k 对**单独成卡**，不合图 |
+| 多 patch | **一条 valid `LOCAL_MATCH` 只产 1 张卡**：`primary_pair`（Top-1）决定三张图像，其余 Top-k 对为 `attached_pairs` 仅作元数据，**不另成像** |
 
 ---
 
@@ -135,12 +135,12 @@ float32 计算，保留 **12 位有效数字**再入哈希。
 | `support_crop` | 84×84 | 支持局部 |
 | `overlay` | 84×84 | 查询 + 匹配框 |
 
-### 5.2 **四级计数**：Evidence → Card → 图像 → Token（v3.1.3，P0-1 / P0-6）
+### 5.2 **四级计数**：Evidence → Card → 图像 → Token（v3.1.4，仅 valid LOCAL_MATCH 计数）
 
 | 计量 | 符号 | 定义 | 上限 |
 |---|---|---|---|
 | **证据数** | `N_evidence` | `Evidence` 记录数（`LOCAL_MATCH` 每条对应一次局部比对） | 不设硬上限（受动作数 ≤6 约束） |
-| **Card 数** | `N_card` | 1 条 `LOCAL_MATCH` → **恰好 1 张** `VisualEvidenceCard` | ≤ 6 / episode |
+| **Card 数** | `N_card` | **1 条 valid `LOCAL_MATCH`** → 恰好 1 张 `VisualEvidenceCard`（= `n_local_match_valid`） | ≤ 6 / episode |
 | **图像数** | `N_img` | **每卡 3 图**（`query_crop` + `support_crop` + `overlay`） | ≤ 18 / episode，单次 ≤ 3 图 |
 | **视觉 token** | `V_used` | Qwen 视觉编码器对每张 84×84 图实际产生的 token × `N_img` | **≤ 1536 / episode**，单次 ≤ 512 |
 
@@ -152,7 +152,7 @@ float32 计算，保留 **12 位有效数字**再入哈希。
 - 单次调用上限 **512 token**（≈ 3 图），episode 上限 **1536 token**（≈ 3 次调用）；
 - 若 `V_used` 将超限 → **拒绝该动作**（`REJECTED_BUDGET`），进入合法终态；**不得截断图像内容**。
 
-### 5.2b **卡与 Patch Pair 的唯一绑定**（v3.1.3，P0-2 方案 A）
+### 5.2b **卡与 Patch Pair 的唯一绑定**（v3.1.4 方案 A）
 
 > **唯一关系**：**1 条 `LOCAL_MATCH` 证据 ↔ 恰好 1 张 `VisualEvidenceCard` ↔ 恰好 3 张图像。**
 
@@ -170,7 +170,7 @@ float32 计算，保留 **12 位有效数字**再入哈希。
 
 ```
 n_images_per_card = 3          （恒定）
-n_card            = n_local_match          （每条 LOCAL_MATCH 恰好一张卡）
+n_card            = n_local_match_valid    （仅 valid 的 LOCAL_MATCH 产卡；void 不产卡、不增 n_card）
 n_image_processed ≤ 3 × n_card        # 仅当 image_embedding_cache = false 时取等号
 #   若实现跨步缓存图像 embedding，则 processed 只计真实前向次数，可以小于 3×n_card
 ```
@@ -207,9 +207,9 @@ class VisualEvidenceCard:
 ```
 
 > **场数 = 12，与 Schema `VisualEvidenceCard.required` 完全一致**。
-> v3.1.3 及更早的 dataclass 变体（含 `patch_pairs` 复数、缺 `evidence_id`）**已删除**，不得再出现在实现中。
+> 早期 dataclass 变体（含 `patch_pairs` 复数、缺 `evidence_id`）**已删除**，不得再出现在实现中。
 
-### 5.2c 1:1 绑定与一致性校验（v3.1.3，P0-3）
+### 5.2c 1:1 绑定与一致性校验（v3.1.4）
 
 **绑定键**：`VisualEvidenceCard.evidence_id` ↔ `Evidence.evidence_id`，双向必须互指：
 

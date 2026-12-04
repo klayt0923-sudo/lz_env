@@ -1,7 +1,7 @@
 # 成本核算协议（v3.1.4）
 
 > 适用：`exp_017_agent` v3.1.4。**纯规格文档**，本轮不执行任何基准测试（无 GPU、无前向、无延迟测量）。
-> **v3.1 变更**：`ACT-STOP` 计入 Qwen 推理成本；P3 计入 **Vision Encoder** 成本；
+> **v3.1.4 变更**：`ACT-STOP` 按 `same_call` / `extra_call` / `rule_only` **分路径计费**（不再无条件计入 Qwen 成本）；P3 计入 **Vision Encoder** 成本；
 > **超预算动作直接拒绝并进入合法终态**；主对照预算点 `B*` 与 P1 实际成本匹配。
 
 ---
@@ -81,7 +81,7 @@ cost(P3 动作) = t_vision_encoder(该次调用的卡片图像，按 cache miss 
 
 ---
 
-## 4. 主对照预算点 `B*` 与视觉预算公平性（v3.1.3，P0-1 / P0-2）
+## 4. 主对照预算点 `B*` 与视觉预算公平性（v3.1.4，P0-1 / P0-2）
 
 ### 4.1 `B*` 只是"上限 + F6 节点"，不是"已对齐"的证明
 
@@ -112,22 +112,29 @@ P1 定义为**一次** Qwen 调用。约束：
 | 预登记静态证据集 **装不进 512 token** | **不得**隐式改为多轮；必须标 **`C4_INVALID`**，并**重新定义对照**（如限定 P1 只喂 Top-3 候选的证据，同时把 P4 的可见卡片集裁到同一范围），重新登记后才可比较 |
 | 任何"P1 偷偷跑两次以上" | 违反定位，判 `C4_INVALID` |
 
-### 4.2c 必须记录的图像 / Token 四项统计（P0-1）
+### 4.2c 必须记录的图像 / Token 四项统计（P0-1 / F-5）
 
 每个 episode（P1 与 P4 **都要**）在 `EpisodeLog.visual_budget` 中记录：
 
 | 字段 | 含义 | 关系 |
 |---|---|---|
-| `n_image_unique` | 按 `sha256` 去重后的实际引用图像数 | ≤ `n_image_processed` |
-| `n_image_processed` | 实际发生的图像前向次数 | **= 3 × n_card** |
-| `v_used_total` | 全 episode 累计视觉 token | **= Σ per_call_visual_tokens** |
-| `per_call_visual_tokens` | **每次调用**的 token 列表 | 每项 ≤ **512**；`len` = 模型调用次数 |
+| `n_image_unique` | 按 `sha256(image_png_bytes)` 去重后的实际引用图像数 | ≤ `3 × n_card` |
+| `n_image_processed` | **视觉编码器真实前向次数** | 见下（缓存分支） |
+| `v_used_total` | 全 episode 累计视觉 token | **= Σ `per_call_visual_tokens`** |
+| `per_call_visual_tokens` | 每次调用的 token 数列表 | 每项 ≤ **512**；`len` = `n_model_calls` |
 
-**硬断言**：`v_used_total ≤ 1536`；`per_call_visual_tokens[i] ≤ 512`；`n_card = n_local_match`。
+**计数公式（与 §4.5.3 同一套，禁止另立口径）**
 
-> 若 §4.2 任一项不满足 → **C4 无效**，必须在报告中标注 `C4_INVALID` 且不得据此对 P4 下结论。
+```
+n_card           = n_local_match_valid          # void LOCAL_MATCH 不产卡、不计数
+cache off:  n_image_processed = 3 * n_card
+cache on :  n_image_processed = 3 * n_card - image_cache_hits
+恒有     :  n_image_processed + image_cache_hits = 3 * n_card
+```
 
-### 4.3 **P1 单次调用**：硬规则（v3.1.3，P0-1 清除旧多轮逻辑）
+**硬断言**：`v_used_total ≤ 1536`；`per_call_visual_tokens[i] ≤ 512`；`n_card == n_local_match_valid`。
+
+### 4.3 **P1 单次调用**：硬规则（v3.1.4，P0-1 清除旧多轮逻辑）
 
 > **旧逻辑已作废**（v3.1.3 起）：P1 不再允许分散到多次调用；任何多次调用的实现一律判 `C4_INVALID`。
 
@@ -164,9 +171,9 @@ P1 定义为**一次** Qwen 调用。约束：
 
 | 优先级 | 规则 | 触发条件 | `allowed_terminals` | 终态归属 |
 |---|---|---|---|---|
-| **R1** | 高置信 | `p_cal ≥ τ_hi` ∧ `a1_margin ≥ δ` | `{COMMIT, FALLBACK_CV}` | 模型在允许集内选 |
-| **R2** | 资源耗尽 | 预算 / 步数 / token 任一耗尽 | `{FALLBACK_CV, ABSTAIN}` | **L4 决定**（见下） |
-| **R3** | 低置信 | `p_cal < τ_lo` ∧ 有效证据 ≥3 | `{ABSTAIN, FALLBACK_CV}` | 模型在允许集内选 |
+| **R1** | 高置信 | `p_cal ≥ τ_hi` ∧ `a1_margin ≥ δ` | {`COMMIT`, `FALLBACK_CV`} | 模型（掩码 argmax） |
+| **R2** | 资源耗尽 | 预算 / 步数 / token 任一耗尽 | {`FALLBACK_CV`, `ABSTAIN`} | 有有效输出→模型；无→L4 确定性降级 |
+| **R3** | 低置信 | `p_cal < τ_lo` ∧ 有效证据 ≥3 | {`ABSTAIN`, `FALLBACK_CV`} | 模型（掩码 argmax） |
 
 **优先级全序 R1 > R2 > R3**；`priority_rule` 必落盘。
 
@@ -248,7 +255,7 @@ cache on :  n_image_processed == 3*n_card − image_cache_hits       （只计 c
 | P1 Static MLLM | `B*` | 1.00 | 实测 | 实测 | 1 | | | | |
 | P2 Rule Agent | 1/2/4/6/8 | 1.00 | | | | | | | |
 | **P3 Pooled-Visual** | 1/2/4/6/8 | 1.00 | **含 Vision Encoder** | | | | | | |
-| **P4 MLLM Agent** | `B*` + 1/2/4/6/8 | 1.00 | **含 Qwen（含 ACT-STOP）** | | | | | | |
+| **P4 MLLM Agent** | `B*` + 1/2/4/6/8 | 1.00 | **含 Qwen（ACT-STOP 按 same_call/extra_call/rule_only 分路径）** | | | | | | |
 | P5 Random | 1/2/4/6/8 | 1.00 | | | | | | | |
 | P6 Oracle（非方法） | — | 1.00 | | | | | | | |
 

@@ -98,11 +98,11 @@ L1 DINOv2-B/14（冻结）
 
 ## 6. 终态规则（P0-3）——**唯一权威表**（成本协议 §4.5.2 与之逐字一致）
 
-| 优先级 | 规则 | 条件 | `allowed_terminals` | 归属 |
+| 优先级 | 规则 | 触发条件 | `allowed_terminals` | 终态归属 |
 |---|---|---|---|---|
-| **R1** | 高置信 | `p_cal ≥ τ_hi` ∧ `margin ≥ δ` | {`COMMIT`, `FALLBACK_CV`} | 模型（掩码 argmax） |
-| **R2** | 资源耗尽 | 预算/步数/token 耗尽 | {`FALLBACK_CV`, `ABSTAIN`} | 有有效输出→模型；无→L4 |
-| **R3** | 低置信 | `p_cal < τ_lo` ∧ 证据 ≥3 | {`ABSTAIN`, `FALLBACK_CV`} | 模型（掩码 argmax） |
+| **R1** | 高置信 | `p_cal ≥ τ_hi` ∧ `a1_margin ≥ δ` | {`COMMIT`, `FALLBACK_CV`} | 模型（掩码 argmax） |
+| **R2** | 资源耗尽 | 预算 / 步数 / token 任一耗尽 | {`FALLBACK_CV`, `ABSTAIN`} | 有有效输出→模型；无→L4 确定性降级 |
+| **R3** | 低置信 | `p_cal < τ_lo` ∧ 有效证据 ≥3 | {`ABSTAIN`, `FALLBACK_CV`} | 模型（掩码 argmax） |
 
 - 全序 **R1 > R2 > R3**；`priority_rule` 必落盘。
 - **无有效模型输出时**：L4 **确定性降级** → `FALLBACK_CV`（若有 `a1_pred`）否则 `ABSTAIN`，**绝不 `COMMIT`**。

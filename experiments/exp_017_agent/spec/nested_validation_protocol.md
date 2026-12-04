@@ -77,7 +77,7 @@ objective = SelectiveAccuracy(90% coverage) − 0.01 × ActivationRate(ACT-VERIF
 
 ### 3.3 **H1a / H1b 的 `q25` 分别冻结**（v3.1，P0-5）
 
-| 量 | 定义 | **计算域（v3.1.3 严格隔离，P0-4）** |
+| 量 | 定义 | **计算域（v3.1.4 严格隔离，P0-4）** |
 |---|---|---|---|
 | **`q25_A`** | 子集 A（**CV-A1 错** ∧ 真类∈Top-5）的 A1 margin 的 25% 分位 | **该外层折专属的 inner OOF 预测**中属于子集 A 的样本 |
 | **`q25_B`** | 子集 B（**CV-A1 对**）的 A1 margin 的 25% 分位 | **该外层折专属的 inner OOF 预测**中属于子集 B 的样本 |
@@ -103,7 +103,7 @@ objective = SelectiveAccuracy(90% coverage) − 0.01 × ActivationRate(ACT-VERIF
 - 若某个子集在内层样本 < 100，记录 `INSUFFICIENT` 并在报告中标注该折 H1 不可评估；
 - **禁止**用外层 margin 分位数。
 
-**每个分位数的审计记录（`frozen_thresholds.json`，v3.1.3 修订）**
+**每个分位数的审计记录（`frozen_thresholds.json`，v3.1.4 修订）**
 
 对**排序后的 `(query_id, margin)` 序列**计算 SHA256（不是只对 margin 数组），并要求两子集的 `query_id` **不相交**：
 
@@ -216,7 +216,7 @@ if should_stop:
 
 **禁止**：训练用全 3 类 softmax、推理用掩码（或反之）——会造成训练/推理分布不一致，判为数据错误。
 
-## 5. 冲突模型（v3.1.3 公式统一，P0-4）
+## 5. 冲突模型（v3.1.4 公式统一，P0-4）
 
 **范围**：仅同候选的两条 `LOCAL_MATCH` 证据。
 

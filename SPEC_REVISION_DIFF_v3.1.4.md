@@ -100,6 +100,51 @@
 
 > dataclass 复核：**恰好 12 字段**，与 Schema `VisualEvidenceCard.required` 逐项一致。
 
+## 5.2 v3.1.4-final-errata（F-3 ~ F-6，本轮）
+
+| 编号 | 残留 | 处理 |
+|---|---|---|
+| **F-3** | `evidence_card_generation.md` §3 仍写"每个 Top-k 对**单独成卡**，不合图" | 改为：**一条 valid `LOCAL_MATCH` 只产 1 张卡**；`primary_pair`（Top-1）决定三张图像；其余 Top-k 对为 `attached_pairs`，**仅元数据、不另成像** |
+| **F-4** | §5.2 计数与 §5.2b 公式仍写 `n_card = n_local_match` | 全部改为 **`n_card = n_local_match_valid`**；注明 **void `LOCAL_MATCH` 不产卡、不增 `n_card`**；计数表行明确写 "valid `LOCAL_MATCH`" |
+| **F-5** | `cost_accounting_protocol.md` §0 头部仍写"`ACT-STOP` 计入 Qwen 推理成本"（无条件）；§4.2c 仍写 `n_image_processed = 3 × n_card` 与 `n_card = n_local_match` | ①§0 改为**分路径计费**表述；②§4.2c **整节重写**为与 §4.5.3 同一套公式（cache off / cache on / 恒等式），并写 `n_card = n_local_match_valid`；③Table 4 的 P4 行注明"ACT-STOP 按 same_call/extra_call/rule_only 分路径" |
+| **F-6** | §4.5.2 归属列与主规格 §6 措辞不一致；R-16 只有两句话 | ①两文件终态表**逐字节统一**（表头 + R1/R2/R3 三行完全相同，已用脚本校验）；②**R-16 扩为 (a)(b)(c) 三段**：`same_call` 复用上一响应 id、`extra_call` 账本恰 1 条 `terminal_extra`、`rule_only` 禁任何模型调用与账本行 |
+
+### 5.3 R-1 ~ R-20 运行时检查清单（与 Schema `$comment` 同源）
+
+| # | 断言 | 触发位置 |
+|---|---|---|
+| R-1 | `n_card == n_local_match_valid` | 计数 |
+| R-2 | `n_image_unique ==` 去重后的实际图像数 | 计数 |
+| R-3 | cache off: `n_image_processed == 3·n_card`；cache on: `== 3·n_card − image_cache_hits`；恒有 `processed + hits == 3·n_card` | 计数 |
+| R-4 | `v_used_total == Σ per_call_visual_tokens` | Token |
+| R-5 | `len(per_call_visual_tokens) == n_model_calls == len(call_ledger)` | 账本 |
+| R-6 | 逐次 ≤512；累计 ≤1536；`n_model_calls ≤ 7` | 上限 |
+| R-7 | 凡 `normalized_output != null`：`event.action == normalized_output.action_head.action` | 绑定 |
+| R-8 | 同上：`action_params` 深度相等 | 绑定 |
+| R-9 | `COMMIT` ⇒ `decision_source=="agent"` 且 `decision ==` 模型 top-1 | 终态 |
+| R-10 | `FALLBACK_CV` ⇒ `decision_source=="a1"` 且 `decision == a1_pred` | 终态 |
+| R-11 | `ABSTAIN` ⇒ `decision == null` | 终态 |
+| R-12 | `terminal ∈ allowed_terminals`，且允许集符合规则表 | 终态 |
+| R-13 | `output_state_hash(i) == input_state_hash(i+1)` | 重放 |
+| R-14 | `visual_card_hashes ⊆` 本 episode 卡片集合 | 卡片 |
+| R-15 | 成本按 `model_call_id` 聚合，不按事件条数累加 | 账本 |
+| R-16 | (a) `same_call` ⇒ 复用**上一条**决策事件的 `model_call_id`、无新账本行、无额外模型成本；(b) `extra_call` ⇒ 新 `model_call_id` 且账本**恰有 1 条** `purpose=="terminal_extra"` 记录；(c) `rule_only` ⇒ `channel=="rule_override"`、`model_call_id==null`、**无**账本行、四个 Qwen 字段全 null | 终态↔账本 |
+| R-17 | `LOCAL_MATCH`(valid) ↔ Card 1:1 双向互指；void 无卡；非卡类 `card_id==null` | 卡片 |
+| R-18 | `primary_pair==patch_pairs[0]`；`attached_pairs==patch_pairs[1:]`；`support_ids` 派生；Card 与 Evidence 的 `query_id`/`candidate` 一致 | 卡片 |
+| R-19 | `purpose=="retry"` ⇒ `attempt==2` 且同 step 存在 `attempt==1`；每个 `model_call_id` 在 `call_ledger` 中按其 `(step_id, attempt)` 唯一出现 | 账本 |
+| R-20 | P1：`n_model_calls ≤ 1` 且无 `retry` 行；解析失败即 `C4_INVALID` | P1 |
+
+### 5.4 审计对齐记录
+
+| # | 项 | 实际值 / 结果 |
+|---|---|---|
+| A-1 | `Agent_Action_Schema.json` 的 `$defs` 数量 | **21**（`ActionEvent`…`VisualEvidenceCard`，见回执清单）；此前笔误的 "20" 作废 |
+| A-2 | `evidence_card_generation.md` 的 `v3.1.3` 残留 | **0**（全部对齐 v3.1.4） |
+| A-3 | 终态表两文件一致性 | 表头 + 3 行**逐字节相同** |
+| A-4 | `n_card = n_local_match`（无 `_valid`）残留 | **0**（两文件） |
+| A-5 | "每个 Top-k 对单独成卡"残留 | **0** |
+| A-6 | 无条件 "ACT-STOP 计入 Qwen 推理成本" 残留 | **0** |
+
 ## 6. 合规声明（本轮）
 
 - ❌ 无 GPU 调用、无 CUDA 初始化、无权重加载、无前向/延迟测量
