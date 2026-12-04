@@ -1,6 +1,6 @@
-# 嵌套验证协议（v3.1）
+# 嵌套验证协议（v3.1.2）
 
-> 适用：`exp_017_agent` v3.1。**纯规格文档**，本轮不执行任何训练/阈值搜索。
+> 适用：`exp_017_agent` v3.1.2。**纯规格文档**，本轮不执行任何训练/阈值搜索。
 > **v3.1 变更**：外层评测采用**方案 B**（冻结内层配置 → 在全部三个内层来源上重拟合最终模型/策略头）；
 > 每折**独立维护** inner OOF（不跨折取首次预测）；H1a/H1b 的 `q25` **分别**冻结。
 
@@ -77,7 +77,7 @@ objective = SelectiveAccuracy(90% coverage) − 0.01 × ActivationRate(ACT-VERIF
 
 ### 3.3 **H1a / H1b 的 `q25` 分别冻结**（v3.1，P0-5）
 
-| 量 | 定义 | **计算域（v3.1.1 严格隔离，P0-4）** |
+| 量 | 定义 | **计算域（v3.1.2 严格隔离，P0-4 / P1-1）** |
 |---|---|---|---|
 | **`q25_A`** | 子集 A（**CV-A1 错** ∧ 真类∈Top-5）的 A1 margin 的 25% 分位 | **该外层折专属的 inner OOF 预测**中属于子集 A 的样本 |
 | **`q25_B`** | 子集 B（**CV-A1 对**）的 A1 margin 的 25% 分位 | **该外层折专属的 inner OOF 预测**中属于子集 B 的样本 |
@@ -97,9 +97,26 @@ objective = SelectiveAccuracy(90% coverage) − 0.01 × ActivationRate(ACT-VERIF
 写入位置：`frozen_thresholds.json` 的 `q25_A`、`q25_B` 字段，并附
 `{"n_A": …, "n_B": …, "source": "inner_oof_fold_<held>", "rounds": 3}`。
 
-- 两者**不是同一个数**，必须分别计算、分别冻结、分别写入 `frozen_thresholds.json`；
-- 若某个子集在内层样本 < 100，则记录 `INSUFFICIENT` 并在报告中标注该折 H1 不可评估；
+- 两者**独立计算、独立冻结、独立记录**，且**禁止共享同一次计算结果**（不得先算一个再复制给另一个）；
+- **不要求 `q25_A ≠ q25_B`**（v3.1.2 移除该硬性失败判定：两个子集的 margin 分布可以在数值上恰好接近，
+  这本身不构成错误）；改为要求**各自可审计**；
+- 若某个子集在内层样本 < 100，记录 `INSUFFICIENT` 并在报告中标注该折 H1 不可评估；
 - **禁止**用外层 margin 分位数。
+
+**每个分位数的审计记录（`frozen_thresholds.json`）**
+
+```json
+{
+  "q25_A": {"value": 0.0123, "n_samples": 417, "source": "inner_oof_fold_X", "rounds": 3,
+            "predictor": "cv_a1_inner", "hash": "<sha256 of the sorted margin array>",
+            "computed_at": "<ISO8601>"},
+  "q25_B": {"value": 0.0456, "n_samples": 1483, "source": "inner_oof_fold_X", "rounds": 3,
+            "predictor": "cv_a1_inner", "hash": "<sha256>", "computed_at": "<ISO8601>"}
+}
+```
+
+> `hash` 是对**该分位数所用的排序后 margin 数组**做 SHA256（`float64`、12 位有效数字序列化），
+> 用于证明两者确实来自**不同的样本子集**（若 hash 相同则说明算子把两个子集混淆了 → 直接判失败）。
 
 ---
 

@@ -1,8 +1,9 @@
-# Visual Evidence Card 生成协议（v3.1，冻结、确定性）
+# Visual Evidence Card 生成协议（v3.1.2，冻结、确定性）
 
-> 适用：`exp_017_agent` v3.1。**纯规格文档**，本轮不执行任何生成（无 GPU、无权重加载）。
+> 适用：`exp_017_agent` v3.1.2。**纯规格文档**，本轮不执行任何生成（无 GPU、无权重加载）。
 > 目的：让第三方仅凭本文件 + 冻结缓存即可**逐像素复现**每张卡。
-> **v3.1 变更**：patch 对改为三元组 `(support_id, q_idx, s_idx)`；排序键显式冻结；补卡片图像/Token 计法。
+> **v3.1.2 变更**：卡与 Patch Pair **唯一绑定**（1 条 LOCAL_MATCH = 1 卡 = 3 图，`primary_pair` 唯一决定图像来源）；
+> 区分 `n_image_unique` 与 `n_image_processed`；版本标识统一为 v3.1.2。
 
 ---
 
@@ -45,7 +46,7 @@
 **`(support_id, query_patch_index, support_patch_index)`**，其中 `support_id ∈ [0,5)`、
 两个 patch 索引 `∈ [0,256)`。
 
-**特征索引与向量加法（v3.1.1 统一，P1-2）**
+**特征索引与向量加法（v3.1.2 统一，P1-2）**
 
 设 `F_q ∈ R^{256×768}` 为查询图 patch 特征，`F_s^{(m)} ∈ R^{256×768}` 为第 `m` 张支持图（`m ∈ [0,5)`），
 均由**冻结缓存**直接索引得到（`cache[query_index]` / `cache[support_global_index]`），**不重算特征**。
@@ -110,7 +111,7 @@ float32 计算，保留 **12 位有效数字**再入哈希。
 | `support_crop` | 84×84 | 支持局部 |
 | `overlay` | 84×84 | 查询 + 匹配框 |
 
-### 5.2 **三级计数**：Evidence → Card → 图像 → Token（v3.1.1，P1-1）
+### 5.2 **四级计数**：Evidence → Card → 图像 → Token（v3.1.2，P0-1 / P1-1）
 
 | 计量 | 符号 | 定义 | 上限 |
 |---|---|---|---|
@@ -126,6 +127,57 @@ float32 计算，保留 **12 位有效数字**再入哈希。
 - 单张 84×84 图像的 token 数由视觉编码器的 patch 划分决定，**必须在 E11-0 实测**并写入 `preflight/vision_path.json`；
 - 单次调用上限 **512 token**（≈ 3 图），episode 上限 **1536 token**（≈ 3 次调用）；
 - 若 `V_used` 将超限 → **拒绝该动作**（`REJECTED_BUDGET`），进入合法终态；**不得截断图像内容**。
+
+### 5.2b **卡与 Patch Pair 的唯一绑定**（v3.1.2，P0-2 选定方案 A）
+
+> **唯一关系**：**1 条 `LOCAL_MATCH` 证据 ↔ 恰好 1 张 `VisualEvidenceCard` ↔ 恰好 3 张图像。**
+
+**主选 Patch Pair（`primary_pair`）**：按 §2 冻结排序键 `(-similarity, support_id, q_idx, s_idx)` 升序后的**第 1 条**。
+三张图像的来源**完全由 `primary_pair` 决定**，不存在歧义：
+
+| 图像 | 唯一来源 |
+|---|---|
+| `query_crop` | `F_q` 中 `primary_pair.query_patch_index` 对应 patch 的 28×28 裁剪 → 84×84 |
+| `support_crop` | `F_s^{(primary_pair.support_id)}` 中 `primary_pair.support_patch_index` 对应 patch 的 28×28 裁剪 → 84×84 |
+| `overlay` | 在 `query_crop` 上按 `primary_pair` 绘制 §4 的框与十字 |
+
+**其余 Patch Pair（`attached_pairs`，第 2..k 条）**：**仅作结构化元数据**进入卡片，
+**不产生额外图像、不产生额外卡**。因此：
+
+```
+n_images_per_card = 3          （恒定）
+n_card            = n_local_match          （每条 LOCAL_MATCH 恰好一张卡）
+n_image_processed = 3 × n_card
+```
+
+> **为什么选方案 A**：若"每 Patch Pair 独立成卡"，一个 episode 的卡数会膨胀到 5×（Top-5 对 × 5 卡），
+> 直接撞破 `n_card ≤ 6` 与 1536 token 上限，且三张图像会有 5 种可能的组合，无法唯一确定。
+> 方案 A 让"图像来源"成为 `primary_pair` 的函数，**仅凭协议 + 冻结缓存即可唯一复现**。
+
+**与 Python dataclass 的对齐（字段名必须一致）**：
+
+```python
+@dataclass(frozen=True)
+class VisualEvidenceCard:
+    card_id: str
+    query_id: int
+    candidate: int
+    support_ids: tuple[int, ...]
+    primary_pair: tuple[int, int, int]            # (support_id, q_idx, s_idx)  ← 决定 3 张图
+    attached_pairs: tuple[tuple[int, int, int], ...]   # 第 2..k 条，仅元数据
+    scores: Mapping[str, float]
+    sha256: str
+    params: Mapping[str, Any]
+    n_images: int = 3
+    image_sources: Mapping[str, str] = MappingProxyType({
+        "query_crop_from": "primary_pair.query_patch_index",
+        "support_crop_from": "primary_pair.support_patch_index_of_support_id",
+        "overlay_from": "query_crop + primary_pair",
+    })
+```
+
+> Schema 中 `VisualEvidenceCard` 的 `required` 与上述字段**一一对应**；
+> `n_images` 为 `const 3`，`image_sources` 为 `const` 三键，防止实现漂移。
 
 ### 5.3 卡片结构
 
@@ -147,13 +199,14 @@ class VisualEvidenceCard:
 
 ```
 sha256_card = sha256(canonical({
-    "query_crop":   sha256(query_crop_png),
-    "support_crop": sha256(support_crop_png),
-    "overlay":      sha256(overlay_png),
-    "patch_pairs":  patch_pairs,          # 已按 §2 排序键冻结
-    "scores":       round12(scores),
-    "params":       params,
-    "versions":     {"feature": feature_version, "tool": tool_version}
+    "query_crop":     sha256(query_crop_png),
+    "support_crop":   sha256(support_crop_png),
+    "overlay":        sha256(overlay_png),
+    "primary_pair":   primary_pair,        # 决定三张图的唯一依据
+    "attached_pairs": attached_pairs,      # 仅元数据，参与哈希但不产图
+    "scores":         round12(scores),
+    "params":         params,
+    "versions":       {"feature": feature_version, "tool": tool_version}
 }))
 ```
 
