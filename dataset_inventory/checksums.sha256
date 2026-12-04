@@ -1,0 +1,7 @@
+e13c001f8626cbf41f30e817dba2bf5dd43ee993a06d0f9fe71d95b746d005b9  experiments/exp_000d_jiandu_strict_split/jiandu_254_v1_clean_manifest.csv.gz  (3813921 bytes)
+898808c5b2e709cc6c3ea4f6cc992628941eb1f1fc66e5a68c60ad5a55086fe9  experiments/exp_000b_jiandu_deep_audit/dedup_candidates_sheet.png  (95635 bytes)
+d080f42855efc1af2b703a3941c84c2701a48490bfed3a53763d3758dc9f2a0a  experiments/exp_009b/audit/CC_core_118_manifest.csv  (4407 bytes)
+8bbd3f0704ad5de5546a61bde1c5636c35bd682227f9744b5d866766669b5331  experiments/exp_009b/audit/support_validation.json  (56829 bytes)
+563a9020deb9af118d0f63140a9f135d034246c7ebaa72edb7529281ee687e1c  experiments/exp_009b/audit/baseline_recomputed.json  (1382 bytes)
+22cd3db26c62c2d6baaa24d04f147ff74b912326b8ed28e60d7948fd79944b6e  experiments/exp_007_crosscarrier_data_audit/results/crosscarrier_v1_manifest.csv.gz  (581389 bytes)
+bd41188eb5bd5e73d6c2cb49aa8d364ee2fee14f5c9bbe7d9aa635314f43500b  experiments/exp_010a/cache/patch_index.json  (70 bytes)

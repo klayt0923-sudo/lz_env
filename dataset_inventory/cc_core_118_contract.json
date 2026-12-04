@@ -1,0 +1,94 @@
+{
+  "CC_core_118_manifest": {
+    "n_rows": 129,
+    "columns": [
+      "class_id",
+      "char",
+      "hust_total",
+      "fold_X_support",
+      "fold_G_support",
+      "fold_H_support",
+      "fold_L_support",
+      "fold_X_groups",
+      "fold_G_groups",
+      "fold_H_groups",
+      "fold_L_groups",
+      "in_CC_core",
+      "exclusion_reason"
+    ],
+    "n_in_core": 118
+  },
+  "fold_query_counts": {
+    "X": 2810,
+    "G": 2451,
+    "H": 3456,
+    "L": 896
+  },
+  "baseline_recomputed": {
+    "protocol": {
+      "classes": 118,
+      "queries": 9331,
+      "folds": 4,
+      "support_sets": "冻结版（folds_5shot_cache.json，每折 1 套）",
+      "seed_note": "冻结缓存仅含每折 1 套支持集；5-seed 聚合在既有冻结产物上不可重建，故正式基线为「单套支持集 × 4 折 OOF 合并」"
+    },
+    "overall": {
+      "top1": 0.716108,
+      "macro_f1": 0.713334,
+      "ece": 0.525341,
+      "top5_recall": 0.887365
+    },
+    "per_fold": {
+      "X": {
+        "n_query": 2728,
+        "macro_f1": 0.641282,
+        "top1": 0.688416,
+        "ece": 0.494845
+      },
+      "G": {
+        "n_query": 2426,
+        "macro_f1": 0.66913,
+        "top1": 0.742374,
+        "ece": 0.528914
+      },
+      "H": {
+        "n_query": 3289,
+        "macro_f1": 0.755908,
+        "top1": 0.755549,
+        "ece": 0.57192
+      },
+      "L": {
+        "n_query": 888,
+        "macro_f1": 0.544754,
+        "top1": 0.583333,
+        "ece": 0.436746
+      }
+    },
+    "buckets": {
+      "Head": {
+        "n_query": 4891,
+        "n_classes": 40,
+        "top1": 0.677571,
+        "macro_f1": 0.714617
+      },
+      "Medium": {
+        "n_query": 2814,
+        "n_classes": 39,
+        "top1": 0.769723,
+        "macro_f1": 0.730009
+      },
+      "Tail": {
+        "n_query": 1626,
+        "n_classes": 39,
+        "top1": 0.739237,
+        "macro_f1": 0.695342
+      }
+    },
+    "source_counts": {
+      "G": 2426,
+      "H": 3289,
+      "L": 888,
+      "X": 2728
+    }
+  }
+}
