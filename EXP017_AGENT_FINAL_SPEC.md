@@ -1,3 +1,12 @@
+# EXP017_AGENT_FINAL_SPEC（v2，**已被 v3 取代**）
+
+> ⚠️ **本文件为 v2，已被 EXP017_AGENT_FINAL_SPEC_v3.md 取代，不得作为执行依据。**
+> v3 修订要点：P3/P4 共享视觉接口（P0-1）、V_max 视觉 token 预算（P0-2）、确定性证据卡协议（P0-3）、
+> EXPAND 默认关闭（P0-4）、三账成本（P0-5）、动作统一命名 ACT-* 与 SHA256 ID（P0-6）、
+> ActionEvent 重放字段（P0-7）、内层重训全部可学习组件（P0-8）、ACT-VERIFY 首版范围（P0-9）、
+> Coverage/选择性指标统一 + Holm 校正（P0-10）、删除 QLoRA 触发条件（P0-11）。
+> 保留原因：审计留痕，不删除。
+
 # EXP017_AGENT_FINAL_SPEC — 证据条件化多模态智能体（修订版 v2）
 
 | 项 | 值 |

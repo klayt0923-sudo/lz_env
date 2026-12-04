@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/klayt0923-sudo/lz_env/experiments/exp_017_agent/spec/Agent_Action_Schema.json",
+  "title": "exp_017_agent Agent Action / Evidence / ActionEvent schema (v3)",
+  "description": "Pure specification artifact. No runtime dependency, no GPU, no model weights. All hashes are canonical SHA-256.",
+  "$defs": {
+
+    "Sha256Hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Lowercase hex SHA-256 over the canonical byte serialization defined in §2 of this file."
+    },
+
+    "EvidenceId": {
+      "type": "string",
+      "pattern": "^E[0-9a-f]{32,64}$",
+      "description": "E + first 32..64 hex chars of the canonical SHA-256. 32 hex chars = 128 bit, the documented minimum."
+    },
+
+    "ActionName": {
+      "type": "string",
+      "enum": ["ACT-EXPAND", "ACT-RETRIEVE", "ACT-LOCAL", "ACT-VERIFY", "ACT-STOP"]
+    },
+
+    "EvidenceKind": {
+      "type": "string",
+      "enum": ["GLOBAL", "SUPPORT_RETRIEVAL", "LOCAL_MATCH", "CONFLICT"]
+    },
+
+    "TerminalKind": {
+      "type": "string",
+      "enum": ["COMMIT", "ABSTAIN", "FALLBACK_CV"]
+    },
+
+    "ActionParams": {
+      "type": "object",
+      "description": "Exactly one branch is populated, matching `action`.",
+      "additionalProperties": false,
+      "properties": {
+        "k": { "type": "integer", "minimum": 1, "maximum": 3, "description": "ACT-EXPAND only; k is capped so |candidates| <= 8." },
+        "candidate": { "type": "integer", "minimum": 0, "maximum": 117, "description": "ACT-RETRIEVE / ACT-LOCAL / ACT-VERIFY target class id." },
+        "support_ids": {
+          "type": "array", "items": { "type": "integer", "minimum": 0 },
+          "minItems": 1, "maxItems": 5, "uniqueItems": true,
+          "description": "ACT-LOCAL only: which of the 5 frozen support samples participate."
+        },
+        "evidence_ids": {
+          "type": "array", "items": { "$ref": "#/$defs/EvidenceId" },
+          "minItems": 2, "maxItems": 2, "uniqueItems": true,
+          "description": "ACT-VERIFY only: the pair to compare."
+        },
+        "terminal": { "$ref": "#/$defs/TerminalKind" },
+        "decision": { "type": ["integer", "null"], "minimum": 0, "maximum": 117, "description": "Required for COMMIT; must be null for ABSTAIN; ignored (set from A1) for FALLBACK_CV." }
+      }
+    },
+
+    "Evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evidence_id", "kind", "candidate", "query_id", "payload", "scalar", "support_ids", "patch_pairs", "cost", "created_step"],
+      "properties": {
+        "evidence_id": { "$ref": "#/$defs/EvidenceId" },
+        "kind": { "$ref": "#/$defs/EvidenceKind" },
+        "candidate": { "type": "integer", "minimum": 0, "maximum": 117 },
+        "query_id": { "type": "integer", "minimum": 0 },
+        "payload": {
+          "type": "object",
+          "description": "RECURSIVELY IMMUTABLE at runtime (frozen dataclass + MappingProxyType + tuple). JSON is only the serialization form.",
+          "additionalProperties": true
+        },
+        "scalar": { "type": "number" },
+        "support_ids": { "type": "array", "items": { "type": "integer" }, "maxItems": 5 },
+        "patch_pairs": {
+          "type": "array",
+          "description": "Top-k mutual-nearest-neighbour patch index pairs (query_index, support_index) into the 16x16 grid.",
+          "items": {
+            "type": "array",
+            "items": { "type": "integer", "minimum": 0, "maximum": 255 },
+            "minItems": 2, "maxItems": 2
+          }
+        },
+        "cost": { "type": "number", "minimum": 0, "description": "Measured cost in CV-A1 reference units (see cost_accounting_protocol.md)." },
+        "created_step": { "type": "integer", "minimum": 0 }
+      }
+    },
+
+    "ActionEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id", "step_id", "action", "input_evidence_ids", "output_evidence_ids",
+        "candidate_ids", "action_params", "cost", "latency_ms", "status",
+        "input_state_hash", "output_state_hash", "visual_card_hashes",
+        "feature_version", "tool_version", "model_version", "prompt_hash", "decoding_config"
+      ],
+      "properties": {
+        "event_id": { "type": "string", "pattern": "^EV[0-9]{6}$" },
+        "step_id": { "type": "integer", "minimum": 0 },
+        "action": { "$ref": "#/$defs/ActionName" },
+        "input_evidence_ids": { "type": "array", "items": { "$ref": "#/$defs/EvidenceId" } },
+        "output_evidence_ids": { "type": "array", "items": { "$ref": "#/$defs/EvidenceId" }, "description": "Empty for ACT-STOP (terminal actions produce no evidence)." },
+        "candidate_ids": { "type": "array", "items": { "type": "integer" } },
+        "action_params": { "$ref": "#/$defs/ActionParams" },
+        "cost": { "type": "number", "minimum": 0 },
+        "latency_ms": { "type": "number", "minimum": 0 },
+        "status": { "type": "string", "enum": ["OK", "REJECTED_PRECONDITION", "REJECTED_BUDGET", "REJECTED_DEDUP", "INVALID_MODEL_OUTPUT"] },
+
+        "input_state_hash": { "$ref": "#/$defs/Sha256Hex" },
+        "output_state_hash": { "$ref": "#/$defs/Sha256Hex" },
+        "visual_card_hashes": { "type": "array", "items": { "$ref": "#/$defs/Sha256Hex" } },
+        "tool_result_hashes": { "type": "array", "items": { "$ref": "#/$defs/Sha256Hex" } },
+
+        "feature_version": { "type": "string", "description": "e.g. dinov2_b14_full|patch_cache_sha256_<first16>" },
+        "tool_version": { "type": "string", "description": "e.g. chamfer_bidir_v1.2.0" },
+        "model_version": { "type": "string", "description": "e.g. Qwen2.5-VL-7B-Instruct|weights_sha256_<first16>" },
+        "prompt_hash": { "$ref": "#/$defs/Sha256Hex" },
+        "decoding_config": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["temperature", "top_p", "max_new_tokens", "do_sample"],
+          "properties": {
+            "temperature": { "type": "number" },
+            "top_p": { "type": "number" },
+            "max_new_tokens": { "type": "integer" },
+            "do_sample": { "type": "boolean" }
+          }
+        },
+        "raw_model_response": { "type": ["string", "null"], "description": "Verbatim model text; stored for replay and audit. null for non-LLM actions (P2/P3/random)." },
+        "normalized_output": {
+          "type": ["object", "null"],
+          "description": "Schema-validated parse of raw_model_response; null when the action is not LLM-decided."
+        }
+      }
+    },
+
+    "EpisodeLog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["query_id", "fold", "protocol_version", "initial_state", "events", "terminal"],
+      "properties": {
+        "query_id": { "type": "integer" },
+        "fold": { "type": "string", "enum": ["X", "G", "H", "L"] },
+        "protocol_version": { "type": "string", "const": "exp_017_agent_v3" },
+        "initial_state": {
+          "type": "object",
+          "required": ["a1_pred", "a1_top5", "a1_scores", "a1_margin", "c3_top5", "c3_probs", "rank_disagreement", "budget_left"],
+          "properties": {
+            "a1_pred": { "type": "integer" },
+            "a1_top5": { "type": "array", "items": { "type": "integer" }, "minItems": 5, "maxItems": 5 },
+            "a1_scores": { "type": "array", "items": { "type": "number" }, "minItems": 5, "maxItems": 5 },
+            "a1_margin": { "type": "number" },
+            "c3_top5": { "type": "array", "items": { "type": "integer" }, "minItems": 5, "maxItems": 5 },
+            "c3_probs": { "type": "array", "items": { "type": "number" }, "minItems": 5, "maxItems": 5 },
+            "rank_disagreement": { "type": "boolean" },
+            "budget_left": { "type": "number" }
+          }
+        },
+        "events": { "type": "array", "items": { "$ref": "#/$defs/ActionEvent" }, "maxItems": 7 },
+        "terminal": {
+          "type": "object",
+          "required": ["kind", "decision", "p_cal"],
+          "properties": {
+            "kind": { "$ref": "#/$defs/TerminalKind" },
+            "decision": { "type": ["integer", "null"] },
+            "p_cal": { "type": "number", "description": "Inner-OOF calibrated confidence in [0,1]." }
+          }
+        }
+      }
+    }
+  },
+
+  "type": "object",
+  "oneOf": [
+    { "$ref": "#/$defs/ActionEvent" },
+    { "$ref": "#/$defs/EpisodeLog" },
+    { "$ref": "#/$defs/Evidence" }
+  ],
+
+  "$comment": [
+    "§2 CANONICAL SERIALIZATION (normative, used for every hash above):",
+    "  json.dumps(obj, sort_keys=True, separators=(',', ':'), ensure_ascii=False, allow_nan=False).encode('utf-8')",
+    "  Floats are first rounded to 12 significant digits to make hashes stable across float32/float64 paths.",
+    "§3 DEDUP KEY (normative):",
+    "  dedup_key = (action, candidate, canonical_input_evidence_ids, canonical_action_params)",
+    "  where canonical_input_evidence_ids = tuple(sorted(set(input_evidence_ids)))",
+    "  and   canonical_action_params     = canonical JSON of action_params with null fields removed.",
+    "  A dedup hit returns the existing evidence id, appends an EvidenceAccessLog row, and charges ZERO budget.",
+    "§4 EVIDENCE ID (normative):",
+    "  evidence_id = 'E' + sha256(canonical({'kind':kind,'candidate':candidate,'query_id':query_id,",
+    "                'support_ids':sorted(support_ids),'params':canonical_action_params,'tool_version':tool_version}))[:32]",
+    "  32 hex chars = 128 bit minimum; implementations MAY use up to 64."
+  ]
+}

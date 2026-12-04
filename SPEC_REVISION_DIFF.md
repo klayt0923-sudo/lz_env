@@ -30,7 +30,7 @@
 | **P0-1** | §2.3「输入 8 维证据文本化表示 + Evidence ID + 指令；**不输入原始图像**」 | 引入 **Visual Evidence Cards**：`query_crop` / `support_crop` / `matched_region_overlay` / `patch_pairs` / `scores` / `structured_text`，**真实图像进入 Qwen 视觉编码器**；强制 **Text-only vs Visual-Cards** 对照 + Query/Support 换序 + 候选 5 排列（等变率 ≥ 0.99） | §2.3、§7、§9、E11-0 |
 | **P0-2** | H1 定义在「A1 Top-1 正确但 margin 最低 20% 子集」上要求条件准确率提高（该子集准确率按定义为 100%，不可检验） | 拆为 **H1a 子集 A**（A1 错、真类在 Top-5、margin 最低 25%）→ Rescue Rate / Conditional Accuracy；**H1b 子集 B**（A1 对、margin 最低 25%）→ Preservation Rate / **Damage Rate ≤ 5%** | §1.2、E11-1 |
 | **P0-3** | 「ABSTAIN 时输出 C3 原始 Top-1」（实为回退）；称"学习式弃权" | 三终态 **COMMIT / ABSTAIN / FALLBACK_CV**；**ABSTAIN 不输出类别**、转人工，全量指标**计错**；改名 **Evidence-conditioned Abstention**；必报 Coverage / Selective Accuracy / Selective Risk / Abstention Rate / Fallback Rate；90% coverage 下与**校准 A1 阈值**比较 | §5.2、§6、§8、E11-2 |
-| **P0-4** | B0–B6 未定义 MLP-based Agent，但 E11-3 要求"参数匹配对照" | 新 **P0–P6** 六基线：P0 CV-A1 / P1 Static-Evidence MLLM / P2 Rule-based / **P3 MLP-based Agent** / P4 Proposed / P5 Random / P6 Oracle；P3 命名改为 **Same-information Policy Baseline**（不称参数量匹配） | §7、E11-1、E11-3 |
+| **P0-4** | B0–B6 未定义 MLP-based Agent，但 E11-3 要求"参数匹配对照" | 改为 **P0–P5 六方法 + P6 Oracle 上界**：P0 CV-A1 / P1 Static-Evidence MLLM / P2 Rule-based / **P3 MLP-based Agent** / P4 Proposed / P5 Random / **P6 Oracle（上界，非方法）**；P3 命名 **Same-information Policy Baseline**（不称参数量匹配） | §7、E11-1、E11-3 |
 | **P0-5** | 初始状态 `c3_top5 / c3_probs`（从较弱的 C3 起步） | 初始状态改为 **`a1_top5 / a1_scores / a1_margin / a1_pred`** + C3 辅助 + **`rank_disagreement`**；若用 `EXPAND_TOPK(c3_top8)` **强制**并列 **Static Top-8** 对照 + Recall/Oracle 上界 | §4.1、§7 |
 | **P0-6** | 「在每个外层折的三个内层来源确定阈值」 | 写死**嵌套协议**：外层 4 折 → 内层 **3 轮 Source-LOSO** → 内层 OOF 定 Prompt/阈值/预算/停止/权重/校准；**禁止复用外层 A1 OOF 调参**，须重生成合法内层 A1 OOF；Pilot **≥2,000 独立查询**；query_id 不重复计数；外层只评一次 | §6.4、E11-1 |
 | **P0-7** | 新研究占用 `exp_011` 编号（与历史 DEGConv 实验冲突） | 全部改为 **`exp_017_agent`** / `EXP017_AGENT_FINAL_SPEC.md`；历史 `exp_011`–`016` 不动 | 全文 |
@@ -68,7 +68,7 @@
 |---|---|
 | F1 | 补画 Visual Evidence Cards 进入 Qwen 视觉通路的箭线 |
 | F2 | G 改 16,259；第三方 5,019 单列标注"不参与实验" |
-| F3 | 阶梯改为 P0–P6（含 CI） |
+| F3 | 阶梯改为 P0–P5 + P6 上界（含 CI） |
 | **F4** | 改名 **DINO-grounded Patch Evidence Map**；遮挡验证改为随机对照 |
 | F5 | 轨迹必须由 `ActionEvent` 重放生成 |
 | F6 | 预算轴改为 `{1,2,4,6,8}` 参考单位 |
