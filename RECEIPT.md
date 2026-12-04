@@ -66,7 +66,7 @@ f7b12af exp(010b) 第一阶段：B7b 泄漏审计（已修正）+ X5-0 接口工
 | 路径 | 仓库根目录 `AUDIT_BUNDLE_exp010b.md` |
 | 体积 | **78.9 KB**（远低于任何导入限制） |
 | SHA256 | 见 §5（提交后由 git 内容确定） |
-| 提交分支 | `exp/017-mechanism-evidence`（同时推送至 `origin` 与 `github`） |
+| 提交分支 | `docs/mechanism-evidence`（原 `exp/017-mechanism-evidence` 已改名，旧名已在两个远端删除） |
 
 ### 8 项材料对照
 
@@ -104,3 +104,28 @@ f7b12af exp(010b) 第一阶段：B7b 泄漏审计（已修正）+ X5-0 接口工
 - ❌ 未上传数据集图像、权重、特征缓存
 - ❌ 未在仓库中留下任何明文 Token
 - ✅ 仅做了：git remote 配置、只读导出、Markdown 组装、commit、push
+
+---
+
+## 7. 追加：数据集清单包（2026-12-04 后续）
+
+按主控确认，**不推送原始图像**，改为推送**轻量清单包** `dataset_inventory/`（5 个文件，合计 **9.6 KB**）：
+
+| 文件 | 内容 | 大小 |
+|---|---|---:|
+| `DATASET_INVENTORY.md` | 两个数据集的完整统计、CC_core 契约、封存清单 | 4.5 KB |
+| `hust_obc_source_counts.csv` | HUST-OBC 按子集 × 来源字母的计数 | 231 B |
+| `jiandu_254_class_counts.csv` | Jiandu-254 逐类计数（254 行） | 1.9 KB |
+| `cc_core_118_contract.json` | 118 类清单结构 / 折查询数 / 基线指标 | 2.0 KB |
+| `checksums.sha256` | 关键清单文件 SHA256 + 字节数 | 991 B |
+
+**关键统计（仅计数，无图像）**
+
+- HUST-OBC 本地副本：**已释读 77,064 / 未释读 62,989 / 合计 140,053**，与官方统计**逐项精确一致**；
+  另含第三方子集 `GuoXueDaShi_1390`（5,019，不参与实验）
+- 来源字母：X 24,103 / G 21,278 / H 81,578 / L 14,053 / **Y 4,060（已释读 1,697 + 未释读 2,363，封存，仅保留计数）**
+- Jiandu-254 v1.0：**58,509 图 / 254 类**
+
+**平台状态**：`docs/mechanism-evidence` 已同时推送至 `github` 与 `origin`（同一 commit `fa44ef9`），
+旧分支 `exp/017-mechanism-evidence` 已在两个远端删除；两端各 **28 个分支**。
+仓库 HEAD 受控文件总量 **12.1 MB / 390 文件**，仍远低于 100 MB 限制。
