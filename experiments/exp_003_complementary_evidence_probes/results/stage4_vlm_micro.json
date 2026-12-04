@@ -1,0 +1,323 @@
+{
+  "A_no_grid": {
+    "V2_2x2": {
+      "n": 20,
+      "n_valid_cue": 20,
+      "distinct_cue_types": 1,
+      "distribution": {
+        "stroke_count_diff": 20
+      },
+      "abstain_rate": 0.0
+    },
+    "V3_1x2": {
+      "n": 20,
+      "n_valid_cue": 19,
+      "distinct_cue_types": 1,
+      "distribution": {
+        "stroke_count_diff": 19
+      },
+      "abstain_rate": 0.05
+    },
+    "rows_V2": [
+      {
+        "u": 49,
+        "v": 46,
+        "cue": "stroke_count_diff",
+        "abstain": false,
+        "sec": 3.15
+      },
+      {
+        "u": 117,
+        "v": 116,
+        "cue": "stroke_count_diff",
+        "abstain": false,
+        "sec": 2.45
+      },
+      {
+        "u": 12,
+        "v": 87,
+        "cue": "stroke_count_diff",
+        "abstain": false,
+        "sec": 2.44
+      },
+      {
+        "u": 84,
+        "v": 86,
+        "cue": "stroke_count_diff",
+        "abstain": false,
+        "sec": 2.6
+      },
+      {
+        "u": 229,
+        "v": 108,
+        "cue": "stroke_count_diff",
+        "abstain": false,
+        "sec": 2.44
+      },
+      {
+        "u": 39,
+        "v": 11,
+        "cue": "stroke_count_diff",
+        "abstain": false,
+        "sec": 2.67
+      },
+      {
+        "u": 106,
+        "v": 60,
+        "cue": "stroke_count_diff",
+        "abstain": false,
+        "sec": 2.45
+      },
+      {
+        "u": 127,
+        "v": 13,
+        "cue": "stroke_count_diff",
+        "abstain": false,
+        "sec": 2.82
+      },
+      {
+        "u": 168,
+        "v": 6,
+        "cue": "stroke_count_diff",
+        "abstain": false,
+        "sec": 2.45
+      },
+      {
+        "u": 190,
+        "v": 90,
+        "cue": "stroke_count_diff",
+        "abstain": false,
+        "sec": 2.45
+      },
+      {
+        "u": 220,
+        "v": 46,
+        "cue": "stroke_count_diff",
+        "abstain": false,
+        "sec": 2.46
+      },
+      {
+        "u": 224,
+        "v": 86,
+        "cue": "stroke_count_diff",
+        "abstain": false,
+        "sec": 2.46
+      },
+      {
+        "u": 225,
+        "v": 108,
+        "cue": "stroke_count_diff",
+        "abstain": false,
+        "sec": 2.62
+      },
+      {
+        "u": 236,
+        "v": 185,
+        "cue": "stroke_count_diff",
+        "abstain": false,
+        "sec": 2.37
+      },
+      {
+        "u": 67,
+        "v": 191,
+        "cue": "stroke_count_diff",
+        "abstain": false,
+        "sec": 2.47
+      },
+      {
+        "u": 116,
+        "v": 117,
+        "cue": "stroke_count_diff",
+        "abstain": false,
+        "sec": 2.47
+      },
+      {
+        "u": 219,
+        "v": 239,
+        "cue": "stroke_count_diff",
+        "abstain": false,
+        "sec": 2.46
+      },
+      {
+        "u": 5,
+        "v": 46,
+        "cue": "stroke_count_diff",
+        "abstain": false,
+        "sec": 2.44
+      },
+      {
+        "u": 18,
+        "v": 32,
+        "cue": "stroke_count_diff",
+        "abstain": false,
+        "sec": 2.45
+      },
+      {
+        "u": 26,
+        "v": 119,
+        "cue": "stroke_count_diff",
+        "abstain": false,
+        "sec": 2.68
+      }
+    ],
+    "rows_V3": [
+      {
+        "u": 49,
+        "v": 46,
+        "cue": "stroke_count_diff",
+        "abstain": false,
+        "sec": 2.45
+      },
+      {
+        "u": 117,
+        "v": 116,
+        "cue": "stroke_count_diff",
+        "abstain": false,
+        "sec": 2.44
+      },
+      {
+        "u": 12,
+        "v": 87,
+        "cue": "stroke_count_diff",
+        "abstain": false,
+        "sec": 2.44
+      },
+      {
+        "u": 84,
+        "v": 86,
+        "cue": "stroke_count_diff",
+        "abstain": false,
+        "sec": 2.6
+      },
+      {
+        "u": 229,
+        "v": 108,
+        "cue": "stroke_count_diff",
+        "abstain": false,
+        "sec": 2.44
+      },
+      {
+        "u": 39,
+        "v": 11,
+        "cue": "uncertain",
+        "abstain": true,
+        "sec": 2.32
+      },
+      {
+        "u": 106,
+        "v": 60,
+        "cue": "stroke_count_diff",
+        "abstain": false,
+        "sec": 2.44
+      },
+      {
+        "u": 127,
+        "v": 13,
+        "cue": "stroke_count_diff",
+        "abstain": false,
+        "sec": 2.59
+      },
+      {
+        "u": 168,
+        "v": 6,
+        "cue": "stroke_count_diff",
+        "abstain": false,
+        "sec": 2.45
+      },
+      {
+        "u": 190,
+        "v": 90,
+        "cue": "stroke_count_diff",
+        "abstain": false,
+        "sec": 2.45
+      },
+      {
+        "u": 220,
+        "v": 46,
+        "cue": "stroke_count_diff",
+        "abstain": false,
+        "sec": 2.45
+      },
+      {
+        "u": 224,
+        "v": 86,
+        "cue": "stroke_count_diff",
+        "abstain": false,
+        "sec": 2.46
+      },
+      {
+        "u": 225,
+        "v": 108,
+        "cue": "stroke_count_diff",
+        "abstain": false,
+        "sec": 2.62
+      },
+      {
+        "u": 236,
+        "v": 185,
+        "cue": "stroke_count_diff",
+        "abstain": false,
+        "sec": 2.39
+      },
+      {
+        "u": 67,
+        "v": 191,
+        "cue": "stroke_count_diff",
+        "abstain": false,
+        "sec": 2.46
+      },
+      {
+        "u": 116,
+        "v": 117,
+        "cue": "stroke_count_diff",
+        "abstain": false,
+        "sec": 2.44
+      },
+      {
+        "u": 219,
+        "v": 239,
+        "cue": "stroke_count_diff",
+        "abstain": false,
+        "sec": 2.84
+      },
+      {
+        "u": 5,
+        "v": 46,
+        "cue": "stroke_count_diff",
+        "abstain": false,
+        "sec": 2.45
+      },
+      {
+        "u": 18,
+        "v": 32,
+        "cue": "stroke_count_diff",
+        "abstain": false,
+        "sec": 2.43
+      },
+      {
+        "u": 26,
+        "v": 119,
+        "cue": "stroke_count_diff",
+        "abstain": false,
+        "sec": 2.84
+      }
+    ],
+    "minutes": 1.7
+  },
+  "B_single_token": {
+    "token_ids": {
+      "A": 32,
+      "B": 33,
+      "C": 34
+    },
+    "n": 100,
+    "latency_ms_mean": 736.6,
+    "latency_ms_p50": 735.0,
+    "zero_shot_3way_acc": 0.32,
+    "minutes": 1.3
+  },
+  "C_lora": {
+    "attempted": true,
+    "skipped": "ModuleNotFoundError: No module named 'peft'"
+  }
+}
