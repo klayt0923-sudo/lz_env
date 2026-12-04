@@ -93,7 +93,7 @@ f7b12af exp(010b) 第一阶段：B7b 泄漏审计（已修正）+ X5-0 接口工
 | 文件 | SHA256 |
 |---|---|
 | `AUDIT_BUNDLE_exp010b.md` | `447bd136c69ef5fa7379b98d0cd9f4f6e9b4d70ae6753b48803840eaeee0c587` |
-| `RECEIPT.md` | `bbc71ff6e55de788609f9f45a452ea1b2117339647cf867e0ed92c9e53d6c635` |
+| `RECEIPT.md` | 自校验不适用（文件内含自身哈希会破坏哈希）→ 以 git 提交 `68262c1` 与远端 ref 为准 |
 
 ---
 
