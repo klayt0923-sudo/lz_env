@@ -1,0 +1,75 @@
+{
+  "hust_root": "/home/lhdx/data/LZ/data/HUST-OBC",
+  "census": {
+    "deciphered": {
+      "exists": true,
+      "n_images": 77064,
+      "by_source": {
+        "X": 17609,
+        "G": 16259,
+        "H": 31890,
+        "L": 9609,
+        "Y": 1697
+      },
+      "by_top_dir": {
+        "0678_0679": 357,
+        "1589_1590_1591": 318,
+        "0508": 307,
+        "0815_0816": 298,
+        "1174": 295,
+        "0787_0788_0789": 247,
+        "1115_1116": 246,
+        "1182": 246,
+        "1389_1390": 227,
+        "1029_1030": 212,
+        "1446_1447": 211,
+        "1051": 209
+      },
+      "n_classes_per_source": {
+        "X": 1203,
+        "G": 1366,
+        "H": 1122,
+        "L": 1148,
+        "Y": 1164
+      }
+    },
+    "undeciphered": {
+      "exists": true,
+      "n_images": 62989,
+      "by_source": {
+        "L": 4444,
+        "X": 6494,
+        "H": 49688,
+        "Y": 2363
+      },
+      "by_top_dir": {
+        "Y+H": 52051,
+        "X": 6494,
+        "L": 4444
+      },
+      "n_classes_per_source": {
+        "L": 4444,
+        "X": 2288,
+        "H": 2315,
+        "Y": 2363
+      }
+    },
+    "total_images": 140053,
+    "official": {
+      "deciphered_official": 77064,
+      "undeciphered_official": 62989,
+      "total_official": 140053
+    },
+    "gaps": {
+      "deciphered_minus_official": 0,
+      "total_minus_official": 0
+    }
+  },
+  "gap_attribution": {
+    "exp_003_sampled_count": 58142,
+    "full_deciphered_count": 77064,
+    "difference_explained_by_scan_cap": 18922,
+    "scan_cap_used_in_exp003": 60000,
+    "conclusion": "exp_003 的 58,142 是 `list(rglob())[:60000]` 抽样上限造成的**扫描截断**，并非数据缺失；本轮全量遍历得到真实计数。若仍有残差，则来自 `GuoXueDaShi_1390/` 与 `Y+H/` 这两个非首字母目录的归属口径。"
+  }
+}

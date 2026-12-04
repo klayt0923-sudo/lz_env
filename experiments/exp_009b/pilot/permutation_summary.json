@@ -1,0 +1,20 @@
+{
+  "n_queries": 200,
+  "n_inferences": 1000,
+  "permutation_invariance": 0.005,
+  "slot_frequency": {
+    "A": 68,
+    "B": 4,
+    "C": 28,
+    "D": 256,
+    "E": 629
+  },
+  "slot_frequency_share": {
+    "A": 0.068,
+    "B": 0.004,
+    "C": 0.028,
+    "D": 0.256,
+    "E": 0.629
+  },
+  "candidate_acc_first_perm": 0.25
+}

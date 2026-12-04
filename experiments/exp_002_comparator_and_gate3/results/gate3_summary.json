@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "n_pairs": 100,
+  "valid_json_rate": 1.0,
+  "cue_consistency_t1_t2": 0.93,
+  "swap_direction_rate_t2_t3": 0.91,
+  "grid_jaccard_median_independent": 0.5,
+  "grid_jaccard_median_swap": 0.5,
+  "effective_pairs_r_ge_0.5": 100,
+  "gate3a_pass": true,
+  "gate3b_pass": false,
+  "avg_sec_per_query": 3.62,
+  "n_viz": 30,
+  "elapsed_min": 18.2
+}

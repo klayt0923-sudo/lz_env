@@ -1,0 +1,51 @@
+{
+  "n_common": 200,
+  "accuracy": {
+    "C3": 0.75,
+    "MLLM": 0.26,
+    "M3_dino_medoid": 0.62,
+    "M4_dino_proto": 0.73
+  },
+  "bootstrap": {
+    "MLLM_minus_M3": {
+      "delta_pp": -36.0,
+      "ci_low_pp": -44.0,
+      "ci_high_pp": -27.5,
+      "p_gt0": 0.0
+    },
+    "MLLM_minus_M4": {
+      "delta_pp": -47.0,
+      "ci_low_pp": -55.5,
+      "ci_high_pp": -38.5,
+      "p_gt0": 0.0
+    },
+    "M3_minus_C3": {
+      "delta_pp": -13.0,
+      "ci_low_pp": -19.0,
+      "ci_high_pp": -6.5,
+      "p_gt0": 0.0
+    },
+    "MLLM_minus_C3": {
+      "delta_pp": -49.0,
+      "ci_low_pp": -57.5,
+      "ci_high_pp": -41.0,
+      "p_gt0": 0.0
+    }
+  },
+  "slot": {
+    "n_fallback_F": 3,
+    "slot_frequency_share": {
+      "-1": 0.015,
+      "0": 0.068,
+      "1": 0.004,
+      "2": 0.028,
+      "3": 0.256,
+      "4": 0.629
+    },
+    "n_inferences": 1000,
+    "note": "槽位 0..4 = A..E"
+  },
+  "mllm_consistency": {
+    "rate_5perm": 0.005
+  }
+}

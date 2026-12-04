@@ -1,0 +1,318 @@
+{
+  "hust_root": "/home/lhdx/data/LZ/data/HUST-OBC",
+  "exists": true,
+  "structure": {
+    "n_images": 145072,
+    "n_dirs": 12775,
+    "dir_depth_hist": {
+      "1": 4,
+      "2": 2987,
+      "3": 9780,
+      "4": 3,
+      "5": 1
+    },
+    "n_meta_files": 8,
+    "meta_files": [
+      "ID_to_chinese.json",
+      "README.md",
+      "Source.txt",
+      "chinese_to_ID.json",
+      "GuoXueDaShi_1390/ID_to_chinese.json",
+      "GuoXueDaShi_1390/chinese_to_ID.json",
+      "deciphered/ID_to_chinese.json",
+      "deciphered/chinese_to_ID.json"
+    ]
+  },
+  "metadata_preview": {
+    "ID_to_chinese.json": {
+      "type": "json",
+      "n_keys": 1781,
+      "sample_keys": [
+        "0001",
+        "0002",
+        "0003",
+        "0004",
+        "0005",
+        "0006",
+        "0007",
+        "0008",
+        "0009",
+        "0010"
+      ]
+    },
+    "README.md": {
+      "type": ".md",
+      "head": [
+        "---",
+        "license: Apache License 2.0",
+        "---",
+        "",
+        "# HUST-OBC"
+      ]
+    },
+    "Source.txt": {
+      "type": ".txt",
+      "head": [
+        "The first letter of the file name represents the source of the data. 'X' represents \"New Compilation of Oracle Bone Scripts\", 'L' represents the \"Oracle Bone Script: Six Digit Numerical Code\",'G' represents the \"GuoXueDaShi\" website, 'Y' represents the \"YinQiWenYuan\" website, and 'H'represents the HWOBC dataset."
+      ]
+    },
+    "chinese_to_ID.json": {
+      "type": "json",
+      "n_keys": 1781,
+      "sample_keys": [
+        "㐁",
+        "㐭",
+        "㐱",
+        "㒸",
+        "㓞",
+        "㕢",
+        "㕣",
+        "㕯",
+        "㗊",
+        "㘝"
+      ]
+    },
+    "GuoXueDaShi_1390/ID_to_chinese.json": {
+      "type": "json",
+      "n_keys": 1390,
+      "sample_keys": [
+        "0001",
+        "0002",
+        "0003",
+        "0004",
+        "0005",
+        "0006",
+        "0007",
+        "0008",
+        "0009",
+        "0010"
+      ]
+    },
+    "GuoXueDaShi_1390/chinese_to_ID.json": {
+      "type": "json",
+      "n_keys": 1390,
+      "sample_keys": [
+        "㐅",
+        "㐸",
+        "㐺",
+        "㑄",
+        "㑛",
+        "㑴",
+        "㒫",
+        "㔳",
+        "㔾",
+        "㕛"
+      ]
+    },
+    "deciphered/ID_to_chinese.json": {
+      "type": "json",
+      "n_keys": 1781,
+      "sample_keys": [
+        "0001",
+        "0002",
+        "0003",
+        "0004",
+        "0005",
+        "0006",
+        "0007",
+        "0008",
+        "0009",
+        "0010"
+      ]
+    },
+    "deciphered/chinese_to_ID.json": {
+      "type": "json",
+      "n_keys": 1781,
+      "sample_keys": [
+        "㐁",
+        "㐭",
+        "㐱",
+        "㒸",
+        "㓞",
+        "㕢",
+        "㕣",
+        "㕯",
+        "㗊",
+        "㘝"
+      ]
+    }
+  },
+  "source_hints": {
+    "filename_patterns": {
+      "alpha_numeric": 18335
+    },
+    "official_source_letters": {
+      "X": 13266,
+      "G": 12114,
+      "H": 23979,
+      "L": 7479,
+      "Y": 1304
+    },
+    "classes_per_source": {
+      "X": 903,
+      "G": 1013,
+      "H": 827,
+      "L": 856,
+      "Y": 861
+    },
+    "classes_shared_across_sources": 1115,
+    "group_split_feasible": true,
+    "source_txt": "The first letter of the file name represents the source of the data. 'X' represents \"New Compilation of Oracle Bone Scripts\", 'L' represents the \"Oracle Bone Script: Six Digit Numerical Code\",'G' represents the \"GuoXueDaShi\" website, 'Y' represents the \"YinQiWenYuan\" website, and 'H'represents the HWOBC dataset.",
+    "note": "Source.txt 规定文件名首字母即来源；可据此做 source-level Group Split（同一字跨来源时应整字归入单一 fold）"
+  },
+  "shared_classes": {
+    "n_shared": 142,
+    "n_both_ge10": 130,
+    "n_jiandu_ge10": 142,
+    "n_hust_ge10": 130,
+    "top20": [
+      {
+        "char": "子",
+        "jiandu_class_id": 87,
+        "jiandu_train_backbone": 286,
+        "hust_deciphered": 307,
+        "both_ge_10": 1
+      },
+      {
+        "char": "自",
+        "jiandu_class_id": 195,
+        "jiandu_train_backbone": 188,
+        "hust_deciphered": 159,
+        "both_ge_10": 1
+      },
+      {
+        "char": "馬",
+        "jiandu_class_id": 248,
+        "jiandu_train_backbone": 160,
+        "hust_deciphered": 149,
+        "both_ge_10": 1
+      },
+      {
+        "char": "中",
+        "jiandu_class_id": 6,
+        "jiandu_train_backbone": 200,
+        "hust_deciphered": 144,
+        "both_ge_10": 1
+      },
+      {
+        "char": "取",
+        "jiandu_class_id": 59,
+        "jiandu_train_backbone": 240,
+        "hust_deciphered": 143,
+        "both_ge_10": 1
+      },
+      {
+        "char": "令",
+        "jiandu_class_id": 22,
+        "jiandu_train_backbone": 317,
+        "hust_deciphered": 130,
+        "both_ge_10": 1
+      },
+      {
+        "char": "受",
+        "jiandu_class_id": 60,
+        "jiandu_train_backbone": 127,
+        "hust_deciphered": 140,
+        "both_ge_10": 1
+      },
+      {
+        "char": "戊",
+        "jiandu_class_id": 116,
+        "jiandu_train_backbone": 173,
+        "hust_deciphered": 124,
+        "both_ge_10": 1
+      },
+      {
+        "char": "來",
+        "jiandu_class_id": 29,
+        "jiandu_train_backbone": 120,
+        "hust_deciphered": 139,
+        "both_ge_10": 1
+      },
+      {
+        "char": "年",
+        "jiandu_class_id": 104,
+        "jiandu_train_backbone": 614,
+        "hust_deciphered": 120,
+        "both_ge_10": 1
+      },
+      {
+        "char": "王",
+        "jiandu_class_id": 164,
+        "jiandu_train_backbone": 194,
+        "hust_deciphered": 118,
+        "both_ge_10": 1
+      },
+      {
+        "char": "午",
+        "jiandu_class_id": 48,
+        "jiandu_train_backbone": 111,
+        "hust_deciphered": 125,
+        "both_ge_10": 1
+      },
+      {
+        "char": "正",
+        "jiandu_class_id": 147,
+        "jiandu_train_backbone": 110,
+        "hust_deciphered": 123,
+        "both_ge_10": 1
+      },
+      {
+        "char": "巳",
+        "jiandu_class_id": 102,
+        "jiandu_train_backbone": 108,
+        "hust_deciphered": 125,
+        "both_ge_10": 1
+      },
+      {
+        "char": "日",
+        "jiandu_class_id": 128,
+        "jiandu_train_backbone": 544,
+        "hust_deciphered": 107,
+        "both_ge_10": 1
+      },
+      {
+        "char": "見",
+        "jiandu_class_id": 207,
+        "jiandu_train_backbone": 149,
+        "hust_deciphered": 100,
+        "both_ge_10": 1
+      },
+      {
+        "char": "辛",
+        "jiandu_class_id": 227,
+        "jiandu_train_backbone": 128,
+        "hust_deciphered": 100,
+        "both_ge_10": 1
+      },
+      {
+        "char": "戌",
+        "jiandu_class_id": 117,
+        "jiandu_train_backbone": 97,
+        "hust_deciphered": 137,
+        "both_ge_10": 1
+      },
+      {
+        "char": "酉",
+        "jiandu_class_id": 237,
+        "jiandu_train_backbone": 96,
+        "hust_deciphered": 172,
+        "both_ge_10": 1
+      },
+      {
+        "char": "申",
+        "jiandu_class_id": 168,
+        "jiandu_train_backbone": 95,
+        "hust_deciphered": 109,
+        "both_ge_10": 1
+      }
+    ]
+  },
+  "cross_library_duplicates": {
+    "n_hust_sampled": 300,
+    "n_jiandu_sampled": 5000,
+    "sha256_exact_duplicates": 0,
+    "dhash_hamming_le4": 0,
+    "examples": []
+  }
+}

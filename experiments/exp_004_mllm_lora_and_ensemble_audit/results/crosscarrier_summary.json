@@ -1,0 +1,136 @@
+{
+  "n_shared_chars": 142,
+  "n_usable_both_ge10_dev": 130,
+  "confirm_source": "Y",
+  "confirm_source_name": "殷契文渊",
+  "dev_source_counts": {
+    "X": 2836,
+    "L": 917,
+    "G": 2459,
+    "Y": 171,
+    "H": 3456
+  },
+  "top20": [
+    {
+      "char": "子",
+      "jiandu_train_count": 286,
+      "hust_dev_count": 301,
+      "hust_confirm_count": 6
+    },
+    {
+      "char": "自",
+      "jiandu_train_count": 188,
+      "hust_dev_count": 157,
+      "hust_confirm_count": 2
+    },
+    {
+      "char": "馬",
+      "jiandu_train_count": 160,
+      "hust_dev_count": 148,
+      "hust_confirm_count": 1
+    },
+    {
+      "char": "中",
+      "jiandu_train_count": 200,
+      "hust_dev_count": 141,
+      "hust_confirm_count": 3
+    },
+    {
+      "char": "取",
+      "jiandu_train_count": 240,
+      "hust_dev_count": 141,
+      "hust_confirm_count": 2
+    },
+    {
+      "char": "令",
+      "jiandu_train_count": 317,
+      "hust_dev_count": 129,
+      "hust_confirm_count": 1
+    },
+    {
+      "char": "受",
+      "jiandu_train_count": 127,
+      "hust_dev_count": 139,
+      "hust_confirm_count": 1
+    },
+    {
+      "char": "戊",
+      "jiandu_train_count": 173,
+      "hust_dev_count": 122,
+      "hust_confirm_count": 2
+    },
+    {
+      "char": "來",
+      "jiandu_train_count": 120,
+      "hust_dev_count": 138,
+      "hust_confirm_count": 1
+    },
+    {
+      "char": "年",
+      "jiandu_train_count": 614,
+      "hust_dev_count": 119,
+      "hust_confirm_count": 1
+    },
+    {
+      "char": "王",
+      "jiandu_train_count": 194,
+      "hust_dev_count": 117,
+      "hust_confirm_count": 1
+    },
+    {
+      "char": "午",
+      "jiandu_train_count": 111,
+      "hust_dev_count": 123,
+      "hust_confirm_count": 2
+    },
+    {
+      "char": "正",
+      "jiandu_train_count": 110,
+      "hust_dev_count": 122,
+      "hust_confirm_count": 1
+    },
+    {
+      "char": "巳",
+      "jiandu_train_count": 108,
+      "hust_dev_count": 123,
+      "hust_confirm_count": 2
+    },
+    {
+      "char": "日",
+      "jiandu_train_count": 544,
+      "hust_dev_count": 106,
+      "hust_confirm_count": 1
+    },
+    {
+      "char": "見",
+      "jiandu_train_count": 149,
+      "hust_dev_count": 99,
+      "hust_confirm_count": 1
+    },
+    {
+      "char": "辛",
+      "jiandu_train_count": 128,
+      "hust_dev_count": 99,
+      "hust_confirm_count": 1
+    },
+    {
+      "char": "戌",
+      "jiandu_train_count": 97,
+      "hust_dev_count": 134,
+      "hust_confirm_count": 3
+    },
+    {
+      "char": "酉",
+      "jiandu_train_count": 96,
+      "hust_dev_count": 169,
+      "hust_confirm_count": 3
+    },
+    {
+      "char": "申",
+      "jiandu_train_count": 95,
+      "hust_dev_count": 108,
+      "hust_confirm_count": 1
+    }
+  ],
+  "audit_pass": true
+}

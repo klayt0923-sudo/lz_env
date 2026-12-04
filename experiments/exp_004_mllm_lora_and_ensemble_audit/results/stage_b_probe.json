@@ -1,0 +1,18 @@
+{
+  "168px": {
+    "n": 60,
+    "zero_shot_acc": 0.4,
+    "vision_tokens_mean": 144.0,
+    "seq_len_mean": 217.0,
+    "latency_ms_mean": 117.7,
+    "peak_mem_gb": 14.57
+  },
+  "196px": {
+    "n": 60,
+    "zero_shot_acc": 0.3667,
+    "vision_tokens_mean": 195.35,
+    "seq_len_mean": 268.35,
+    "latency_ms_mean": 122.3,
+    "peak_mem_gb": 14.58
+  }
+}

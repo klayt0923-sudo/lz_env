@@ -1,0 +1,561 @@
+{
+  "version": "tool_library_frozen_v1",
+  "created_for": "exp_005_hierarchical_budget_agent",
+  "sealed_splits_untouched": [
+    "agent_train",
+    "val_agent",
+    "test_frozen"
+  ],
+  "dev_eval_set": "val_rank_eval (1,581) — Development Evaluation Set",
+  "bucket_manifest": "experiments/exp_004_mllm_lora_and_ensemble_audit/results/bucket_manifest.csv",
+  "tools": {
+    "B0_rgb224": {
+      "status": "active",
+      "family": "cv",
+      "view": "rgb",
+      "resolution": 224,
+      "checkpoint": "checkpoints/exp_001c/A0_80_full_s42/best_val_macro_f1.pt",
+      "eval_top1": 0.8083,
+      "eval_macro_f1": 0.7245,
+      "cost": 1.0,
+      "latency_ms": 6.9,
+      "note": "冻结基线，所有融合的锚点"
+    },
+    "S1_gray224": {
+      "status": "active",
+      "family": "cv",
+      "view": "gray",
+      "resolution": 224,
+      "checkpoint": "checkpoints/exp_003/S1/best_val_rank_tune.pt",
+      "eval_top1": 0.8134,
+      "eval_macro_f1": 0.7363,
+      "cost": 1.0,
+      "latency_ms": 6.9,
+      "note": "灰度微调专精；B0 灰度直推仅 0.8077，说明增益来自灰度微调而非去色本身"
+    },
+    "S3_struct224": {
+      "status": "active",
+      "family": "cv",
+      "view": "rgb+struct",
+      "resolution": 224,
+      "checkpoint": "checkpoints/exp_003/S3/best_val_rank_tune.pt",
+      "eval_top1": 0.8058,
+      "eval_macro_f1": 0.7347,
+      "cost": 1.1,
+      "latency_ms": 7.4,
+      "note": "尾部 F1 0.7109 全场最高，适合作为尾部专家"
+    },
+    "HR2_336": {
+      "status": "active",
+      "family": "cv",
+      "view": "rgb",
+      "resolution": 336,
+      "checkpoint": "checkpoints/exp_003/HR2-336/best_val_rank_tune.pt",
+      "eval_top1": 0.8033,
+      "eval_macro_f1": 0.7287,
+      "cost": 2.1,
+      "latency_ms": 14.5,
+      "note": "仅在 96–160 与 >256 分辨率桶占优；>256 样本仅 18 张，结论不稳"
+    },
+    "A0_s3407": {
+      "status": "active",
+      "family": "cv",
+      "view": "rgb",
+      "resolution": 224,
+      "checkpoint": "checkpoints/exp_001c/A0_80_full_s3407/best_val_macro_f1.pt",
+      "eval_top1": 0.7862,
+      "eval_macro_f1": 0.6864,
+      "cost": 1.0,
+      "latency_ms": 6.9,
+      "note": "独立随机种子，供 E2/E3 普通集成对照"
+    }
+  },
+  "retired_tools": {
+    "prototype_query_comparator": {
+      "status": "retired",
+      "reason": "exp_002 负结果 + exp_003 D1/D2 证明近随机（0.42）",
+      "evidence": "exp_002 acc_wrong=0.4125; exp_003 stage0"
+    },
+    "S2_structure_only": {
+      "status": "retired",
+      "reason": "exp_003 S2 单模 0.7136 垫底，结构视图单独无益",
+      "evidence": "exp_003 stage23_final"
+    },
+    "A1_no_train_matching": {
+      "status": "retired",
+      "reason": "exp_003 P0–P3 全部 α*=0（1-SE）",
+      "evidence": "exp_003 stage1_a1"
+    },
+    "patch_shuffle_or_mask": {
+      "status": "retired",
+      "reason": "D3/D4 与 B1 完全一致，说明旧比较器不用空间结构",
+      "evidence": "exp_003 stage0"
+    }
+  },
+  "mllm_tool": {
+    "status": "retired",
+    "family": "mllm",
+    "base": "Qwen2.5-VL-3B-Instruct",
+    "adapter": "checkpoints/exp_004_lora/best_pair_dev_adapter",
+    "pixels": 196,
+    "vision_tokens": 195.35,
+    "latency_ms": 122.3,
+    "probe_zero_shot_acc": 0.3667,
+    "eval": {
+      "eval_pair_dev_TaskA": {
+        "n": 200,
+        "acc": 0.355,
+        "slot_acc": [
+          0.3425,
+          0.6154,
+          0.1667
+        ],
+        "pred_slot_dist": [
+          67,
+          105,
+          28
+        ],
+        "perm_consistency": 0.47,
+        "latency_ms_p50": 362.6,
+        "latency_ms_p95": 368.1,
+        "latency_ms_p99": 372.4,
+        "latency_ms_mean": 363.0,
+        "tag": "eval_pair_dev_TaskA"
+      },
+      "eval_pair_dev_TaskB": {
+        "n": 200,
+        "acc": 0.355,
+        "slot_acc": [
+          0.3425,
+          0.6154,
+          0.1667
+        ],
+        "pred_slot_dist": [
+          67,
+          105,
+          28
+        ],
+        "perm_consistency": 0.47,
+        "latency_ms_p50": 366.3,
+        "latency_ms_p95": 372.5,
+        "latency_ms_p99": 375.2,
+        "latency_ms_mean": 366.4,
+        "tag": "eval_pair_dev_TaskB"
+      },
+      "eval_val_rank_eval_TaskA": {
+        "n": 200,
+        "acc": 0.34,
+        "slot_acc": [
+          0.3315,
+          0.4444,
+          0.25
+        ],
+        "pred_slot_dist": [
+          64,
+          108,
+          28
+        ],
+        "perm_consistency": 0.425,
+        "latency_ms_p50": 369.1,
+        "latency_ms_p95": 376.5,
+        "latency_ms_p99": 380.8,
+        "latency_ms_mean": 370.0,
+        "tag": "eval_val_rank_eval_TaskA"
+      },
+      "eval_val_rank_eval_TaskB": {
+        "n": 200,
+        "acc": 0.405,
+        "slot_acc": [
+          0.407,
+          0.5,
+          0.0
+        ],
+        "pred_slot_dist": [
+          79,
+          99,
+          22
+        ],
+        "perm_consistency": 0.46,
+        "latency_ms_p50": 369.8,
+        "latency_ms_p95": 376.6,
+        "latency_ms_p99": 380.1,
+        "latency_ms_mean": 370.1,
+        "tag": "eval_val_rank_eval_TaskB"
+      }
+    },
+    "max_eval_acc": 0.405
+  },
+  "fusion": {
+    "recipe": "温度标定后概率平均；双工具可用 5 折 source-group CV + 1-SE 选 g",
+    "tier3_mass_preserving": "p'[C] = m_C * ((1-g)*p_t[C]/m_C + g*p_M)；候选外质量不变，Σp'=1",
+    "evidence": {
+      "E0-E8": {
+        "E0": {
+          "members": [
+            "B0"
+          ],
+          "cost": 1.0,
+          "top1": 0.8083,
+          "macro_f1": 0.7245,
+          "f1_head": 0.8448,
+          "f1_medium": 0.7796,
+          "f1_tail": 0.6791,
+          "wrong2correct": 0,
+          "correct2wrong": 0,
+          "net": 0
+        },
+        "E1": {
+          "members": [
+            "B0",
+            "HR2-Control-224"
+          ],
+          "cost": 2.0,
+          "top1": 0.814,
+          "macro_f1": 0.7322,
+          "f1_head": 0.8503,
+          "f1_medium": 0.7836,
+          "f1_tail": 0.6894,
+          "wrong2correct": 11,
+          "correct2wrong": 2,
+          "net": 9,
+          "uniform": {
+            "top1": 0.8159,
+            "macro_f1": 0.7375,
+            "f1_head": 0.8489,
+            "f1_medium": 0.7896,
+            "f1_tail": 0.6947,
+            "wrong2correct": 21,
+            "correct2wrong": 9,
+            "net": 12
+          },
+          "cv": {
+            "cv_mean": {
+              "0.0": 0.4225,
+              "0.1": 0.4227,
+              "0.2": 0.4257,
+              "0.3": 0.4268,
+              "0.4": 0.4269,
+              "0.5": 0.4277,
+              "0.6": 0.4261,
+              "0.7": 0.4236,
+              "0.8": 0.4264,
+              "0.9": 0.4254,
+              "1.0": 0.4257
+            },
+            "cv_se": {
+              "0.0": 0.0061,
+              "0.1": 0.0059,
+              "0.2": 0.0052,
+              "0.3": 0.0046,
+              "0.4": 0.0054,
+              "0.5": 0.0049,
+              "0.6": 0.005,
+              "0.7": 0.005,
+              "0.8": 0.0057,
+              "0.9": 0.0066,
+              "1.0": 0.0066
+            },
+            "best_g": 0.5,
+            "g_star_1se": 0.2
+          },
+          "g_star": 0.2,
+          "cv_g": {
+            "top1": 0.814,
+            "macro_f1": 0.7322,
+            "f1_head": 0.8503,
+            "f1_medium": 0.7836,
+            "f1_tail": 0.6894,
+            "wrong2correct": 11,
+            "correct2wrong": 2,
+            "net": 9
+          }
+        },
+        "E2": {
+          "members": [
+            "B0",
+            "A0_80_full_s3407"
+          ],
+          "cost": 2.0,
+          "top1": 0.814,
+          "macro_f1": 0.738,
+          "f1_head": 0.8496,
+          "f1_medium": 0.7784,
+          "f1_tail": 0.7027,
+          "wrong2correct": 42,
+          "correct2wrong": 33,
+          "net": 9
+        },
+        "E3": {
+          "members": [
+            "B0",
+            "A0_80_full_s3407",
+            "A0_80_full_s2026"
+          ],
+          "cost": 3.0,
+          "top1": 0.8159,
+          "macro_f1": 0.7367,
+          "f1_head": 0.8524,
+          "f1_medium": 0.7844,
+          "f1_tail": 0.6965,
+          "wrong2correct": 46,
+          "correct2wrong": 34,
+          "net": 12
+        },
+        "E4": {
+          "members": [
+            "B0",
+            "S1"
+          ],
+          "cost": 2.0,
+          "top1": 0.8083,
+          "macro_f1": 0.7245,
+          "f1_head": 0.8448,
+          "f1_medium": 0.7796,
+          "f1_tail": 0.6791,
+          "wrong2correct": 0,
+          "correct2wrong": 0,
+          "net": 0,
+          "uniform": {
+            "top1": 0.8172,
+            "macro_f1": 0.737,
+            "f1_head": 0.8521,
+            "f1_medium": 0.7884,
+            "f1_tail": 0.6943,
+            "wrong2correct": 25,
+            "correct2wrong": 11,
+            "net": 14
+          },
+          "cv": {
+            "cv_mean": {
+              "0.0": 0.4225,
+              "0.1": 0.4231,
+              "0.2": 0.4268,
+              "0.3": 0.4246,
+              "0.4": 0.4235,
+              "0.5": 0.4233,
+              "0.6": 0.4247,
+              "0.7": 0.424,
+              "0.8": 0.4222,
+              "0.9": 0.4219,
+              "1.0": 0.4218
+            },
+            "cv_se": {
+              "0.0": 0.0061,
+              "0.1": 0.006,
+              "0.2": 0.005,
+              "0.3": 0.0047,
+              "0.4": 0.0063,
+              "0.5": 0.006,
+              "0.6": 0.0068,
+              "0.7": 0.0072,
+              "0.8": 0.0077,
+              "0.9": 0.0085,
+              "1.0": 0.0089
+            },
+            "best_g": 0.2,
+            "g_star_1se": 0.0
+          },
+          "g_star": 0.0,
+          "cv_g": {
+            "top1": 0.8083,
+            "macro_f1": 0.7245,
+            "f1_head": 0.8448,
+            "f1_medium": 0.7796,
+            "f1_tail": 0.6791,
+            "wrong2correct": 0,
+            "correct2wrong": 0,
+            "net": 0
+          }
+        },
+        "E5": {
+          "members": [
+            "B0",
+            "S3"
+          ],
+          "cost": 2.0,
+          "top1": 0.8083,
+          "macro_f1": 0.7245,
+          "f1_head": 0.8448,
+          "f1_medium": 0.7796,
+          "f1_tail": 0.6791,
+          "wrong2correct": 0,
+          "correct2wrong": 0,
+          "net": 0,
+          "uniform": {
+            "top1": 0.8134,
+            "macro_f1": 0.7333,
+            "f1_head": 0.8491,
+            "f1_medium": 0.7697,
+            "f1_tail": 0.7004,
+            "wrong2correct": 22,
+            "correct2wrong": 14,
+            "net": 8
+          },
+          "cv": {
+            "cv_mean": {
+              "0.0": 0.4225,
+              "0.1": 0.4223,
+              "0.2": 0.4242,
+              "0.3": 0.4256,
+              "0.4": 0.4257,
+              "0.5": 0.426,
+              "0.6": 0.4258,
+              "0.7": 0.4273,
+              "0.8": 0.4268,
+              "0.9": 0.4263,
+              "1.0": 0.4248
+            },
+            "cv_se": {
+              "0.0": 0.0061,
+              "0.1": 0.0069,
+              "0.2": 0.0062,
+              "0.3": 0.0057,
+              "0.4": 0.0056,
+              "0.5": 0.007,
+              "0.6": 0.0069,
+              "0.7": 0.0075,
+              "0.8": 0.0085,
+              "0.9": 0.0086,
+              "1.0": 0.0085
+            },
+            "best_g": 0.7,
+            "g_star_1se": 0.0
+          },
+          "g_star": 0.0,
+          "cv_g": {
+            "top1": 0.8083,
+            "macro_f1": 0.7245,
+            "f1_head": 0.8448,
+            "f1_medium": 0.7796,
+            "f1_tail": 0.6791,
+            "wrong2correct": 0,
+            "correct2wrong": 0,
+            "net": 0
+          }
+        },
+        "E6": {
+          "members": [
+            "B0",
+            "HR2-336"
+          ],
+          "cost": 3.1,
+          "top1": 0.8083,
+          "macro_f1": 0.7245,
+          "f1_head": 0.8448,
+          "f1_medium": 0.7796,
+          "f1_tail": 0.6791,
+          "wrong2correct": 0,
+          "correct2wrong": 0,
+          "net": 0,
+          "uniform": {
+            "top1": 0.814,
+            "macro_f1": 0.7391,
+            "f1_head": 0.8406,
+            "f1_medium": 0.7803,
+            "f1_tail": 0.7042,
+            "wrong2correct": 28,
+            "correct2wrong": 19,
+            "net": 9
+          },
+          "cv": {
+            "cv_mean": {
+              "0.0": 0.4225,
+              "0.1": 0.4247,
+              "0.2": 0.4237,
+              "0.3": 0.4253,
+              "0.4": 0.4252,
+              "0.5": 0.424,
+              "0.6": 0.4258,
+              "0.7": 0.4252,
+              "0.8": 0.4241,
+              "0.9": 0.423,
+              "1.0": 0.4234
+            },
+            "cv_se": {
+              "0.0": 0.0061,
+              "0.1": 0.0057,
+              "0.2": 0.0062,
+              "0.3": 0.0063,
+              "0.4": 0.0053,
+              "0.5": 0.0055,
+              "0.6": 0.0057,
+              "0.7": 0.007,
+              "0.8": 0.0068,
+              "0.9": 0.0064,
+              "1.0": 0.0063
+            },
+            "best_g": 0.6,
+            "g_star_1se": 0.0
+          },
+          "g_star": 0.0,
+          "cv_g": {
+            "top1": 0.8083,
+            "macro_f1": 0.7245,
+            "f1_head": 0.8448,
+            "f1_medium": 0.7796,
+            "f1_tail": 0.6791,
+            "wrong2correct": 0,
+            "correct2wrong": 0,
+            "net": 0
+          }
+        },
+        "E7": {
+          "members": [
+            "B0",
+            "S1",
+            "S3"
+          ],
+          "cost": 3.0,
+          "top1": 0.8159,
+          "macro_f1": 0.7358,
+          "f1_head": 0.8538,
+          "f1_medium": 0.7803,
+          "f1_tail": 0.6975,
+          "wrong2correct": 27,
+          "correct2wrong": 15,
+          "net": 12
+        },
+        "E8": {
+          "members": [
+            "B0",
+            "S1",
+            "HR2-336",
+            "S3"
+          ],
+          "cost": 5.1,
+          "top1": 0.8153,
+          "macro_f1": 0.7395,
+          "f1_head": 0.8484,
+          "f1_medium": 0.7812,
+          "f1_tail": 0.7037,
+          "wrong2correct": 27,
+          "correct2wrong": 16,
+          "net": 11
+        }
+      },
+      "oracle": {
+        "O_raw_union_of_experts": 0.876,
+        "O_fused_union_of_ensemble_outputs": 0.8533,
+        "O_budget": {
+          "B<=1": 0.8083,
+          "B<=2": 0.8438,
+          "B<=3": 0.8507,
+          "B<=4": 0.8533,
+          "B<=5.2": 0.8533
+        }
+      }
+    }
+  },
+  "cost_units": {
+    "B0": 1.0,
+    "S1": 1.0,
+    "S3": 1.1,
+    "HR2-336": 2.1,
+    "MLLM_LoRA": 18.0
+  },
+  "notes": [
+    "exp_003 Oracle 六工具并集 0.8621（+5.38pp over B0）是本轮 Agent 的收益上界",
+    "exp_004 E4（B0+S1 跨视图）0.8172/0.7370，略优于同视图 E1/E2；但 3× 时 E7 与 E3 打平（0.8159）",
+    "1-SE 规则下多数融合 g*=0：融合增益在统计上不稳健，Agent 必须做样本级条件选择而非全局融合"
+  ]
+}

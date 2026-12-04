@@ -97,6 +97,8 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     ap.add_argument("--resume", default="auto", help="auto | off | 显式 checkpoint 路径")
     ap.add_argument("--smoke", action="store_true", help="冒烟模式：只跑 --max-steps 步")
     ap.add_argument("--max-steps", type=int, default=0, help=">0 时覆盖总步数（冒烟用）")
+    ap.add_argument("--allow-test-frozen", action="store_true",
+                    help="显式允许评估 test_frozen（默认 False；该分区已标记为 EXPOSED_BENCHMARK_SPLIT）")
     ap.add_argument("--export-logits", action="store_true",
                     help="结束时在 train_policy/val_model/test_frozen 导出预测 logits（A1_80 用）")
     ap.add_argument("--device", default="cuda")
@@ -532,13 +534,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             ckpt_audit.update(loaded="当前权重（警告：best 缺失）")
             log("[WARN] 未找到 best_val_macro_f1.pt，本次评估使用当前权重")
 
-        test_ds = JianduDataset(args.data_root, "test_frozen", args.manifest,
-                                transform=build_transform(False, args.img_size, args.grayscale,
-                                                          mean=arch_meta["mean"], std=arch_meta["std"]),
-                                grayscale=args.grayscale, verify_manifest=False)
-        test_loader = DataLoader(test_ds, batch_size=args.batch_size, shuffle=False,
-                                 num_workers=max(2, args.num_workers // 2), pin_memory=True)
-        # 温度标定：只在 val_model 上拟合 T*（最小化 NLL），再一次性应用到 test_frozen
+        # 温度标定：只在 val_model 上拟合 T*（最小化 NLL）
         val_metrics, val_logits, val_targets, _, _ = evaluate(
             model, val_loader, device, class_names, log_prior, args.gamma, len(counts),
             class_buckets, counts)
@@ -549,25 +545,42 @@ def main(argv: Optional[List[str]] = None) -> int:
                 best_nll, T_star, val_nll_T = float(nll_t), float(t), float(nll_t)
         log(f"[calibration] T*={T_star:.2f}（val NLL={val_nll_T:.4f}）")
 
-        test_metrics, test_logits, test_targets, test_freq, test_res = evaluate(
-            model, test_loader, device, class_names, log_prior, args.gamma, len(counts),
-            class_buckets, counts)
-        calibrated = compute_all_metrics(
-            test_logits / T_star, test_targets, class_names, test_freq, test_res,
-            log_prior=log_prior.cpu().numpy(), gamma=args.gamma, num_classes=len(counts),
-            class_buckets=class_buckets, class_train_counts=None)
-        summary["test_frozen"] = json_safe(test_metrics)
-        summary["test_frozen_calibrated"] = json_safe(calibrated)
         summary["temperature"] = {"T": round(T_star, 3), "val_nll_at_T": round(val_nll_T, 4)}
         summary["checkpoint_audit"] = ckpt_audit
         summary["val_model"] = json_safe(val_metrics)
-        log("[test_frozen] " + format_metrics(test_metrics))
-        log("[test_frozen@T*] " + format_metrics(json_safe(calibrated)))
+
+        if args.allow_test_frozen:
+            log("[WARN] --allow-test-frozen 已开启：将评估 test_frozen（该分区为 EXPOSED_BENCHMARK_SPLIT）")
+            test_ds = JianduDataset(args.data_root, "test_frozen", args.manifest,
+                                    transform=build_transform(False, args.img_size, args.grayscale,
+                                                              mean=arch_meta["mean"], std=arch_meta["std"]),
+                                    grayscale=args.grayscale, verify_manifest=False)
+            test_loader = DataLoader(test_ds, batch_size=args.batch_size, shuffle=False,
+                                     num_workers=max(2, args.num_workers // 2), pin_memory=True)
+            test_metrics, test_logits, test_targets, test_freq, test_res = evaluate(
+                model, test_loader, device, class_names, log_prior, args.gamma, len(counts),
+                class_buckets, counts)
+            calibrated = compute_all_metrics(
+                test_logits / T_star, test_targets, class_names, test_freq, test_res,
+                log_prior=log_prior.cpu().numpy(), gamma=args.gamma, num_classes=len(counts),
+                class_buckets=class_buckets, class_train_counts=None)
+            summary["test_frozen"] = json_safe(test_metrics)
+            summary["test_frozen_calibrated"] = json_safe(calibrated)
+            log("[test_frozen] " + format_metrics(test_metrics))
+            log("[test_frozen@T*] " + format_metrics(json_safe(calibrated)))
+        else:
+            summary["test_frozen"] = {"skipped": True,
+                                      "reason": "默认禁用；该分区已标记 EXPOSED_BENCHMARK_SPLIT，"
+                                                "需显式 --allow-test-frozen"}
+            log("[skip] 未评估 test_frozen（默认行为；如需请显式 --allow-test-frozen）")
         (outdir / f"metrics_{args.exp_name}.json").write_text(
             json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
 
         if args.export_logits:
-            for split in ("train_policy", "val_model", "test_frozen"):
+            export_splits = ["train_policy", "val_model"]
+            if args.allow_test_frozen:
+                export_splits.append("test_frozen")
+            for split in export_splits:
                 ds = JianduDataset(args.data_root, split, args.manifest,
                                    transform=build_transform(False, args.img_size, args.grayscale,
                                                              mean=arch_meta["mean"], std=arch_meta["std"]),

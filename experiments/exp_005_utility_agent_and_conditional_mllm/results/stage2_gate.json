@@ -1,0 +1,9 @@
+{
+  "d_macro_pp_1.5x": 0.3587,
+  "d_top1_pp_1.5x": 0.0763,
+  "n_budget_wins": 2,
+  "pass_macro": false,
+  "pass_top1": true,
+  "pass_wins": true,
+  "PASS": false
+}

@@ -1,0 +1,318 @@
+{
+  "n": 2621,
+  "n_sources": 344,
+  "experts": [
+    "B0",
+    "HR2-336",
+    "S1",
+    "S3",
+    "convnext",
+    "s2026",
+    "s3407",
+    "swin"
+  ],
+  "H_A": {
+    "convnext": {
+      "P(H_correct|B0_wrong)": 0.20885,
+      "bootstrap": {
+        "mean": 0.20899,
+        "ci_low": 0.175115,
+        "ci_high": 0.246242
+      },
+      "P(B0_wrong|H_correct)": 0.21164,
+      "pass": false
+    },
+    "swin": {
+      "P(H_correct|B0_wrong)": 0.20354,
+      "bootstrap": {
+        "mean": 0.204425,
+        "ci_low": 0.167939,
+        "ci_high": 0.243447
+      },
+      "P(B0_wrong|H_correct)": 0.235993,
+      "pass": false
+    },
+    "s3407": {
+      "P(H_correct|B0_wrong)": 0.20177,
+      "bootstrap": {
+        "mean": 0.202476,
+        "ci_low": 0.167727,
+        "ci_high": 0.237358
+      },
+      "P(B0_wrong|H_correct)": 0.173993,
+      "pass": false
+    },
+    "s2026": {
+      "P(H_correct|B0_wrong)": 0.20354,
+      "bootstrap": {
+        "mean": 0.204235,
+        "ci_low": 0.167539,
+        "ci_high": 0.244322
+      },
+      "P(B0_wrong|H_correct)": 0.177331,
+      "pass": false
+    }
+  },
+  "H_B": {
+    "convnext": {
+      "rescue": 118,
+      "damage": 120,
+      "ratio": 0.983333,
+      "bootstrap": {
+        "mean": 0.989026,
+        "ci_low": 0.772134,
+        "ci_high": 1.22449
+      },
+      "pass": false
+    },
+    "swin": {
+      "rescue": 115,
+      "damage": 139,
+      "ratio": 0.827338,
+      "bootstrap": {
+        "mean": 0.837777,
+        "ci_low": 0.646209,
+        "ci_high": 1.059829
+      },
+      "pass": false
+    },
+    "s3407": {
+      "rescue": 114,
+      "damage": 95,
+      "ratio": 1.2,
+      "bootstrap": {
+        "mean": 1.215277,
+        "ci_low": 0.91915,
+        "ci_high": 1.571429
+      },
+      "pass": false
+    },
+    "s2026": {
+      "rescue": 115,
+      "damage": 97,
+      "ratio": 1.185567,
+      "bootstrap": {
+        "mean": 1.203224,
+        "ci_low": 0.900946,
+        "ci_high": 1.581444
+      },
+      "pass": false
+    }
+  },
+  "buckets": {
+    "convnext": {
+      "Head": {
+        "n": 720,
+        "cond_rescue": 0.27551,
+        "rescue": 27,
+        "damage": 29
+      },
+      "Medium": {
+        "n": 1329,
+        "cond_rescue": 0.196721,
+        "rescue": 60,
+        "damage": 64
+      },
+      "Tail": {
+        "n": 572,
+        "cond_rescue": 0.191358,
+        "rescue": 31,
+        "damage": 27
+      }
+    },
+    "swin": {
+      "Head": {
+        "n": 720,
+        "cond_rescue": 0.214286,
+        "rescue": 21,
+        "damage": 35
+      },
+      "Medium": {
+        "n": 1329,
+        "cond_rescue": 0.209836,
+        "rescue": 64,
+        "damage": 75
+      },
+      "Tail": {
+        "n": 572,
+        "cond_rescue": 0.185185,
+        "rescue": 30,
+        "damage": 29
+      }
+    },
+    "s3407": {
+      "Head": {
+        "n": 720,
+        "cond_rescue": 0.295918,
+        "rescue": 29,
+        "damage": 23
+      },
+      "Medium": {
+        "n": 1329,
+        "cond_rescue": 0.163934,
+        "rescue": 50,
+        "damage": 44
+      },
+      "Tail": {
+        "n": 572,
+        "cond_rescue": 0.216049,
+        "rescue": 35,
+        "damage": 28
+      }
+    },
+    "s2026": {
+      "Head": {
+        "n": 720,
+        "cond_rescue": 0.204082,
+        "rescue": 20,
+        "damage": 20
+      },
+      "Medium": {
+        "n": 1329,
+        "cond_rescue": 0.2,
+        "rescue": 61,
+        "damage": 53
+      },
+      "Tail": {
+        "n": 572,
+        "cond_rescue": 0.209877,
+        "rescue": 34,
+        "damage": 24
+      }
+    }
+  },
+  "res": {
+    "convnext": {
+      "lt64": {
+        "n": 178,
+        "cond_rescue": 0.121212
+      },
+      "64_96": {
+        "n": 488,
+        "cond_rescue": 0.219298
+      },
+      "96_160": {
+        "n": 1594,
+        "cond_rescue": 0.2125
+      },
+      "160_256": {
+        "n": 317,
+        "cond_rescue": 0.262295
+      },
+      "gt256": {
+        "n": 44,
+        "cond_rescue": 0.25
+      }
+    },
+    "swin": {
+      "lt64": {
+        "n": 178,
+        "cond_rescue": 0.075758
+      },
+      "64_96": {
+        "n": 488,
+        "cond_rescue": 0.245614
+      },
+      "96_160": {
+        "n": 1594,
+        "cond_rescue": 0.2125
+      },
+      "160_256": {
+        "n": 317,
+        "cond_rescue": 0.213115
+      },
+      "gt256": {
+        "n": 44,
+        "cond_rescue": 0.25
+      }
+    },
+    "s3407": {
+      "lt64": {
+        "n": 178,
+        "cond_rescue": 0.151515
+      },
+      "64_96": {
+        "n": 488,
+        "cond_rescue": 0.192982
+      },
+      "96_160": {
+        "n": 1594,
+        "cond_rescue": 0.2125
+      },
+      "160_256": {
+        "n": 317,
+        "cond_rescue": 0.229508
+      },
+      "gt256": {
+        "n": 44,
+        "cond_rescue": 0.0
+      }
+    },
+    "s2026": {
+      "lt64": {
+        "n": 178,
+        "cond_rescue": 0.106061
+      },
+      "64_96": {
+        "n": 488,
+        "cond_rescue": 0.184211
+      },
+      "96_160": {
+        "n": 1594,
+        "cond_rescue": 0.228125
+      },
+      "160_256": {
+        "n": 317,
+        "cond_rescue": 0.213115
+      },
+      "gt256": {
+        "n": 44,
+        "cond_rescue": 0.25
+      }
+    }
+  },
+  "H_C": {
+    "oracle_budget2_hetero": 0.873331,
+    "oracle_budget2_homo": 0.871805,
+    "delta_pp": 0.1526,
+    "bootstrap": {
+      "mean": -0.008179,
+      "ci_low": -0.020867,
+      "ci_high": 0.003292
+    },
+    "pass": false
+  },
+  "P6_5fold": {
+    "1.25x": {
+      "P6-RGB": {
+        "top1": 0.809996,
+        "macro_f1": 0.748556
+      },
+      "P6-Hetero": {
+        "top1": 0.803129,
+        "macro_f1": 0.73323
+      }
+    },
+    "1.5x": {
+      "P6-RGB": {
+        "top1": 0.809996,
+        "macro_f1": 0.748556
+      },
+      "P6-Hetero": {
+        "top1": 0.803129,
+        "macro_f1": 0.73323
+      }
+    },
+    "2.0x": {
+      "P6-RGB": {
+        "top1": 0.809996,
+        "macro_f1": 0.748556
+      },
+      "P6-Hetero": {
+        "top1": 0.803129,
+        "macro_f1": 0.73323
+      }
+    }
+  },
+  "GATE_H_PASS": false
+}
