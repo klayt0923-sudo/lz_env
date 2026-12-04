@@ -1,4 +1,12 @@
-# EXP011_FINAL_SPEC — 证据条件化多模态智能体：跨载体古文字识别的最终实验蓝图
+# EXP011_FINAL_SPEC（**已作废，见 EXP017_AGENT_FINAL_SPEC.md**）
+
+> ⚠️ **本文件已降级为历史草稿（v1），不再冻结，不得作为执行依据。**
+> GPT 复审结论：**CONDITIONAL HOLD**，需按 SPEC_REVISION_DIFF.md 修订为 EXP017_AGENT_FINAL_SPEC.md（v2）。
+> 主要缺陷：Qwen 未走视觉通路（P0-1）、H1 定义不可检验（P0-2）、ABSTAIN 实为回退（P0-3）、
+> 缺 MLP Agent 对照（P0-4）、初始状态用较弱的 C3（P0-5）、嵌套验证不严（P0-6）、编号与 exp_011 冲突（P0-7）。
+> 保留原因：作为修订过程的审计留痕，**不删除**。
+
+# EXP011_FINAL_SPEC — 证据条件化多模态智能体：跨载体古文字识别的最终实验蓝图（v1，作废）
 
 | 项 | 值 |
 |---|---|
