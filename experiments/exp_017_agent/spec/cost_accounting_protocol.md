@@ -1,136 +1,157 @@
-# 成本核算协议（Cost Accounting）
+# 成本核算协议（v3.1）
 
-> 适用：`exp_017_agent` v3。**纯规格文档**，本轮不执行任何基准测试。
-> 目的：让"预算"与"效率"成为**可复核的物理量**，而不是"调用次数"的别名。
+> 适用：`exp_017_agent` v3.1。**纯规格文档**，本轮不执行任何基准测试（无 GPU、无前向、无延迟测量）。
+> **v3.1 变更**：`ACT-STOP` 计入 Qwen 推理成本；P3 计入 **Vision Encoder** 成本；
+> **超预算动作直接拒绝并进入合法终态**；主对照预算点 `B*` 与 P1 实际成本匹配。
 
 ---
 
-## 0. 三条会计原则
+## 0. 三账原则
 
-1. **单位可溯**：所有成本以 **CV-A1 单次在线推理 = 1.0** 归一化；1.0 的绝对数值（ms/FLOPs）必须实测并公示。
-2. **三账分离**（P0-5）：`C_base`（基线固有开销）、`C_agent`（Agent 增量开销）、`C_total = C_base + C_agent`；**离线预计算单独成账**，既不进 `C_base` 也不进 `C_agent`。
-3. **实测优先**：任何未实测的数字必须标注 `ESTIMATED` 并在表中用不同字体/脚注区分；**禁止**把估计值当作实测值报告。
+1. **单位可溯**：CV-A1 单次在线推理 = **1.0**；绝对值（ms/FLOPs）必须实测公示。
+2. **三账分离**：`C_base` / `C_agent` / `C_total = C_base + C_agent`；离线成本 `C_offline` **单独成账**。
+3. **实测优先**：未实测者标 `ESTIMATED`，且**不得**当作实测值报告。
 
 ---
 
 ## 1. 三账定义
 
-| 账目 | 定义 | 是否随预算变化 | 计入 Table 4 哪一列 |
+| 账目 | 定义 | 随预算变化 | Table 4 列 |
 |---|---|---|---|
-| **`C_base`** | CV-A1 完成一次预测所必需的在线开销：8 维证据计算（含 patch 缓存读取 + Chamfer）+ MLP 前向 + 分数读出 | 否（恒定） | Base |
-| **`C_agent`** | Agent 在 `C_base` 之外**额外**发生的开销：`ACT-RETRIEVE` / `ACT-LOCAL` / `ACT-VERIFY` 的工具调用 + **Qwen 推理** + 终态执行 | 是 | Incremental |
+| **`C_base`** | CV-A1 完成一次预测的在线开销：8 维证据计算（patch 缓存读取 + Chamfer）+ MLP 前向 + 分数读出 | 否 | Base |
+| **`C_agent`** | Agent 在基线之外的额外开销：证据动作 + **Qwen 推理** + **终态执行** | 是 | Incremental |
 | **`C_total`** | `C_base + C_agent` | 是 | Total |
-| **`C_offline`** | 离线一次性开销：DINO patch 缓存构建、3×3 增强器训练、证据 MLP 训练、证据卡预生成、**内层嵌套重训** | 不进入在线预算 | 单独一节报告 |
+| **`C_offline`** | DINO patch 缓存、3×3 训练、证据 MLP 训练、卡片预生成、**内层 12 轮嵌套重训** + 方案 B 重拟合 | — | 单独一节 |
 
-> **P0-5 明确**：预算集 `B = {1, 2, 4, 6, 8}` 指的是 **`C_agent` 的增量预算**（以 CV-A1 = 1.0 为单位），
-> 不是"总成本"，也不是"平均动作次数"。
+**预算集** `B ∈ {1,2,4,6,8}` 指 **`C_agent` 的增量上限**（CV-A1 = 1.0），不是总成本。
 
 ---
 
-## 2. 各类动作的成本分量
+## 2. 动作成本分量（v3.1 修订）
 
-每个动作的成本必须拆成四个可独立测量的分量：
-
-| 分量 | 符号 | 测量方法 |
+| 动作 | 分量 | 备注 |
 |---|---|---|
-| 缓存读取 | `t_cache` | 从磁盘/memmap 读取所需 patch 特征的墙钟时间（预热后测量，避免首读偏差） |
-| 工具计算 | `t_tool` | Chamfer / 冲突计算 / 卡片裁剪的墙钟时间（CPU 或 GPU，标注设备） |
-| 模型推理 | `t_model` | Qwen 前向 + 解码的墙钟时间（仅 P1/P4；P2/P3/P5 为 0） |
-| 终态执行 | `t_term` | 状态更新、落盘 ActionEvent 的墙钟时间 |
+| `ACT-EXPAND` | `t_cache + t_tool` | 无模型 |
+| `ACT-RETRIEVE` | `t_cache + t_tool` +（P4）`t_model` | |
+| `ACT-LOCAL` | `t_cache + t_tool`（Chamfer）+ 卡片生成 +（P4）`t_model` | |
+| `ACT-VERIFY` | `t_tool`（三路冲突）+（P4）`t_model` | |
+| **`ACT-STOP`** | `t_term` + **（P4）`t_model`** | **v3.1：终态仍需一次 Qwen 决策（生成 Terminal Head），必须计入** |
 
-`cost(action) = (t_cache + t_tool + t_model + t_term) / T_A1`，其中 `T_A1` 为 CV-A1 单次在线推理的墙钟时间。
+### 2.1 P3 的 Vision Encoder 成本（v3.1，P0-1）
 
-**四类证据动作 + 终态**（P1 修订的表述）：
+P3 与 P4 共享同一冻结 Vision Encoder 表示，因此：
 
-| 动作 | 分量构成 |
-|---|---|
-| `ACT-EXPAND` | `t_cache + t_tool`（仅 A1 分数在更大候选集上重读，**无模型**） |
-| `ACT-RETRIEVE` | `t_cache`（支持样本 patch）+ `t_tool`（装配）+（P4 时）`t_model` |
-| `ACT-LOCAL` | `t_cache + t_tool`（Chamfer）+ 卡片生成 +（P4 时）`t_model` |
-| `ACT-VERIFY` | `t_tool`（三路冲突）+（P4 时）`t_model` |
-| `ACT-STOP` | `t_term`（**终态不产生证据**，不得计入证据动作） |
+```
+cost(P3 动作) = t_vision_encoder(该动作的卡片图像) + t_pool + t_tool(+t_cache)
+```
+
+- **`t_vision_encoder` 必须计入**，不得因为"P3 不用 LLM"就当作零；
+- P3 无 LM 解码开销，但其增量成本**不为零**；
+- 该设计使 C2（P4 vs P3）严格隔离"**完整视觉 token 序列 + LM**"与"**同一视觉表示的池化 + MLP**"。
 
 ---
 
-## 3. 归一化单位 `T_A1` 的测量规范
+## 3. 归一化单位 `T_A1` 的测量
 
 | 项 | 规范 |
 |---|---|
-| 硬件 | 固定 GPU（lab-3090 GPU1）、固定 CPU 配置、固定 batch=1 |
-| 预热 | ≥ 20 次预热迭代 |
-| 重复 | ≥ 100 次，报告 P50 / P95 / P99 |
-| 输入 | 固定的 200 条查询（内层来源），**不得**使用外层留出源 |
-| 计时 | `time.perf_counter()` + `torch.cuda.synchronize()`（若用 GPU） |
-| 结果 | 写入 `preflight/cost_baseline.json`：`T_A1_ms`, `p50/p95/p99`, `flops_est`, `peak_vram_mb` |
-
-**换算**：`1.0 unit = T_A1_ms` 毫秒。所有后续成本以此为分母。
+| 硬件 | lab-3090 GPU1，batch=1，固定 CPU |
+| 预热 | ≥ 20 次 |
+| 重复 | ≥ 100 次，报 P50/P95/P99 |
+| 输入 | 200 条**内层**查询（禁用外层） |
+| 计时 | `perf_counter` + `cuda.synchronize()` |
+| 产物 | `preflight/cost_baseline.json`：`T_A1_ms`、分位、`flops_est`、`peak_vram_mb` |
 
 ---
 
-## 4. Table 4 结构（规范）
+## 4. 主对照预算点 `B*`（v3.1，P0-2）
 
-| 方法 | 预算 B | **Base** (unit) | **Incremental** (unit) | **Total** (unit) | 平均动作数 | P50 延迟 (ms) | P95 延迟 (ms) | 峰值显存 (MB) | 计算量 (GFLOPs) |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| P0 CV-A1 | — | 1.00 | 0.00 | 1.00 | 0 | 实测 | 实测 | 实测 | 实测 |
-| P1 Static-Evidence MLLM | 1 | 1.00 | 实测 | 实测 | 1 | … | … | … | … |
-| P2 Rule-based Agent | 1/2/4/6/8 | 1.00 | … | … | … | … | … | … | … |
-| P3 MLP Agent | 1/2/4/6/8 | 1.00 | … | … | … | … | … | … | … |
-| **P4 Proposed MLLM Agent** | 1/2/4/6/8 | 1.00 | … | … | … | … | … | … | … |
-| P5 Random Agent | 1/2/4/6/8 | 1.00 | … | … | … | … | … | … | … |
-| P6 Oracle（上界，非方法） | — | 1.00 | … | … | … | … | … | … | … |
+```
+B* = min{ b ∈ B : b ≥ C_agent(P1)实测 }      # 向上取整到最近的预算点
+```
 
-**强制脚注**
-1. `B` 为 **Agent 增量预算**（`C_agent` 上限），非总成本。
-2. 所有 `Incremental` 必须 ≥ 0；`Total = Base + Incremental` 必须逐行对账。
-3. 未实测项标注 `ESTIMATED`。
-4. **离线成本单列**（见 §5），不得混入本表。
+- **C4（P4 vs P1）在 `B*` 上比较**（保证"同成本"）；
+- 其余 `B` 点只用于 **F6 曲线**，不参与主表显著性；
+- `B*` 写入 `preflight/cost_baseline.json` 后**冻结**，不得因结果好看而改。
 
 ---
 
-## 5. 离线成本单列（`C_offline`）
-
-| 项 | 内容 | 报告方式 |
-|---|---|---|
-| DINO patch 缓存 | 9,613 张 × 256×768 fp16（约 3.5 GB） | 一次性 GPU 小时数 + 磁盘占用 |
-| 3×3 增强器训练 | 4 折 × 400 步 | GPU 分钟/折 |
-| 证据 MLP 训练 | 4 折 × 400 epoch（CPU 秒级） | CPU 秒/折 |
-| 证据卡预生成 | 每 (query, candidate) 一次，可缓存 | CPU 小时 + 磁盘占用 |
-| **内层嵌套重训** | 4 外层 × 3 轮 = **12 次**完整重训 | GPU 小时（**必须单列，是预算的 3 倍因子**） |
-
-> **审稿人视角**：嵌套验证使训练成本变为 3 倍。这一点必须写在正文，不能藏。
-
----
-
-## 6. FLOPs 估算规范
-
-| 组件 | 估算式 | 说明 |
-|---|---|---|
-| Chamfer（256×256×768） | `2 × 256 × 256 × 768 ≈ 1.01e8` FLOPs/对，× 5 支持图 | 每次 `ACT-LOCAL` |
-| 3×3 增强器 | 实测（~0.09 GFLOPs/图，见 exp_012） | 离线 |
-| 8 维证据 MLP | `8×32 + 32×1` 量级，可忽略 | 在线 |
-| Qwen 前向 | 按 `2 × 参数量 × 序列长度` 估算，**标注为 ESTIMATED** | 视觉 token + 文本 token 分开计 |
-
-**视觉 token 预算（P0-2）**：单次调用视觉 token 上限 `V_max = 1536`（约 3 张 336 px 卡片），
-P1（单次调用）与 P4（多轮累加）共享同一 `V_max` 约束：
-**P4 的累计视觉 token 不得超过 P1 单次调用的 `V_max` × 轮数上限（6）**，且必须在 Table 4 报告实际累计量。
-
----
-
-## 7. 预算执行与溢出
+## 5. 预算执行的硬规则（v3.1，P0-7）
 
 | 情形 | 处理 |
 |---|---|
-| `C_agent` 到位预算后仍有动作请求 | 拒绝，`status = REJECTED_BUDGET`，转 `ACT-STOP` |
-| 单动作成本 > 剩余预算 | 允许执行**一次**（保证不因预算粒度卡死），随后强制 `ACT-STOP`；该情形须计数并报告 |
-| 去重命中（dedup hit） | **成本计 0**，但仍记录 `latency_ms`（真实发生了读取） |
-| 模型重试（JSON 解析失败） | 重试成本**计入** `C_agent`，最多 1 次 |
+| 下一动作成本 > 剩余 `C_agent` | **拒绝**：`status = REJECTED_BUDGET`，**不执行**，立即进入合法终态 |
+| 视觉 token 将超 `V_max_episode` | 同上（`REJECTED_BUDGET`） |
+| 单次调用 > 512 token | 同上 |
+| 去重命中 | 成本 0，但仍记 `latency_ms` |
+| 模型重试（JSON 解析失败） | 成本**计入**，最多 1 次 |
+| **禁止** | 超预算执行、事后追认成本、"先做再算" |
+
+> E11-0 判据第 10 条：**超预算执行次数必须为 0**。
 
 ---
 
-## 8. 报告纪律
+## 6. Table 4 结构
 
-1. 任何"我们的方法更快/更省"的表述必须给出 **Base / Incremental / Total 三列**与**同预算**对照；
-2. 不得只报 `Total` 而隐藏 `Base`（否则会把基线的固定开销算到 Agent 头上或反过来）；
-3. 不得把"平均动作次数"等同于"计算预算"；
-4. 实测与估算必须**视觉可分**（表内 `ESTIMATED` 标记 + 脚注）；
-5. 离线成本必须出现在正文或附录，不得只放在补充材料。
+| 方法 | 预算 | **Base** | **Incremental** | **Total** | 平均动作数 | P50 (ms) | P95 (ms) | 峰值显存 (MB) | GFLOPs |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| P0 CV-A1 | — | 1.00 | 0.00 | 1.00 | 0 | 实测 | 实测 | 实测 | 实测 |
+| P1 Static MLLM | `B*` | 1.00 | 实测 | 实测 | 1 | | | | |
+| P2 Rule Agent | 1/2/4/6/8 | 1.00 | | | | | | | |
+| **P3 Pooled-Visual** | 1/2/4/6/8 | 1.00 | **含 Vision Encoder** | | | | | | |
+| **P4 MLLM Agent** | `B*` + 1/2/4/6/8 | 1.00 | **含 Qwen（含 ACT-STOP）** | | | | | | |
+| P5 Random | 1/2/4/6/8 | 1.00 | | | | | | | |
+| P6 Oracle（非方法） | — | 1.00 | | | | | | | |
+
+**脚注强制**：`B` 为增量预算；`Total = Base + Incremental` 逐行对账；未实测标 `ESTIMATED`；离线成本单列。
+
+---
+
+## 7. 离线成本
+
+| 项 | 内容 | 报告 |
+|---|---|---|
+| DINO patch 缓存 | 9,613 × 256×768 fp16 | GPU 小时 + 磁盘 |
+| 3×3 增强器 | 4 折 × 400 步 | GPU 分钟/折 |
+| 证据 MLP | 4 折 × 400 epoch | CPU 秒/折 |
+| 卡片预生成 | 每 (query,candidate) 一次 | CPU 小时 + 磁盘 |
+| **内层嵌套重训** | 4 外层 × 3 轮 = **12 次** + **4 次方案 B 重拟合** | GPU 小时（**必须单列**） |
+
+> 嵌套 + 方案 B 使训练成本约为单次训练的 **4 倍**，须在正文写明。
+
+---
+
+## 8. FLOPs 估算
+
+| 组件 | 估算 | 备注 |
+|---|---|---|
+| Chamfer | `2×256×256×768 ≈ 1.01e8` FLOPs/对 × 5 | 每 `ACT-LOCAL` |
+| Vision Encoder | 按 Qwen ViT 配置估算，**ESTIMATED** | P3/P4 均计入 |
+| Qwen LM 前向 | `2 × 参数量 × 序列长`，**ESTIMATED** | 视觉 token 与文本 token 分开计 |
+| 8 维 MLP | 可忽略 | 在线 |
+
+**视觉 token（P0-2）**：单次 ≤ **512**，episode ≤ **1536**；Table 4 报**实际累计量**。
+
+---
+
+## 9. GPU 恢复后 E11-0 的四阶段（v3.1）
+
+| 阶段 | 内容 | 产物 |
+|---|---|---|
+| **S1** | 环境/硬件快照（torch/transformers、GPU、显存） | `preflight/env.json` |
+| **S2** | Qwen 加载（eval、无梯度）+ 卡片→视觉编码器真实前向 + 实测单图 token 数 | `preflight/model_load.json`、`preflight/vision_path.json` |
+| **S3** | Schema/分层输出/120 排列等变/Q-S 互换/重放/ID 去重/初始状态一致 | `preflight/schema_check.json`、`preflight/equivariance.json`、`preflight/replay.json` |
+| **S4** | 四类证据动作 + Qwen 推理 + 终态执行开销；**`Qwen 单次决策 / CV-A1 单次` 比值**；封存计数；SHA256 | `preflight/cost_baseline.json`、`preflight/compliance.json`、`preflight/sha256_manifest.json` |
+
+**第一优先判据**：`Qwen 单次决策成本 / CV-A1 单次推理成本` 是否落在 `B={1,2,4,6,8}` 的可行域。
+若比值 > 8 → `B` 需重新标定并**在 E11-1 之前**提交修订，不得带病进入 Pilot。
+
+---
+
+## 10. 报告纪律
+
+1. 任何"更快/更省"必须给 Base / Incremental / Total 三列 + 同预算对照；
+2. 不得只报 Total 隐藏 Base；
+3. 不得把"平均动作数"当"计算预算"；
+4. 实测与估算视觉可分（`ESTIMATED` 标记）；
+5. 离线成本必须在正文或附录出现。

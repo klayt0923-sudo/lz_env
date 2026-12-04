@@ -1,57 +1,51 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/klayt0923-sudo/lz_env/experiments/exp_017_agent/spec/Agent_Action_Schema.json",
-  "title": "exp_017_agent Agent Action / Evidence / ActionEvent schema (v3)",
-  "description": "Pure specification artifact. No runtime dependency, no GPU, no model weights. All hashes are canonical SHA-256.",
+  "title": "exp_017_agent AgentDecision / Evidence / ActionEvent schema (v3.1)",
+  "description": "Pure specification artifact. No runtime dependency, no GPU, no model weights. All hashes are canonical SHA-256 over the serialization defined in $comment §2.",
   "$defs": {
 
-    "Sha256Hex": {
-      "type": "string",
-      "pattern": "^[0-9a-f]{64}$",
-      "description": "Lowercase hex SHA-256 over the canonical byte serialization defined in §2 of this file."
-    },
+    "Sha256Hex": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "EvidenceId": { "type": "string", "pattern": "^E[0-9a-f]{32,64}$", "description": "128-bit minimum (32 hex chars)." },
+    "CardId": { "type": "string", "pattern": "^C[0-9a-f]{32,64}$" },
 
-    "EvidenceId": {
-      "type": "string",
-      "pattern": "^E[0-9a-f]{32,64}$",
-      "description": "E + first 32..64 hex chars of the canonical SHA-256. 32 hex chars = 128 bit, the documented minimum."
-    },
+    "ActionName": { "type": "string", "enum": ["ACT-EXPAND", "ACT-RETRIEVE", "ACT-LOCAL", "ACT-VERIFY", "ACT-STOP"] },
+    "EvidenceKind": { "type": "string", "enum": ["GLOBAL", "SUPPORT_RETRIEVAL", "LOCAL_MATCH", "CONFLICT"] },
+    "TerminalKind": { "type": "string", "enum": ["COMMIT", "ABSTAIN", "FALLBACK_CV"] },
 
-    "ActionName": {
-      "type": "string",
-      "enum": ["ACT-EXPAND", "ACT-RETRIEVE", "ACT-LOCAL", "ACT-VERIFY", "ACT-STOP"]
-    },
-
-    "EvidenceKind": {
-      "type": "string",
-      "enum": ["GLOBAL", "SUPPORT_RETRIEVAL", "LOCAL_MATCH", "CONFLICT"]
-    },
-
-    "TerminalKind": {
-      "type": "string",
-      "enum": ["COMMIT", "ABSTAIN", "FALLBACK_CV"]
+    "PatchPair": {
+      "type": "array",
+      "description": "(support_id, query_patch_index, support_patch_index). Ordering key is frozen: (-similarity, support_id, query_patch_index, support_patch_index).",
+      "items": { "type": "integer", "minimum": 0 },
+      "minItems": 3, "maxItems": 3,
+      "prefixItems": [
+        { "type": "integer", "minimum": 0, "maximum": 4, "description": "support_id: index into the 5 frozen support samples" },
+        { "type": "integer", "minimum": 0, "maximum": 255 },
+        { "type": "integer", "minimum": 0, "maximum": 255 }
+      ]
     },
 
     "ActionParams": {
       "type": "object",
-      "description": "Exactly one branch is populated, matching `action`.",
       "additionalProperties": false,
       "properties": {
-        "k": { "type": "integer", "minimum": 1, "maximum": 3, "description": "ACT-EXPAND only; k is capped so |candidates| <= 8." },
-        "candidate": { "type": "integer", "minimum": 0, "maximum": 117, "description": "ACT-RETRIEVE / ACT-LOCAL / ACT-VERIFY target class id." },
-        "support_ids": {
-          "type": "array", "items": { "type": "integer", "minimum": 0 },
-          "minItems": 1, "maxItems": 5, "uniqueItems": true,
-          "description": "ACT-LOCAL only: which of the 5 frozen support samples participate."
-        },
-        "evidence_ids": {
-          "type": "array", "items": { "$ref": "#/$defs/EvidenceId" },
-          "minItems": 2, "maxItems": 2, "uniqueItems": true,
-          "description": "ACT-VERIFY only: the pair to compare."
-        },
+        "k": { "type": "integer", "minimum": 1, "maximum": 3 },
+        "candidate": { "type": "integer", "minimum": 0, "maximum": 117 },
+        "support_ids": { "type": "array", "items": { "type": "integer", "minimum": 0, "maximum": 4 }, "minItems": 1, "maxItems": 5, "uniqueItems": true },
+        "evidence_ids": { "type": "array", "items": { "$ref": "#/$defs/EvidenceId" }, "minItems": 2, "maxItems": 2, "uniqueItems": true },
         "terminal": { "$ref": "#/$defs/TerminalKind" },
-        "decision": { "type": ["integer", "null"], "minimum": 0, "maximum": 117, "description": "Required for COMMIT; must be null for ABSTAIN; ignored (set from A1) for FALLBACK_CV." }
-      }
+        "decision": { "type": ["integer", "null"], "minimum": 0, "maximum": 117 }
+      },
+      "allOf": [
+        { "if": { "properties": { "k": { "type": "integer" } }, "required": ["k"] },
+          "then": { "required": ["k"], "not": { "anyOf": [ { "required": ["candidate"] }, { "required": ["support_ids"] }, { "required": ["evidence_ids"] }, { "required": ["terminal"] } ] } } },
+        { "if": { "properties": { "support_ids": { "type": "array" } }, "required": ["support_ids"] },
+          "then": { "required": ["candidate"] } },
+        { "if": { "properties": { "evidence_ids": { "type": "array" } }, "required": ["evidence_ids"] },
+          "then": { "required": ["candidate"] } },
+        { "if": { "properties": { "terminal": { "type": "string" } }, "required": ["terminal"] },
+          "then": { "required": ["terminal"] } }
+      ]
     },
 
     "Evidence": {
@@ -63,25 +57,76 @@
         "kind": { "$ref": "#/$defs/EvidenceKind" },
         "candidate": { "type": "integer", "minimum": 0, "maximum": 117 },
         "query_id": { "type": "integer", "minimum": 0 },
-        "payload": {
-          "type": "object",
-          "description": "RECURSIVELY IMMUTABLE at runtime (frozen dataclass + MappingProxyType + tuple). JSON is only the serialization form.",
-          "additionalProperties": true
-        },
+        "payload": { "type": "object", "description": "RECURSIVELY IMMUTABLE at runtime (frozen dataclass + MappingProxyType + tuple). JSON is serialization only.", "additionalProperties": true },
         "scalar": { "type": "number" },
-        "support_ids": { "type": "array", "items": { "type": "integer" }, "maxItems": 5 },
-        "patch_pairs": {
-          "type": "array",
-          "description": "Top-k mutual-nearest-neighbour patch index pairs (query_index, support_index) into the 16x16 grid.",
-          "items": {
-            "type": "array",
-            "items": { "type": "integer", "minimum": 0, "maximum": 255 },
-            "minItems": 2, "maxItems": 2
-          }
-        },
-        "cost": { "type": "number", "minimum": 0, "description": "Measured cost in CV-A1 reference units (see cost_accounting_protocol.md)." },
+        "support_ids": { "type": "array", "items": { "type": "integer", "minimum": 0, "maximum": 4 }, "maxItems": 5 },
+        "patch_pairs": { "type": "array", "items": { "$ref": "#/$defs/PatchPair" }, "maxItems": 5 },
+        "cost": { "type": "number", "minimum": 0 },
         "created_step": { "type": "integer", "minimum": 0 }
       }
+    },
+
+    "AgentDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action_head", "terminal_head", "truncated"],
+      "description": "Single constrained JSON with TWO heads (P0-6). Produced by P4 (Qwen) or P3 (MLP) identically in shape.",
+      "properties": {
+        "action_head": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["action", "params"],
+          "properties": {
+            "action": { "$ref": "#/$defs/ActionName" },
+            "params": { "$ref": "#/$defs/ActionParams" }
+          }
+        },
+        "terminal_head": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["should_stop", "terminal", "decision", "p_cal"],
+          "properties": {
+            "should_stop": { "type": "boolean" },
+            "terminal": { "oneOf": [{ "$ref": "#/$defs/TerminalKind" }, { "type": "null" }] },
+            "decision": { "type": ["integer", "null"], "minimum": 0, "maximum": 117 },
+            "p_cal": { "type": "number", "minimum": 0, "maximum": 1, "description": "Inner-OOF calibrated confidence." }
+          }
+        },
+        "truncated": { "type": "boolean", "description": "true when P1/P4 candidate list was truncated to respect the episode visual-token budget (same rule for both)." }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "terminal_head": { "properties": { "should_stop": { "const": true } } } } },
+          "then": {
+            "properties": {
+              "action_head": { "properties": { "action": { "const": "ACT-STOP" } } },
+              "terminal_head": {
+                "required": ["terminal"],
+                "properties": { "terminal": { "$ref": "#/$defs/TerminalKind" } }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "terminal_head": { "properties": { "should_stop": { "const": false } } } } },
+          "then": {
+            "properties": {
+              "action_head": { "properties": { "action": { "not": { "const": "ACT-STOP" } } } },
+              "terminal_head": {
+                "properties": { "terminal": { "type": "null" }, "decision": { "type": "null" } }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "terminal_head": { "properties": { "terminal": { "const": "COMMIT" } } } } },
+          "then": { "properties": { "terminal_head": { "required": ["decision"], "properties": { "decision": { "type": "integer" } } } } }
+        },
+        {
+          "if": { "properties": { "terminal_head": { "properties": { "terminal": { "const": "ABSTAIN" } } } } },
+          "then": { "properties": { "terminal_head": { "properties": { "decision": { "type": "null" } } } } }
+        }
+      ]
     },
 
     "ActionEvent": {
@@ -90,8 +135,9 @@
       "required": [
         "event_id", "step_id", "action", "input_evidence_ids", "output_evidence_ids",
         "candidate_ids", "action_params", "cost", "latency_ms", "status",
-        "input_state_hash", "output_state_hash", "visual_card_hashes",
-        "feature_version", "tool_version", "model_version", "prompt_hash", "decoding_config"
+        "input_state_hash", "output_state_hash", "visual_card_hashes", "tool_result_hashes",
+        "feature_version", "tool_version", "model_version", "prompt_hash", "decoding_config",
+        "raw_model_response", "normalized_output"
       ],
       "properties": {
         "event_id": { "type": "string", "pattern": "^EV[0-9]{6}$" },
@@ -108,39 +154,40 @@
         "input_state_hash": { "$ref": "#/$defs/Sha256Hex" },
         "output_state_hash": { "$ref": "#/$defs/Sha256Hex" },
         "visual_card_hashes": { "type": "array", "items": { "$ref": "#/$defs/Sha256Hex" } },
-        "tool_result_hashes": { "type": "array", "items": { "$ref": "#/$defs/Sha256Hex" } },
+        "tool_result_hashes": { "type": "array", "items": { "$ref": "#/$defs/Sha256Hex" },
+                                "description": "REQUIRED for ALL actions (including non-Qwen baselines)." },
 
-        "feature_version": { "type": "string", "description": "e.g. dinov2_b14_full|patch_cache_sha256_<first16>" },
-        "tool_version": { "type": "string", "description": "e.g. chamfer_bidir_v1.2.0" },
-        "model_version": { "type": "string", "description": "e.g. Qwen2.5-VL-7B-Instruct|weights_sha256_<first16>" },
-        "prompt_hash": { "$ref": "#/$defs/Sha256Hex" },
+        "feature_version": { "type": "string" },
+        "tool_version": { "type": "string" },
+        "model_version": { "type": "string", "description": "Qwen weights hash for P1/P4; literal 'N/A' for P0/P2/P3/P5." },
+        "prompt_hash": { "oneOf": [{ "$ref": "#/$defs/Sha256Hex" }, { "type": "null" }], "description": "null for non-Qwen baselines." },
         "decoding_config": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["temperature", "top_p", "max_new_tokens", "do_sample"],
-          "properties": {
-            "temperature": { "type": "number" },
-            "top_p": { "type": "number" },
-            "max_new_tokens": { "type": "integer" },
-            "do_sample": { "type": "boolean" }
-          }
+          "oneOf": [
+            {
+              "type": "object", "additionalProperties": false,
+              "required": ["temperature", "top_p", "max_new_tokens", "do_sample"],
+              "properties": {
+                "temperature": { "type": "number" }, "top_p": { "type": "number" },
+                "max_new_tokens": { "type": "integer" }, "do_sample": { "type": "boolean" }
+              }
+            },
+            { "type": "null" }
+          ],
+          "description": "null for non-Qwen baselines."
         },
-        "raw_model_response": { "type": ["string", "null"], "description": "Verbatim model text; stored for replay and audit. null for non-LLM actions (P2/P3/random)." },
-        "normalized_output": {
-          "type": ["object", "null"],
-          "description": "Schema-validated parse of raw_model_response; null when the action is not LLM-decided."
-        }
+        "raw_model_response": { "type": ["string", "null"], "description": "Verbatim model text; null for non-Qwen baselines." },
+        "normalized_output": { "oneOf": [{ "$ref": "#/$defs/AgentDecision" }, { "type": "null" }], "description": "Schema-validated parse; null for non-Qwen baselines." }
       }
     },
 
     "EpisodeLog": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["query_id", "fold", "protocol_version", "initial_state", "events", "terminal"],
+      "required": ["query_id", "fold", "protocol_version", "initial_state", "events", "terminal", "visual_budget"],
       "properties": {
         "query_id": { "type": "integer" },
         "fold": { "type": "string", "enum": ["X", "G", "H", "L"] },
-        "protocol_version": { "type": "string", "const": "exp_017_agent_v3" },
+        "protocol_version": { "type": "string", "const": "exp_017_agent_v3.1" },
         "initial_state": {
           "type": "object",
           "required": ["a1_pred", "a1_top5", "a1_scores", "a1_margin", "c3_top5", "c3_probs", "rank_disagreement", "budget_left"],
@@ -155,6 +202,17 @@
             "budget_left": { "type": "number" }
           }
         },
+        "visual_budget": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["n_card", "n_image", "v_used", "v_max_episode"],
+          "properties": {
+            "n_card": { "type": "integer", "minimum": 0 },
+            "n_image": { "type": "integer", "minimum": 0 },
+            "v_used": { "type": "integer", "minimum": 0 },
+            "v_max_episode": { "type": "integer", "const": 1536, "description": "Episode-level cap (v3.1). Single call is additionally capped at 512." }
+          }
+        },
         "events": { "type": "array", "items": { "$ref": "#/$defs/ActionEvent" }, "maxItems": 7 },
         "terminal": {
           "type": "object",
@@ -162,7 +220,7 @@
           "properties": {
             "kind": { "$ref": "#/$defs/TerminalKind" },
             "decision": { "type": ["integer", "null"] },
-            "p_cal": { "type": "number", "description": "Inner-OOF calibrated confidence in [0,1]." }
+            "p_cal": { "type": "number" }
           }
         }
       }
@@ -171,23 +229,34 @@
 
   "type": "object",
   "oneOf": [
+    { "$ref": "#/$defs/AgentDecision" },
     { "$ref": "#/$defs/ActionEvent" },
     { "$ref": "#/$defs/EpisodeLog" },
     { "$ref": "#/$defs/Evidence" }
   ],
 
   "$comment": [
-    "§2 CANONICAL SERIALIZATION (normative, used for every hash above):",
+    "§1 NON-QWEN BASELINE FIELD RULE (P0-6):",
+    "  For P0 (CV-A1), P2 (rule), P3 (Pooled-Visual), P5 (random):",
+    "    model_version = 'N/A', prompt_hash = null, decoding_config = null,",
+    "    raw_model_response = null, normalized_output = null.",
+    "  visual_card_hashes and tool_result_hashes remain REQUIRED for every action.",
+    "§2 CANONICAL SERIALIZATION (normative, used for every hash):",
     "  json.dumps(obj, sort_keys=True, separators=(',', ':'), ensure_ascii=False, allow_nan=False).encode('utf-8')",
-    "  Floats are first rounded to 12 significant digits to make hashes stable across float32/float64 paths.",
+    "  Floats are rounded to 12 significant digits before hashing.",
     "§3 DEDUP KEY (normative):",
     "  dedup_key = (action, candidate, canonical_input_evidence_ids, canonical_action_params)",
-    "  where canonical_input_evidence_ids = tuple(sorted(set(input_evidence_ids)))",
-    "  and   canonical_action_params     = canonical JSON of action_params with null fields removed.",
-    "  A dedup hit returns the existing evidence id, appends an EvidenceAccessLog row, and charges ZERO budget.",
+    "  canonical_input_evidence_ids = tuple(sorted(set(input_evidence_ids)))",
+    "  canonical_action_params      = canonical JSON with null fields removed",
+    "  A dedup hit returns the existing evidence id, appends an EvidenceAccessLog row, charges ZERO budget.",
     "§4 EVIDENCE ID (normative):",
-    "  evidence_id = 'E' + sha256(canonical({'kind':kind,'candidate':candidate,'query_id':query_id,",
-    "                'support_ids':sorted(support_ids),'params':canonical_action_params,'tool_version':tool_version}))[:32]",
-    "  32 hex chars = 128 bit minimum; implementations MAY use up to 64."
+    "  evidence_id = 'E' + sha256(canonical({kind,candidate,query_id,sorted(support_ids),",
+    "                                     canonical_action_params,tool_version}))[:32]",
+    "§5 BUDGET REJECTION (normative, P0-7):",
+    "  If the next action's cost would exceed C_agent budget OR the episode visual-token cap,",
+    "  the action MUST be rejected with status = REJECTED_BUDGET and the episode MUST terminate",
+    "  in a legal terminal state. Executing over budget is forbidden (0 occurrences required).",
+    "§6 PATCH PAIR ORDERING (normative, P0-3):",
+    "  sort key = (-similarity_score, support_id, query_patch_index, support_patch_index), ascending; k <= 5."
   ]
 }

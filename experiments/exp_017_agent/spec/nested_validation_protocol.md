@@ -1,49 +1,21 @@
-# 嵌套验证协议（Nested Source-LOSO Validation）
+# 嵌套验证协议（v3.1）
 
-> 适用：`exp_017_agent` v3。**纯规格文档**，本轮不执行任何训练/阈值搜索。
-> 目标：保证**任何**用到外层留出来源的数据（阈值、Prompt、校准系数、可学习组件）都在内层产生。
-
----
-
-## 0. 为什么必须嵌套
-
-外层 4 折 Source-LOSO 中，"留出来源"是评测对象。但 Agent 需要：
-
-- 动作阈值 `τ_hi, τ_lo, δ, τ_c`
-- 校准系数 `a`
-- 冲突权重 `w`
-- Prompt 版本
-- 可学习组件（3×3 增强器、8 维证据 MLP、标准化参数、评分/校准头）
-
-**若这些直接在外层 OOF 上拟合，或复用 exp_012 的外层 A1 预测做内层调参，则外层评测被污染。**
-
-> **P0-6 硬规则**：**禁止复用现有外层 CV-A1 的 OOF 预测做内层策略调参**。
-> 外层 A1 模型在训练时可能已见过内层验证来源的数据（外层折的训练集 = 其余 3 源），
-> 用它来选阈值 = 让内层验证信息"经由 A1 模型"泄漏进外层评测。
+> 适用：`exp_017_agent` v3.1。**纯规格文档**，本轮不执行任何训练/阈值搜索。
+> **v3.1 变更**：外层评测采用**方案 B**（冻结内层配置 → 在全部三个内层来源上重拟合最终模型/策略头）；
+> 每折**独立维护** inner OOF（不跨折取首次预测）；H1a/H1b 的 `q25` **分别**冻结。
 
 ---
 
-## 1. 三层结构
+## 0. 三层结构
 
 ```
-第 0 层：全量 OOF 查询集 Q = {q | 9,331 条, 118 类, 4 折}
-│
-├─ 外层折 held ∈ {X, G, H, L}          ← 只用于**最终一次性评测**
-│   内层开发池 D_held = Q \ {fold == held}   （3 个来源）
-│   │
-│   └─ 内层 3 轮 Source-LOSO：
-│        round 1: train={G,H}  val={L}
-│        round 2: train={H,L}  val={G}
-│        round 3: train={L,G}  val={H}
-│        （对 held=X 而言）
-│   │
-│   └─ 内层 OOF = round1 ∪ round2 ∪ round3 的验证预测（按 query_id 去重）
-│        → 用于确定：阈值、校准、权重、Prompt、可学习组件
-│
-└─ held 折：仅在**全部超参冻结后**评测一次
+外层：4 折 Source-LOSO，held ∈ {X, G, H, L}
+  内层开发池 D_held = 其余 3 个来源
+    内层 3 轮 Source-LOSO：每轮 2 源训练 / 1 源验证
+       → 内层 OOF（3 轮验证预测拼接，按 query_id 去重）→ 用于**选择**配置
+     外层评测前：用**内层选出的配置**，在**全部 3 个内层来源**上重拟合最终模型（方案 B）
+  held：只在配置与模型冻结后评测**一次**
 ```
-
-**每折对应的内层轮次**（共 4×3 = 12 次内层训练轮）：
 
 | 外层 held | 内层开发池 | 内层 3 轮 (train / val) |
 |---|---|---|
@@ -54,120 +26,136 @@
 
 ---
 
-## 2. 内层重训的可学习组件（P0-8）
+## 1. **方案 B：外层评测前的重拟合**（v3.1，P0-5）
 
-**每一轮内层训练必须从零重训以下全部组件**，不得复用外层已训练的权重：
+| 步骤 | 内容 |
+|---|---|
+| B-1 | 内层 3 轮完成后，用内层 OOF 选出**配置**：Prompt 版本、`τ_hi/τ_lo/δ/τ_c`、正则强度、预算 `B`、停止规则 |
+| B-2 | 用**冻结的配置**，在**全部 3 个内层来源的并集**上**重新拟合**所有可学习组件（标准化参数、3×3 增强器、8 维证据 MLP、P3 策略头、校准系数、冲突权重 `w`） |
+| B-3 | 记录重拟合后各组件 SHA256 → `model_hashes.json` |
+| B-4 | 对 `held` 评测**一次**，写入 `OUTER_EVAL.json`（不可覆盖） |
 
-| 组件 | 训练数据 | 说明 |
-|---|---|---|
-| 标准化参数（均值/方差） | **仅该轮的 2 个 train 来源** | 逐维、逐折独立 |
-| 3×3 深度可分离增强器 | 仅该轮 train 来源 | 配置与 exp_012 一致（400 步、lr 1e-3、α 先 warmup 80 步） |
-| 8 维证据 MLP（CV-A1 的聚合器） | 仅该轮 train 来源的查询 | Linear(8→32)-GELU-Linear(32→1)，400 epoch、Adam lr 0.02 |
-| 评分/校准组件 | 该轮 train 的预测 + val 的**不参与**拟合 | 校准系数只在 train 上拟合，val 仅用于**选择**超参（如正则强度） |
-| 冲突权重 `w` | 该轮 train | 3 参数线性模型 + L2（见 §5） |
+**为什么是方案 B**：若只用内层某一轮的模型去评外层，模型会"少见"一个内层来源的数据，导致评测偏悲观且与 CV-A1 基线（用全部内层数据训练）不可比。方案 B 保证 **Agent 与 CV-A1 使用同样多的内层数据**。
 
-> **禁止**：任何组件在 val 来源上拟合参数（选择超参可以，拟合参数不行）。
+**禁止**：
+- B-2 的重拟合**不得**看 `held` 的任何样本（包括其标准化统计）；
+- 不得用 `held` 的结果回调任何配置（一次评测）。
 
 ---
 
-## 3. 阈值的确定（内层 OOF）
+## 2. 内层 OOF 的每折独立性（v3.1，P0-5）
 
-### 3.1 冻结候选网格（预先登记，不得事后扩张）
+| 规则 | 说明 |
+|---|---|
+| 每折独立 | 每个外层折**各自**跑 3 轮内层，产生**该折专属**的 inner OOF |
+| 不跨折合并 | 禁止把四个外层折的 inner OOF 拼成一个池；禁止"跨折取首次预测" |
+| 去重 | 单折内同一 `query_id` 若出现在多轮验证中，**只保留首次出现**（按轮次 1→2→3） |
+| 规模 | 每折 inner OOF 的**唯一 query_id 数 ≥ 2,000**（Pilot 门槛） |
+| 报告 | 每折报告 `n_unique_query_id`、`n_clusters` |
 
-| 阈值 | 网格 | 含义 |
-|---|---|---|
-| `τ_hi` | {0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90} | 高置信 → `COMMIT` |
-| `τ_lo` | {0.30, 0.35, 0.40, 0.45, 0.50} | 低置信 → `ABSTAIN`（要求 `τ_lo < τ_hi`） |
-| `δ` | A1 margin 的**内层经验分位数** {q10, q20, q30, q40, q50} | margin 下限 |
-| `τ_c` | 冲突分的**内层经验分位数** {q50, q60, q70, q80, q90} | `ACT-VERIFY` 触发/升级线 |
+---
 
-> **P0-8**：`δ` 与 `τ_c` **必须用内层分位数冻结**（不用绝对值），避免不同来源的分数尺度差异导致阈值失效。
+## 3. 阈值与分位数（v3.1）
 
-### 3.2 选择准则（预登记，单一准则）
+### 3.1 冻结网格（预登记）
 
-在所有 (τ_hi, τ_lo, δ) 组合上，按内层 OOF 计算：
+| 参数 | 网格 |
+|---|---|
+| `τ_hi` | {0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90} |
+| `τ_lo` | {0.30, 0.35, 0.40, 0.45, 0.50}（须 < `τ_hi`） |
+| `δ` | A1 margin 的内层经验分位数 {q10, q20, q30, q40, q50} |
+| `τ_c` | 内层 conflict 分位数 {q50, q60, q70, q80, q90} |
+
+### 3.2 联合选择准则
 
 ```
 objective = SelectiveAccuracy(90% coverage) − 0.01 × ActivationRate(ACT-VERIFY)
 ```
 
-取 objective 最大者；**并列时取更保守的组合**（更大的 τ_hi、更小的 τ_lo、更大的 δ）。
+在 `(τ_hi, τ_lo, δ, τ_c)` 网格上取最大；并列取更保守（更大 `τ_hi`、更小 `τ_lo`、更大 `δ`、更大 `τ_c`）。
+若最优落在网格边界 → 记录并**停止该折**，报告"阈值不可识别"，不得扩张网格重跑。
 
-- 若最优解落在网格边界 → 记录并**停止该折**，报告"阈值不可识别"，不得扩张网格重跑。
-- 一旦选定，写入 `frozen_thresholds.json`（含网格、选定值、内层 objective），**外层不得再改**。
+### 3.3 **H1a / H1b 的 `q25` 分别冻结**（v3.1，P0-5）
 
----
+| 量 | 定义 | 计算域 |
+|---|---|---|
+| **`q25_A`** | 子集 A（**CV-A1 错** ∧ 真类∈Top-5）的 A1 margin 的 25% 分位 | 内层 train 的 CV-A1 预测 |
+| **`q25_B`** | 子集 B（**CV-A1 对**）的 A1 margin 的 25% 分位 | 内层 train 的 CV-A1 预测 |
 
-## 4. Pilot 规模与独立性（P0-6 / P0-8）
-
-| 要求 | 值 |
-|---|---|
-| 内层 Pilot 最少独立查询 | **≥ 2,000**（按 `query_id` 去重后计数） |
-| 重复计数禁令 | 同一 `query_id` 出现在多轮内层验证中时，**只计一次**（取首次出现的预测） |
-| 聚类 | 按 `group_id` 聚类做 bootstrap；报告 `n_clusters` |
-| 每折最小样本 | L 折仅 888 查询 → 内层若涉及 L，需在报告中标注**低功效** |
+- 两者**不是同一个数**，必须分别计算、分别冻结、分别写入 `frozen_thresholds.json`；
+- 若某个子集在内层样本 < 100，则记录 `INSUFFICIENT` 并在报告中标注该折 H1 不可评估；
+- **禁止**用外层 margin 分位数。
 
 ---
 
-## 5. 冲突模型（P0-9，首版限定）
+## 4. 可学习组件的重训清单（P0-8）
 
-`ACT-VERIFY` 首版**只接受 `LOCAL_MATCH` 类型的证据对**（同一候选的两张不同支持样本，或同一支持样本的两次不同裁剪），三路冲突：
+每轮内层（以及方案 B 的最终重拟合）必须**从零重训**：
+
+| 组件 | 数据 | 配置 |
+|---|---|---|
+| 标准化（均值/方差） | 仅该轮 train（或 B-2 的三个内层来源） | 逐维 |
+| 3×3 深度增强器 | 同上 | 400 步、lr 1e-3、α warmup 80 |
+| 8 维证据 MLP | 同上 | Linear(8→32)-GELU-Linear(32→1)，400 epoch，Adam lr 0.02 |
+| P3 策略头 | 同上 | `MLP(2d_v+d_struct → 128 → 6)`（分层输出） |
+| 校准系数 `a`（5 参数） | 该轮 **train** 拟合；**val** 仅选正则 | 线性 + sigmoid |
+| 冲突权重 `w`（3 参数） | 同上；监督目标 = 候选是否错误 | L2 逻辑回归，λ ∈ {1e-4,1e-3,1e-2} 由 val 选 |
+
+> 禁止在 val 来源上**拟合参数**（选超参可以）。
+
+---
+
+## 5. 冲突模型（P0-9 / P0-4）
+
+**范围**：仅同候选的两条 `LOCAL_MATCH` 证据。
 
 ```
-d_ch = 1 − cos( mean_patch_vec(e1.patch_pairs), mean_patch_vec(e2.patch_pairs) )   # 通道级
-d_rk = |rank_{e1}(c) − rank_{e2}(c)| / (K−1)                                       # 排名级（K=5）
-d_sc = |z(e1.scalar) − z(e2.scalar)|                                               # 分数级（候选内 z）
+mean_patch_vec(e) = mean_k [ (F_q[i_k] + F_s{j_k}[j_k]) / 2 ]   # 逐 patch L2 归一化后平均，∈ R^768
+d_ch = 1 − cos(mean_patch_vec(e1), mean_patch_vec(e2))
+d_rk = |rank_{e1}(c) − rank_{e2}(c)| / 4
+d_sc = |z_inner(e1.scalar) − z_inner(e2.scalar)|              # z 的均值/方差只来自内层 train
 conflict = w1·d_ch + w2·d_rk + w3·d_sc
 ```
 
-- `w` 由**内层 train** 用 **L2 正则线性最小二乘**拟合（3 参数，正则强度 ∈ {1e-4, 1e-3, 1e-2} 由内层 val 选择）；
-- `conflict > τ_c` → 强制再取证或转 `ABSTAIN`；
-- **首版禁止**引入 `PROTOTYPE` 或跨候选证据对（留给后续版本，避免范围蔓延）。
+- `w` 由内层 train 的 L2 逻辑回归拟合（目标 = 该候选是否错误），λ 由内层 val 选；
+- `τ_c` 参与 §3.2 的联合选择；若不稳（跨轮方差 > 0.1）退化为 **固定 `τ_c = q70`**（内层冻结）。
 
 ---
 
-## 6. 终态与指标口径（P0-8 / P0-10）
+## 6. 终态与指标口径
 
-| 终态 | 输出 | 在全量指标中 | 在 Coverage 中 |
+| 终态 | 输出 | Full 指标 | Coverage |
 |---|---|---|---|
-| `COMMIT` | 类别 | 正常计分 | ✅ 计入 |
-| `FALLBACK_CV` | **原 A1 判断** | 正常计分（视为**保留**了 A1 的判断） | ✅ 计入 |
-| `ABSTAIN` | **不输出类别** | **计为未正确分类（错误）**；同时视为**未保留** A1 的正确判断 | ❌ 不计入 |
-
-**定义（规范）**
+| `COMMIT` | 类别 | 正常 | ✅ |
+| `FALLBACK_CV` | **原 A1 判断**（视为保留） | 正常 | ✅ |
+| `ABSTAIN` | **不输出类别** | **计错**；视为**未保留** | ❌ |
 
 ```
-Coverage            = ( #COMMIT + #FALLBACK_CV ) / N
-Selective Accuracy  = 正确数 / ( #COMMIT + #FALLBACK_CV )
+Coverage            = (#COMMIT + #FALLBACK_CV) / N
+Selective Accuracy  = 正确数 / (#COMMIT + #FALLBACK_CV)
 Selective Risk      = 1 − Selective Accuracy
 Abstention Rate     = #ABSTAIN / N
 Fallback Rate       = #FALLBACK_CV / N
-Full Macro-F1       = 在全部 N 上计算（ABSTAIN 一律计错）
+Full Macro-F1       = 全 N（ABSTAIN 计错）
 ```
 
-**仿射一致**：
-- 若 `ABSTAIN` 的样本原本 A1 判断正确 → 记为 **Damage**（未保留）；
-- 若原本 A1 判断错误 → 记为**中性**（既未纠错也未破坏），但仍在 Full Macro-F1 中**计错**。
+**`SelectiveAccuracy(90% coverage)`**：按 `p_cal` 降序取前 `⌈0.9N⌉` 个**非弃权**样本计算准确率；
+若非弃权样本不足则记 `undefined` 并报告实际覆盖率。
 
 ---
 
-## 7. 输出产物（每折一份，只读）
+## 7. 产物（每折）
 
 ```
-experiments/exp_017_agent/metrics/nested/
-├── held_X/
-│   ├── inner_rounds.json        # 3 轮的训练/验证来源、样本数、聚类数
-│   ├── inner_oof_predictions.npz# 内层 OOF 预测（去重后）
-│   ├── frozen_thresholds.json   # 网格、选定值、objective
-│   ├── calibration.json         # 系数 a、正则强度、ECE（内层）
-│   ├── conflict_weights.json    # w1..w3、正则强度
-│   ├── model_hashes.json        # 4 个组件的 SHA256
-│   └── OUTER_EVAL.json          # 外层一次性评测结果（只写一次）
-├── held_G/ … held_H/ … held_L/ …
-└── summary.json
+metrics/nested/held_X/
+├── inner_rounds.json          # 3 轮的来源、样本数、聚类数
+├── inner_oof_predictions.npz  # 该折专属 inner OOF（去重后）
+├── frozen_thresholds.json     # 网格、选定值、objective、q25_A、q25_B
+├── calibration.json           # 系数 a、正则、内层 ECE
+├── conflict_weights.json      # w1..w3、λ、τ_c
+├── refit_hashes.json          # 方案 B 重拟合后各组件 SHA256
+└── OUTER_EVAL.json            # 外层一次性评测（不可覆盖）
 ```
-
-> **`OUTER_EVAL.json` 一旦写入即不可变**；任何后续修改必须在文件内追加 `"revisions"` 数组并说明原因，不得覆盖原值。
 
 ---
 
@@ -176,7 +164,9 @@ experiments/exp_017_agent/metrics/nested/
 | 检查 | 判据 |
 |---|---|
 | 阈值来源 | `frozen_thresholds.json` 中只出现内层 source |
-| 组件哈希 | 外层使用的模型哈希 == 内层冻结时的哈希 |
-| 泄漏 | 外层 held 的 query_id 不出现在任何内层 train/val 中 |
-| 独立计数 | `len(unique query_id in inner_oof) >= 2000` |
-| 一次性评测 | `OUTER_EVAL.json` 的 `revisions` 为空 |
+| `q25` 分离 | `q25_A ≠ q25_B` 且各自有独立记录 |
+| 每折独立 | 四折的 inner OOF 文件互不共享 query_id 集合（除来源重叠的合法情况外，须说明） |
+| 方案 B | `refit_hashes.json` 的时间戳晚于 `frozen_thresholds.json` |
+| 独立计数 | `len(unique query_id) >= 2000` / 折 |
+| 一次性 | `OUTER_EVAL.json` 的 `revisions` 为空 |
+| 泄漏 | `held` 的 query_id 不出现在任何内层 train/val |
