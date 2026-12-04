@@ -1,8 +1,9 @@
-# Visual Evidence Card 生成协议（v3.1.3，冻结、确定性）
+# Visual Evidence Card 生成协议（v3.1.4，冻结、确定性）
 
-> 适用：`exp_017_agent` v3.1.3。**纯规格文档**，本轮不执行任何生成（无 GPU、无权重加载）。
+> 适用：`exp_017_agent` v3.1.4。**纯规格文档**，本轮不执行任何生成（无 GPU、无权重加载）。
 > 目的：让第三方仅凭本文件 + 冻结缓存即可**逐像素复现**每张卡。
-> **v3.1.3 变更**：补 **无有效 Patch Pair 的确定性降级链**、`evidence_id` 1:1 绑定与 R-18 一致性校验；
+> **v3.1.4 变更**：仅保留**唯一** `VisualEvidenceCard` dataclass（12 字段，与 Schema 对齐）；新增 §2.2 卡片适用范围；
+> 无有效 Patch Pair 的确定性降级链、`evidence_id` 1:1 绑定与 R-18 一致性校验：
 > 卡与 Patch Pair **唯一绑定**（1 条 LOCAL_MATCH = 1 卡 = 3 图，`primary_pair` 唯一决定图像来源）；
 > 区分 `n_image_unique` 与 `n_image_processed`（后者 ≤ 3·n_card，仅无缓存时取等）；版本标识统一为 v3.1.3。
 
@@ -87,6 +88,16 @@ float32 计算，保留 **12 位有效数字**再入哈希。
 
 > 该降级链必须写入实现，并纳入 E11-0 的退化用例测试（§7）。
 
+## 2.2 卡片的适用范围（v3.1.4，P0-2）
+
+| 证据类型 | 是否产卡 | `card_id` | `patch_pairs` | `patch_pair_source` |
+|---|---|---|---|---|
+| `LOCAL_MATCH`（valid） | **是**（恰好 1 张） | 非空 | 1..5 条 | `mutual_nn` / `non_mutual_fallback` |
+| `LOCAL_MATCH`（void） | 否 | `null` | 空 | `none` |
+| `GLOBAL` / `SUPPORT_RETRIEVAL` / `CONFLICT` | **否** | `null` | 空 | `not_applicable` |
+
+> 非卡类证据**不产生任何图像**，因此不参与 `n_card` / `n_image_*` / `v_used_total` 的计数。
+
 ## 3. 裁剪 / 上采样 / 边界
 
 | 参数 | 值 |
@@ -168,20 +179,25 @@ n_image_processed ≤ 3 × n_card        # 仅当 image_embedding_cache = false 
 > 直接撞破 `n_card ≤ 6` 与 1536 token 上限，且三张图像会有 5 种可能的组合，无法唯一确定。
 > 方案 A 让"图像来源"成为 `primary_pair` 的函数，**仅凭协议 + 冻结缓存即可唯一复现**。
 
-**与 Python dataclass 的对齐（字段名必须一致）**：
+**唯一的 Python dataclass（v3.1.4：与 Schema 逐字段对齐，不再保留旧版本）**
 
 ```python
+from dataclasses import dataclass
+from types import MappingProxyType
+from typing import Mapping
+
 @dataclass(frozen=True)
 class VisualEvidenceCard:
     card_id: str
+    evidence_id: str
     query_id: int
     candidate: int
     support_ids: tuple[int, ...]
-    primary_pair: tuple[int, int, int]            # (support_id, q_idx, s_idx)  ← 决定 3 张图
+    primary_pair: tuple[int, int, int]                 # (support_id, q_idx, s_idx)
     attached_pairs: tuple[tuple[int, int, int], ...]   # 第 2..k 条，仅元数据
-    scores: Mapping[str, float]
+    scores: Mapping[str, float]                        # r_free, r_pos, a1_score, a1_margin
     sha256: str
-    params: Mapping[str, Any]
+    params: Mapping[str, object]
     n_images: int = 3
     image_sources: Mapping[str, str] = MappingProxyType({
         "query_crop_from": "primary_pair.query_patch_index",
@@ -190,8 +206,8 @@ class VisualEvidenceCard:
     })
 ```
 
-> Schema 中 `VisualEvidenceCard` 的 `required` 与上述字段**一一对应**；
-> `n_images` 为 `const 3`，`image_sources` 为 `const` 三键，防止实现漂移。
+> **场数 = 12，与 Schema `VisualEvidenceCard.required` 完全一致**。
+> v3.1.3 及更早的 dataclass 变体（含 `patch_pairs` 复数、缺 `evidence_id`）**已删除**，不得再出现在实现中。
 
 ### 5.2c 1:1 绑定与一致性校验（v3.1.3，P0-3）
 
@@ -213,27 +229,15 @@ Card.support_ids    == tuple(sorted(set(p[0] for p in Evidence.patch_pairs)))
 
 > 任一不成立 → 该 episode 判为**数据错误**，不得进入统计。
 
-### 5.3 卡片结构
+### 5.3 卡片结构与哈希（v3.1.4：不再重复定义 dataclass）
 
-```python
-@dataclass(frozen=True)
-class VisualEvidenceCard:
-    card_id: str                      # "C" + sha256_card[:32]
-    query_id: int
-    candidate: int
-    support_ids: tuple[int, ...]
-    patch_pairs: tuple[tuple[int, int, int], ...]   # (support_id, q_idx, s_idx)  ← v3.1
-    scores: Mapping[str, float]       # r_free, r_pos, a1_score, a1_margin
-    query_crop_png: bytes
-    support_crop_png: bytes
-    overlay_png: bytes
-    sha256: str
-    params: Mapping[str, Any]
-```
+> **dataclass 只在 §5.2b 定义一次**（12 字段）。本节只定义哈希输入与三张 PNG 的存放方式。
 
-```
+三张 PNG 作为**独立文件**落盘（`{card_id}_query.png` / `_support.png` / `_overlay.png`），
+不进入 dataclass 字段；哈希时按字节读取。
+
 sha256_card = sha256(canonical({
-    "evidence_id":    evidence_id,          # ★ 1:1 绑定键（v3.1.3）
+    "evidence_id":    evidence_id,          # ★ 1:1 绑定键
     "query_crop":     sha256(query_crop_png),
     "support_crop":   sha256(support_crop_png),
     "overlay":        sha256(overlay_png),

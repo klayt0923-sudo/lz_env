@@ -1,6 +1,6 @@
-# 成本核算协议（v3.1.3）
+# 成本核算协议（v3.1.4）
 
-> 适用：`exp_017_agent` v3.1.3。**纯规格文档**，本轮不执行任何基准测试（无 GPU、无前向、无延迟测量）。
+> 适用：`exp_017_agent` v3.1.4。**纯规格文档**，本轮不执行任何基准测试（无 GPU、无前向、无延迟测量）。
 > **v3.1 变更**：`ACT-STOP` 计入 Qwen 推理成本；P3 计入 **Vision Encoder** 成本；
 > **超预算动作直接拒绝并进入合法终态**；主对照预算点 `B*` 与 P1 实际成本匹配。
 
@@ -27,29 +27,46 @@
 
 ---
 
-## 2. 动作成本分量（v3.1 修订）
+## 2. 动作成本分量（v3.1.4，P0-8 更新）
 
-| 动作 | 分量 | 备注 |
+| 动作 | 成本分量 | 备注 |
 |---|---|---|
 | `ACT-EXPAND` | `t_cache + t_tool` | 无模型 |
 | `ACT-RETRIEVE` | `t_cache + t_tool` +（P4）`t_model` | |
 | `ACT-LOCAL` | `t_cache + t_tool`（Chamfer）+ 卡片生成 +（P4）`t_model` | |
 | `ACT-VERIFY` | `t_tool`（三路冲突）+（P4）`t_model` | |
-| **`ACT-STOP`** | `t_term` + **（P4）`t_model`** | **v3.1：终态仍需一次 Qwen 决策（生成 Terminal Head），必须计入** |
+| **`ACT-STOP`（`terminal_charge = same_call`）** | **`t_term` only** | 终态在**同一次**模型响应内产生，模型成本已计入上一事件；**不再重复计 Qwen 决策** |
+| **`ACT-STOP`（`terminal_charge = extra_call`）** | `t_term + t_model(该次调用)` | 需要额外一次模型调用；必须新增一行 `call_ledger`（`purpose=terminal_extra`） |
+| **`ACT-STOP`（`terminal_charge = rule_only`）** | **`t_term` only** | L4 直接构造，无模型调用、无 token 消耗 |
 
-### 2.1 P3 的 Vision Encoder 成本（v3.1，P0-1）
-
-P3 与 P4 共享同一冻结 Vision Encoder 表示，因此：
+### 2.1 P3 的 Vision Encoder 成本
 
 ```
-cost(P3 动作) = t_vision_encoder(该动作的卡片图像) + t_pool + t_tool(+t_cache)
+cost(P3 动作) = t_vision_encoder(该次调用的卡片图像，按 cache miss 计) + t_pool + t_tool(+t_cache)
 ```
 
-- **`t_vision_encoder` 必须计入**，不得因为"P3 不用 LLM"就当作零；
-- P3 无 LM 解码开销，但其增量成本**不为零**；
-- 该设计使 C2（P4 vs P3）严格隔离"**完整视觉 token 序列 + LM**"与"**同一视觉表示的池化 + MLP**"。
+- Vision Encoder 前向**必须计入**（P3 与 P4 共享同一视觉表示）；
+- `t_pool` 为固定 `mean⊕max` 池化，量级可忽略但必须记录。
 
----
+### 2.2 模型调用账本（v3.1.4，P0-5）
+
+每个 episode 维护 **`call_ledger`**（`EpisodeLog.call_ledger`），**一行 = 一次真实模型调用**：
+
+| 字段 | 含义 |
+|---|---|
+| `model_call_id` | 调用唯一 id（`MC` + 序号） |
+| `step_id` | 所属决策步 |
+| `attempt` | 1 = 首次；2 = 唯一一次重试 |
+| `visual_tokens` | 该次调用的视觉 token（≤512） |
+| `cost` | 该次调用成本（参考单位） |
+| `purpose` | `decision` / `terminal_extra` / `retry` |
+
+**计费规则**
+
+1. **按 `model_call_id` 聚合成本**，不按事件条数累加（R-15）；
+2. `same_call` 的 `ACT-STOP` **不新增账本行**；
+3. `extra_call` 必须新增 `purpose=terminal_extra` 的一行；
+4. 重试（`purpose=retry`, `attempt=2`）**单独成行、单独计费、单独计 token**。
 
 ## 3. 归一化单位 `T_A1` 的测量
 
@@ -145,43 +162,74 @@ P1 定义为**一次** Qwen 调用。约束：
 
 > 全序规则：R1 与 R2 同时成立取 **R1**；`EpisodeLog.terminal.priority_rule ∈ {R1_HIGH_CONF, R2_EXHAUSTED, R3_LOW_CONF}` 必须记录实际命中规则。
 
-### 4.5.2 终态成本路径（v3.1.3，P0-2 统一）
+### 4.5.2 终态规则统一（v3.1.4，P0-3）
 
-**三种情形，计费方式互斥且必须显式标注**（`ActionEvent.terminal_charge`）：
+#### 规则表（主规格与本协议**同一张表**）
 
-| 情形 | `terminal_charge` | `terminal_channel` | 计费 |
+| 优先级 | 规则 | 触发条件 | `allowed_terminals` | 终态归属 |
+|---|---|---|---|---|
+| **R1** | 高置信 | `p_cal ≥ τ_hi` ∧ `a1_margin ≥ δ` | `{COMMIT, FALLBACK_CV}` | 模型在允许集内选 |
+| **R2** | 资源耗尽 | 预算 / 步数 / token 任一耗尽 | `{FALLBACK_CV, ABSTAIN}` | **L4 决定**（见下） |
+| **R3** | 低置信 | `p_cal < τ_lo` ∧ 有效证据 ≥3 | `{ABSTAIN, FALLBACK_CV}` | 模型在允许集内选 |
+
+**优先级全序 R1 > R2 > R3**；`priority_rule` 必落盘。
+
+#### 终态决策归属
+
+| 情形 | 决策者 | 结果 |
+|---|---|---|
+| 该步**有有效模型输出** | 模型 | `terminal = argmax_{t∈allowed} logits_terminal[t]`（**掩码 argmax**） |
+| 该步**无有效模型输出**（耗尽/解析失败/预算拒绝） | **L4 确定性降级** | `FALLBACK_CV`（若 `a1_pred` 可用）否则 `ABSTAIN`；**绝不 `COMMIT`** |
+| **R2 资源耗尽** | 若耗尽发生在模型调用**之后**且有有效输出 → 模型在 `{FALLBACK_CV, ABSTAIN}` 内选；<br>若耗尽发生在**无法调用**时 → L4 直接给 `FALLBACK_CV` | — |
+
+#### `terminal_channel` ↔ `terminal_charge` 映射（硬绑定，R-16）
+
+| `terminal_channel` | `terminal_charge` | `model_call_id` | 成本 |
 |---|---|---|---|
-| 终态与最后一次动作用**同一次模型响应**产生 | `same_call` | `model` | **只计一次模型推理**（同一 `model_call_id`，不重复计费） |
-| 终态需要**额外一次**模型调用 | `extra_call` | `model` | 计入该次调用；必须在 `per_call_visual_tokens` 追加一项并 +1 `n_model_calls` |
-| L4 **直接构造**终态（预算/步数/token 耗尽） | `rule_only` | `rule_override` | **只计终态执行成本 `t_term`**，无模型成本 |
+| `model` | `same_call` | 非空（与上一动作同 id） | 不新增模型成本 |
+| `model` | `extra_call` | 非空（新 id） | 新增一行 `terminal_extra` |
+| `rule_override` | `rule_only` | **必须 `null`** | 仅 `t_term` |
 
-**硬约束**
-1. **同一 `model_call_id` 只计费一次**（R-15）：`cost` 按 `model_call_id` 聚合，不按事件条数累加；
-2. `same_call` 时，`ACT-STOP` 事件的 `cost` 只含 `t_term`（模型成本已计在上一事件）；
-3. `extra_call` 时，`n_model_calls` 与 `per_call_visual_tokens` 必须**同步增加**，且 `v_used_total` 随之更新；
-4. `rule_only` 时，`per_call_visual_tokens` **不增加**；
-5. 若模型输出违反 R1/R2/R3 优先级（如在 R2 条件下仍报 `COMMIT`），L4 覆盖为 `rule_override`，
-   **已发生的模型成本照计**，并记 `status=INVALID_MODEL_OUTPUT`。
+> 其它组合（如 `rule_override` + `same_call`、`model` + `rule_only`）**一律判数据错误**。
 
-**四表对齐**：本节规则必须与 `AgentDecision.terminal_head`（`terminal_channel`/`priority_rule`/`allowed_terminals`）、
-`ActionEvent`（`model_call_id`/`terminal_charge`）、`EpisodeLog`（`n_model_calls`/`per_call_visual_tokens`/`terminal`）
-以及 Table 4 的 `Incremental` 列**逐项一致**。
+### 4.5.3 计数、缓存与上限（v3.1.4，P0-6 / P0-7 重写）
 
-### 4.5.3 计数与上限的一致性（v3.1.3，P0-6）
+#### 图像计数（P0-6）
 
-| 关系 | 规则 |
+| 字段 | 定义 |
 |---|---|
-| `n_card` vs `n_local_match_valid` | **`n_card == n_local_match_valid`**（void 的 LOCAL_MATCH 不产卡、不计入）——R-1 |
-| `n_image_processed` vs `3 × n_card` | **`≤`**；仅当 `image_embedding_cache = false` 时取等号 |
-| `n_image_unique` | 按 `sha256` 去重后的图像数，**可小于** `n_image_processed`（跨步复用） |
-| `len(per_call_visual_tokens)` | **= `n_model_calls`**；`n_model_calls ≤ 7`（步数 6 + 至多 1 次额外终态调用） |
-| `events` 上限 | 7（含 ACT-STOP），与 `n_model_calls ≤ 7` 自洽 |
-| 每项 token | ≤ **512**；累计 ≤ **1536** |
+| `n_card` | **= `n_local_match_valid`**（仅 valid LOCAL_MATCH 产卡） |
+| `n_image_unique` | 按 `sha256(image_png_bytes)` 去重后的图像数（跨步复用只计一次） |
+| `image_embedding_cache` | 是否启用**图像 embedding 缓存** |
+| `image_cache_scope` | `"episode"`（缓存仅在本 episode 内有效）或 `"off"` |
+| `image_cache_key` | 固定字符串 `sha256(image_png_bytes)` |
+| `image_cache_hits` | 缓存命中次数 |
+| `n_image_processed` | **视觉编码器真实前向次数** |
 
-> **快速自查**：若出现 `n_image_processed > 3 × n_card` 或 `n_model_calls > len(per_call_visual_tokens)`，
-> 直接判数据错误（R-3 / R-5）。
+**计数规则**
 
-## 5. 预算执行的硬规则## 5. 预算执行的硬规则（v3.1，P0-7）
+```
+cache off:  n_image_processed == 3 * n_card                        （R-3 特例）
+cache on :  n_image_processed == 3*n_card − image_cache_hits       （只计 cache miss）
+两者恒有 :  n_image_processed + image_cache_hits == 3 * n_card
+```
+
+> **旧定义已删除**：早期版本把 `n_image_processed` 与 `3×n_card` 写成**恒等式**，在启用缓存时不成立，故废除。
+
+#### 模型调用与重试（P0-7）
+
+| 规则 | 内容 |
+|---|---|
+| **C-1** | 最大**非终态动作数** = 6（`events` 中非 ACT-STOP 条数 ≤ 6） |
+| **C-2** | 额外终态调用 ≤ **1**（`purpose=terminal_extra` 至多一行） |
+| **C-3** | JSON 解析失败**至多重试 1 次**（`attempt=2`），重试**计入** `n_model_calls`、`per_call_visual_tokens`、`call_ledger` 与成本 |
+| **C-4** | **`n_model_calls ≤ 7`**（6 次决策 + 1 次额外终态；重试占用该额度） |
+| **C-5** | `len(per_call_visual_tokens) == n_model_calls == len(call_ledger)` |
+| **C-6** | `events ≤ 7`；`ACT-STOP` 恰 1 条且仅作为最后一条 |
+| **C-7** | **P1 特例**：`n_model_calls ≤ 1`，**解析失败不得重试**（重试即判 `C4_INVALID`） |
+| **C-8** | 若重试会突破 `n_model_calls = 7` → 该动作判 `INVALID_MODEL_OUTPUT`，由 L4 直接进入 `rule_only` 终态 |
+
+## 5. 预算执行的硬规则## 5. 预算执行的硬规则## 5. 预算执行的硬规则（v3.1，P0-7）
 
 | 情形 | 处理 |
 |---|---|

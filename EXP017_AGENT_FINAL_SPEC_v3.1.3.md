@@ -1,3 +1,9 @@
+<!-- SUPERSEDED by EXP017_AGENT_FINAL_SPEC_v3.1.4.md -->
+
+# EXP017_AGENT_FINAL_SPEC v3.1.3（**已被 v3.1.4 取代**）
+
+> 本文件为 v3.1.3，已被 `EXP017_AGENT_FINAL_SPEC_v3.1.4.md` 取代，不得作为执行依据。保留留痕。
+
 # EXP017_AGENT_FINAL_SPEC v3.1.3 — 证据条件化多模态智能体（跨文件一致性清理，待复审）
 
 | 项 | 值 |

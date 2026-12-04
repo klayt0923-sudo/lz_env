@@ -1,6 +1,6 @@
-# 嵌套验证协议（v3.1.3）
+# 嵌套验证协议（v3.1.4）
 
-> 适用：`exp_017_agent` v3.1.3。**纯规格文档**，本轮不执行任何训练/阈值搜索。
+> 适用：`exp_017_agent` v3.1.4。**纯规格文档**，本轮不执行任何训练/阈值搜索。
 > **v3.1 变更**：外层评测采用**方案 B**（冻结内层配置 → 在全部三个内层来源上重拟合最终模型/策略头）；
 > 每折**独立维护** inner OOF（不跨折取首次预测）；H1a/H1b 的 `q25` **分别**冻结。
 
@@ -98,7 +98,7 @@ objective = SelectiveAccuracy(90% coverage) − 0.01 × ActivationRate(ACT-VERIF
 `{"n_A": …, "n_B": …, "source": "inner_oof_fold_<held>", "rounds": 3}`。
 
 - 两者**独立计算、独立冻结、独立记录**，且**禁止共享同一次计算结果**（不得先算一个再复制给另一个）；
-- **不要求 `q25_A ≠ q25_B`**（v3.1.2 起重已移除该硬性失败判定：两个子集的 margin 分布可以在数值上恰好接近，
+- **不要求两个 `q25` 数值不等**（数值不等判据已移除：两个子集的 margin 分布可以在数值上恰好接近，
   这本身不构成错误）；改为要求**各自可审计**；
 - 若某个子集在内层样本 < 100，记录 `INSUFFICIENT` 并在报告中标注该折 H1 不可评估；
 - **禁止**用外层 margin 分位数。
@@ -158,30 +158,63 @@ objective = SelectiveAccuracy(90% coverage) − 0.01 × ActivationRate(ACT-VERIF
 
 ---
 
-### 4.1 P3 六维输出的标签与损失（v3.1.3，P0-5）
+### 4.1 P3 六维输出的标签与损失（**v3.1.4 重设：masked loss，ABSTAIN 可监督**）
 
-**选择：互斥标签 + 双 softmax 的完整闭环**（不使用多标签 BCE，避免"同时选两个动作"的歧义）。
+> **v3.1.3 的缺陷**：终态标签取全 3 类 argmax，而 `U(COMMIT) ≥ 0 = U(ABSTAIN)` 且并列优先 COMMIT →
+> **`ABSTAIN` 永远拿不到正样本**，该维实际不可训练。v3.1.4 改为**在当前状态的 `allowed_terminals` 内定标签**，
+> 并对同一掩码计算损失与推理。
 
-| 头 | 输出维度 | 标签（仅内层 train） | 损失 |
-|---|---|---|---|
-| 动作头 | 3（`ACT-RETRIEVE` / `ACT-LOCAL` / `ACT-VERIFY`） | 对该状态做 k=3 次 rollout，取**平均最终正确率最高**的动作（并列按固定序 RETRIEVE→LOCAL→VERIFY） | 3 类 CE |
-| 终态头 | 3（`COMMIT` / `ABSTAIN` / `FALLBACK_CV`） | 效用表：`U(COMMIT)=rollout 平均正确`、`U(ABSTAIN)=0`、`U(FALLBACK_CV)=1[a1_pred==y]`，取 argmax（并列按 COMMIT→FALLBACK_CV→ABSTAIN） | 3 类 CE |
+#### 4.1.1 终态效用（重设）
 
-```
-L = CE(action_3) + CE(terminal_3) + λ * L2(θ)
-```
-
-**终态 logits 的角色（三选一，不得混用）—— 本轮选定"参与选择，但限于规则允许子集"**：
-
-| 规则 | `allowed_terminals` | 终态 logits 的作用 |
+| 终态 | 效用 `U` | 含义 |
 |---|---|---|
-| R1 高置信 | {`COMMIT`, `FALLBACK_CV`} | 在这 2 个里 argmax |
-| R2 资源耗尽 | {`FALLBACK_CV`, `ABSTAIN`} | 在这 2 个里 argmax |
-| R3 低置信 | {`ABSTAIN`, `FALLBACK_CV`} | 在这 2 个里 argmax |
+| `COMMIT` | `+1` if agent top-1 == y else `−1` | 提交错误有代价 |
+| `FALLBACK_CV` | `+1` if a1_pred == y else `−1` | 回退也可能错 |
+| `ABSTAIN` | `0` | 不表态：不赚不赔（转人工） |
 
-> 即：**规则决定"能否停、允许停成什么"，模型决定"在允许集合里选哪个"**。
-> 若实现改为"终态 logits 仅作辅助监督、推理不用"，或"完全剔除终态头"，必须在 SPEC 中显式声明并保持全套一致，
-> **不得在同一轮实验中两种用法并存**。
+> 这样在"**A1 也错**"的样本上 `ABSTAIN(0) > FALLBACK_CV(−1)`，`ABSTAIN` 能成为最优 → **有正样本**。
+
+#### 4.1.2 标签 = 在当前 `allowed_terminals` 内的效用 argmax
+
+```
+allowed = RULE(state)                    # R1->{COMMIT,FALLBACK_CV} ; R2/R3->{FALLBACK_CV,ABSTAIN}
+label   = argmax_{t in allowed} U(t)     # 并列按 COMMIT > FALLBACK_CV > ABSTAIN
+```
+
+| 规则 | 允许集 | 典型标签 |
+|---|---|---|
+| R1 高置信 | {COMMIT, FALLBACK_CV} | agent 对 → COMMIT；agent 错但 A1 对 → FALLBACK_CV |
+| R2 耗尽 | {FALLBACK_CV, ABSTAIN} | A1 对 → FALLBACK_CV；A1 错 → **ABSTAIN** |
+| R3 低置信 | {ABSTAIN, FALLBACK_CV} | A1 对 → FALLBACK_CV；A1 错 → **ABSTAIN** |
+
+> 三种终态在所有状态上**都至少存在一个能取到正标签的样本族**：
+> COMMIT（R1 且 agent 对）、FALLBACK_CV（R1/R2/R3 且 A1 对）、ABSTAIN（R2/R3 且 A1 错）。
+
+#### 4.1.3 掩码损失（训练与推理用同一掩码）
+
+```
+logits_masked[t] = logits[t]              if t in allowed
+                 = -inf                   otherwise
+loss_terminal    = CE( logits_masked , label )
+loss_action      = CE( logits_action_3, a* )      # a* = rollout 平均正确率最高的非终态动作
+L = loss_action + loss_terminal + λ·L2(θ)
+```
+
+- 掩码在**训练与推理都必须应用**（同一实现、同一 `tool_version`）；
+- 若某状态 `allowed` 只有 1 个元素（理论上不出现，R1/R2/R3 均为 2 元素），该样本对终态损失贡献 0（跳过并计数）；
+- 仅用**内层 train** 拟合；`λ` 由内层 val 选。
+
+#### 4.1.4 推理时的终态选择（与主规格 §6 一致）
+
+```
+should_stop 由 L4 规则决定（p_cal / margin / 预算）
+if should_stop:
+    allowed = RULE(state)
+    if 有有效模型输出:  terminal = argmax_{t in allowed} logits_terminal[t]      # masked argmax
+    else:              terminal = L4 确定性降级（FALLBACK_CV 若 a1 可用，否则 ABSTAIN；绝不 COMMIT）
+```
+
+**禁止**：训练用全 3 类 softmax、推理用掩码（或反之）——会造成训练/推理分布不一致，判为数据错误。
 
 ## 5. 冲突模型（v3.1.3 公式统一，P0-4）
 
@@ -257,7 +290,8 @@ metrics/nested/held_X/
 | 检查 | 判据 |
 |---|---|
 | 阈值来源 | `frozen_thresholds.json` 中只出现内层 source |
-| `q25` 分离 | `q25_A ≠ q25_B` 且各自有独立记录 |
+| `q25` 独立计算 | `q25_A` 与 `q25_B` **各自独立计算**，均有 `query_id_set_sha256` 与 `hash_of_sorted_pairs` |
+| `q25` 子集隔离 | `n_intersection == 0`（两子集 `query_id` 不相交）；**不要求 `q25_A` 与 `q25_B` 数值不等** |
 | 每折独立 | 四折的 inner OOF 文件互不共享 query_id 集合（除来源重叠的合法情况外，须说明） |
 | 方案 B | `refit_hashes.json` 的时间戳晚于 `frozen_thresholds.json` |
 | 独立计数 | `len(unique query_id) >= 2000` / 折 |
