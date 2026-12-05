@@ -1,0 +1,41 @@
+{
+  "K": 3,
+  "n": 300,
+  "is_synthetic": false,
+  "n_model_calls_per_query": 3.0,
+  "accuracy": 0.5933,
+  "c3_baseline": 0.7567,
+  "cv_a1_baseline": 0.82,
+  "delta_vs_c3_pp": -16.33,
+  "delta_vs_cv_a1_pp": -22.67,
+  "rescued_vs_cv_a1": 7,
+  "damaged_vs_cv_a1": 75,
+  "net_vs_cv_a1": -68,
+  "fallback_rate": 0.5967,
+  "total_wall_ms": 741119.2,
+  "cu_total": 449954.0,
+  "cu_per_query": 1499.8,
+  "pp_per_1000CU_vs_cv_a1": -15.1127,
+  "cost_per_rescue_ms": 105874.2,
+  "per_fold": {
+    "G": {
+      "n": 85,
+      "acc": 0.6235
+    },
+    "H": {
+      "n": 87,
+      "acc": 0.5287
+    },
+    "L": {
+      "n": 29,
+      "acc": 0.6207
+    },
+    "X": {
+      "n": 99,
+      "acc": 0.6162
+    }
+  },
+  "tag": "K3_visual_sub300",
+  "mode": "visual",
+  "max_new_tokens": 64
+}
