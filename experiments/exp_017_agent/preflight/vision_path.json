@@ -1,0 +1,56 @@
+{
+  "status": "OK",
+  "generated_at": "2026-12-06T02:28:12+08:00",
+  "image_size": [
+    84,
+    84
+  ],
+  "token_formula": "tokens_per_image = grid_t*grid_h*grid_w / merge_size^2",
+  "merge_size": 2,
+  "single_image": {
+    "n_images": 1,
+    "image_grid_thw": [
+      [
+        1,
+        6,
+        6
+      ]
+    ],
+    "tokens_per_image": [
+      9
+    ],
+    "tokens_total": 9
+  },
+  "three_images": {
+    "n_images": 3,
+    "image_grid_thw": [
+      [
+        1,
+        6,
+        6
+      ],
+      [
+        1,
+        6,
+        6
+      ],
+      [
+        1,
+        6,
+        6
+      ]
+    ],
+    "tokens_per_image": [
+      9,
+      9,
+      9
+    ],
+    "tokens_total": 27
+  },
+  "token_cap_per_call": 512,
+  "token_cap_episode": 1536,
+  "pass_per_call": true,
+  "episode_headroom_calls": 56,
+  "pass_episode": true,
+  "estimate_only_note": "config \u9884\u4f30 84x84 -> 9 token/\u56fe\uff1b\u4ee5\u4e0a\u4e3a\u771f\u5b9e\u524d\u5411\u5b9e\u6d4b\u503c"
+}

@@ -1,0 +1,67 @@
+{
+  "status": "OK",
+  "generated_at": "2026-12-06T02:29:13+08:00",
+  "entries": [
+    {
+      "path": "experiments/exp_017_agent/spec/Agent_Action_Schema.json",
+      "exists": true,
+      "sha256": "96563898db8aab911d86f61888988cead12a9788538dae7aec2fc18efa278dd4",
+      "bytes": 27550
+    },
+    {
+      "path": "experiments/exp_017_agent/spec/evidence_card_generation.md",
+      "exists": true,
+      "sha256": "d81285a2fae6db73e205145e826522ee731e1d483716f511918a7fd5b2f15817",
+      "bytes": 14803
+    },
+    {
+      "path": "experiments/exp_017_agent/spec/nested_validation_protocol.md",
+      "exists": true,
+      "sha256": "136f5bd2ea84ebf4d895ab4950b92cc3ea103e1b6b1aaed065154336d6ceadbd",
+      "bytes": 14173
+    },
+    {
+      "path": "experiments/exp_017_agent/spec/cost_accounting_protocol.md",
+      "exists": true,
+      "sha256": "8848b26c5e50033acdc12d5f3591ff34e894ccebfe7645756c97eac7bfc84166",
+      "bytes": 16388
+    },
+    {
+      "path": "experiments/exp_017_agent/preflight/env.json",
+      "exists": true,
+      "sha256": "77708b61129352a02015effc45f403a764846162134e75025088d55c144fed5b",
+      "bytes": 551
+    },
+    {
+      "path": "experiments/exp_017_agent/preflight/model_load.json",
+      "exists": true,
+      "sha256": "0b55f986e7c13c3801fdb73ad5bf67248ae400f97702c15e412e9979d75e39cf",
+      "bytes": 604
+    },
+    {
+      "path": "experiments/exp_017_agent/preflight/vision_path.json",
+      "exists": true,
+      "sha256": "6584d37e9903dc3c2bb514b3f26aa22d9d01aaa9e71c494ec038911f14ed77f2",
+      "bytes": 967
+    },
+    {
+      "path": "experiments/exp_017_agent/preflight/schema_check.json",
+      "exists": true,
+      "sha256": "2f2a6063021fbd1b223b5883e6837d74aa1f6a4c9977f3f2a1cb7380e872c110",
+      "bytes": 2062
+    },
+    {
+      "path": "experiments/exp_017_agent/preflight/equivariance.json",
+      "exists": true,
+      "sha256": "3da0a2c700ed687f60f674e0580c6b245304ce28267a01c992b5322fbcc233aa",
+      "bytes": 415
+    },
+    {
+      "path": "experiments/exp_017_agent/preflight/replay.json",
+      "exists": true,
+      "sha256": "011773dfb8a1140ac7ce09144f2c0c81aeda3e87be71fe6e226428a334ea3e58",
+      "bytes": 760
+    }
+  ],
+  "pass": true
+}

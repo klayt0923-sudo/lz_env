@@ -1,0 +1,92 @@
+{
+  "defs_count": 21,
+  "engines": [
+    "jsonschema"
+  ],
+  "generated_at": "2026-12-06T02:28:57+08:00",
+  "known_issue_F7": {
+    "declared_type": "list",
+    "field": "$comment",
+    "impact": "meta-validation only; instance validation unaffected",
+    "spec_requires": "string",
+    "workaround": "normalised to a joined string in the validation copy"
+  },
+  "meta_problems": [],
+  "meta_valid": true,
+  "negatives": [
+    {
+      "case": "ACT-STOP with non-empty params",
+      "errors": [
+        "$: matched 0 of oneOf branches (need exactly 1)"
+      ],
+      "mini_rejected": true
+    },
+    {
+      "case": "ACT-LOCAL missing support_ids",
+      "errors": [
+        "$: matched 0 of oneOf branches (need exactly 1)"
+      ],
+      "mini_rejected": true
+    },
+    {
+      "case": "should_stop=true but ACT-LOCAL",
+      "errors": [
+        "$: matched 0 of oneOf branches (need exactly 1)"
+      ],
+      "mini_rejected": true
+    },
+    {
+      "case": "FALLBACK_CV with decision_source=agent",
+      "errors": [
+        "$: matched 0 of oneOf branches (need exactly 1)"
+      ],
+      "mini_rejected": true
+    },
+    {
+      "case": "should_stop=false but allowed_terminals non-empty",
+      "errors": [
+        "$: matched 0 of oneOf branches (need exactly 1)"
+      ],
+      "mini_rejected": true
+    },
+    {
+      "case": "ABSTAIN with integer decision",
+      "errors": [
+        "$: matched 0 of oneOf branches (need exactly 1)"
+      ],
+      "mini_rejected": true
+    }
+  ],
+  "negatives_rejected": 6,
+  "pass": true,
+  "positives": [
+    {
+      "case": "COMMIT",
+      "errors": [],
+      "mini_ok": true
+    },
+    {
+      "case": "FALLBACK_CV",
+      "errors": [],
+      "mini_ok": true
+    },
+    {
+      "case": "ABSTAIN",
+      "errors": [],
+      "mini_ok": true
+    },
+    {
+      "case": "ACT-LOCAL",
+      "errors": [],
+      "mini_ok": true
+    },
+    {
+      "case": "ACT-VERIFY",
+      "errors": [],
+      "mini_ok": true
+    }
+  ],
+  "positives_passed": 5,
+  "schema_path": "spec/Agent_Action_Schema.json",
+  "status": "OK"
+}

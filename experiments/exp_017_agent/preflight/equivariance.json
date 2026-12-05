@@ -1,0 +1,19 @@
+{
+  "generated_at": "2026-12-06T02:28:58+08:00",
+  "note": "synthetic tensors only; no GPU, no real features",
+  "pass": true,
+  "permutation": {
+    "examples": [],
+    "n_mismatch": 0,
+    "n_permutations": 120,
+    "pass": true
+  },
+  "status": "OK",
+  "swap": {
+    "abs_diff": 0.0,
+    "pass": true,
+    "r_free_backward": 0.34863442182540894,
+    "r_free_forward": 0.34863442182540894,
+    "tol": 1e-06
+  }
+}

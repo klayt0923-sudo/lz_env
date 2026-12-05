@@ -1,0 +1,73 @@
+{
+  "status": "OK",
+  "generated_at": "2026-12-06T02:28:31+08:00",
+  "device": "NVIDIA GeForce RTX 3090",
+  "t_a1": {
+    "definition": "5x chamfer(256x768, numpy) + 8-dim evidence MLP forward (GPU)",
+    "n_warmup": 20,
+    "n_repeat": 100,
+    "t_a1_ms_p50": 1.6471,
+    "t_a1_ms_p95": 1.9109,
+    "t_a1_ms_p99": 17.6718,
+    "unit": "ms",
+    "device": "NVIDIA GeForce RTX 3090"
+  },
+  "qwen": {
+    "model_class": "Qwen2_5_VLForConditionalGeneration",
+    "processor_class": "Qwen2_5_VLProcessor",
+    "model_path": "/root/autodl-tmp/models/Qwen2.5-VL-7B-Instruct",
+    "local_files_only": true,
+    "processor_load_ms": 690.3,
+    "model_load_ms": 3781.98,
+    "peak_vram_after_load_mb": 16867.2,
+    "n_images": 3,
+    "image_grid_thw": [
+      [
+        1,
+        6,
+        6
+      ],
+      [
+        1,
+        6,
+        6
+      ],
+      [
+        1,
+        6,
+        6
+      ]
+    ],
+    "merge_size": 2,
+    "tokens_per_image": [
+      9,
+      9,
+      9
+    ],
+    "tokens_total": 27,
+    "prefill": {
+      "n_repeat": 10,
+      "qwen_prefill_ms_p50": 63.13,
+      "qwen_prefill_ms_p95": 66.01
+    },
+    "decision": {
+      "max_new_tokens": 64,
+      "n_repeat": 5,
+      "qwen_decision_ms_p50": 1655.6,
+      "qwen_decision_ms_p95": 1712.58
+    }
+  },
+  "cost_ratio_qwen_decision_over_cv_a1": 1005.1606,
+  "cost_ratio_qwen_prefill_over_cv_a1": 38.328,
+  "ratio_used_for_b_star": "decision",
+  "budget_points": [
+    1.0,
+    2.0,
+    4.0,
+    6.0,
+    8.0
+  ],
+  "b_star": 8.0,
+  "verdict": "STOP_REVIEW_BUDGET",
+  "stop_rule": "ratio(decision) > 8 -> STOP and re-review budget before E11-1"
+}
