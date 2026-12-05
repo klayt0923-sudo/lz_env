@@ -1,0 +1,121 @@
+{
+  "n": 20,
+  "accuracy": 0.25,
+  "baseline_accuracy": 0.25,
+  "delta_pp": 0.0,
+  "rescued": 0,
+  "damaged": 0,
+  "net": 0,
+  "fallback_rate": 0.0,
+  "n_model_calls_total": 20,
+  "calls_per_query": 1.0,
+  "total_wall_ms": 13068.6,
+  "cu_total": 7934.3,
+  "cu_per_query": 396.7,
+  "pp_per_1000CU": 0.0,
+  "cost_per_rescue_ms": null,
+  "per_fold": {
+    "X": {
+      "n": 20,
+      "acc": 0.25,
+      "baseline_acc": 0.25
+    }
+  },
+  "risk_coverage": [
+    {
+      "coverage": 0.05,
+      "risk": 1.0
+    },
+    {
+      "coverage": 0.1,
+      "risk": 1.0
+    },
+    {
+      "coverage": 0.15,
+      "risk": 1.0
+    },
+    {
+      "coverage": 0.2,
+      "risk": 1.0
+    },
+    {
+      "coverage": 0.25,
+      "risk": 0.8
+    },
+    {
+      "coverage": 0.3,
+      "risk": 0.8333
+    },
+    {
+      "coverage": 0.35,
+      "risk": 0.8571
+    },
+    {
+      "coverage": 0.4,
+      "risk": 0.875
+    },
+    {
+      "coverage": 0.45,
+      "risk": 0.8889
+    },
+    {
+      "coverage": 0.5,
+      "risk": 0.9
+    },
+    {
+      "coverage": 0.55,
+      "risk": 0.9091
+    },
+    {
+      "coverage": 0.6,
+      "risk": 0.8333
+    },
+    {
+      "coverage": 0.65,
+      "risk": 0.8462
+    },
+    {
+      "coverage": 0.7,
+      "risk": 0.8571
+    },
+    {
+      "coverage": 0.75,
+      "risk": 0.8667
+    },
+    {
+      "coverage": 0.8,
+      "risk": 0.8125
+    },
+    {
+      "coverage": 0.85,
+      "risk": 0.7647
+    },
+    {
+      "coverage": 0.9,
+      "risk": 0.7778
+    },
+    {
+      "coverage": 0.95,
+      "risk": 0.7368
+    },
+    {
+      "coverage": 1.0,
+      "risk": 0.75
+    }
+  ],
+  "pareto_point": {
+    "cu_per_query": 396.7,
+    "accuracy": 0.25
+  },
+  "k_tiers": [
+    1,
+    2,
+    3,
+    4,
+    6
+  ],
+  "max_new_tokens": 64,
+  "cu_base_ms": 1.6471,
+  "is_synthetic": true,
+  "mode": "text"
+}

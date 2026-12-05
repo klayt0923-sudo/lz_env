@@ -1,0 +1,71 @@
+{
+  "status": "OK",
+  "n_repeat": 50,
+  "n_warmup": 5,
+  "retrieve": {
+    "n": 50,
+    "p50_ms": 0.0057,
+    "p95_ms": 0.0069,
+    "mean_ms": 0.0058
+  },
+  "local_match_only": {
+    "n": 50,
+    "p50_ms": 1.2567,
+    "p95_ms": 1.3027,
+    "mean_ms": 1.2563
+  },
+  "local_crop_upsample": {
+    "n": 50,
+    "p50_ms": 0.1099,
+    "p95_ms": 0.1204,
+    "mean_ms": 0.1112
+  },
+  "local_overlay": {
+    "n": 50,
+    "p50_ms": 0.0083,
+    "p95_ms": 0.0095,
+    "mean_ms": 0.0084
+  },
+  "local_png_encode_1img": {
+    "n": 50,
+    "p50_ms": 0.8062,
+    "p95_ms": 0.8393,
+    "mean_ms": 1.0305
+  },
+  "local_full_card": {
+    "n": 30,
+    "p50_ms": 9.2067,
+    "p95_ms": 25.3987,
+    "mean_ms": 11.0593
+  },
+  "verify": {
+    "n": 50,
+    "p50_ms": 0.0065,
+    "p95_ms": 0.0068,
+    "mean_ms": 0.0065
+  },
+  "stop": {
+    "n": 50,
+    "p50_ms": 0.0003,
+    "p95_ms": 0.0003,
+    "mean_ms": 0.0003
+  },
+  "dedup_hit": {
+    "n": 50,
+    "p50_ms": 0.0084,
+    "p95_ms": 0.0092,
+    "mean_ms": 0.0088
+  },
+  "T_tools_ms": {
+    "ACT-RETRIEVE": 0.0057,
+    "ACT-LOCAL": 10.4718,
+    "ACT-VERIFY": 0.0065,
+    "ACT-STOP": 0.0003
+  },
+  "T_tools_breakdown_ACT_LOCAL": {
+    "match_only": 1.2567,
+    "full_card_3img": 9.2067,
+    "dedup_hit": 0.0084
+  },
+  "note": "合成数据但与真实输入同尺寸（224x224 图 / 256x768 patch）；不含 I/O 与 DINO 前向（特征来自缓存，符合规格的冻结缓存口径）"
+}

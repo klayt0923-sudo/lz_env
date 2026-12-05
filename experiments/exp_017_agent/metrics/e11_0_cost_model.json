@@ -24,7 +24,7 @@
     "one_prefill_cu": 38.3,
     "cv_a1_share_of_one_call": 0.000995,
     "min_agent_cost_calls": 1,
-    "note": "T_tools 尚未实测，模型取 0；E11-1 前用消融 A1 补测 per-action tool 成本"
+    "note": "A1 已实测 T_tools（preflight/a1_tool_profile.json）；含工具成本见 main_tier_cost_with_tools_cu"
   },
   "formulas": {
     "T_qwen_call_ms": "t_prefill + max_new_tokens * t_per_output_token",
@@ -123,5 +123,27 @@
     "K3": 3015.0,
     "K4": 4021.0,
     "K6": 6031.0
+  },
+  "T_tools_ms": {
+    "ACT-RETRIEVE": 0.0057,
+    "ACT-LOCAL": 10.4718,
+    "ACT-VERIFY": 0.0065,
+    "ACT-STOP": 0.0003
+  },
+  "T_tools_total_ms": 10.4843,
+  "T_tools_share_of_one_call": 0.006333,
+  "main_tier_cost_with_tools_cu": {
+    "K1": 1012.0,
+    "K2": 2023.0,
+    "K3": 3035.0,
+    "K4": 4046.0,
+    "K6": 6069.0
+  },
+  "main_tier_total_ms_with_tools": {
+    "K1": 1666.1,
+    "K2": 3332.2,
+    "K3": 4998.3,
+    "K4": 6664.3,
+    "K6": 9996.5
   }
 }

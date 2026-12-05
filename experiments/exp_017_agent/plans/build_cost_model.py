@@ -23,6 +23,7 @@ PKG = Path(__file__).resolve().parents[1]          # experiments/exp_017_agent
 PRE = PKG / "preflight"
 OUT = PKG / "metrics" / "e11_0_cost_model.json"
 CONFIG = PKG / "plans" / "budget_config.json"
+A1 = PKG / "preflight" / "a1_tool_profile.json"
 
 DEFAULTS = {
     "decode": {"main_max_new_tokens": 64, "sweep_grid": [32, 64, 128, 256]},
@@ -66,6 +67,17 @@ def main() -> int:
             row[f"{k}calls_cu"] = round(cu(k * call_ms(r)), 0)
         scenarios.append(row)
 
+    tools = {}
+    a1_path = A1
+    if a1_path.exists():
+        a1 = json.loads(a1_path.read_text(encoding="utf-8"))
+        tools = a1.get("T_tools_ms", {})
+    t_tools_ms = float(sum(tools.values())) if tools else None
+
+    def agent_ms(k: int, r: int) -> float:
+        base = k * call_ms(r)
+        return base + (k * t_tools_ms if t_tools_ms is not None else 0.0)
+
     payload = {
         "status": "OK",
         "source": "preflight/cost_baseline.json",
@@ -88,7 +100,8 @@ def main() -> int:
             "one_prefill_cu": round(cu(t_pre), 1),
             "cv_a1_share_of_one_call": round(t_a1 / t_dec, 6),
             "min_agent_cost_calls": 1,
-            "note": "T_tools 尚未实测，模型取 0；E11-1 前用消融 A1 补测 per-action tool 成本",
+            "note": ("A1 已实测 T_tools（preflight/a1_tool_profile.json）；"
+                     "含工具成本见 main_tier_cost_with_tools_cu"),
         },
         "formulas": {
             "T_qwen_call_ms": "t_prefill + max_new_tokens * t_per_output_token",
@@ -110,6 +123,14 @@ def main() -> int:
             "config_status": cfg.get("status", "UNKNOWN"),
         },
         "main_tier_cost_cu": {f"K{k}": round(cu(k * call_ms(main_tokens)), 0) for k in call_grid},
+        "T_tools_ms": tools,
+        "T_tools_total_ms": None if t_tools_ms is None else round(t_tools_ms, 4),
+        "T_tools_share_of_one_call": (None if t_tools_ms is None
+                                      else round(t_tools_ms / call_ms(main_tokens), 6)),
+        "main_tier_cost_with_tools_cu": {f"K{k}": round(cu(agent_ms(k, main_tokens)), 0)
+                                         for k in call_grid},
+        "main_tier_total_ms_with_tools": {f"K{k}": round(agent_ms(k, main_tokens), 1)
+                                          for k in call_grid},
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -121,6 +142,11 @@ def main() -> int:
     for s in scenarios:
         print(f"{s['max_new_tokens']:>8} {s['per_call_ms']:>12} {s['per_call_cu']:>12} "
               f"{s['3calls_ms']:>10} {s['3calls_cu']:>10} {s['4calls_cu']:>10}")
+    if t_tools_ms is not None:
+        print()
+        print(f"T_tools total = {t_tools_ms:.3f} ms/call "
+              f"({t_tools_ms / call_ms(main_tokens) * 100:.2f}% of one Qwen call)")
+        print("with tools:", payload["main_tier_cost_with_tools_cu"])
     print()
     print("wrote", OUT)
     return 0
