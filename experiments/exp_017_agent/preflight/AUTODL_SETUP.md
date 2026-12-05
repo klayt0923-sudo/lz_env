@@ -44,6 +44,32 @@
 
 ---
 
+## 2.1 Qwen2.5-VL-7B-Instruct 权重完整性（已核对）
+
+下载命令：`modelscope download --model Qwen/Qwen2.5-VL-7B-Instruct --max-workers 8`
+耗时 ≈ 25 min（5 片并行，约 9–10 MB/s）；落盘 16.0 GB（16,595,985,455 B）。
+`.incomplete` 残留 **0**；`model.safetensors.index.json` 引用 5 片、磁盘 5 片、**无缺无余**，共 **729** 个张量。
+
+**逐文件 SHA256 与 ModelScope 上游 API 逐一比对：全部一致 ✅**
+
+| 文件 | 字节 | SHA256（本地 = 上游） |
+|---|---:|---|
+| `model-00001-of-00005.safetensors` | 3,900,233,256 | `e97b877e47fde53a6c6e77aafb36e58e91ee9d95c4a3eeac6f1b5c0e6a1c986e` |
+| `model-00002-of-00005.safetensors` | 3,864,726,320 | `a9a300a43b4724eee2abe7c18ceb26768d0ab011eb0cad19d9bfd2476a24d024` |
+| `model-00003-of-00005.safetensors` | 3,864,726,424 | `111223d173e00bbee81cba1216fad28668df3476706b7fd26f4d5b50f8b3a507` |
+| `model-00004-of-00005.safetensors` | 3,864,733,680 | `ef47f634fa57d46ee134edcc09f34085a47da1e16c12a2abe0d67118be6d72ed` |
+| `model-00005-of-00005.safetensors` | 1,089,994,880 | `0c859795ad3a627a9b95bcb762e059d5b768a4a36fdd4affeff269d93fdecc67` |
+| `config.json` | 1,374 | `77d9ec7321cc572e3579e2c84799c9cadaded63c49ce93b101733349fc330c43` |
+| `model.safetensors.index.json` | 57,619 | `73b333b0b16e5286ddba615d2caebcd495cf7e616f52eb217a81781393d79de9` |
+
+上游核对方式：
+```bash
+curl -s "https://modelscope.cn/api/v1/models/Qwen/Qwen2.5-VL-7B-Instruct/repo/files?Revision=master&Recursive=true"
+# 逐项比对 Data.Files[].Sha256 与本地 sha256sum
+```
+
+---
+
 ## 3. 踩坑与修法（可复用）
 
 1. **镜像未预装 PyTorch 环境变量**：`python` 不在 PATH，需 `export PATH=/root/miniconda3/bin:$PATH`。
@@ -101,6 +127,7 @@
 | 放行守卫 | `run_s1_env.py` / `run_s2_model.py` / `run_s4_cost.py` 无令均 **exit 2**，且不导入 torch |
 | `code/` `tests/` 是否 import torch | **0 处** |
 | q25 真实数据试算 | **PASS**（见 §6） |
+| Qwen2.5-VL-7B 权重下载与完整性 | **PASS**（5 片 + config 全部与上游 SHA256 一致，见 §2.1） |
 
 ---
 
