@@ -55,6 +55,21 @@
 3. **`accelerate 1.16.0` 要求 `torch>=2.6`**：降到 `accelerate==1.2.1`。
 4. **单线程下载慢**（~2 MB/s）：`modelscope download ... --max-workers 8` → 5 片并行 ≈ 10 MB/s。
 5. `nvidia-smi` 在无卡模式返回 **Permission denied**，属正常（不是驱动坏了）。
+6. **Qwen2.5-VL 的类名**（transformers 4.50.3 实测，**仅 import 未加载权重**）：
+   - 正确入口：`Qwen2_5_VLForConditionalGeneration` + `Qwen2_5_VLProcessor`
+   - `AutoModelForVision2Seq` 仍可 import，但**不作为首选**（`run_s2_model.py` 仅在专用类缺失时回退）
+   - `config.json` 的 `architectures = ["Qwen2_5_VLForConditionalGeneration"]` 已核对
+7. **视觉 token 的算法**：`image_grid_thw` 给的是 `(t, h, w)`，
+   ```
+   tokens_per_image = (t * h * w) / merge_size²      # merge_size = spatial_merge_size = 2
+   ```
+   处理器先把图像 smart_resize 到 `patch_size * merge_size = 28` 的整数倍
+   （`patch_size=14`、`merge_size=2`、`min_pixels=3136`、`max_pixels=12845056`）。
+8. **一个待确认的量级差异（重要）**：84×84 已是 28 的倍数 → `grid = (1, 6, 6)` →
+   **9 token/图**，3 图 ≈ **27 token**，远低于 `512/次` 与 `1536/episode` 上限。
+   > 该数字来自 config 推算，**必须由 S2 的真实前向确认**（`vision_path.json` 会记录 `image_grid_thw` 原始值）。
+   > 若确认，则"视觉 token 上限"在本任务尺度下**不构成约束**，报告须写明：
+   > `C4_INVALID` 的 token 溢出触发条件事实上不可达，`B` 预算的主要成本是**一次 Qwen 解码**而非视觉 token。
 
 ---
 
@@ -118,10 +133,23 @@
    export EXP017_E11_0_RELEASE="E11-0-GRANTED-<YYYY-MM-DD>"
    export CUDA_VISIBLE_DEVICES=0
    ```
-4. 依次跑 `run_s1_env.py` → `run_s2_model.py` → `run_s4_cost.py`，
-   产物落 `preflight/`，下回本地提交。
-5. **`run_s2_model.py` 首次运行大概率需要 1–2 处适配**（Qwen2.5-VL 在 transformers 4.50 的
-   类名与 `image_grid_thw` 取法），属正常调试，预算 20 分钟。
+4. 依次跑 `run_s1_env.py` → `run_s2_model.py` → `run_s4_cost.py`，产物落 `preflight/`，再下载回本地提交。
+
+### 7.1 `run_s2_model.py` 已完成的适配（离线改好，未执行）
+
+| 项 | 改法 |
+|---|---|
+| 模型类 | 优先 `Qwen2_5_VLForConditionalGeneration`，失败回退 `AutoModelForVision2Seq`；`model_load.json` 记录实际使用的类名 |
+| 处理器 | 优先 `Qwen2_5_VLProcessor`，回退 `AutoProcessor` |
+| token 计数 | 读 `inputs["image_grid_thw"]`，按 `t*h*w/merge²` 逐图计算（不再猜 `pixel_values_videos`） |
+| 图像尺寸约束 | 从 `processor.image_processor` 读 `patch_size/merge_size/min_pixels/max_pixels` 并写入产物 |
+| 实测范围 | 分别做 **1 图** 与 **3 图** 两次真实前向，记录 `image_grid_thw` 原始值与 token 数 |
+| 判据 | `tokens(3 图) ≤ 512`；`1536 / tokens(3 图) ≥ 6`（保证 episode 足够容纳 6 次调用） |
+| 显存 | 记录 `torch.cuda.max_memory_allocated()`；结束 `del model` + `empty_cache()` |
+
+> 首次真机运行仍可能踩到的点：`device_map="cuda:0"` 与 fp16 的搭配、
+> `apply_chat_template` 的 `{"type":"image"}` 占位是否与处理器期望一致。
+> 这两处若报错，按报错信息微调即可，**不改规格**。
 
 ## 8. 费用
 
