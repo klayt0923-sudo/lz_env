@@ -1,0 +1,38 @@
+{
+  "K": 1,
+  "n": 2000,
+  "is_synthetic": false,
+  "n_model_calls_per_query": 1.0,
+  "accuracy": 0.5185,
+  "c3_baseline": 0.718,
+  "cv_a1_baseline": 0.8065,
+  "delta_vs_c3_pp": -19.95,
+  "delta_vs_cv_a1_pp": -28.8,
+  "rescued_vs_cv_a1": 29,
+  "damaged_vs_cv_a1": 605,
+  "net_vs_cv_a1": -576,
+  "fallback_rate": 0.575,
+  "total_wall_ms": 2389425.6,
+  "cu_total": 1450686.4,
+  "cu_per_query": 725.3,
+  "pp_per_1000CU_vs_cv_a1": -39.7053,
+  "cost_per_rescue_ms": 82394.0,
+  "per_fold": {
+    "G": {
+      "n": 520,
+      "acc": 0.5308
+    },
+    "H": {
+      "n": 705,
+      "acc": 0.539
+    },
+    "L": {
+      "n": 190,
+      "acc": 0.5053
+    },
+    "X": {
+      "n": 585,
+      "acc": 0.4872
+    }
+  }
+}
