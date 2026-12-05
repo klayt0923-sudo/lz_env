@@ -95,5 +95,33 @@
     }
   ],
   "cost_ratio_decision_over_cv_a1": 1005.1606,
-  "cost_ratio_prefill_over_cv_a1": 38.328
+  "cost_ratio_prefill_over_cv_a1": 38.328,
+  "confirmed_config": {
+    "main_max_new_tokens": 64,
+    "k_tiers": [
+      1,
+      2,
+      3,
+      4,
+      6
+    ],
+    "main_k_tiers": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "upper_bound_k": 6,
+    "cu_base": "t_a1_ms_p50",
+    "a5_status": "DEFERRED",
+    "config_path": "plans/budget_config.json",
+    "config_status": "CONFIRMED"
+  },
+  "main_tier_cost_cu": {
+    "K1": 1005.0,
+    "K2": 2010.0,
+    "K3": 3015.0,
+    "K4": 4021.0,
+    "K6": 6031.0
+  }
 }

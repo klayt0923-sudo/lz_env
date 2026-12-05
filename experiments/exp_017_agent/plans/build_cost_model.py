@@ -22,10 +22,19 @@ from pathlib import Path
 PKG = Path(__file__).resolve().parents[1]          # experiments/exp_017_agent
 PRE = PKG / "preflight"
 OUT = PKG / "metrics" / "e11_0_cost_model.json"
+CONFIG = PKG / "plans" / "budget_config.json"
 
-DECISION_TOKENS = 64
-TOKEN_GRID = (32, 64, 128, 256)
-CALL_GRID = (1, 2, 3, 4, 6)
+DEFAULTS = {
+    "decode": {"main_max_new_tokens": 64, "sweep_grid": [32, 64, 128, 256]},
+    "k_tiers": {"all": [1, 2, 3, 4, 6]},
+}
+
+
+def load_config() -> dict:
+    """读取已确认的预算配置（缺文件时用默认值）。"""
+    if CONFIG.exists():
+        return json.loads(CONFIG.read_text(encoding="utf-8"))
+    return DEFAULTS
 
 
 def main() -> int:
@@ -43,11 +52,16 @@ def main() -> int:
     def cu(ms: float) -> float:
         return ms / t_a1
 
+    cfg = load_config()
+    token_grid = tuple(cfg.get("decode", {}).get("sweep_grid", [32, 64, 128, 256]))
+    call_grid = tuple(cfg.get("k_tiers", {}).get("all", [1, 2, 3, 4, 6]))
+    main_tokens = cfg.get("decode", {}).get("main_max_new_tokens", 64)
+
     scenarios = []
-    for r in TOKEN_GRID:
+    for r in token_grid:
         row = {"max_new_tokens": r, "per_call_ms": round(call_ms(r), 2),
                "per_call_cu": round(cu(call_ms(r)), 1)}
-        for k in CALL_GRID:
+        for k in call_grid:
             row[f"{k}calls_ms"] = round(k * call_ms(r), 1)
             row[f"{k}calls_cu"] = round(cu(k * call_ms(r)), 0)
         scenarios.append(row)
@@ -85,6 +99,17 @@ def main() -> int:
         "scenarios": scenarios,
         "cost_ratio_decision_over_cv_a1": cb["cost_ratio_qwen_decision_over_cv_a1"],
         "cost_ratio_prefill_over_cv_a1": cb["cost_ratio_qwen_prefill_over_cv_a1"],
+        "confirmed_config": {
+            "main_max_new_tokens": main_tokens,
+            "k_tiers": list(call_grid),
+            "main_k_tiers": cfg.get("k_tiers", {}).get("main", [1, 2, 3, 4]),
+            "upper_bound_k": cfg.get("k_tiers", {}).get("upper_bound", 6),
+            "cu_base": cfg.get("cu_base", {}).get("metric", "t_a1_ms_p50"),
+            "a5_status": cfg.get("model_scale", {}).get("a5_3b_comparison", "DEFERRED"),
+            "config_path": "plans/budget_config.json",
+            "config_status": cfg.get("status", "UNKNOWN"),
+        },
+        "main_tier_cost_cu": {f"K{k}": round(cu(k * call_ms(main_tokens)), 0) for k in call_grid},
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

@@ -1,0 +1,48 @@
+{
+  "status": "CONFIRMED",
+  "decided_at": "2026-12-06",
+  "decided_by": "中控（ROUND: EXP017_BUDGET_PROPOSAL_DECISIONS）",
+  "source_commit": "d546f5f",
+  "note": "本文件是 E11-1 预算与成本口径的单一事实来源；改动必须经主控裁决并升 decided_at。",
+  "cu_base": {
+    "metric": "t_a1_ms_p50",
+    "value_ms": 1.6471,
+    "definition": "CV-A1 单次在线推理 = 5x chamfer(256x768, numpy) + 8-dim evidence MLP forward",
+    "p99_ms": 17.6718,
+    "p99_usage": "仅作延迟稳定性备注，不参与 CU 计算",
+    "decision": "以 P50 作 CU 基准（已确认）"
+  },
+  "decode": {
+    "main_max_new_tokens": 64,
+    "main_per_call_cu": 1005.2,
+    "sweep_grid": [32, 64, 128, 256],
+    "sweep_owner": "A3",
+    "decision": "64 token 为主档基准（已确认）；A3 做解码长度扫描"
+  },
+  "k_tiers": {
+    "main": [1, 2, 3, 4],
+    "upper_bound": 6,
+    "all": [1, 2, 3, 4, 6],
+    "decision": "采用 K1..K4，K6 作极限/上界档（已确认）"
+  },
+  "model_scale": {
+    "a5_3b_comparison": "DEFERRED",
+    "reason": "暂不下载额外 3B 权重；优先跑通 7B 主线与 A1-A4/A6",
+    "decision": "A5 暂缓（已确认）"
+  },
+  "metric_contract": {
+    "pp_per_1000CU": "accuracy_gain_pp / (CU_total / 1000)",
+    "cost_per_rescue_ms": "delta_T_total_ms / n_rescued",
+    "pareto_front": "非支配点集（CU, accuracy）",
+    "c4_variants": ["c4a_equal_cost", "c4b_equal_accuracy", "c4c_value_per_1000cu"],
+    "paired_test": "only c4a supports paired clustering bootstrap"
+  },
+  "ablation_order": ["A1_tool_cost_profile", "A2_call_sweep", "A3_decode_sweep", "A4_visual_token", "A6_action_necessity"],
+  "deferred": ["A5_3b_vs_7b"],
+  "constraints": {
+    "training_allowed": false,
+    "full_inference_allowed": false,
+    "sealed_access_allowed": false,
+    "e11_1_released": false
+  }
+}

@@ -1,6 +1,7 @@
 # EXP017 预算口径修订方案（E11-0 实测驱动）
 
-> 状态：**提案（PROPOSAL）**，待主控审阅。
+> 状态：**4 项开放问题已于 2026-12-06 由中控裁决（CONFIRMED）**；本文件已据此定稿为
+> **E11-1 的预算与成本口径事实来源**。机读副本见 `experiments/exp_017_agent/plans/budget_config.json`。
 > 不覆盖任何历史冻结快照：`EXP017_AGENT_FINAL_SPEC_v3.1.4.md` 与 `spec/*` 四份协议**保持原样不动**；
 > 本方案只新增文件，供主控裁决后再形成 v3.1.5（或 v4）规格。
 > 依据：`preflight/cost_baseline.json`（E11-0，commit `ee7937e`）与 `metrics/e11_0_cost_model.json`。
@@ -81,7 +82,7 @@ T_agent(k, r)  = k * T_qwen_call(r) + T_tools(k)
 
 ---
 
-## 4. 新预算网格（替代 `B`）
+## 4. 新预算网格（替代 `B`；**已确认**：K1..K4 主档 + K6 上界档）
 
 | 档位 | `n_model_calls` | 实测成本 @64 tok | CU | 说明 |
 |---|---:|---:|---:|---|
@@ -157,21 +158,33 @@ T_agent(k, r)  = k * T_qwen_call(r) + T_tools(k)
 | **A2** | **调用次数扫描** | K1→K4 的准确率与成本 | F6 成本–准确率曲线 | 4×（每档一遍内层子集） |
 | **A3** | **解码长度扫描** | 32 / 64 / 128 token 的 JSON 合法率与准确率 | 选主档 token 数（现定 64） | 3× |
 | **A4** | **视觉 token 消融** | 1 图 vs 3 图（9 vs 27 token） | 证明"加图不划算" | 2×（几乎零成本差） |
-| **A5** | **模型规模（可选）** | Qwen2.5-VL-3B vs 7B 的成本–准确率前沿 | 若 3B 损失 <1 pp 则大幅降本 | 需另下 3B 权重 |
+| **A5** | **模型规模（可选）** ~~Qwen2.5-VL-3B vs 7B~~ | —— | **已确认暂缓（DEFERRED）**：不下载 3B 权重，优先 7B 主线 + A1–A4/A6 | 0 |
 | **A6** | **动作必要性** | 去掉 `ACT-VERIFY` / 去掉 `ACT-RETRIEVE` | 每个动作的边际收益 vs 成本 | 2× |
 
 **A1 是前置**：在 `T_tools` 未知前，任何"总成本"都不能报。
 
 ---
 
-## 8. 需要主控确认的 4 个开放问题
+## 8. 四项裁决（2026-12-06 中控确认，CONFIRMED）
 
-1. **主档解码长度**：建议 **64 token**（成本 1005 CU/次，足够输出结构化 JSON）。是否同意？
-2. **K 档位**：建议 `K1..K4`（1/2/3/4 次调用），是否保留 K6 作极限档？
-3. **`t_a1` 的 P99 离群**（17.67 ms ≫ P50 1.65）：是否改用 **P50 作 CU 基准**（本方案已采用），P99 仅作稳定性备注？
-4. **A5（3B 模型）**：是否值得为它再下一份权重（~8 GB）？若批准，需要在有卡模式下多跑一轮。
+| # | 问题 | 裁决 | 落地 |
+|---|---|---|---|
+| 1 | 主档解码长度 | **64 token**（1,005 CU/次）为主档基准；后续由 **A3** 做解码长度扫描 | `budget_config.json: decode.main_max_new_tokens = 64`；扫描网格 `[32,64,128,256]` |
+| 2 | `K` 档位 | **`K1..K4` 为主档，`K6` 保留为极限/上界档** | `k_tiers.main = [1,2,3,4]`、`upper_bound = 6`、`all = [1,2,3,4,6]` |
+| 3 | `t_a1` 基准 | **以 `t_a1` P50（1.6471 ms）作为 `CU` 基准**；P99（17.6718 ms）**单独作延迟稳定性备注**，不入 CU | `cu_base.metric = "t_a1_ms_p50"` |
+| 4 | A5（3B 模型） | **暂不下载额外 3B 权重**；优先集中跑通 7B 主线与 `A1 → A2–A4 / A6` | `model_scale.a5_3b_comparison = "DEFERRED"`；消融顺序 `A1 → A2 → A3 → A4 → A6` |
 
----
+**由此确定的成本档位（@64 token，已写入 `e11_0_cost_model.json.main_tier_cost_cu`）**
+
+| 档 | 调用数 | 成本 | CU |
+|---|---:|---:|---:|
+| K1 | 1 | 1,655.6 ms | **1,005** |
+| K2 | 2 | 3,311.2 ms | 2,010 |
+| K3 | 3 | 4,966.8 ms | 3,015 |
+| K4 | 4 | 6,622.4 ms | 4,021 |
+| K6（上界） | 6 | 9,933.6 ms | 6,031 |
+
+> **纪律**：`budget_config.json` 是 E11-1 的唯一口径来源；任何改动必须经主控裁决并更新 `decided_at`。
 
 ## 9. 本方案不做什么
 
@@ -187,6 +200,7 @@ T_agent(k, r)  = k * T_qwen_call(r) + T_tools(k)
 | 文件 | 内容 |
 |---|---|
 | `EXP017_BUDGET_REVISION_PLAN.md` | 本文件（提案正文） |
-| `experiments/exp_017_agent/plans/build_cost_model.py` | 从实测生成成本模型的脚本（可重跑） |
+| `experiments/exp_017_agent/plans/budget_config.json` | **已确认裁决的机读事实来源**（CU 基准 / 64 token / K 档 / A5 暂缓） |
+| `experiments/exp_017_agent/plans/build_cost_model.py` | 从实测生成成本模型的脚本（读 `budget_config.json`，可重跑） |
 | `experiments/exp_017_agent/metrics/e11_0_cost_model.json` | 机器可读成本模型 + 场景表 |
 | `experiments/exp_017_agent/preflight/*`（既有） | E11-0 原始实测，**不改动** |
