@@ -1,0 +1,10 @@
+{
+  "status": "NOT_RUN",
+  "generated_at": null,
+  "sealed_access_counts": {
+    "val_agent": 0,
+    "test_frozen": 0,
+    "HUST_OBC_Y": 0
+  },
+  "pass": null
+}

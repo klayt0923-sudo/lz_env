@@ -1,0 +1,18 @@
+{
+  "status": "NOT_RUN",
+  "generated_at": null,
+  "schema_path": "spec/Agent_Action_Schema.json",
+  "defs_count": null,
+  "meta_valid": null,
+  "meta_problems": [],
+  "known_issue_F7": {
+    "field": "$comment",
+    "spec_requires": "string"
+  },
+  "engines": [],
+  "positives": [],
+  "negatives": [],
+  "positives_passed": null,
+  "negatives_rejected": null,
+  "pass": null
+}

@@ -1,0 +1,15 @@
+{
+  "status": "NOT_RUN",
+  "generated_at": null,
+  "image_size": [
+    84,
+    84
+  ],
+  "n_images": 3,
+  "per_image_tokens": [],
+  "total_tokens_3_images": null,
+  "token_cap_per_call": 512,
+  "token_cap_episode": 1536,
+  "pass_per_call": null,
+  "pass_episode": null
+}

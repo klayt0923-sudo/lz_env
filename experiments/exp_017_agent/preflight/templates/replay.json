@@ -1,0 +1,21 @@
+{
+  "status": "NOT_RUN",
+  "generated_at": null,
+  "runtime_checks": {
+    "n_violations": null,
+    "violations": [],
+    "pass": null
+  },
+  "dedup": {
+    "ids": [],
+    "unique": null,
+    "hits": null,
+    "pass": null
+  },
+  "replay": {
+    "steps": null,
+    "rejected": null,
+    "summary": {}
+  },
+  "pass": null
+}

@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "tests_run": 109,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "elapsed_sec": 17.022,
+  "failed_modules": {},
+  "gpu_used": false,
+  "note": "pure CPU; torch is never imported by these tests"
+}

@@ -1,0 +1,28 @@
+{
+  "status": "NOT_RUN",
+  "generated_at": null,
+  "t_a1": {
+    "n_warmup": 20,
+    "n_repeat": 100,
+    "t_a1_ms_p50": null,
+    "t_a1_ms_p95": null,
+    "t_a1_ms_p99": null,
+    "unit": "ms"
+  },
+  "qwen": {
+    "n_repeat": 10,
+    "qwen_call_ms_p50": null,
+    "qwen_call_ms_p95": null
+  },
+  "cost_ratio_qwen_over_cv_a1": null,
+  "budget_points": [
+    1.0,
+    2.0,
+    4.0,
+    6.0,
+    8.0
+  ],
+  "b_star": null,
+  "verdict": "NOT_RUN",
+  "stop_rule": "ratio > 8 -> STOP and re-review budget before E11-1"
+}

@@ -1,0 +1,12 @@
+{
+  "status": "NOT_RUN",
+  "generated_at": null,
+  "model_id": "Qwen/Qwen2.5-VL-7B-Instruct",
+  "dtype": "float16",
+  "device": "cuda:0",
+  "processor_load_ms": null,
+  "weights_sha256": null,
+  "trust_remote_code": false,
+  "eval_mode": true,
+  "requires_grad": false
+}

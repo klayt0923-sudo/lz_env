@@ -1,0 +1,15 @@
+{
+  "status": "NOT_RUN",
+  "generated_at": null,
+  "permutation": {
+    "n_permutations": 120,
+    "n_mismatch": null,
+    "pass": null
+  },
+  "swap": {
+    "abs_diff": null,
+    "tol": 1e-06,
+    "pass": null
+  },
+  "pass": null
+}

@@ -1,0 +1,39 @@
+{
+  "dedup": {
+    "hits": 2,
+    "ids": [
+      "E1fb714a661175c13febc95d71dbeb1b1",
+      "E1fb714a661175c13febc95d71dbeb1b1",
+      "E1fb714a661175c13febc95d71dbeb1b1"
+    ],
+    "pass": true,
+    "unique": 1
+  },
+  "generated_at": "2026-12-06T01:02:50+08:00",
+  "pass": true,
+  "replay": {
+    "rejected": 2,
+    "steps": 2,
+    "summary": {
+      "budget_left": 7.5,
+      "calls_left": 7,
+      "charged_calls": {
+        "MC001": 0.5
+      },
+      "n_events": 2,
+      "n_rejected": 2,
+      "rejected_reasons": [
+        "STATE_HASH_MISMATCH",
+        "STATE_HASH_MISMATCH"
+      ],
+      "steps_left": 5,
+      "tokens_left": 1536
+    }
+  },
+  "runtime_checks": {
+    "n_violations": 0,
+    "pass": true,
+    "violations": []
+  },
+  "status": "OK"
+}

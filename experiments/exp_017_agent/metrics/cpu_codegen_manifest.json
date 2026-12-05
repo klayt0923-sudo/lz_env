@@ -1,0 +1,217 @@
+{
+  "files": [
+    {
+      "path": "experiments/exp_017_agent/code/__init__.py",
+      "sha256": "210ed82aab4376736ee7bf9344274260af99797f8e72e8ff9a7eb58d620eea56",
+      "bytes": 629
+    },
+    {
+      "path": "experiments/exp_017_agent/code/canonical.py",
+      "sha256": "b1eee7af3e889836714f017a96c1d13f653ab9f5ed6facad96bf41631549878d",
+      "bytes": 3079
+    },
+    {
+      "path": "experiments/exp_017_agent/code/card_builder.py",
+      "sha256": "9717d17eec1b0f19a6ec27858dbbc17f9a6e0cc19f9a7843a785e690650b38b5",
+      "bytes": 13981
+    },
+    {
+      "path": "experiments/exp_017_agent/code/constants.py",
+      "sha256": "86c21566aa3bac735070b357f07be6068cdbb1c89f4a6b7caaa94099def68bf9",
+      "bytes": 2615
+    },
+    {
+      "path": "experiments/exp_017_agent/code/equivariance.py",
+      "sha256": "e7afa6d42856b07e8b9e9a96819ec4b57e7ab5fd9c77d1719b889d20c23e8b57",
+      "bytes": 4706
+    },
+    {
+      "path": "experiments/exp_017_agent/code/mini_schema.py",
+      "sha256": "691d18ea2eb77b7c52f9df531943d0a5bfc4b993ee1398aaebe0f2e88938327f",
+      "bytes": 8050
+    },
+    {
+      "path": "experiments/exp_017_agent/code/q25_audit.py",
+      "sha256": "08d10ece2edd326a7709cfce5434110a811b856239759d6edb5bdaf58f94e968",
+      "bytes": 6024
+    },
+    {
+      "path": "experiments/exp_017_agent/code/replayer.py",
+      "sha256": "7cd463b371aafbaf8aee9aa51a65f348864599adb1f5c2783e393a7abe3dcc33",
+      "bytes": 8816
+    },
+    {
+      "path": "experiments/exp_017_agent/code/runtime_checks.py",
+      "sha256": "edc34890d43933901730606ad689de8eb64693952946887fc72c6e9dc5807cda",
+      "bytes": 23502
+    },
+    {
+      "path": "experiments/exp_017_agent/code/schema_validate.py",
+      "sha256": "8766b815f9f6ed0659ff279459b1d36e9cc25e1ade2145acf9f0bcade4e3f1ce",
+      "bytes": 4083
+    },
+    {
+      "path": "experiments/exp_017_agent/preflight/_guard.py",
+      "sha256": "d8614dc1cd5ef448e990a6b957037a4c825ec5f07ade1812d7bfa8eb1bb5bec1",
+      "bytes": 1392
+    },
+    {
+      "path": "experiments/exp_017_agent/preflight/make_templates.py",
+      "sha256": "15d2506283fc765307523bc0ee4f234bf4f185b181c0002e90bf3b039837cdf5",
+      "bytes": 4455
+    },
+    {
+      "path": "experiments/exp_017_agent/preflight/README.md",
+      "sha256": "d1953f5f844305bb27e5c1210143f3d4f93778b0531813065631a7b97688585c",
+      "bytes": 2094
+    },
+    {
+      "path": "experiments/exp_017_agent/preflight/run_all.py",
+      "sha256": "e1d6373b8cf8fc310f7fc0e3a895e5d37eda62f75e2d229c58bcea1c95ab0130",
+      "bytes": 3193
+    },
+    {
+      "path": "experiments/exp_017_agent/preflight/run_s1_env.py",
+      "sha256": "e140e03e94948a708aed7a57309c35bd1ca71514afeeb783b8a9c33b078a57b5",
+      "bytes": 2249
+    },
+    {
+      "path": "experiments/exp_017_agent/preflight/run_s2_model.py",
+      "sha256": "1d349d4bb1302a4e23cd4779883213d5fd058984f51f9df57eb7a57897f67c20",
+      "bytes": 3639
+    },
+    {
+      "path": "experiments/exp_017_agent/preflight/run_s3_protocol.py",
+      "sha256": "81edce154f19c0318f2bfc3a4b4fde08cda539303b1bf4d18295b207a0dcd2ee",
+      "bytes": 8923
+    },
+    {
+      "path": "experiments/exp_017_agent/preflight/run_s4_cost.py",
+      "sha256": "571aa9d96f7f1bdddeea0ba0d2b010db9d88ad7db0289d7f3c2dcff34f2b1d76",
+      "bytes": 6440
+    },
+    {
+      "path": "experiments/exp_017_agent/preflight/templates/compliance.json",
+      "sha256": "e5fed65c0d2a2703b3e734de686b7dd2b6b6c966ab5ccdc3b0c0114d67cefa21",
+      "bytes": 171
+    },
+    {
+      "path": "experiments/exp_017_agent/preflight/templates/cost_baseline.json",
+      "sha256": "1ae1c64026188fed3d15018e8a29b6a26f3fe6752a546c4c85164639830e39c9",
+      "bytes": 544
+    },
+    {
+      "path": "experiments/exp_017_agent/preflight/templates/env.json",
+      "sha256": "79d04df2e527a9dad884ffd838cd325efef3bf0ab5fd87ba9bc94c913da211d9",
+      "bytes": 303
+    },
+    {
+      "path": "experiments/exp_017_agent/preflight/templates/equivariance.json",
+      "sha256": "1ec06a9a3c7110f0afc146f741502f66887ceda042804313b1aa432ac3b14c7e",
+      "bytes": 247
+    },
+    {
+      "path": "experiments/exp_017_agent/preflight/templates/model_load.json",
+      "sha256": "1ce24a323097b6cea05d3f102dd5f31c4f02071801b142fca9ab00e30467ca6b",
+      "bytes": 283
+    },
+    {
+      "path": "experiments/exp_017_agent/preflight/templates/replay.json",
+      "sha256": "77e56050849a7e1ea52d09464cc971c1ab28ce8821fd04bcc9dde7ca0407f0b0",
+      "bytes": 345
+    },
+    {
+      "path": "experiments/exp_017_agent/preflight/templates/REPORT.md",
+      "sha256": "c29fff85ee07d28356e76f9031dfd2ee2f319da23d5fac66bcc7492c46461181",
+      "bytes": 966
+    },
+    {
+      "path": "experiments/exp_017_agent/preflight/templates/schema_check.json",
+      "sha256": "981e10950089d02ed8a687052a06c1f4d828e976d77eb97a749192e600e99e29",
+      "bytes": 396
+    },
+    {
+      "path": "experiments/exp_017_agent/preflight/templates/sha256_manifest.json",
+      "sha256": "65310d9986e45a218dd9643c9fd0638edc97b29435538ace847bbb0bfe87f2dd",
+      "bytes": 89
+    },
+    {
+      "path": "experiments/exp_017_agent/preflight/templates/vision_path.json",
+      "sha256": "9b5108440d1037f9670bdb8cf5dff1f49ab7b0b5206198262df47d919310bc9e",
+      "bytes": 286
+    },
+    {
+      "path": "experiments/exp_017_agent/README.md",
+      "sha256": "65d4759c13198deee4dfb3a8f2d95e77780f3013a91c114de0506fb1edc3d859",
+      "bytes": 4113
+    },
+    {
+      "path": "experiments/exp_017_agent/spec/Agent_Action_Schema.json",
+      "sha256": "2a9ecc12347272e492ebdac3eac09c4599a56e00cd8680de1aaa0a68c26ea7b1",
+      "bytes": 27919
+    },
+    {
+      "path": "experiments/exp_017_agent/spec/cost_accounting_protocol.md",
+      "sha256": "f52eacc6fce03f3be46e64e62698d64bfb4776fee9ce3ec2f20b191521de5d89",
+      "bytes": 16706
+    },
+    {
+      "path": "experiments/exp_017_agent/spec/evidence_card_generation.md",
+      "sha256": "8e5339b920005c36903ace4eeeb7e57ff84d74d24a7bf22c548089d397d45bb0",
+      "bytes": 15118
+    },
+    {
+      "path": "experiments/exp_017_agent/spec/nested_validation_protocol.md",
+      "sha256": "15cb093d9db1c22bed2330bbb25da7124e199ad8b32ccadfdc9999e4b56e9e49",
+      "bytes": 14472
+    },
+    {
+      "path": "experiments/exp_017_agent/tests/fixtures.py",
+      "sha256": "6f423637481583851ec82f681051268e76bdd0ec68a9e6f45aedd5c572f6bc1e",
+      "bytes": 8756
+    },
+    {
+      "path": "experiments/exp_017_agent/tests/run_tests.py",
+      "sha256": "0b3f16882820ca8d021841d64d7c45db4c7b3976b1d454a4fdc87eb7ee22413f",
+      "bytes": 2153
+    },
+    {
+      "path": "experiments/exp_017_agent/tests/test_card_builder.py",
+      "sha256": "3a1c56c5bbd4ecc6a5344e600bd1ee27c5597824a3f8bbdcedbd1764a0635732",
+      "bytes": 8899
+    },
+    {
+      "path": "experiments/exp_017_agent/tests/test_equivariance_q25.py",
+      "sha256": "160939a0f1bae9c88f509eae12e533dac271f4733bdea6809df8abb089151c88",
+      "bytes": 6923
+    },
+    {
+      "path": "experiments/exp_017_agent/tests/test_replayer.py",
+      "sha256": "996bf0d358d790cf1769d9e4726d366562ae809d0a36b28d5053d4743b4a1e92",
+      "bytes": 7635
+    },
+    {
+      "path": "experiments/exp_017_agent/tests/test_runtime_checks.py",
+      "sha256": "d493feb713e39973a76ca0e1a860bda2229045c52c96dd16f32f7fff8d842d62",
+      "bytes": 10065
+    },
+    {
+      "path": "experiments/exp_017_agent/tests/test_schema_validate.py",
+      "sha256": "beeb6c2b2b552a3890dd7358f94b4a6165f48d9e9e0160b3f16dd8f29166c215",
+      "bytes": 10770
+    }
+  ],
+  "total_py_lines": 4035,
+  "unit_tests": {
+    "status": "PASS",
+    "tests_run": 109,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "elapsed_sec": 17.022,
+    "failed_modules": {},
+    "gpu_used": false,
+    "note": "pure CPU; torch is never imported by these tests"
+  },
+  "generated_by": "collect_codegen.py"
+}
