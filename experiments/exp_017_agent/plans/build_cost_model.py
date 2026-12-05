@@ -1,0 +1,105 @@
+"""从 E11-0 实测生成成本模型（纯 CPU，可重复运行）。
+
+输入：`preflight/cost_baseline.json`
+输出：`metrics/e11_0_cost_model.json`
+
+模型（线性、实测拟合）：
+    T_qwen_call(r) = t_prefill + r * t_per_token
+    T_agent(k, r)  = k * T_qwen_call(r) + T_tools(k)
+    CU(x)          = x / t_a1                      # 1 CU = 一次 CV-A1 推理
+
+其中：
+    t_per_token = (t_decision(64) - t_prefill) / 64
+    T_tools(k)  ≈ k * t_tool，t_tool 尚未测（E11-1 前的 A1 消融补测），本模型取 0 并标注
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+PKG = Path(__file__).resolve().parents[1]          # experiments/exp_017_agent
+PRE = PKG / "preflight"
+OUT = PKG / "metrics" / "e11_0_cost_model.json"
+
+DECISION_TOKENS = 64
+TOKEN_GRID = (32, 64, 128, 256)
+CALL_GRID = (1, 2, 3, 4, 6)
+
+
+def main() -> int:
+    cb = json.loads((PRE / "cost_baseline.json").read_text(encoding="utf-8"))
+    t_a1 = cb["t_a1"]["t_a1_ms_p50"]
+    t_pre = cb["qwen"]["prefill"]["qwen_prefill_ms_p50"]
+    t_dec = cb["qwen"]["decision"]["qwen_decision_ms_p50"]
+    r0 = cb["qwen"]["decision"]["max_new_tokens"]
+
+    t_per_token = (t_dec - t_pre) / r0
+
+    def call_ms(r: int) -> float:
+        return t_pre + r * t_per_token
+
+    def cu(ms: float) -> float:
+        return ms / t_a1
+
+    scenarios = []
+    for r in TOKEN_GRID:
+        row = {"max_new_tokens": r, "per_call_ms": round(call_ms(r), 2),
+               "per_call_cu": round(cu(call_ms(r)), 1)}
+        for k in CALL_GRID:
+            row[f"{k}calls_ms"] = round(k * call_ms(r), 1)
+            row[f"{k}calls_cu"] = round(cu(k * call_ms(r)), 0)
+        scenarios.append(row)
+
+    payload = {
+        "status": "OK",
+        "source": "preflight/cost_baseline.json",
+        "device": cb["device"],
+        "measured": {
+            "t_a1_ms_p50": t_a1,
+            "t_a1_ms_p95": cb["t_a1"]["t_a1_ms_p95"],
+            "t_a1_ms_p99": cb["t_a1"]["t_a1_ms_p99"],
+            "qwen_prefill_ms_p50": t_pre,
+            "qwen_decision_ms_p50": t_dec,
+            "decision_max_new_tokens": r0,
+            "tokens_per_image": cb["qwen"]["tokens_per_image"],
+            "tokens_total": cb["qwen"]["tokens_total"],
+            "peak_vram_after_load_mb": cb["qwen"]["peak_vram_after_load_mb"],
+        },
+        "derived": {
+            "t_per_output_token_ms": round(t_per_token, 4),
+            "cu_per_second": round(1000.0 / t_a1, 1),
+            "one_call_cu": round(cu(t_dec), 1),
+            "one_prefill_cu": round(cu(t_pre), 1),
+            "cv_a1_share_of_one_call": round(t_a1 / t_dec, 6),
+            "min_agent_cost_calls": 1,
+            "note": "T_tools 尚未实测，模型取 0；E11-1 前用消融 A1 补测 per-action tool 成本",
+        },
+        "formulas": {
+            "T_qwen_call_ms": "t_prefill + max_new_tokens * t_per_output_token",
+            "T_agent_ms": "n_model_calls * T_qwen_call + T_tools",
+            "CU": "ms / t_a1_ms_p50",
+            "pp_per_1000CU": "accuracy_gain_pp / (CU_total / 1000)",
+        },
+        "scenarios": scenarios,
+        "cost_ratio_decision_over_cv_a1": cb["cost_ratio_qwen_decision_over_cv_a1"],
+        "cost_ratio_prefill_over_cv_a1": cb["cost_ratio_qwen_prefill_over_cv_a1"],
+    }
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    print(f"t_a1={t_a1} ms | prefill={t_pre} ms | decision({r0} tok)={t_dec} ms")
+    print(f"t_per_token={t_per_token:.3f} ms | 1 call = {cu(t_dec):.0f} CU | 1000 CU = {1000.0/t_a1/1000:.2f} s")
+    print()
+    print(f"{'max_new':>8} {'per-call ms':>12} {'per-call CU':>12} {'3calls ms':>10} {'3calls CU':>10} {'4calls CU':>10}")
+    for s in scenarios:
+        print(f"{s['max_new_tokens']:>8} {s['per_call_ms']:>12} {s['per_call_cu']:>12} "
+              f"{s['3calls_ms']:>10} {s['3calls_cu']:>10} {s['4calls_cu']:>10}")
+    print()
+    print("wrote", OUT)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

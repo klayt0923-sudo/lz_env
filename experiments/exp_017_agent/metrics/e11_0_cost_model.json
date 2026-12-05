@@ -1,0 +1,99 @@
+{
+  "status": "OK",
+  "source": "preflight/cost_baseline.json",
+  "device": "NVIDIA GeForce RTX 3090",
+  "measured": {
+    "t_a1_ms_p50": 1.6471,
+    "t_a1_ms_p95": 1.9109,
+    "t_a1_ms_p99": 17.6718,
+    "qwen_prefill_ms_p50": 63.13,
+    "qwen_decision_ms_p50": 1655.6,
+    "decision_max_new_tokens": 64,
+    "tokens_per_image": [
+      9,
+      9,
+      9
+    ],
+    "tokens_total": 27,
+    "peak_vram_after_load_mb": 16867.2
+  },
+  "derived": {
+    "t_per_output_token_ms": 24.8823,
+    "cu_per_second": 607.1,
+    "one_call_cu": 1005.2,
+    "one_prefill_cu": 38.3,
+    "cv_a1_share_of_one_call": 0.000995,
+    "min_agent_cost_calls": 1,
+    "note": "T_tools 尚未实测，模型取 0；E11-1 前用消融 A1 补测 per-action tool 成本"
+  },
+  "formulas": {
+    "T_qwen_call_ms": "t_prefill + max_new_tokens * t_per_output_token",
+    "T_agent_ms": "n_model_calls * T_qwen_call + T_tools",
+    "CU": "ms / t_a1_ms_p50",
+    "pp_per_1000CU": "accuracy_gain_pp / (CU_total / 1000)"
+  },
+  "scenarios": [
+    {
+      "max_new_tokens": 32,
+      "per_call_ms": 859.36,
+      "per_call_cu": 521.7,
+      "1calls_ms": 859.4,
+      "1calls_cu": 522.0,
+      "2calls_ms": 1718.7,
+      "2calls_cu": 1043.0,
+      "3calls_ms": 2578.1,
+      "3calls_cu": 1565.0,
+      "4calls_ms": 3437.5,
+      "4calls_cu": 2087.0,
+      "6calls_ms": 5156.2,
+      "6calls_cu": 3130.0
+    },
+    {
+      "max_new_tokens": 64,
+      "per_call_ms": 1655.6,
+      "per_call_cu": 1005.2,
+      "1calls_ms": 1655.6,
+      "1calls_cu": 1005.0,
+      "2calls_ms": 3311.2,
+      "2calls_cu": 2010.0,
+      "3calls_ms": 4966.8,
+      "3calls_cu": 3015.0,
+      "4calls_ms": 6622.4,
+      "4calls_cu": 4021.0,
+      "6calls_ms": 9933.6,
+      "6calls_cu": 6031.0
+    },
+    {
+      "max_new_tokens": 128,
+      "per_call_ms": 3248.07,
+      "per_call_cu": 1972.0,
+      "1calls_ms": 3248.1,
+      "1calls_cu": 1972.0,
+      "2calls_ms": 6496.1,
+      "2calls_cu": 3944.0,
+      "3calls_ms": 9744.2,
+      "3calls_cu": 5916.0,
+      "4calls_ms": 12992.3,
+      "4calls_cu": 7888.0,
+      "6calls_ms": 19488.4,
+      "6calls_cu": 11832.0
+    },
+    {
+      "max_new_tokens": 256,
+      "per_call_ms": 6433.01,
+      "per_call_cu": 3905.7,
+      "1calls_ms": 6433.0,
+      "1calls_cu": 3906.0,
+      "2calls_ms": 12866.0,
+      "2calls_cu": 7811.0,
+      "3calls_ms": 19299.0,
+      "3calls_cu": 11717.0,
+      "4calls_ms": 25732.0,
+      "4calls_cu": 15623.0,
+      "6calls_ms": 38598.1,
+      "6calls_cu": 23434.0
+    }
+  ],
+  "cost_ratio_decision_over_cv_a1": 1005.1606,
+  "cost_ratio_prefill_over_cv_a1": 38.328
+}
