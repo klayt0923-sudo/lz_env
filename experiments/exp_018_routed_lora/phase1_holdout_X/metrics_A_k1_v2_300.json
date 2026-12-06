@@ -1,0 +1,12 @@
+{
+  "tag": "A_k1_v2_300",
+  "n": 300,
+  "is_synthetic": false,
+  "accuracy": 0.4967,
+  "c3_baseline": 0.7567,
+  "cv_a1_baseline": 0.82,
+  "delta_vs_cv_a1_pp": -32.33,
+  "fallback_rate": 0.5033,
+  "cu_per_query": 692.1,
+  "cards": "v2 (ink-masked, 8x8 region, 84px, 9 tok/img)"
+}

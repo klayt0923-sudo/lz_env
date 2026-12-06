@@ -145,6 +145,31 @@ def build_inputs(processor, tok, root: Path, patches, sample: dict, *, text_only
     return enc
 
 
+
+def build_prompt_inputs(processor, tok, root, patches, sample, *, text_only, max_len=1024):
+    """评测用：**只构造 prompt**（不含 target），避免教师强制泄漏。"""
+    rec = sample["rec"]
+    imgs = []
+    if not text_only:
+        q = gray(root, rec["row"])
+        qp = np.asarray(patches[rec["row_mapped"]], dtype=np.float32)
+        for cand in rec["cands"]:
+            sup = [gray(root, r) for r in cand["support_rows"][:1]]
+            sp = [np.asarray(patches[r], dtype=np.float32) for r in cand["support_mapped"][:1]]
+            c = build_card_v2(query_img=q, support_imgs=sup, query_patches=qp, support_patches=sp)
+            if c:
+                import io
+                imgs += [Image.open(io.BytesIO(c[k])).convert("RGB")
+                         for k in ("query_png", "support_png", "overlay_png")]
+    content = [{"type": "image"} for _ in imgs] + [{"type": "text", "text": sample["prompt"]}]
+    text = processor.apply_chat_template([{"role": "user", "content": content}],
+                                         tokenize=False, add_generation_prompt=True)
+    if imgs:
+        return processor(text=[text], images=imgs, return_tensors="pt",
+                         truncation=True, max_length=max_len)
+    return tok(text, return_tensors="pt", truncation=True, max_length=max_len)
+
+
 # ------------------------------------------------------------------ 训练
 def train_qlora(model, processor, tok, root, patches, samples, args, torch):
     from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
@@ -164,6 +189,8 @@ def train_qlora(model, processor, tok, root, patches, samples, args, torch):
         np.random.default_rng(ep).shuffle(order)
         for k, si in enumerate(order):
             enc = build_inputs(processor, tok, root, patches, samples[si], text_only=args.text_only)
+            for k_extra in ("n_prompt_tokens", "n_supervised_tokens"):
+                enc.pop(k_extra, None)
             enc = {kk: (vv.to("cuda:0") if hasattr(vv, "to") else vv) for kk, vv in enc.items()}
             out = model(**enc)
             out.loss.backward()
@@ -182,10 +209,7 @@ def evaluate(model, processor, tok, root, patches, samples, chars, args, torch):
     J = re.compile(r"\{[^{}]*\}", re.S)
     rows = []
     for s in samples:
-        enc = build_inputs(processor, tok, root, patches, s, text_only=args.text_only)
-        prompt_len = enc.pop("n_prompt_tokens", None)
-        enc.pop("n_supervised_tokens", None)
-        enc.pop("labels", None)
+        enc = build_prompt_inputs(processor, tok, root, patches, s, text_only=args.text_only)
         enc = {k: (v.to("cuda:0") if hasattr(v, "to") else v) for k, v in enc.items()}
         t0 = time.perf_counter()
         with torch.no_grad():
@@ -330,13 +354,17 @@ def main(argv=None) -> int:
     processor = P.from_pretrained(MODEL, local_files_only=True)
     tok = AutoTokenizer.from_pretrained(MODEL, local_files_only=True)
     bnb = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
-                             bnb_4bit_compute_dtype=torch.float16, bnb_4bit_use_double_quant=True)
+                             bnb_4bit_compute_torch_dtype=torch.float16, bnb_4bit_use_double_quant=True)
     model = M.from_pretrained(MODEL, quantization_config=bnb, device_map="cuda:0",
                               local_files_only=True)
     t0 = time.perf_counter()
     model = train_qlora(model, processor, tok, root, patches, tr, args, torch)
     train_min = (time.perf_counter() - t0) / 60
 
+    outdir0 = Path(args.outdir); outdir0.mkdir(parents=True, exist_ok=True)
+    lora_dir = outdir0 / f"lora_{'text' if args.text_only else 'vis'}_{args.holdout}"
+    model.save_pretrained(str(lora_dir))
+    print(f"[save] LoRA adapter -> {lora_dir}")
     rows_eval = evaluate(model, processor, tok, root, patches, te, chars, args, torch)
     combo = combine(rows_eval, cv_by_qid, hard_thr)
     outdir = Path(args.outdir)

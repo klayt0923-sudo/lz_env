@@ -117,7 +117,7 @@ def main(argv=None) -> int:
 
     processor = P.from_pretrained(MODEL, local_files_only=True)
     tok = AutoTokenizer.from_pretrained(MODEL, local_files_only=True)
-    model = M.from_pretrained(MODEL, dtype=torch.float16, device_map="cuda:0",
+    model = M.from_pretrained(MODEL, torch_dtype=torch.float16, device_map="cuda:0",
                               local_files_only=True).eval()
 
     ep_path = outdir / f"episodes_{args.tag}.jsonl"
