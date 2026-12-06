@@ -1,0 +1,39 @@
+{
+  "dry_run": true,
+  "hard_thr": 2.0494,
+  "n_train": 425,
+  "n_test": 191,
+  "checks": [
+    {
+      "qid": 82,
+      "seq_len": 231,
+      "n_prompt_tokens": 213,
+      "n_supervised": 18,
+      "target": "{\"terminal\":\"ABSTAIN\",\"choice\":null,\"confidence\":0.2}",
+      "supervised_matches_target_len": true,
+      "supervised_text": "{\"terminal\":\"ABSTAIN\",\"choice\":null,\"confidence\":0.2}<|im_end|>",
+      "has_images": false
+    },
+    {
+      "qid": 127,
+      "seq_len": 231,
+      "n_prompt_tokens": 213,
+      "n_supervised": 18,
+      "target": "{\"terminal\":\"ABSTAIN\",\"choice\":null,\"confidence\":0.2}",
+      "supervised_matches_target_len": true,
+      "supervised_text": "{\"terminal\":\"ABSTAIN\",\"choice\":null,\"confidence\":0.2}<|im_end|>",
+      "has_images": false
+    },
+    {
+      "qid": 32,
+      "seq_len": 229,
+      "n_prompt_tokens": 211,
+      "n_supervised": 18,
+      "target": "{\"terminal\":\"ABSTAIN\",\"choice\":null,\"confidence\":0.2}",
+      "supervised_matches_target_len": true,
+      "supervised_text": "{\"terminal\":\"ABSTAIN\",\"choice\":null,\"confidence\":0.2}<|im_end|>",
+      "has_images": false
+    }
+  ],
+  "all_label_masks_ok": true
+}

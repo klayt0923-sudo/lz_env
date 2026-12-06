@@ -1,0 +1,49 @@
+{
+  "n_cards": 1000,
+  "v2": {
+    "n": 1000,
+    "query_blank_rate": 0.0,
+    "support_blank_rate": 0.0,
+    "both_blank_rate": 0.0,
+    "mean_q_ink": 0.3082,
+    "mean_s_ink": 0.2613,
+    "degenerate_cards": 0
+  },
+  "v1_reference": {
+    "v1_both_blank_rate": 0.7105,
+    "v1_mean_q_ink": 0.0636
+  },
+  "improvement": {
+    "both_blank_rate": "0.7105 -> 0.0000",
+    "mean_q_ink": "0.0636 -> 0.3082"
+  },
+  "samples_exported": [
+    {
+      "qid": 20,
+      "ci": 0
+    },
+    {
+      "qid": 32,
+      "ci": 0
+    },
+    {
+      "qid": 43,
+      "ci": 0
+    },
+    {
+      "qid": 85,
+      "ci": 0
+    },
+    {
+      "qid": 119,
+      "ci": 0
+    }
+  ],
+  "config": {
+    "region_patches": 8,
+    "region_px": 112,
+    "out_px": 84,
+    "ink_min": 0.02,
+    "tokens_per_image": 9
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "margin_source": "REAL CV-A1 Top1-Top2 margin (MLP logit diff, per-fold refit, seed42)",
+  "n": 9331,
+  "cv_a1_top1": 0.7994,
+  "cv_a1_errors": 1872,
+  "errors_recoverable_in_top5": 821,
+  "error_recoverable_rate": 0.4386,
+  "absolute_ceiling": 0.8874,
+  "hard_split": [
+    {
+      "hard_fraction": 0.1,
+      "margin_threshold": 0.646348,
+      "n_hard": 934,
+      "easy_top1_acc": 0.8491,
+      "hard_top1_acc": 0.3522,
+      "hard_top5_recall": 0.6927,
+      "router_precision": 0.6478,
+      "cv_a1_errors_in_hard": 605,
+      "hard_recoverable": 318,
+      "ceiling_acc": 0.8335,
+      "gain_vs_cv_a1_pp": 3.41
+    },
+    {
+      "hard_fraction": 0.15,
+      "margin_threshold": 0.968329,
+      "n_hard": 1400,
+      "easy_top1_acc": 0.8742,
+      "hard_top1_acc": 0.3757,
+      "hard_top5_recall": 0.6836,
+      "router_precision": 0.6243,
+      "cv_a1_errors_in_hard": 874,
+      "hard_recoverable": 431,
+      "ceiling_acc": 0.8456,
+      "gain_vs_cv_a1_pp": 4.62
+    },
+    {
+      "hard_fraction": 0.2,
+      "margin_threshold": 1.30136,
+      "n_hard": 1867,
+      "easy_top1_acc": 0.8956,
+      "hard_top1_acc": 0.4146,
+      "hard_top5_recall": 0.699,
+      "router_precision": 0.5854,
+      "cv_a1_errors_in_hard": 1093,
+      "hard_recoverable": 531,
+      "ceiling_acc": 0.8563,
+      "gain_vs_cv_a1_pp": 5.69
+    },
+    {
+      "hard_fraction": 0.3,
+      "margin_threshold": 2.049447,
+      "n_hard": 2800,
+      "easy_top1_acc": 0.9316,
+      "hard_top1_acc": 0.4911,
+      "hard_top5_recall": 0.7271,
+      "router_precision": 0.5089,
+      "cv_a1_errors_in_hard": 1425,
+      "hard_recoverable": 661,
+      "ceiling_acc": 0.8702,
+      "gain_vs_cv_a1_pp": 7.08
+    }
+  ],
+  "per_fold": {
+    "G": {
+      "n": 2426,
+      "cv_a1": 0.8236,
+      "recoverable": 184,
+      "margin_p20": 1.5647
+    },
+    "H": {
+      "n": 3289,
+      "cv_a1": 0.841,
+      "recoverable": 261,
+      "margin_p20": 1.3789
+    },
+    "L": {
+      "n": 888,
+      "cv_a1": 0.6903,
+      "recoverable": 102,
+      "margin_p20": 0.942
+    },
+    "X": {
+      "n": 2728,
+      "cv_a1": 0.7632,
+      "recoverable": 274,
+      "margin_p20": 1.1642
+    }
+  },
+  "recommended_threshold": {
+    "hard_fraction": 0.3,
+    "margin_threshold": 2.049447,
+    "ceiling_acc": 0.8702,
+    "note": "取增益最大的档；若考虑训练成本，20% 与 30% 之间按样本量取舍"
+  }
+}
