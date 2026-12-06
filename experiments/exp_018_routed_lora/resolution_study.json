@@ -1,0 +1,125 @@
+{
+  "note": "ink 只取决于**区域大小**，与输出分辨率无关；输出分辨率只改像素密度与 token 数",
+  "rows": [
+    {
+      "region_patches": 2,
+      "region_px": 28,
+      "region_area_frac": 0.0156,
+      "output_px": 84,
+      "qwen_tokens_per_image": 9,
+      "mean_ink": 0.292,
+      "blank_rate": 0.3333,
+      "resize_ms": 0.169
+    },
+    {
+      "region_patches": 2,
+      "region_px": 28,
+      "region_area_frac": 0.0156,
+      "output_px": 168,
+      "qwen_tokens_per_image": 36,
+      "mean_ink": 0.292,
+      "blank_rate": 0.3333,
+      "resize_ms": 0.298
+    },
+    {
+      "region_patches": 2,
+      "region_px": 28,
+      "region_area_frac": 0.0156,
+      "output_px": 224,
+      "qwen_tokens_per_image": 64,
+      "mean_ink": 0.292,
+      "blank_rate": 0.3333,
+      "resize_ms": 0.458
+    },
+    {
+      "region_patches": 4,
+      "region_px": 56,
+      "region_area_frac": 0.0625,
+      "output_px": 84,
+      "qwen_tokens_per_image": 9,
+      "mean_ink": 0.3036,
+      "blank_rate": 0.0583,
+      "resize_ms": 0.198
+    },
+    {
+      "region_patches": 4,
+      "region_px": 56,
+      "region_area_frac": 0.0625,
+      "output_px": 168,
+      "qwen_tokens_per_image": 36,
+      "mean_ink": 0.3036,
+      "blank_rate": 0.0583,
+      "resize_ms": 0.388
+    },
+    {
+      "region_patches": 4,
+      "region_px": 56,
+      "region_area_frac": 0.0625,
+      "output_px": 224,
+      "qwen_tokens_per_image": 64,
+      "mean_ink": 0.3036,
+      "blank_rate": 0.0583,
+      "resize_ms": 0.616
+    },
+    {
+      "region_patches": 8,
+      "region_px": 112,
+      "region_area_frac": 0.25,
+      "output_px": 84,
+      "qwen_tokens_per_image": 9,
+      "mean_ink": 0.3229,
+      "blank_rate": 0.0,
+      "resize_ms": 0.452
+    },
+    {
+      "region_patches": 8,
+      "region_px": 112,
+      "region_area_frac": 0.25,
+      "output_px": 168,
+      "qwen_tokens_per_image": 36,
+      "mean_ink": 0.3229,
+      "blank_rate": 0.0,
+      "resize_ms": 0.631
+    },
+    {
+      "region_patches": 8,
+      "region_px": 112,
+      "region_area_frac": 0.25,
+      "output_px": 224,
+      "qwen_tokens_per_image": 64,
+      "mean_ink": 0.3229,
+      "blank_rate": 0.0,
+      "resize_ms": 0.808
+    },
+    {
+      "region_patches": 16,
+      "region_px": 224,
+      "region_area_frac": 1.0,
+      "output_px": 84,
+      "qwen_tokens_per_image": 9,
+      "mean_ink": 0.2611,
+      "blank_rate": 0.0,
+      "resize_ms": 0.501
+    },
+    {
+      "region_patches": 16,
+      "region_px": 224,
+      "region_area_frac": 1.0,
+      "output_px": 168,
+      "qwen_tokens_per_image": 36,
+      "mean_ink": 0.2611,
+      "blank_rate": 0.0,
+      "resize_ms": 0.65
+    },
+    {
+      "region_patches": 16,
+      "region_px": 224,
+      "region_area_frac": 1.0,
+      "output_px": 224,
+      "qwen_tokens_per_image": 64,
+      "mean_ink": 0.2611,
+      "blank_rate": 0.0,
+      "resize_ms": 0.153
+    }
+  ]
+}

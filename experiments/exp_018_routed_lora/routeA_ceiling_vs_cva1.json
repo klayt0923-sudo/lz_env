@@ -1,0 +1,77 @@
+{
+  "n": 9331,
+  "cv_a1_top1": 0.7994,
+  "cv_a1_errors": 1872,
+  "cv_a1_errors_recoverable_in_c3_top5": 821,
+  "cv_a1_error_recoverable_rate": 0.4386,
+  "absolute_ceiling_if_all_recoverable": 0.8874,
+  "hard_split": [
+    {
+      "hard_fraction": 0.1,
+      "n_hard": 934,
+      "cv_a1_acc_easy": 0.831,
+      "cv_a1_acc_hard": 0.515,
+      "cv_a1_errors_in_hard": 453,
+      "router_precision": 0.485,
+      "hard_recoverable": 147,
+      "ceiling_acc": 0.8151,
+      "gain_vs_cv_a1_pp": 1.58
+    },
+    {
+      "hard_fraction": 0.15,
+      "n_hard": 1400,
+      "cv_a1_acc_easy": 0.8471,
+      "cv_a1_acc_hard": 0.5293,
+      "cv_a1_errors_in_hard": 659,
+      "router_precision": 0.4707,
+      "hard_recoverable": 231,
+      "ceiling_acc": 0.8241,
+      "gain_vs_cv_a1_pp": 2.48
+    },
+    {
+      "hard_fraction": 0.2,
+      "n_hard": 1867,
+      "cv_a1_acc_easy": 0.8674,
+      "cv_a1_acc_hard": 0.5276,
+      "cv_a1_errors_in_hard": 882,
+      "router_precision": 0.4724,
+      "hard_recoverable": 316,
+      "ceiling_acc": 0.8332,
+      "gain_vs_cv_a1_pp": 3.39
+    },
+    {
+      "hard_fraction": 0.3,
+      "n_hard": 2800,
+      "cv_a1_acc_easy": 0.8976,
+      "cv_a1_acc_hard": 0.5704,
+      "cv_a1_errors_in_hard": 1203,
+      "router_precision": 0.4296,
+      "hard_recoverable": 442,
+      "ceiling_acc": 0.8467,
+      "gain_vs_cv_a1_pp": 4.74
+    }
+  ],
+  "margin_source": "C3 margin (CV-A1 margin not persisted) — 代理指标",
+  "per_fold": {
+    "G": {
+      "n": 2426,
+      "cv_a1": 0.8236,
+      "recoverable": 184
+    },
+    "H": {
+      "n": 3289,
+      "cv_a1": 0.841,
+      "recoverable": 261
+    },
+    "L": {
+      "n": 888,
+      "cv_a1": 0.6903,
+      "recoverable": 102
+    },
+    "X": {
+      "n": 2728,
+      "cv_a1": 0.7632,
+      "recoverable": 274
+    }
+  }
+}

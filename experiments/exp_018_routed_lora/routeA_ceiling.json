@@ -1,0 +1,75 @@
+{
+  "n": 9331,
+  "c3_top1_acc": 0.7161,
+  "c3_top5_recall": 0.8874,
+  "cv_a1_top5_recall_equiv": "SAME as C3 (candidates are C3 top-5; CV-A1 only re-ranks them)",
+  "per_fold": {
+    "G": {
+      "n": 2426,
+      "top1": 0.7424,
+      "top5_recall": 0.8994
+    },
+    "H": {
+      "n": 3289,
+      "top1": 0.7555,
+      "top5_recall": 0.9203
+    },
+    "L": {
+      "n": 888,
+      "top1": 0.5833,
+      "top5_recall": 0.8052
+    },
+    "X": {
+      "n": 2728,
+      "top1": 0.6884,
+      "top5_recall": 0.8636
+    }
+  },
+  "hard_split_by_c3_margin": [
+    {
+      "hard_fraction": 0.1,
+      "margin_threshold": 0.006096,
+      "n_hard": 934,
+      "easy_top1_acc": 0.7693,
+      "hard_top1_acc": 0.2377,
+      "hard_top5_recall": 0.6724,
+      "hard_recoverable_n": 628,
+      "ceiling_accuracy_if_all_hard_rescued": 0.7596,
+      "gain_pp": 4.35
+    },
+    {
+      "hard_fraction": 0.15,
+      "margin_threshold": 0.010354,
+      "n_hard": 1400,
+      "easy_top1_acc": 0.7965,
+      "hard_top1_acc": 0.2607,
+      "hard_top5_recall": 0.6943,
+      "hard_recoverable_n": 972,
+      "ceiling_accuracy_if_all_hard_rescued": 0.7812,
+      "gain_pp": 6.51
+    },
+    {
+      "hard_fraction": 0.2,
+      "margin_threshold": 0.015599,
+      "n_hard": 1867,
+      "easy_top1_acc": 0.8261,
+      "hard_top1_acc": 0.2764,
+      "hard_top5_recall": 0.6968,
+      "hard_recoverable_n": 1301,
+      "ceiling_accuracy_if_all_hard_rescued": 0.8002,
+      "gain_pp": 8.41
+    },
+    {
+      "hard_fraction": 0.3,
+      "margin_threshold": 0.030161,
+      "n_hard": 2800,
+      "easy_top1_acc": 0.8752,
+      "hard_top1_acc": 0.345,
+      "hard_top5_recall": 0.7282,
+      "hard_recoverable_n": 2039,
+      "ceiling_accuracy_if_all_hard_rescued": 0.8311,
+      "gain_pp": 11.5
+    }
+  ],
+  "margin_source": "C3 margin (CV-A1 margin not persisted)"
+}
