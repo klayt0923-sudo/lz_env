@@ -1,0 +1,7 @@
+{
+  "n_checked": 100,
+  "n_aligned": 100,
+  "n_misaligned": 0,
+  "misaligned_examples": [],
+  "note": "按 primary_pair.support_patch_index 重算期望裁剪；上一版脚本固定用 patch 0，故 17/50 为误报"
+}

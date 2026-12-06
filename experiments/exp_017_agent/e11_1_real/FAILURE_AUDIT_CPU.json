@@ -1,0 +1,2383 @@
+{
+  "source_arm": "k1",
+  "n_fail_total": 1150,
+  "n_parsed_wrong_total": 623,
+  "cases": [
+    {
+      "qid": 1521,
+      "fold": "H",
+      "label": 6,
+      "label_char": "中",
+      "status": "NO_JSON",
+      "choice": 1,
+      "final_ci": 0,
+      "pred_class": 6,
+      "pred_char": "中",
+      "correct": true,
+      "c3_top1": 6,
+      "cands": [
+        {
+          "ci": 1,
+          "class": 6,
+          "char": "中",
+          "prob": 0.108481,
+          "support_row": 1408,
+          "is_c3_top1": true,
+          "is_label": true
+        },
+        {
+          "ci": 2,
+          "class": 77,
+          "char": "在",
+          "prob": 0.052678,
+          "support_row": 7554,
+          "is_c3_top1": false,
+          "is_label": false
+        },
+        {
+          "ci": 3,
+          "class": 1,
+          "char": "七",
+          "prob": 0.044612,
+          "support_row": 8945,
+          "is_c3_top1": false,
+          "is_label": false
+        },
+        {
+          "ci": 4,
+          "class": 29,
+          "char": "來",
+          "prob": 0.043446,
+          "support_row": 1863,
+          "is_c3_top1": false,
+          "is_label": false
+        },
+        {
+          "ci": 5,
+          "class": 167,
+          "char": "甲",
+          "prob": 0.035554,
+          "support_row": 8574,
+          "is_c3_top1": false,
+          "is_label": false
+        }
+      ],
+      "cards": [
+        {
+          "ci": 1,
+          "query": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "support": {
+            "mean": 253.24,
+            "std": 1.27,
+            "min": 250,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "overlay": {
+            "mean": 250.51,
+            "std": 27.99,
+            "min": 76,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": true,
+          "size": [
+            84,
+            84
+          ]
+        },
+        {
+          "ci": 2,
+          "query": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "support": {
+            "mean": 254.0,
+            "std": 0.0,
+            "min": 254,
+            "max": 254,
+            "is_black": false,
+            "is_flat": true
+          },
+          "overlay": {
+            "mean": 250.51,
+            "std": 27.99,
+            "min": 76,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": true,
+          "size": [
+            84,
+            84
+          ]
+        },
+        {
+          "ci": 3,
+          "query": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "support": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "overlay": {
+            "mean": 250.51,
+            "std": 27.99,
+            "min": 76,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": true,
+          "size": [
+            84,
+            84
+          ]
+        },
+        {
+          "ci": 4,
+          "query": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "support": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "overlay": {
+            "mean": 250.51,
+            "std": 27.99,
+            "min": 76,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": true,
+          "size": [
+            84,
+            84
+          ]
+        },
+        {
+          "ci": 5,
+          "query": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "support": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "overlay": {
+            "mean": 250.51,
+            "std": 27.99,
+            "min": 76,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": true,
+          "size": [
+            84,
+            84
+          ]
+        }
+      ],
+      "prompt_head": [
+        "你是甲骨文跨载体少样本识别助手。下列 5 个候选类别，每个附 3 张证据图：",
+        "  第1张=查询局部裁剪，第2张=该类别支持样本局部裁剪，第3张=查询局部+匹配框（红框/十字）。",
+        "请判断哪个候选最可能与该查询同类。",
+        "",
+        "候选1: class_id=6 字=中 基线概率=0.108481",
+        "候选2: class_id=77 字=在 基线概率=0.052678",
+        "候选3: class_id=1 字=七 基线概率=0.044612",
+        "候选4: class_id=29 字=來 基线概率=0.043446",
+        "候选5: class_id=167 字=甲 基线概率=0.035554"
+      ],
+      "chosen_is_cand1": true,
+      "chosen_label_matches_label": true
+    },
+    {
+      "qid": 8776,
+      "fold": "X",
+      "label": 67,
+      "label_char": "名",
+      "status": "NO_JSON",
+      "choice": 1,
+      "final_ci": 0,
+      "pred_class": 67,
+      "pred_char": "名",
+      "correct": true,
+      "c3_top1": 67,
+      "cands": [
+        {
+          "ci": 1,
+          "class": 67,
+          "char": "名",
+          "prob": 0.322427,
+          "support_row": 8800,
+          "is_c3_top1": true,
+          "is_label": true
+        },
+        {
+          "ci": 2,
+          "class": 158,
+          "char": "火",
+          "prob": 0.039519,
+          "support_row": 7080,
+          "is_c3_top1": false,
+          "is_label": false
+        },
+        {
+          "ci": 3,
+          "class": 61,
+          "char": "叩",
+          "prob": 0.019549,
+          "support_row": 8235,
+          "is_c3_top1": false,
+          "is_label": false
+        },
+        {
+          "ci": 4,
+          "class": 87,
+          "char": "子",
+          "prob": 0.016996,
+          "support_row": 9,
+          "is_c3_top1": false,
+          "is_label": false
+        },
+        {
+          "ci": 5,
+          "class": 62,
+          "char": "可",
+          "prob": 0.014885,
+          "support_row": 8269,
+          "is_c3_top1": false,
+          "is_label": false
+        }
+      ],
+      "cards": [
+        {
+          "ci": 1,
+          "query": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "support": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "overlay": {
+            "mean": 250.51,
+            "std": 27.99,
+            "min": 76,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": true,
+          "size": [
+            84,
+            84
+          ]
+        },
+        {
+          "ci": 2,
+          "query": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "support": {
+            "mean": 232.91,
+            "std": 68.12,
+            "min": 0,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "overlay": {
+            "mean": 250.51,
+            "std": 27.99,
+            "min": 76,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": true,
+          "size": [
+            84,
+            84
+          ]
+        },
+        {
+          "ci": 3,
+          "query": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "support": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "overlay": {
+            "mean": 254.77,
+            "std": 6.39,
+            "min": 76,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": true,
+          "size": [
+            84,
+            84
+          ]
+        },
+        {
+          "ci": 4,
+          "query": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "support": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "overlay": {
+            "mean": 250.51,
+            "std": 27.99,
+            "min": 76,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": false,
+          "size": [
+            84,
+            84
+          ]
+        },
+        {
+          "ci": 5,
+          "query": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "support": {
+            "mean": 185.94,
+            "std": 96.3,
+            "min": 0,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "overlay": {
+            "mean": 250.51,
+            "std": 27.99,
+            "min": 76,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": true,
+          "size": [
+            84,
+            84
+          ]
+        }
+      ],
+      "prompt_head": [
+        "你是甲骨文跨载体少样本识别助手。下列 5 个候选类别，每个附 3 张证据图：",
+        "  第1张=查询局部裁剪，第2张=该类别支持样本局部裁剪，第3张=查询局部+匹配框（红框/十字）。",
+        "请判断哪个候选最可能与该查询同类。",
+        "",
+        "候选1: class_id=67 字=名 基线概率=0.322427",
+        "候选2: class_id=158 字=火 基线概率=0.039519",
+        "候选3: class_id=61 字=叩 基线概率=0.019549",
+        "候选4: class_id=87 字=子 基线概率=0.016996",
+        "候选5: class_id=62 字=可 基线概率=0.014885"
+      ],
+      "chosen_is_cand1": true,
+      "chosen_label_matches_label": true
+    },
+    {
+      "qid": 5788,
+      "fold": "H",
+      "label": 52,
+      "label_char": "卯",
+      "status": "NO_JSON",
+      "choice": 1,
+      "final_ci": 0,
+      "pred_class": 52,
+      "pred_char": "卯",
+      "correct": true,
+      "c3_top1": 52,
+      "cands": [
+        {
+          "ci": 1,
+          "class": 52,
+          "char": "卯",
+          "prob": 0.181257,
+          "support_row": 5787,
+          "is_c3_top1": true,
+          "is_label": true
+        },
+        {
+          "ci": 2,
+          "class": 6,
+          "char": "中",
+          "prob": 0.034492,
+          "support_row": 1408,
+          "is_c3_top1": false,
+          "is_label": false
+        },
+        {
+          "ci": 3,
+          "class": 113,
+          "char": "律",
+          "prob": 0.028463,
+          "support_row": 9147,
+          "is_c3_top1": false,
+          "is_label": false
+        },
+        {
+          "ci": 4,
+          "class": 159,
+          "char": "爰",
+          "prob": 0.026069,
+          "support_row": 6160,
+          "is_c3_top1": false,
+          "is_label": false
+        },
+        {
+          "ci": 5,
+          "class": 40,
+          "char": "利",
+          "prob": 0.025907,
+          "support_row": 6079,
+          "is_c3_top1": false,
+          "is_label": false
+        }
+      ],
+      "cards": [
+        {
+          "ci": 1,
+          "query": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "support": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "overlay": {
+            "mean": 254.77,
+            "std": 6.39,
+            "min": 76,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": true,
+          "size": [
+            84,
+            84
+          ]
+        },
+        {
+          "ci": 2,
+          "query": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "support": {
+            "mean": 253.24,
+            "std": 1.27,
+            "min": 250,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "overlay": {
+            "mean": 250.51,
+            "std": 27.99,
+            "min": 76,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": true,
+          "size": [
+            84,
+            84
+          ]
+        },
+        {
+          "ci": 3,
+          "query": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "support": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "overlay": {
+            "mean": 250.51,
+            "std": 27.99,
+            "min": 76,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": true,
+          "size": [
+            84,
+            84
+          ]
+        },
+        {
+          "ci": 4,
+          "query": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "support": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "overlay": {
+            "mean": 254.77,
+            "std": 6.39,
+            "min": 76,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": false,
+          "size": [
+            84,
+            84
+          ]
+        },
+        {
+          "ci": 5,
+          "query": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "support": {
+            "mean": 216.96,
+            "std": 76.86,
+            "min": 0,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "overlay": {
+            "mean": 250.51,
+            "std": 27.99,
+            "min": 76,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": true,
+          "size": [
+            84,
+            84
+          ]
+        }
+      ],
+      "prompt_head": [
+        "你是甲骨文跨载体少样本识别助手。下列 5 个候选类别，每个附 3 张证据图：",
+        "  第1张=查询局部裁剪，第2张=该类别支持样本局部裁剪，第3张=查询局部+匹配框（红框/十字）。",
+        "请判断哪个候选最可能与该查询同类。",
+        "",
+        "候选1: class_id=52 字=卯 基线概率=0.181257",
+        "候选2: class_id=6 字=中 基线概率=0.034492",
+        "候选3: class_id=113 字=律 基线概率=0.028463",
+        "候选4: class_id=159 字=爰 基线概率=0.026069",
+        "候选5: class_id=40 字=利 基线概率=0.025907"
+      ],
+      "chosen_is_cand1": true,
+      "chosen_label_matches_label": true
+    },
+    {
+      "qid": 2892,
+      "fold": "X",
+      "label": 104,
+      "label_char": "年",
+      "status": "NO_JSON",
+      "choice": 1,
+      "final_ci": 0,
+      "pred_class": 104,
+      "pred_char": "年",
+      "correct": true,
+      "c3_top1": 104,
+      "cands": [
+        {
+          "ci": 1,
+          "class": 104,
+          "char": "年",
+          "prob": 0.098676,
+          "support_row": 2937,
+          "is_c3_top1": true,
+          "is_label": true
+        },
+        {
+          "ci": 2,
+          "class": 83,
+          "char": "天",
+          "prob": 0.080072,
+          "support_row": 6285,
+          "is_c3_top1": false,
+          "is_label": false
+        },
+        {
+          "ci": 3,
+          "class": 110,
+          "char": "廿",
+          "prob": 0.027923,
+          "support_row": 8097,
+          "is_c3_top1": false,
+          "is_label": false
+        },
+        {
+          "ci": 4,
+          "class": 48,
+          "char": "午",
+          "prob": 0.02699,
+          "support_row": 2319,
+          "is_c3_top1": false,
+          "is_label": false
+        },
+        {
+          "ci": 5,
+          "class": 26,
+          "char": "何",
+          "prob": 0.026074,
+          "support_row": 936,
+          "is_c3_top1": false,
+          "is_label": false
+        }
+      ],
+      "cards": [
+        {
+          "ci": 1,
+          "query": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "support": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "overlay": {
+            "mean": 250.51,
+            "std": 27.99,
+            "min": 76,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": true,
+          "size": [
+            84,
+            84
+          ]
+        },
+        {
+          "ci": 2,
+          "query": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "support": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "overlay": {
+            "mean": 250.51,
+            "std": 27.99,
+            "min": 76,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": true,
+          "size": [
+            84,
+            84
+          ]
+        },
+        {
+          "ci": 3,
+          "query": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "support": {
+            "mean": 250.3,
+            "std": 2.15,
+            "min": 246,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "overlay": {
+            "mean": 254.77,
+            "std": 6.39,
+            "min": 76,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": false,
+          "size": [
+            84,
+            84
+          ]
+        },
+        {
+          "ci": 4,
+          "query": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "support": {
+            "mean": 253.12,
+            "std": 1.47,
+            "min": 250,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "overlay": {
+            "mean": 250.51,
+            "std": 27.99,
+            "min": 76,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": true,
+          "size": [
+            84,
+            84
+          ]
+        },
+        {
+          "ci": 5,
+          "query": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "support": {
+            "mean": 228.66,
+            "std": 74.36,
+            "min": 0,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "overlay": {
+            "mean": 250.51,
+            "std": 27.99,
+            "min": 76,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": true,
+          "size": [
+            84,
+            84
+          ]
+        }
+      ],
+      "prompt_head": [
+        "你是甲骨文跨载体少样本识别助手。下列 5 个候选类别，每个附 3 张证据图：",
+        "  第1张=查询局部裁剪，第2张=该类别支持样本局部裁剪，第3张=查询局部+匹配框（红框/十字）。",
+        "请判断哪个候选最可能与该查询同类。",
+        "",
+        "候选1: class_id=104 字=年 基线概率=0.098676",
+        "候选2: class_id=83 字=天 基线概率=0.080072",
+        "候选3: class_id=110 字=廿 基线概率=0.027923",
+        "候选4: class_id=48 字=午 基线概率=0.02699",
+        "候选5: class_id=26 字=何 基线概率=0.026074"
+      ],
+      "chosen_is_cand1": true,
+      "chosen_label_matches_label": true
+    },
+    {
+      "qid": 4117,
+      "fold": "X",
+      "label": 161,
+      "label_char": "牛",
+      "status": "NO_JSON",
+      "choice": 1,
+      "final_ci": 0,
+      "pred_class": 161,
+      "pred_char": "牛",
+      "correct": true,
+      "c3_top1": 161,
+      "cands": [
+        {
+          "ci": 1,
+          "class": 161,
+          "char": "牛",
+          "prob": 0.190025,
+          "support_row": 4164,
+          "is_c3_top1": true,
+          "is_label": true
+        },
+        {
+          "ci": 2,
+          "class": 140,
+          "char": "未",
+          "prob": 0.106393,
+          "support_row": 6873,
+          "is_c3_top1": false,
+          "is_label": false
+        },
+        {
+          "ci": 3,
+          "class": 117,
+          "char": "戌",
+          "prob": 0.034905,
+          "support_row": 1966,
+          "is_c3_top1": false,
+          "is_label": false
+        },
+        {
+          "ci": 4,
+          "class": 162,
+          "char": "物",
+          "prob": 0.02319,
+          "support_row": 8713,
+          "is_c3_top1": false,
+          "is_label": false
+        },
+        {
+          "ci": 5,
+          "class": 116,
+          "char": "戊",
+          "prob": 0.02098,
+          "support_row": 2491,
+          "is_c3_top1": false,
+          "is_label": false
+        }
+      ],
+      "cards": [
+        {
+          "ci": 1,
+          "query": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "support": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "overlay": {
+            "mean": 254.77,
+            "std": 6.39,
+            "min": 76,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": false,
+          "size": [
+            84,
+            84
+          ]
+        },
+        {
+          "ci": 2,
+          "query": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "support": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "overlay": {
+            "mean": 254.77,
+            "std": 6.39,
+            "min": 76,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": false,
+          "size": [
+            84,
+            84
+          ]
+        },
+        {
+          "ci": 3,
+          "query": {
+            "mean": 76.99,
+            "std": 106.4,
+            "min": 0,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "overlay": {
+            "mean": 78.68,
+            "std": 105.77,
+            "min": 0,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": true,
+          "size": [
+            84,
+            84
+          ]
+        },
+        {
+          "ci": 4,
+          "query": {
+            "mean": 76.99,
+            "std": 106.4,
+            "min": 0,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support": {
+            "mean": 254.75,
+            "std": 4.72,
+            "min": 116,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "overlay": {
+            "mean": 78.68,
+            "std": 105.77,
+            "min": 0,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": true,
+          "size": [
+            84,
+            84
+          ]
+        },
+        {
+          "ci": 5,
+          "query": {
+            "mean": 76.99,
+            "std": 106.4,
+            "min": 0,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support": {
+            "mean": 196.89,
+            "std": 102.77,
+            "min": 0,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "overlay": {
+            "mean": 78.68,
+            "std": 105.77,
+            "min": 0,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": true,
+          "size": [
+            84,
+            84
+          ]
+        }
+      ],
+      "prompt_head": [
+        "你是甲骨文跨载体少样本识别助手。下列 5 个候选类别，每个附 3 张证据图：",
+        "  第1张=查询局部裁剪，第2张=该类别支持样本局部裁剪，第3张=查询局部+匹配框（红框/十字）。",
+        "请判断哪个候选最可能与该查询同类。",
+        "",
+        "候选1: class_id=161 字=牛 基线概率=0.190025",
+        "候选2: class_id=140 字=未 基线概率=0.106393",
+        "候选3: class_id=117 字=戌 基线概率=0.034905",
+        "候选4: class_id=162 字=物 基线概率=0.02319",
+        "候选5: class_id=116 字=戊 基线概率=0.02098"
+      ],
+      "chosen_is_cand1": true,
+      "chosen_label_matches_label": true
+    },
+    {
+      "qid": 8048,
+      "fold": "H",
+      "label": 36,
+      "label_char": "六",
+      "status": "OK",
+      "choice": 4,
+      "final_ci": 3,
+      "pred_class": 205,
+      "pred_char": "行",
+      "correct": false,
+      "c3_top1": 36,
+      "cands": [
+        {
+          "ci": 1,
+          "class": 36,
+          "char": "六",
+          "prob": 0.274045,
+          "support_row": 8064,
+          "is_c3_top1": true,
+          "is_label": true
+        },
+        {
+          "ci": 2,
+          "class": 153,
+          "char": "永",
+          "prob": 0.030697,
+          "support_row": 7638,
+          "is_c3_top1": false,
+          "is_label": false
+        },
+        {
+          "ci": 3,
+          "class": 135,
+          "char": "會",
+          "prob": 0.025583,
+          "support_row": 9231,
+          "is_c3_top1": false,
+          "is_label": false
+        },
+        {
+          "ci": 4,
+          "class": 205,
+          "char": "行",
+          "prob": 0.024168,
+          "support_row": 5936,
+          "is_c3_top1": false,
+          "is_label": false
+        },
+        {
+          "ci": 5,
+          "class": 20,
+          "char": "人",
+          "prob": 0.020642,
+          "support_row": 5028,
+          "is_c3_top1": false,
+          "is_label": false
+        }
+      ],
+      "cards": [
+        {
+          "ci": 1,
+          "query": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "support": {
+            "mean": 254.52,
+            "std": 0.68,
+            "min": 253,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "overlay": {
+            "mean": 250.51,
+            "std": 27.99,
+            "min": 76,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": true,
+          "size": [
+            84,
+            84
+          ]
+        },
+        {
+          "ci": 2,
+          "query": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "support": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "overlay": {
+            "mean": 250.51,
+            "std": 27.99,
+            "min": 76,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": true,
+          "size": [
+            84,
+            84
+          ]
+        },
+        {
+          "ci": 3,
+          "query": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "support": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "overlay": {
+            "mean": 250.51,
+            "std": 27.99,
+            "min": 76,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": true,
+          "size": [
+            84,
+            84
+          ]
+        },
+        {
+          "ci": 4,
+          "query": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "support": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "overlay": {
+            "mean": 250.51,
+            "std": 27.99,
+            "min": 76,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": true,
+          "size": [
+            84,
+            84
+          ]
+        },
+        {
+          "ci": 5,
+          "query": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "support": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "overlay": {
+            "mean": 250.51,
+            "std": 27.99,
+            "min": 76,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": true,
+          "size": [
+            84,
+            84
+          ]
+        }
+      ],
+      "prompt_head": [
+        "你是甲骨文跨载体少样本识别助手。下列 5 个候选类别，每个附 3 张证据图：",
+        "  第1张=查询局部裁剪，第2张=该类别支持样本局部裁剪，第3张=查询局部+匹配框（红框/十字）。",
+        "请判断哪个候选最可能与该查询同类。",
+        "",
+        "候选1: class_id=36 字=六 基线概率=0.274045",
+        "候选2: class_id=153 字=永 基线概率=0.030697",
+        "候选3: class_id=135 字=會 基线概率=0.025583",
+        "候选4: class_id=205 字=行 基线概率=0.024168",
+        "候选5: class_id=20 字=人 基线概率=0.020642"
+      ],
+      "chosen_is_cand1": false,
+      "chosen_label_matches_label": false
+    },
+    {
+      "qid": 3934,
+      "fold": "X",
+      "label": 51,
+      "label_char": "南",
+      "status": "OK",
+      "choice": 4,
+      "final_ci": 3,
+      "pred_class": 173,
+      "pred_char": "皆",
+      "correct": false,
+      "c3_top1": 51,
+      "cands": [
+        {
+          "ci": 1,
+          "class": 51,
+          "char": "南",
+          "prob": 0.272692,
+          "support_row": 3918,
+          "is_c3_top1": true,
+          "is_label": true
+        },
+        {
+          "ci": 2,
+          "class": 195,
+          "char": "自",
+          "prob": 0.042159,
+          "support_row": 687,
+          "is_c3_top1": false,
+          "is_label": false
+        },
+        {
+          "ci": 3,
+          "class": 232,
+          "char": "遣",
+          "prob": 0.033887,
+          "support_row": 6744,
+          "is_c3_top1": false,
+          "is_label": false
+        },
+        {
+          "ci": 4,
+          "class": 173,
+          "char": "皆",
+          "prob": 0.033678,
+          "support_row": 5872,
+          "is_c3_top1": false,
+          "is_label": false
+        },
+        {
+          "ci": 5,
+          "class": 69,
+          "char": "君",
+          "prob": 0.02438,
+          "support_row": 7482,
+          "is_c3_top1": false,
+          "is_label": false
+        }
+      ],
+      "cards": [
+        {
+          "ci": 1,
+          "query": {
+            "mean": 199.61,
+            "std": 100.6,
+            "min": 0,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support": {
+            "mean": 251.56,
+            "std": 1.4,
+            "min": 247,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "overlay": {
+            "mean": 199.38,
+            "std": 100.68,
+            "min": 0,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": false,
+          "size": [
+            84,
+            84
+          ]
+        },
+        {
+          "ci": 2,
+          "query": {
+            "mean": 199.61,
+            "std": 100.6,
+            "min": 0,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support": {
+            "mean": 246.46,
+            "std": 6.0,
+            "min": 228,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "overlay": {
+            "mean": 199.38,
+            "std": 100.68,
+            "min": 0,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": false,
+          "size": [
+            84,
+            84
+          ]
+        },
+        {
+          "ci": 3,
+          "query": {
+            "mean": 199.61,
+            "std": 100.6,
+            "min": 0,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "overlay": {
+            "mean": 199.38,
+            "std": 100.68,
+            "min": 0,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": false,
+          "size": [
+            84,
+            84
+          ]
+        },
+        {
+          "ci": 4,
+          "query": {
+            "mean": 199.61,
+            "std": 100.6,
+            "min": 0,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "overlay": {
+            "mean": 195.32,
+            "std": 102.06,
+            "min": 0,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": false,
+          "size": [
+            84,
+            84
+          ]
+        },
+        {
+          "ci": 5,
+          "query": {
+            "mean": 161.5,
+            "std": 113.78,
+            "min": 0,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "overlay": {
+            "mean": 160.35,
+            "std": 112.83,
+            "min": 0,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": true,
+          "size": [
+            84,
+            84
+          ]
+        }
+      ],
+      "prompt_head": [
+        "你是甲骨文跨载体少样本识别助手。下列 5 个候选类别，每个附 3 张证据图：",
+        "  第1张=查询局部裁剪，第2张=该类别支持样本局部裁剪，第3张=查询局部+匹配框（红框/十字）。",
+        "请判断哪个候选最可能与该查询同类。",
+        "",
+        "候选1: class_id=51 字=南 基线概率=0.272692",
+        "候选2: class_id=195 字=自 基线概率=0.042159",
+        "候选3: class_id=232 字=遣 基线概率=0.033887",
+        "候选4: class_id=173 字=皆 基线概率=0.033678",
+        "候选5: class_id=69 字=君 基线概率=0.02438"
+      ],
+      "chosen_is_cand1": false,
+      "chosen_label_matches_label": false
+    },
+    {
+      "qid": 265,
+      "fold": "H",
+      "label": 87,
+      "label_char": "子",
+      "status": "OK",
+      "choice": 3,
+      "final_ci": 2,
+      "pred_class": 66,
+      "pred_char": "同",
+      "correct": false,
+      "c3_top1": 87,
+      "cands": [
+        {
+          "ci": 1,
+          "class": 87,
+          "char": "子",
+          "prob": 0.162121,
+          "support_row": 72,
+          "is_c3_top1": true,
+          "is_label": true
+        },
+        {
+          "ci": 2,
+          "class": 165,
+          "char": "用",
+          "prob": 0.057433,
+          "support_row": 1247,
+          "is_c3_top1": false,
+          "is_label": false
+        },
+        {
+          "ci": 3,
+          "class": 66,
+          "char": "同",
+          "prob": 0.047804,
+          "support_row": 5540,
+          "is_c3_top1": false,
+          "is_label": false
+        },
+        {
+          "ci": 4,
+          "class": 132,
+          "char": "曰",
+          "prob": 0.040111,
+          "support_row": 4009,
+          "is_c3_top1": false,
+          "is_label": false
+        },
+        {
+          "ci": 5,
+          "class": 221,
+          "char": "買",
+          "prob": 0.026714,
+          "support_row": 7000,
+          "is_c3_top1": false,
+          "is_label": false
+        }
+      ],
+      "cards": [
+        {
+          "ci": 1,
+          "query": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "support": {
+            "mean": 252.04,
+            "std": 1.35,
+            "min": 247,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "overlay": {
+            "mean": 254.77,
+            "std": 6.39,
+            "min": 76,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": false,
+          "size": [
+            84,
+            84
+          ]
+        },
+        {
+          "ci": 2,
+          "query": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "support": {
+            "mean": 48.7,
+            "std": 89.75,
+            "min": 0,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "overlay": {
+            "mean": 250.51,
+            "std": 27.99,
+            "min": 76,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": true,
+          "size": [
+            84,
+            84
+          ]
+        },
+        {
+          "ci": 3,
+          "query": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "support": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "overlay": {
+            "mean": 254.77,
+            "std": 6.39,
+            "min": 76,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": false,
+          "size": [
+            84,
+            84
+          ]
+        },
+        {
+          "ci": 4,
+          "query": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "support": {
+            "mean": 214.69,
+            "std": 88.08,
+            "min": 0,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "overlay": {
+            "mean": 250.51,
+            "std": 27.99,
+            "min": 76,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": true,
+          "size": [
+            84,
+            84
+          ]
+        },
+        {
+          "ci": 5,
+          "query": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "support": {
+            "mean": 212.96,
+            "std": 87.08,
+            "min": 0,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "overlay": {
+            "mean": 250.51,
+            "std": 27.99,
+            "min": 76,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": true,
+          "size": [
+            84,
+            84
+          ]
+        }
+      ],
+      "prompt_head": [
+        "你是甲骨文跨载体少样本识别助手。下列 5 个候选类别，每个附 3 张证据图：",
+        "  第1张=查询局部裁剪，第2张=该类别支持样本局部裁剪，第3张=查询局部+匹配框（红框/十字）。",
+        "请判断哪个候选最可能与该查询同类。",
+        "",
+        "候选1: class_id=87 字=子 基线概率=0.162121",
+        "候选2: class_id=165 字=用 基线概率=0.057433",
+        "候选3: class_id=66 字=同 基线概率=0.047804",
+        "候选4: class_id=132 字=曰 基线概率=0.040111",
+        "候选5: class_id=221 字=買 基线概率=0.026714"
+      ],
+      "chosen_is_cand1": false,
+      "chosen_label_matches_label": false
+    },
+    {
+      "qid": 3059,
+      "fold": "L",
+      "label": 164,
+      "label_char": "王",
+      "status": "OK",
+      "choice": 2,
+      "final_ci": 1,
+      "pred_class": 14,
+      "pred_char": "五",
+      "correct": false,
+      "c3_top1": 164,
+      "cands": [
+        {
+          "ci": 1,
+          "class": 164,
+          "char": "王",
+          "prob": 0.227839,
+          "support_row": 3062,
+          "is_c3_top1": true,
+          "is_label": true
+        },
+        {
+          "ci": 2,
+          "class": 14,
+          "char": "五",
+          "prob": 0.215332,
+          "support_row": 7946,
+          "is_c3_top1": false,
+          "is_label": false
+        },
+        {
+          "ci": 3,
+          "class": 148,
+          "char": "武",
+          "prob": 0.026995,
+          "support_row": 6384,
+          "is_c3_top1": false,
+          "is_label": false
+        },
+        {
+          "ci": 4,
+          "class": 237,
+          "char": "酉",
+          "prob": 0.018872,
+          "support_row": 577,
+          "is_c3_top1": false,
+          "is_label": false
+        },
+        {
+          "ci": 5,
+          "class": 65,
+          "char": "司",
+          "prob": 0.018139,
+          "support_row": 3889,
+          "is_c3_top1": false,
+          "is_label": false
+        }
+      ],
+      "cards": [
+        {
+          "ci": 1,
+          "query": {
+            "mean": 249.1,
+            "std": 5.12,
+            "min": 229,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "overlay": {
+            "mean": 244.81,
+            "std": 27.54,
+            "min": 76,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": true,
+          "size": [
+            84,
+            84
+          ]
+        },
+        {
+          "ci": 2,
+          "query": {
+            "mean": 251.44,
+            "std": 2.84,
+            "min": 241,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "overlay": {
+            "mean": 247.04,
+            "std": 27.58,
+            "min": 76,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": false,
+          "size": [
+            84,
+            84
+          ]
+        },
+        {
+          "ci": 3,
+          "query": {
+            "mean": 251.44,
+            "std": 2.84,
+            "min": 241,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "overlay": {
+            "mean": 251.22,
+            "std": 6.88,
+            "min": 76,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": false,
+          "size": [
+            84,
+            84
+          ]
+        },
+        {
+          "ci": 4,
+          "query": {
+            "mean": 251.44,
+            "std": 2.84,
+            "min": 241,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support": {
+            "mean": 254.93,
+            "std": 1.12,
+            "min": 225,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "overlay": {
+            "mean": 251.22,
+            "std": 6.88,
+            "min": 76,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": false,
+          "size": [
+            84,
+            84
+          ]
+        },
+        {
+          "ci": 5,
+          "query": {
+            "mean": 249.1,
+            "std": 5.12,
+            "min": 229,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "overlay": {
+            "mean": 244.81,
+            "std": 27.54,
+            "min": 76,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": true,
+          "size": [
+            84,
+            84
+          ]
+        }
+      ],
+      "prompt_head": [
+        "你是甲骨文跨载体少样本识别助手。下列 5 个候选类别，每个附 3 张证据图：",
+        "  第1张=查询局部裁剪，第2张=该类别支持样本局部裁剪，第3张=查询局部+匹配框（红框/十字）。",
+        "请判断哪个候选最可能与该查询同类。",
+        "",
+        "候选1: class_id=164 字=王 基线概率=0.227839",
+        "候选2: class_id=14 字=五 基线概率=0.215332",
+        "候选3: class_id=148 字=武 基线概率=0.026995",
+        "候选4: class_id=237 字=酉 基线概率=0.018872",
+        "候选5: class_id=65 字=司 基线概率=0.018139"
+      ],
+      "chosen_is_cand1": false,
+      "chosen_label_matches_label": false
+    },
+    {
+      "qid": 2421,
+      "fold": "X",
+      "label": 102,
+      "label_char": "巳",
+      "status": "OK",
+      "choice": 4,
+      "final_ci": 3,
+      "pred_class": 33,
+      "pred_char": "光",
+      "correct": false,
+      "c3_top1": 102,
+      "cands": [
+        {
+          "ci": 1,
+          "class": 102,
+          "char": "巳",
+          "prob": 0.26461,
+          "support_row": 2375,
+          "is_c3_top1": true,
+          "is_label": true
+        },
+        {
+          "ci": 2,
+          "class": 208,
+          "char": "視",
+          "prob": 0.049156,
+          "support_row": 7666,
+          "is_c3_top1": false,
+          "is_label": false
+        },
+        {
+          "ci": 3,
+          "class": 207,
+          "char": "見",
+          "prob": 0.027129,
+          "support_row": 3687,
+          "is_c3_top1": false,
+          "is_label": false
+        },
+        {
+          "ci": 4,
+          "class": 33,
+          "char": "光",
+          "prob": 0.02658,
+          "support_row": 5120,
+          "is_c3_top1": false,
+          "is_label": false
+        },
+        {
+          "ci": 5,
+          "class": 147,
+          "char": "正",
+          "prob": 0.023924,
+          "support_row": 2695,
+          "is_c3_top1": false,
+          "is_label": false
+        }
+      ],
+      "cards": [
+        {
+          "ci": 1,
+          "query": {
+            "mean": 218.78,
+            "std": 82.67,
+            "min": 0,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support": {
+            "mean": 102.94,
+            "std": 118.68,
+            "min": 0,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "overlay": {
+            "mean": 214.32,
+            "std": 85.4,
+            "min": 0,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": true,
+          "size": [
+            84,
+            84
+          ]
+        },
+        {
+          "ci": 2,
+          "query": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "support": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "overlay": {
+            "mean": 254.77,
+            "std": 6.39,
+            "min": 76,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": false,
+          "size": [
+            84,
+            84
+          ]
+        },
+        {
+          "ci": 3,
+          "query": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "support": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "overlay": {
+            "mean": 254.77,
+            "std": 6.39,
+            "min": 76,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": false,
+          "size": [
+            84,
+            84
+          ]
+        },
+        {
+          "ci": 4,
+          "query": {
+            "mean": 218.78,
+            "std": 82.67,
+            "min": 0,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support": {
+            "mean": 156.22,
+            "std": 101.49,
+            "min": 0,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "overlay": {
+            "mean": 214.32,
+            "std": 85.4,
+            "min": 0,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": true,
+          "size": [
+            84,
+            84
+          ]
+        },
+        {
+          "ci": 5,
+          "query": {
+            "mean": 255.0,
+            "std": 0.0,
+            "min": 255,
+            "max": 255,
+            "is_black": false,
+            "is_flat": true
+          },
+          "support": {
+            "mean": 250.85,
+            "std": 1.85,
+            "min": 245,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "overlay": {
+            "mean": 254.77,
+            "std": 6.39,
+            "min": 76,
+            "max": 255,
+            "is_black": false,
+            "is_flat": false
+          },
+          "support_aligned": false,
+          "size": [
+            84,
+            84
+          ]
+        }
+      ],
+      "prompt_head": [
+        "你是甲骨文跨载体少样本识别助手。下列 5 个候选类别，每个附 3 张证据图：",
+        "  第1张=查询局部裁剪，第2张=该类别支持样本局部裁剪，第3张=查询局部+匹配框（红框/十字）。",
+        "请判断哪个候选最可能与该查询同类。",
+        "",
+        "候选1: class_id=102 字=巳 基线概率=0.26461",
+        "候选2: class_id=208 字=視 基线概率=0.049156",
+        "候选3: class_id=207 字=見 基线概率=0.027129",
+        "候选4: class_id=33 字=光 基线概率=0.02658",
+        "候选5: class_id=147 字=正 基线概率=0.023924"
+      ],
+      "chosen_is_cand1": false,
+      "chosen_label_matches_label": false
+    }
+  ],
+  "raw_output_available": false,
+  "F9": "visual arm did not persist model raw text; only status/choice were stored",
+  "choice_distribution": {
+    "k1": {
+      "1": 1374,
+      "2": 145,
+      "3": 177,
+      "4": 288,
+      "5": 16
+    },
+    "A4_text_sub300": {
+      "1": 277,
+      "2": 2,
+      "3": 5,
+      "4": 16
+    },
+    "A4_oneimg_sub300": {
+      "1": 188,
+      "2": 21,
+      "3": 38,
+      "4": 47,
+      "5": 6
+    }
+  },
+  "alignment_all_ok": false,
+  "any_black_image": false
+}
