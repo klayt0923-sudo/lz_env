@@ -74,5 +74,22 @@
     "conditional": 2,
     "forbidden_for_outer_eval": 2,
     "verdict": "P0-1 未通过：在「内层只用 2 个训练来源重建支撑」的解释下，5 轮存在类别缺支撑（classes 98 / 108 为 0 张）"
+  },
+  "reuse_key_rule": {
+    "key": [
+      "query_id",
+      "candidate_id",
+      "support_ids",
+      "feature_version",
+      "preprocessing_version"
+    ],
+    "policy": "五键完全一致才允许复用几何特征缓存；任一不一致必须基于冻结的 dinov2_patches.npy 与 ink_table.npy 重算并记录",
+    "feature_version": "v2-o1 (group-constrained S_-k)",
+    "preprocessing_version": "ink<128, 224x224 BICUBIC, patch 14px, ink_min=0.02"
+  },
+  "o1_rebuild_decision": {
+    "features_v1.npz": "REBUILD_REQUIRED — 其 support_ids 来自各折自身 5-shot 资产，与 S_-k 不一致（键不匹配）",
+    "c3_oof_predictions.npz": "REBUILD_REQUIRED — 全折训练，候选池含外层信息",
+    "cva1_margin.npz": "REBUILD_REQUIRED — 同上"
   }
 }

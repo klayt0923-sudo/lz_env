@@ -1845,6 +1845,26 @@
   "gate": {
     "all_classes_have_5shot_from_inner_train_sources": false,
     "all_classes_have_ge1_support_from_inner_train_sources": false,
-    "verdict": "STOP"
+    "verdict": "SUPERSEDED_BY_O1",
+    "o1_resolution": "O1 通过：参考库在外层查询 group 约束下重建后，4 个外层折均 118/118 类 5-shot 齐全、外层 ID/group 交集为 0"
+  },
+  "protocol": "Fixed-Support, Nested Query-Source LOCO Protocol",
+  "protocol_caveat": "固定 5-shot 参考库 S_{-k} 取自 3 个开发来源；内层验证来源的图像可出现在参考库中，但参考库属评测定义、不参与拟合。不得称为 Strict Source-Disjoint Training。",
+  "corrections": {
+    "class_98_support_by_carrier": {
+      "X": 6,
+      "G": 6,
+      "H": 0,
+      "L": 0
+    },
+    "class_108_support_by_carrier": {
+      "X": 8,
+      "G": 0,
+      "H": 10,
+      "L": 0
+    },
+    "note": "按去重后的唯一支撑图统计（与按折展开的计数略有差异）",
+    "blocked_rounds_missing_any": "4/12",
+    "rounds_not_5shot_complete": "10/12"
   }
 }

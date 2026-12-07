@@ -205,7 +205,7 @@
   "gate": {
     "feasible_5shot_all_rounds": false,
     "feasible_1shot_all_rounds": false,
-    "verdict": "STOP",
+    "verdict": "RESOLVED_BY_O1",
     "blocked_rounds": [
       {
         "outer": "X",
@@ -256,7 +256,14 @@
         "n_missing_5shot": 30
       }
     ],
-    "note": "12 个内层轮次中，5 轮存在「某类在 2 个训练来源里一张支撑图都没有」（类 98 出现 3 次、类 108 出现 2 次）；5-shot 完整性则每轮都有缺口（0-30 类）"
+    "note": "12 个内层轮次中，5 轮存在「某类在 2 个训练来源里一张支撑图都没有」（类 98 出现 3 次、类 108 出现 2 次）；5-shot 完整性则每轮都有缺口（0-30 类）",
+    "resolution": "按 O1，支撑集为冻结资产（S_{-k}，仅取自 3 个开发来源，且排除与外层查询 group 冲突的候选），内层只重训 C3/A1/M0；内层开发查询池按 group 冲突排除 632-646 题/折并如实记录",
+    "o1_inner_pool_after_exclusion": {
+      "X": 5957,
+      "G": 6268,
+      "H": 5396,
+      "L": 7811
+    }
   },
   "leak_controls": {
     "outer_fold_used_for": [
@@ -266,5 +273,6 @@
     "standardization_from": "inner train partition only",
     "candidate_pool_from": "must be rebuilt per inner round (C3 全折训练，禁止复用)",
     "a1_scores_from": "must be rebuilt per inner round"
-  }
+  },
+  "protocol": "Fixed-Support, Nested Query-Source LOCO Protocol"
 }
