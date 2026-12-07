@@ -1,0 +1,2155 @@
+{
+  "summary": {
+    "gate": "STOP",
+    "reason": "内层每轮仅剩 2 个训练来源时，部分类别无法构建合法 5-shot 支撑集",
+    "rounds": [
+      {
+        "outer": "X",
+        "inner_val": "G",
+        "train_sources": [
+          "H",
+          "L"
+        ],
+        "n_missing_any": 1,
+        "n_missing_5shot": 7,
+        "missing_any_classes": [
+          98
+        ],
+        "missing_5shot_first10": [
+          {
+            "class": 52,
+            "n_avail": 2,
+            "by_carrier": {
+              "X": 6,
+              "G": 12,
+              "H": 1,
+              "L": 1
+            }
+          },
+          {
+            "class": 88,
+            "n_avail": 3,
+            "by_carrier": {
+              "X": 7,
+              "G": 10,
+              "H": 0,
+              "L": 3
+            }
+          },
+          {
+            "class": 98,
+            "n_avail": 0,
+            "by_carrier": {
+              "X": 10,
+              "G": 10,
+              "H": 0,
+              "L": 0
+            }
+          },
+          {
+            "class": 147,
+            "n_avail": 4,
+            "by_carrier": {
+              "X": 10,
+              "G": 6,
+              "H": 3,
+              "L": 1
+            }
+          },
+          {
+            "class": 165,
+            "n_avail": 2,
+            "by_carrier": {
+              "X": 9,
+              "G": 9,
+              "H": 2,
+              "L": 0
+            }
+          },
+          {
+            "class": 196,
+            "n_avail": 3,
+            "by_carrier": {
+              "X": 9,
+              "G": 8,
+              "H": 3,
+              "L": 0
+            }
+          },
+          {
+            "class": 227,
+            "n_avail": 2,
+            "by_carrier": {
+              "X": 9,
+              "G": 9,
+              "H": 2,
+              "L": 0
+            }
+          }
+        ]
+      },
+      {
+        "outer": "X",
+        "inner_val": "H",
+        "train_sources": [
+          "G",
+          "L"
+        ],
+        "n_missing_any": 1,
+        "n_missing_5shot": 30,
+        "missing_any_classes": [
+          108
+        ],
+        "missing_5shot_first10": [
+          {
+            "class": 0,
+            "n_avail": 1,
+            "by_carrier": {
+              "X": 11,
+              "G": 1,
+              "H": 8,
+              "L": 0
+            }
+          },
+          {
+            "class": 1,
+            "n_avail": 4,
+            "by_carrier": {
+              "X": 7,
+              "G": 4,
+              "H": 9,
+              "L": 0
+            }
+          },
+          {
+            "class": 2,
+            "n_avail": 2,
+            "by_carrier": {
+              "X": 5,
+              "G": 1,
+              "H": 13,
+              "L": 1
+            }
+          },
+          {
+            "class": 3,
+            "n_avail": 4,
+            "by_carrier": {
+              "X": 7,
+              "G": 4,
+              "H": 9,
+              "L": 0
+            }
+          },
+          {
+            "class": 11,
+            "n_avail": 2,
+            "by_carrier": {
+              "X": 10,
+              "G": 1,
+              "H": 8,
+              "L": 1
+            }
+          },
+          {
+            "class": 14,
+            "n_avail": 1,
+            "by_carrier": {
+              "X": 11,
+              "G": 1,
+              "H": 8,
+              "L": 0
+            }
+          },
+          {
+            "class": 36,
+            "n_avail": 3,
+            "by_carrier": {
+              "X": 13,
+              "G": 0,
+              "H": 4,
+              "L": 3
+            }
+          },
+          {
+            "class": 38,
+            "n_avail": 3,
+            "by_carrier": {
+              "X": 3,
+              "G": 2,
+              "H": 14,
+              "L": 1
+            }
+          },
+          {
+            "class": 42,
+            "n_avail": 3,
+            "by_carrier": {
+              "X": 5,
+              "G": 3,
+              "H": 12,
+              "L": 0
+            }
+          },
+          {
+            "class": 61,
+            "n_avail": 2,
+            "by_carrier": {
+              "X": 7,
+              "G": 0,
+              "H": 11,
+              "L": 2
+            }
+          }
+        ]
+      },
+      {
+        "outer": "X",
+        "inner_val": "L",
+        "train_sources": [
+          "G",
+          "H"
+        ],
+        "n_missing_any": 0,
+        "n_missing_5shot": 1,
+        "missing_any_classes": [],
+        "missing_5shot_first10": [
+          {
+            "class": 36,
+            "n_avail": 4,
+            "by_carrier": {
+              "X": 13,
+              "G": 0,
+              "H": 4,
+              "L": 3
+            }
+          }
+        ]
+      },
+      {
+        "outer": "G",
+        "inner_val": "X",
+        "train_sources": [
+          "H",
+          "L"
+        ],
+        "n_missing_any": 1,
+        "n_missing_5shot": 7,
+        "missing_any_classes": [
+          98
+        ],
+        "missing_5shot_first10": [
+          {
+            "class": 52,
+            "n_avail": 2,
+            "by_carrier": {
+              "X": 6,
+              "G": 12,
+              "H": 1,
+              "L": 1
+            }
+          },
+          {
+            "class": 88,
+            "n_avail": 3,
+            "by_carrier": {
+              "X": 7,
+              "G": 10,
+              "H": 0,
+              "L": 3
+            }
+          },
+          {
+            "class": 98,
+            "n_avail": 0,
+            "by_carrier": {
+              "X": 10,
+              "G": 10,
+              "H": 0,
+              "L": 0
+            }
+          },
+          {
+            "class": 147,
+            "n_avail": 4,
+            "by_carrier": {
+              "X": 10,
+              "G": 6,
+              "H": 3,
+              "L": 1
+            }
+          },
+          {
+            "class": 165,
+            "n_avail": 2,
+            "by_carrier": {
+              "X": 9,
+              "G": 9,
+              "H": 2,
+              "L": 0
+            }
+          },
+          {
+            "class": 196,
+            "n_avail": 3,
+            "by_carrier": {
+              "X": 9,
+              "G": 8,
+              "H": 3,
+              "L": 0
+            }
+          },
+          {
+            "class": 227,
+            "n_avail": 2,
+            "by_carrier": {
+              "X": 9,
+              "G": 9,
+              "H": 2,
+              "L": 0
+            }
+          }
+        ]
+      },
+      {
+        "outer": "G",
+        "inner_val": "H",
+        "train_sources": [
+          "X",
+          "L"
+        ],
+        "n_missing_any": 0,
+        "n_missing_5shot": 13,
+        "missing_any_classes": [],
+        "missing_5shot_first10": [
+          {
+            "class": 26,
+            "n_avail": 3,
+            "by_carrier": {
+              "X": 1,
+              "G": 10,
+              "H": 7,
+              "L": 2
+            }
+          },
+          {
+            "class": 38,
+            "n_avail": 4,
+            "by_carrier": {
+              "X": 3,
+              "G": 2,
+              "H": 14,
+              "L": 1
+            }
+          },
+          {
+            "class": 54,
+            "n_avail": 4,
+            "by_carrier": {
+              "X": 3,
+              "G": 6,
+              "H": 10,
+              "L": 1
+            }
+          },
+          {
+            "class": 69,
+            "n_avail": 4,
+            "by_carrier": {
+              "X": 2,
+              "G": 2,
+              "H": 14,
+              "L": 2
+            }
+          },
+          {
+            "class": 75,
+            "n_avail": 2,
+            "by_carrier": {
+              "X": 1,
+              "G": 5,
+              "H": 13,
+              "L": 1
+            }
+          },
+          {
+            "class": 107,
+            "n_avail": 4,
+            "by_carrier": {
+              "X": 0,
+              "G": 4,
+              "H": 12,
+              "L": 4
+            }
+          },
+          {
+            "class": 135,
+            "n_avail": 4,
+            "by_carrier": {
+              "X": 1,
+              "G": 3,
+              "H": 13,
+              "L": 3
+            }
+          },
+          {
+            "class": 137,
+            "n_avail": 4,
+            "by_carrier": {
+              "X": 0,
+              "G": 5,
+              "H": 11,
+              "L": 4
+            }
+          },
+          {
+            "class": 176,
+            "n_avail": 4,
+            "by_carrier": {
+              "X": 1,
+              "G": 3,
+              "H": 13,
+              "L": 3
+            }
+          },
+          {
+            "class": 178,
+            "n_avail": 4,
+            "by_carrier": {
+              "X": 3,
+              "G": 2,
+              "H": 14,
+              "L": 1
+            }
+          }
+        ]
+      },
+      {
+        "outer": "G",
+        "inner_val": "L",
+        "train_sources": [
+          "X",
+          "H"
+        ],
+        "n_missing_any": 0,
+        "n_missing_5shot": 0,
+        "missing_any_classes": [],
+        "missing_5shot_first10": []
+      },
+      {
+        "outer": "H",
+        "inner_val": "X",
+        "train_sources": [
+          "G",
+          "L"
+        ],
+        "n_missing_any": 1,
+        "n_missing_5shot": 30,
+        "missing_any_classes": [
+          108
+        ],
+        "missing_5shot_first10": [
+          {
+            "class": 0,
+            "n_avail": 1,
+            "by_carrier": {
+              "X": 11,
+              "G": 1,
+              "H": 8,
+              "L": 0
+            }
+          },
+          {
+            "class": 1,
+            "n_avail": 4,
+            "by_carrier": {
+              "X": 7,
+              "G": 4,
+              "H": 9,
+              "L": 0
+            }
+          },
+          {
+            "class": 2,
+            "n_avail": 2,
+            "by_carrier": {
+              "X": 5,
+              "G": 1,
+              "H": 13,
+              "L": 1
+            }
+          },
+          {
+            "class": 3,
+            "n_avail": 4,
+            "by_carrier": {
+              "X": 7,
+              "G": 4,
+              "H": 9,
+              "L": 0
+            }
+          },
+          {
+            "class": 11,
+            "n_avail": 2,
+            "by_carrier": {
+              "X": 10,
+              "G": 1,
+              "H": 8,
+              "L": 1
+            }
+          },
+          {
+            "class": 14,
+            "n_avail": 1,
+            "by_carrier": {
+              "X": 11,
+              "G": 1,
+              "H": 8,
+              "L": 0
+            }
+          },
+          {
+            "class": 36,
+            "n_avail": 3,
+            "by_carrier": {
+              "X": 13,
+              "G": 0,
+              "H": 4,
+              "L": 3
+            }
+          },
+          {
+            "class": 38,
+            "n_avail": 3,
+            "by_carrier": {
+              "X": 3,
+              "G": 2,
+              "H": 14,
+              "L": 1
+            }
+          },
+          {
+            "class": 42,
+            "n_avail": 3,
+            "by_carrier": {
+              "X": 5,
+              "G": 3,
+              "H": 12,
+              "L": 0
+            }
+          },
+          {
+            "class": 61,
+            "n_avail": 2,
+            "by_carrier": {
+              "X": 7,
+              "G": 0,
+              "H": 11,
+              "L": 2
+            }
+          }
+        ]
+      },
+      {
+        "outer": "H",
+        "inner_val": "G",
+        "train_sources": [
+          "X",
+          "L"
+        ],
+        "n_missing_any": 0,
+        "n_missing_5shot": 13,
+        "missing_any_classes": [],
+        "missing_5shot_first10": [
+          {
+            "class": 26,
+            "n_avail": 3,
+            "by_carrier": {
+              "X": 1,
+              "G": 10,
+              "H": 7,
+              "L": 2
+            }
+          },
+          {
+            "class": 38,
+            "n_avail": 4,
+            "by_carrier": {
+              "X": 3,
+              "G": 2,
+              "H": 14,
+              "L": 1
+            }
+          },
+          {
+            "class": 54,
+            "n_avail": 4,
+            "by_carrier": {
+              "X": 3,
+              "G": 6,
+              "H": 10,
+              "L": 1
+            }
+          },
+          {
+            "class": 69,
+            "n_avail": 4,
+            "by_carrier": {
+              "X": 2,
+              "G": 2,
+              "H": 14,
+              "L": 2
+            }
+          },
+          {
+            "class": 75,
+            "n_avail": 2,
+            "by_carrier": {
+              "X": 1,
+              "G": 5,
+              "H": 13,
+              "L": 1
+            }
+          },
+          {
+            "class": 107,
+            "n_avail": 4,
+            "by_carrier": {
+              "X": 0,
+              "G": 4,
+              "H": 12,
+              "L": 4
+            }
+          },
+          {
+            "class": 135,
+            "n_avail": 4,
+            "by_carrier": {
+              "X": 1,
+              "G": 3,
+              "H": 13,
+              "L": 3
+            }
+          },
+          {
+            "class": 137,
+            "n_avail": 4,
+            "by_carrier": {
+              "X": 0,
+              "G": 5,
+              "H": 11,
+              "L": 4
+            }
+          },
+          {
+            "class": 176,
+            "n_avail": 4,
+            "by_carrier": {
+              "X": 1,
+              "G": 3,
+              "H": 13,
+              "L": 3
+            }
+          },
+          {
+            "class": 178,
+            "n_avail": 4,
+            "by_carrier": {
+              "X": 3,
+              "G": 2,
+              "H": 14,
+              "L": 1
+            }
+          }
+        ]
+      },
+      {
+        "outer": "H",
+        "inner_val": "L",
+        "train_sources": [
+          "X",
+          "G"
+        ],
+        "n_missing_any": 0,
+        "n_missing_5shot": 5,
+        "missing_any_classes": [],
+        "missing_5shot_first10": [
+          {
+            "class": 69,
+            "n_avail": 4,
+            "by_carrier": {
+              "X": 2,
+              "G": 2,
+              "H": 14,
+              "L": 2
+            }
+          },
+          {
+            "class": 77,
+            "n_avail": 1,
+            "by_carrier": {
+              "X": 1,
+              "G": 0,
+              "H": 11,
+              "L": 8
+            }
+          },
+          {
+            "class": 107,
+            "n_avail": 4,
+            "by_carrier": {
+              "X": 0,
+              "G": 4,
+              "H": 12,
+              "L": 4
+            }
+          },
+          {
+            "class": 135,
+            "n_avail": 4,
+            "by_carrier": {
+              "X": 1,
+              "G": 3,
+              "H": 13,
+              "L": 3
+            }
+          },
+          {
+            "class": 176,
+            "n_avail": 4,
+            "by_carrier": {
+              "X": 1,
+              "G": 3,
+              "H": 13,
+              "L": 3
+            }
+          }
+        ]
+      },
+      {
+        "outer": "L",
+        "inner_val": "X",
+        "train_sources": [
+          "G",
+          "H"
+        ],
+        "n_missing_any": 0,
+        "n_missing_5shot": 1,
+        "missing_any_classes": [],
+        "missing_5shot_first10": [
+          {
+            "class": 36,
+            "n_avail": 4,
+            "by_carrier": {
+              "X": 13,
+              "G": 0,
+              "H": 4,
+              "L": 3
+            }
+          }
+        ]
+      },
+      {
+        "outer": "L",
+        "inner_val": "G",
+        "train_sources": [
+          "X",
+          "H"
+        ],
+        "n_missing_any": 0,
+        "n_missing_5shot": 0,
+        "missing_any_classes": [],
+        "missing_5shot_first10": []
+      },
+      {
+        "outer": "L",
+        "inner_val": "H",
+        "train_sources": [
+          "X",
+          "G"
+        ],
+        "n_missing_any": 0,
+        "n_missing_5shot": 5,
+        "missing_any_classes": [],
+        "missing_5shot_first10": [
+          {
+            "class": 69,
+            "n_avail": 4,
+            "by_carrier": {
+              "X": 2,
+              "G": 2,
+              "H": 14,
+              "L": 2
+            }
+          },
+          {
+            "class": 77,
+            "n_avail": 1,
+            "by_carrier": {
+              "X": 1,
+              "G": 0,
+              "H": 11,
+              "L": 8
+            }
+          },
+          {
+            "class": 107,
+            "n_avail": 4,
+            "by_carrier": {
+              "X": 0,
+              "G": 4,
+              "H": 12,
+              "L": 4
+            }
+          },
+          {
+            "class": 135,
+            "n_avail": 4,
+            "by_carrier": {
+              "X": 1,
+              "G": 3,
+              "H": 13,
+              "L": 3
+            }
+          },
+          {
+            "class": 176,
+            "n_avail": 4,
+            "by_carrier": {
+              "X": 1,
+              "G": 3,
+              "H": 13,
+              "L": 3
+            }
+          }
+        ]
+      }
+    ],
+    "worst_round": {
+      "outer": "X",
+      "inner_val": "H",
+      "train_sources": [
+        "G",
+        "L"
+      ],
+      "n_missing_5shot": 30
+    },
+    "resolution_options": [
+      {
+        "id": "O1",
+        "desc": "把 5-shot 支撑集视为冻结资产（exp_008 协议），内层不重建支撑，只重训 A1 打分器与验证器",
+        "leak": "支撑图中可能含内层验证来源的图，但支撑集是评测定义的一部分、不参与拟合",
+        "status": "建议采纳，需 GPT/Gemini 确认"
+      },
+      {
+        "id": "O2",
+        "desc": "支撑可用不足 5 张的类改用该轮可用的 ≥1 张（有放回补齐）",
+        "leak": "改变 5-shot 定义，与历史 CV-A1 不可比",
+        "status": "需同时报告 Protocol-matched 与 Historical 两套数字"
+      },
+      {
+        "id": "O3",
+        "desc": "内层不做 Source-LOCO，改用 group-based 3 折（按 group 切，不按来源切）",
+        "leak": "失去跨载体不变性检验，违背 LOCO 初衷",
+        "status": "不推荐"
+      }
+    ]
+  },
+  "detail": [
+    {
+      "outer": "X",
+      "inner_val": "G",
+      "train_sources": [
+        "H",
+        "L"
+      ],
+      "classes_missing_any": [
+        {
+          "class": 98,
+          "n_avail": 0,
+          "by_carrier": {
+            "X": 10,
+            "G": 10,
+            "H": 0,
+            "L": 0
+          }
+        }
+      ],
+      "classes_missing_5shot": [
+        {
+          "class": 52,
+          "n_avail": 2,
+          "by_carrier": {
+            "X": 6,
+            "G": 12,
+            "H": 1,
+            "L": 1
+          }
+        },
+        {
+          "class": 88,
+          "n_avail": 3,
+          "by_carrier": {
+            "X": 7,
+            "G": 10,
+            "H": 0,
+            "L": 3
+          }
+        },
+        {
+          "class": 98,
+          "n_avail": 0,
+          "by_carrier": {
+            "X": 10,
+            "G": 10,
+            "H": 0,
+            "L": 0
+          }
+        },
+        {
+          "class": 147,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 10,
+            "G": 6,
+            "H": 3,
+            "L": 1
+          }
+        },
+        {
+          "class": 165,
+          "n_avail": 2,
+          "by_carrier": {
+            "X": 9,
+            "G": 9,
+            "H": 2,
+            "L": 0
+          }
+        },
+        {
+          "class": 196,
+          "n_avail": 3,
+          "by_carrier": {
+            "X": 9,
+            "G": 8,
+            "H": 3,
+            "L": 0
+          }
+        },
+        {
+          "class": 227,
+          "n_avail": 2,
+          "by_carrier": {
+            "X": 9,
+            "G": 9,
+            "H": 2,
+            "L": 0
+          }
+        }
+      ]
+    },
+    {
+      "outer": "X",
+      "inner_val": "H",
+      "train_sources": [
+        "G",
+        "L"
+      ],
+      "classes_missing_any": [
+        {
+          "class": 108,
+          "n_avail": 0,
+          "by_carrier": {
+            "X": 9,
+            "G": 0,
+            "H": 11,
+            "L": 0
+          }
+        }
+      ],
+      "classes_missing_5shot": [
+        {
+          "class": 0,
+          "n_avail": 1,
+          "by_carrier": {
+            "X": 11,
+            "G": 1,
+            "H": 8,
+            "L": 0
+          }
+        },
+        {
+          "class": 1,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 7,
+            "G": 4,
+            "H": 9,
+            "L": 0
+          }
+        },
+        {
+          "class": 2,
+          "n_avail": 2,
+          "by_carrier": {
+            "X": 5,
+            "G": 1,
+            "H": 13,
+            "L": 1
+          }
+        },
+        {
+          "class": 3,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 7,
+            "G": 4,
+            "H": 9,
+            "L": 0
+          }
+        },
+        {
+          "class": 11,
+          "n_avail": 2,
+          "by_carrier": {
+            "X": 10,
+            "G": 1,
+            "H": 8,
+            "L": 1
+          }
+        },
+        {
+          "class": 14,
+          "n_avail": 1,
+          "by_carrier": {
+            "X": 11,
+            "G": 1,
+            "H": 8,
+            "L": 0
+          }
+        },
+        {
+          "class": 36,
+          "n_avail": 3,
+          "by_carrier": {
+            "X": 13,
+            "G": 0,
+            "H": 4,
+            "L": 3
+          }
+        },
+        {
+          "class": 38,
+          "n_avail": 3,
+          "by_carrier": {
+            "X": 3,
+            "G": 2,
+            "H": 14,
+            "L": 1
+          }
+        },
+        {
+          "class": 42,
+          "n_avail": 3,
+          "by_carrier": {
+            "X": 5,
+            "G": 3,
+            "H": 12,
+            "L": 0
+          }
+        },
+        {
+          "class": 61,
+          "n_avail": 2,
+          "by_carrier": {
+            "X": 7,
+            "G": 0,
+            "H": 11,
+            "L": 2
+          }
+        },
+        {
+          "class": 66,
+          "n_avail": 2,
+          "by_carrier": {
+            "X": 10,
+            "G": 2,
+            "H": 8,
+            "L": 0
+          }
+        },
+        {
+          "class": 69,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 2,
+            "G": 2,
+            "H": 14,
+            "L": 2
+          }
+        },
+        {
+          "class": 74,
+          "n_avail": 2,
+          "by_carrier": {
+            "X": 8,
+            "G": 2,
+            "H": 10,
+            "L": 0
+          }
+        },
+        {
+          "class": 81,
+          "n_avail": 1,
+          "by_carrier": {
+            "X": 10,
+            "G": 0,
+            "H": 9,
+            "L": 1
+          }
+        },
+        {
+          "class": 90,
+          "n_avail": 1,
+          "by_carrier": {
+            "X": 7,
+            "G": 1,
+            "H": 12,
+            "L": 0
+          }
+        },
+        {
+          "class": 94,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 7,
+            "G": 2,
+            "H": 9,
+            "L": 2
+          }
+        },
+        {
+          "class": 100,
+          "n_avail": 2,
+          "by_carrier": {
+            "X": 9,
+            "G": 2,
+            "H": 9,
+            "L": 0
+          }
+        },
+        {
+          "class": 108,
+          "n_avail": 0,
+          "by_carrier": {
+            "X": 9,
+            "G": 0,
+            "H": 11,
+            "L": 0
+          }
+        },
+        {
+          "class": 113,
+          "n_avail": 3,
+          "by_carrier": {
+            "X": 5,
+            "G": 2,
+            "H": 12,
+            "L": 1
+          }
+        },
+        {
+          "class": 126,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 4,
+            "G": 3,
+            "H": 12,
+            "L": 1
+          }
+        },
+        {
+          "class": 142,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 4,
+            "G": 1,
+            "H": 12,
+            "L": 3
+          }
+        },
+        {
+          "class": 144,
+          "n_avail": 2,
+          "by_carrier": {
+            "X": 6,
+            "G": 0,
+            "H": 12,
+            "L": 2
+          }
+        },
+        {
+          "class": 160,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 8,
+            "G": 1,
+            "H": 8,
+            "L": 3
+          }
+        },
+        {
+          "class": 162,
+          "n_avail": 2,
+          "by_carrier": {
+            "X": 6,
+            "G": 1,
+            "H": 12,
+            "L": 1
+          }
+        },
+        {
+          "class": 167,
+          "n_avail": 2,
+          "by_carrier": {
+            "X": 11,
+            "G": 1,
+            "H": 7,
+            "L": 1
+          }
+        },
+        {
+          "class": 172,
+          "n_avail": 3,
+          "by_carrier": {
+            "X": 10,
+            "G": 2,
+            "H": 7,
+            "L": 1
+          }
+        },
+        {
+          "class": 175,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 4,
+            "G": 2,
+            "H": 12,
+            "L": 2
+          }
+        },
+        {
+          "class": 177,
+          "n_avail": 3,
+          "by_carrier": {
+            "X": 7,
+            "G": 1,
+            "H": 10,
+            "L": 2
+          }
+        },
+        {
+          "class": 178,
+          "n_avail": 3,
+          "by_carrier": {
+            "X": 3,
+            "G": 2,
+            "H": 14,
+            "L": 1
+          }
+        },
+        {
+          "class": 208,
+          "n_avail": 3,
+          "by_carrier": {
+            "X": 9,
+            "G": 3,
+            "H": 8,
+            "L": 0
+          }
+        }
+      ]
+    },
+    {
+      "outer": "X",
+      "inner_val": "L",
+      "train_sources": [
+        "G",
+        "H"
+      ],
+      "classes_missing_any": [],
+      "classes_missing_5shot": [
+        {
+          "class": 36,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 13,
+            "G": 0,
+            "H": 4,
+            "L": 3
+          }
+        }
+      ]
+    },
+    {
+      "outer": "G",
+      "inner_val": "X",
+      "train_sources": [
+        "H",
+        "L"
+      ],
+      "classes_missing_any": [
+        {
+          "class": 98,
+          "n_avail": 0,
+          "by_carrier": {
+            "X": 10,
+            "G": 10,
+            "H": 0,
+            "L": 0
+          }
+        }
+      ],
+      "classes_missing_5shot": [
+        {
+          "class": 52,
+          "n_avail": 2,
+          "by_carrier": {
+            "X": 6,
+            "G": 12,
+            "H": 1,
+            "L": 1
+          }
+        },
+        {
+          "class": 88,
+          "n_avail": 3,
+          "by_carrier": {
+            "X": 7,
+            "G": 10,
+            "H": 0,
+            "L": 3
+          }
+        },
+        {
+          "class": 98,
+          "n_avail": 0,
+          "by_carrier": {
+            "X": 10,
+            "G": 10,
+            "H": 0,
+            "L": 0
+          }
+        },
+        {
+          "class": 147,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 10,
+            "G": 6,
+            "H": 3,
+            "L": 1
+          }
+        },
+        {
+          "class": 165,
+          "n_avail": 2,
+          "by_carrier": {
+            "X": 9,
+            "G": 9,
+            "H": 2,
+            "L": 0
+          }
+        },
+        {
+          "class": 196,
+          "n_avail": 3,
+          "by_carrier": {
+            "X": 9,
+            "G": 8,
+            "H": 3,
+            "L": 0
+          }
+        },
+        {
+          "class": 227,
+          "n_avail": 2,
+          "by_carrier": {
+            "X": 9,
+            "G": 9,
+            "H": 2,
+            "L": 0
+          }
+        }
+      ]
+    },
+    {
+      "outer": "G",
+      "inner_val": "H",
+      "train_sources": [
+        "X",
+        "L"
+      ],
+      "classes_missing_any": [],
+      "classes_missing_5shot": [
+        {
+          "class": 26,
+          "n_avail": 3,
+          "by_carrier": {
+            "X": 1,
+            "G": 10,
+            "H": 7,
+            "L": 2
+          }
+        },
+        {
+          "class": 38,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 3,
+            "G": 2,
+            "H": 14,
+            "L": 1
+          }
+        },
+        {
+          "class": 54,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 3,
+            "G": 6,
+            "H": 10,
+            "L": 1
+          }
+        },
+        {
+          "class": 69,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 2,
+            "G": 2,
+            "H": 14,
+            "L": 2
+          }
+        },
+        {
+          "class": 75,
+          "n_avail": 2,
+          "by_carrier": {
+            "X": 1,
+            "G": 5,
+            "H": 13,
+            "L": 1
+          }
+        },
+        {
+          "class": 107,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 0,
+            "G": 4,
+            "H": 12,
+            "L": 4
+          }
+        },
+        {
+          "class": 135,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 1,
+            "G": 3,
+            "H": 13,
+            "L": 3
+          }
+        },
+        {
+          "class": 137,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 0,
+            "G": 5,
+            "H": 11,
+            "L": 4
+          }
+        },
+        {
+          "class": 176,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 1,
+            "G": 3,
+            "H": 13,
+            "L": 3
+          }
+        },
+        {
+          "class": 178,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 3,
+            "G": 2,
+            "H": 14,
+            "L": 1
+          }
+        },
+        {
+          "class": 209,
+          "n_avail": 3,
+          "by_carrier": {
+            "X": 2,
+            "G": 4,
+            "H": 13,
+            "L": 1
+          }
+        },
+        {
+          "class": 219,
+          "n_avail": 3,
+          "by_carrier": {
+            "X": 3,
+            "G": 7,
+            "H": 10,
+            "L": 0
+          }
+        },
+        {
+          "class": 240,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 3,
+            "G": 8,
+            "H": 8,
+            "L": 1
+          }
+        }
+      ]
+    },
+    {
+      "outer": "G",
+      "inner_val": "L",
+      "train_sources": [
+        "X",
+        "H"
+      ],
+      "classes_missing_any": [],
+      "classes_missing_5shot": []
+    },
+    {
+      "outer": "H",
+      "inner_val": "X",
+      "train_sources": [
+        "G",
+        "L"
+      ],
+      "classes_missing_any": [
+        {
+          "class": 108,
+          "n_avail": 0,
+          "by_carrier": {
+            "X": 9,
+            "G": 0,
+            "H": 11,
+            "L": 0
+          }
+        }
+      ],
+      "classes_missing_5shot": [
+        {
+          "class": 0,
+          "n_avail": 1,
+          "by_carrier": {
+            "X": 11,
+            "G": 1,
+            "H": 8,
+            "L": 0
+          }
+        },
+        {
+          "class": 1,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 7,
+            "G": 4,
+            "H": 9,
+            "L": 0
+          }
+        },
+        {
+          "class": 2,
+          "n_avail": 2,
+          "by_carrier": {
+            "X": 5,
+            "G": 1,
+            "H": 13,
+            "L": 1
+          }
+        },
+        {
+          "class": 3,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 7,
+            "G": 4,
+            "H": 9,
+            "L": 0
+          }
+        },
+        {
+          "class": 11,
+          "n_avail": 2,
+          "by_carrier": {
+            "X": 10,
+            "G": 1,
+            "H": 8,
+            "L": 1
+          }
+        },
+        {
+          "class": 14,
+          "n_avail": 1,
+          "by_carrier": {
+            "X": 11,
+            "G": 1,
+            "H": 8,
+            "L": 0
+          }
+        },
+        {
+          "class": 36,
+          "n_avail": 3,
+          "by_carrier": {
+            "X": 13,
+            "G": 0,
+            "H": 4,
+            "L": 3
+          }
+        },
+        {
+          "class": 38,
+          "n_avail": 3,
+          "by_carrier": {
+            "X": 3,
+            "G": 2,
+            "H": 14,
+            "L": 1
+          }
+        },
+        {
+          "class": 42,
+          "n_avail": 3,
+          "by_carrier": {
+            "X": 5,
+            "G": 3,
+            "H": 12,
+            "L": 0
+          }
+        },
+        {
+          "class": 61,
+          "n_avail": 2,
+          "by_carrier": {
+            "X": 7,
+            "G": 0,
+            "H": 11,
+            "L": 2
+          }
+        },
+        {
+          "class": 66,
+          "n_avail": 2,
+          "by_carrier": {
+            "X": 10,
+            "G": 2,
+            "H": 8,
+            "L": 0
+          }
+        },
+        {
+          "class": 69,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 2,
+            "G": 2,
+            "H": 14,
+            "L": 2
+          }
+        },
+        {
+          "class": 74,
+          "n_avail": 2,
+          "by_carrier": {
+            "X": 8,
+            "G": 2,
+            "H": 10,
+            "L": 0
+          }
+        },
+        {
+          "class": 81,
+          "n_avail": 1,
+          "by_carrier": {
+            "X": 10,
+            "G": 0,
+            "H": 9,
+            "L": 1
+          }
+        },
+        {
+          "class": 90,
+          "n_avail": 1,
+          "by_carrier": {
+            "X": 7,
+            "G": 1,
+            "H": 12,
+            "L": 0
+          }
+        },
+        {
+          "class": 94,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 7,
+            "G": 2,
+            "H": 9,
+            "L": 2
+          }
+        },
+        {
+          "class": 100,
+          "n_avail": 2,
+          "by_carrier": {
+            "X": 9,
+            "G": 2,
+            "H": 9,
+            "L": 0
+          }
+        },
+        {
+          "class": 108,
+          "n_avail": 0,
+          "by_carrier": {
+            "X": 9,
+            "G": 0,
+            "H": 11,
+            "L": 0
+          }
+        },
+        {
+          "class": 113,
+          "n_avail": 3,
+          "by_carrier": {
+            "X": 5,
+            "G": 2,
+            "H": 12,
+            "L": 1
+          }
+        },
+        {
+          "class": 126,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 4,
+            "G": 3,
+            "H": 12,
+            "L": 1
+          }
+        },
+        {
+          "class": 142,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 4,
+            "G": 1,
+            "H": 12,
+            "L": 3
+          }
+        },
+        {
+          "class": 144,
+          "n_avail": 2,
+          "by_carrier": {
+            "X": 6,
+            "G": 0,
+            "H": 12,
+            "L": 2
+          }
+        },
+        {
+          "class": 160,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 8,
+            "G": 1,
+            "H": 8,
+            "L": 3
+          }
+        },
+        {
+          "class": 162,
+          "n_avail": 2,
+          "by_carrier": {
+            "X": 6,
+            "G": 1,
+            "H": 12,
+            "L": 1
+          }
+        },
+        {
+          "class": 167,
+          "n_avail": 2,
+          "by_carrier": {
+            "X": 11,
+            "G": 1,
+            "H": 7,
+            "L": 1
+          }
+        },
+        {
+          "class": 172,
+          "n_avail": 3,
+          "by_carrier": {
+            "X": 10,
+            "G": 2,
+            "H": 7,
+            "L": 1
+          }
+        },
+        {
+          "class": 175,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 4,
+            "G": 2,
+            "H": 12,
+            "L": 2
+          }
+        },
+        {
+          "class": 177,
+          "n_avail": 3,
+          "by_carrier": {
+            "X": 7,
+            "G": 1,
+            "H": 10,
+            "L": 2
+          }
+        },
+        {
+          "class": 178,
+          "n_avail": 3,
+          "by_carrier": {
+            "X": 3,
+            "G": 2,
+            "H": 14,
+            "L": 1
+          }
+        },
+        {
+          "class": 208,
+          "n_avail": 3,
+          "by_carrier": {
+            "X": 9,
+            "G": 3,
+            "H": 8,
+            "L": 0
+          }
+        }
+      ]
+    },
+    {
+      "outer": "H",
+      "inner_val": "G",
+      "train_sources": [
+        "X",
+        "L"
+      ],
+      "classes_missing_any": [],
+      "classes_missing_5shot": [
+        {
+          "class": 26,
+          "n_avail": 3,
+          "by_carrier": {
+            "X": 1,
+            "G": 10,
+            "H": 7,
+            "L": 2
+          }
+        },
+        {
+          "class": 38,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 3,
+            "G": 2,
+            "H": 14,
+            "L": 1
+          }
+        },
+        {
+          "class": 54,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 3,
+            "G": 6,
+            "H": 10,
+            "L": 1
+          }
+        },
+        {
+          "class": 69,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 2,
+            "G": 2,
+            "H": 14,
+            "L": 2
+          }
+        },
+        {
+          "class": 75,
+          "n_avail": 2,
+          "by_carrier": {
+            "X": 1,
+            "G": 5,
+            "H": 13,
+            "L": 1
+          }
+        },
+        {
+          "class": 107,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 0,
+            "G": 4,
+            "H": 12,
+            "L": 4
+          }
+        },
+        {
+          "class": 135,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 1,
+            "G": 3,
+            "H": 13,
+            "L": 3
+          }
+        },
+        {
+          "class": 137,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 0,
+            "G": 5,
+            "H": 11,
+            "L": 4
+          }
+        },
+        {
+          "class": 176,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 1,
+            "G": 3,
+            "H": 13,
+            "L": 3
+          }
+        },
+        {
+          "class": 178,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 3,
+            "G": 2,
+            "H": 14,
+            "L": 1
+          }
+        },
+        {
+          "class": 209,
+          "n_avail": 3,
+          "by_carrier": {
+            "X": 2,
+            "G": 4,
+            "H": 13,
+            "L": 1
+          }
+        },
+        {
+          "class": 219,
+          "n_avail": 3,
+          "by_carrier": {
+            "X": 3,
+            "G": 7,
+            "H": 10,
+            "L": 0
+          }
+        },
+        {
+          "class": 240,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 3,
+            "G": 8,
+            "H": 8,
+            "L": 1
+          }
+        }
+      ]
+    },
+    {
+      "outer": "H",
+      "inner_val": "L",
+      "train_sources": [
+        "X",
+        "G"
+      ],
+      "classes_missing_any": [],
+      "classes_missing_5shot": [
+        {
+          "class": 69,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 2,
+            "G": 2,
+            "H": 14,
+            "L": 2
+          }
+        },
+        {
+          "class": 77,
+          "n_avail": 1,
+          "by_carrier": {
+            "X": 1,
+            "G": 0,
+            "H": 11,
+            "L": 8
+          }
+        },
+        {
+          "class": 107,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 0,
+            "G": 4,
+            "H": 12,
+            "L": 4
+          }
+        },
+        {
+          "class": 135,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 1,
+            "G": 3,
+            "H": 13,
+            "L": 3
+          }
+        },
+        {
+          "class": 176,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 1,
+            "G": 3,
+            "H": 13,
+            "L": 3
+          }
+        }
+      ]
+    },
+    {
+      "outer": "L",
+      "inner_val": "X",
+      "train_sources": [
+        "G",
+        "H"
+      ],
+      "classes_missing_any": [],
+      "classes_missing_5shot": [
+        {
+          "class": 36,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 13,
+            "G": 0,
+            "H": 4,
+            "L": 3
+          }
+        }
+      ]
+    },
+    {
+      "outer": "L",
+      "inner_val": "G",
+      "train_sources": [
+        "X",
+        "H"
+      ],
+      "classes_missing_any": [],
+      "classes_missing_5shot": []
+    },
+    {
+      "outer": "L",
+      "inner_val": "H",
+      "train_sources": [
+        "X",
+        "G"
+      ],
+      "classes_missing_any": [],
+      "classes_missing_5shot": [
+        {
+          "class": 69,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 2,
+            "G": 2,
+            "H": 14,
+            "L": 2
+          }
+        },
+        {
+          "class": 77,
+          "n_avail": 1,
+          "by_carrier": {
+            "X": 1,
+            "G": 0,
+            "H": 11,
+            "L": 8
+          }
+        },
+        {
+          "class": 107,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 0,
+            "G": 4,
+            "H": 12,
+            "L": 4
+          }
+        },
+        {
+          "class": 135,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 1,
+            "G": 3,
+            "H": 13,
+            "L": 3
+          }
+        },
+        {
+          "class": 176,
+          "n_avail": 4,
+          "by_carrier": {
+            "X": 1,
+            "G": 3,
+            "H": 13,
+            "L": 3
+          }
+        }
+      ]
+    }
+  ]
+}

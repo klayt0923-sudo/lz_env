@@ -1,0 +1,78 @@
+{
+  "audit": "feature_cache_dependency",
+  "date": "2026-12-07",
+  "principle": "只有【来源无关 + 单图确定性】的原始冻结资产可直接复用；任何跨折训练得到的派生缓存必须按嵌套协议重建",
+  "assets": [
+    {
+      "name": "dinov2_patches.npy",
+      "path": "/home/lhdx/data/LZ/repo/experiments/exp_010a/cache/dinov2_patches.npy",
+      "size_gb": 3.78,
+      "content": "9613 张图的 DINOv2 patch 特征 (9613, 256, 768)",
+      "fold_dependency": "none",
+      "per_image_deterministic": true,
+      "reuse_verdict": "REUSE_ALLOWED",
+      "reason": "冻结骨干的前向输出，逐图独立，不含任何折/标签信息"
+    },
+    {
+      "name": "ink_table.npy",
+      "path": "/home/lhdx/r08/exp019/ink_table.npy",
+      "size_mb": 9.4,
+      "content": "每图 256 个 patch 的前景墨水占比",
+      "fold_dependency": "none",
+      "per_image_deterministic": true,
+      "reuse_verdict": "REUSE_ALLOWED",
+      "reason": "由图像像素阈值 (gray<128) 计算，与折、标签、支撑集均无关"
+    },
+    {
+      "name": "dinov2.npz (path/y/source/group_id)",
+      "path": "/home/lhdx/data/LZ/repo/experiments/exp_008_crosscarrier_fewshot_baselines/cache/dinov2.npz",
+      "content": "图像路径表、标签、来源、group_id",
+      "fold_dependency": "none",
+      "reuse_verdict": "REUSE_ALLOWED",
+      "reason": "元数据，非派生"
+    },
+    {
+      "name": "features_v1.npz (7 维几何特征)",
+      "path": "/home/lhdx/r08/exp019/features_v1.npz",
+      "size_mb": 3.3,
+      "content": "每 (query, 候选) 的 7 维墨水掩码几何统计",
+      "fold_dependency": "SUPPORT_DEPENDENT",
+      "reuse_verdict": "CONDITIONAL",
+      "reason": "特征值取决于该折所用的 5 张支撑图。若内层协议改用不同的支撑来源，则必须按新支撑集重算；若采纳 O1（支撑集视为冻结资产），则可复用",
+      "recompute_cost_min": 12
+    },
+    {
+      "name": "c3_oof_predictions.npz",
+      "path": "/home/lhdx/data/LZ/repo/experiments/exp_009b/pilot/c3_oof_predictions.npz",
+      "content": "C3 线性探针的 9,331×118 OOF 分数 + Top-5 候选",
+      "fold_dependency": "OUTER_LEAK",
+      "reuse_verdict": "FORBIDDEN_FOR_OUTER_EVAL",
+      "reason": "C3 探针在全部 4 折上训练（未留出来源），其候选集与分数含有外层折信息；直接复用等于候选池泄漏",
+      "rebuild_required": "内层每轮用 2 个训练来源重训 C3（或改用与来源无关的候选生成），外层折零参与"
+    },
+    {
+      "name": "cva1_margin.npz (A1 分数与 margin)",
+      "path": "/home/lhdx/r08/experiments/exp_018_routed_lora/cva1_margin.npz",
+      "content": "CV-A1 的 9,331×5 分数、margin、pred",
+      "fold_dependency": "OUTER_LEAK",
+      "reuse_verdict": "FORBIDDEN_FOR_OUTER_EVAL",
+      "reason": "A1 的 MLP 在 4 折上各训一次（留出折除外），但其候选集来自 C3（全折训练）→ 仍含外层信息；且用作内层选参的 A1 分数必须是内层 OOF",
+      "rebuild_required": "内层每轮用 2 个训练来源重训 A1；外层使用的 A1 必须由开发池 3 来源训练"
+    },
+    {
+      "name": "folds_5shot_cache.json",
+      "path": "/home/lhdx/data/LZ/repo/experiments/exp_008_crosscarrier_fewshot_baselines/results/folds_5shot_cache.json",
+      "content": "每折每类的 5 张支撑图索引（group-disjoint）",
+      "fold_dependency": "SUPPORT_ASSET",
+      "reuse_verdict": "CONDITIONAL",
+      "reason": "这是 5-shot 协议的**定义性资产**。若内层坚持只用 2 个训练来源重建支撑，P0-1 已证明不可行（见 candidate_support_provenance.json）；若采纳 O1，则视为冻结资产复用",
+      "blocking_issue": "见 P0-1 STOP"
+    }
+  ],
+  "summary": {
+    "reuse_allowed": 3,
+    "conditional": 2,
+    "forbidden_for_outer_eval": 2,
+    "verdict": "P0-1 未通过：在「内层只用 2 个训练来源重建支撑」的解释下，5 轮存在类别缺支撑（classes 98 / 108 为 0 张）"
+  }
+}

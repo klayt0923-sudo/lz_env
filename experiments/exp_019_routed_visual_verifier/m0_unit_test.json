@@ -1,0 +1,10 @@
+{
+  "parameter_count_exact": 67777,
+  "trainable_parameter_count": 67777,
+  "delta_s_zero_at_init": true,
+  "permutation_equivariance_max_abs_diff": 9.5367431640625e-07,
+  "tolerance": 1e-05,
+  "passes": true,
+  "n_permutations_tested": 6,
+  "note": "无位置编码 ⇒ 候选槽位可交换；零初始化残差头 ⇒ 初始时 Δs≡0，等价于 CV-A1"
+}

@@ -1,21 +1,22 @@
-# EXP019-A 规格书 —— 安全接受式残差验证器（Nested LOCO 严格协议）
+# EXP019-A 规格书 v1.1 —— 安全接受式残差验证器（Nested LOCO）
 
-> 状态：**规格冻结候选**（v1.0）｜撰写于 2026-12-07，**纯 CPU**，未启动任何 GPU 训练，
-> 未集成 223/231/256 行相关改动（见 §12 代码审计）。
-> 上游：`exp_017`（`5133a05`）、`exp_018` Phase1（`6db80b9`）、`exp_019` Track1/2（`629f48c`）全部零改动。
-> 本文件只定义**下一轮**（EXP019-A）的协议、判据与证据链映射，不含任何实跑结果。
+> 状态：**v1.1（终审条款合并完成）｜Stage 1 审计结果：P0-1 硬门控 FAIL → Stage 2 阻断**
+> 撰写环境：纯 CPU（`CUDA_VISIBLE_DEVICES=""`），**未开卡、未训练、未启动 223/231/256 模块、未启动 B3**
+> 上游冻结：`v3.1.4`、`exp_017`(5133a05)、`exp_018`(6db80b9)、`exp_019`(629f48c) —— 全部零改动
+> 变更：v1.0 → v1.1 合并 Gemini×GPT 联合终审 4 项 P0 条款；**并新增 §16 Stage 1 审计实测结果**
 
 ---
 
-## 0. 一页纸摘要
+## 0. 结论先行（供联合裁判）
 
-| 项 | 结论 |
+| 项 | 结果 |
 |---|---|
-| 目标 | 在 **CV-A1（0.7994 / F1 0.7945）** 之上，用「残差验证器 + 安全接受」取得**统计显著**的 Macro-F1 增益 |
-| 硬门槛 | 全集 9,331 上 **Macro-F1 配对 group-cluster bootstrap 95% CI 下界 > 0**（不是 Rescue>Damage） |
-| 协议 | **外层 4 折 Source-LOCO × 内层 3 轮 Source-LOCO**，外层留出折只做**一次**冻结评价 |
-| 安全阈值 | 只由内层 OOF 确定；外层零参与 |
-| 若失败 | 按 §10 判据**如实记录并停止**，不得调参重跑到"过线"为止 |
+| **P0-1 来源追溯审计** | ❌ **FAIL（STOP）** —— 12 个内层轮次中 **4 轮**存在「某类在仅剩的 2 个训练来源里一张支撑图都没有」 |
+| 受影响类别 | **类 98**（outer=X/G, inner_val=G/X）、**类 108**（outer=X/H, inner_val=H/X） |
+| 影响是否实质 | ✅ 实质 —— 类 98 在 G 折作为候选出现 **68 次**；类 108 在 H 折出现 **307 次**，不是边角情形 |
+| P0-2 指标恒等式 | ✅ PASS（4,559 + 0 + 0 + 1,872 = 9,331，恒等式成立，与规格声明逐位一致） |
+| P0-3 M0 冻结与单测 | ✅ PASS（**67,777** 参数；Δs≡0 at init；排列等变误差 **9.54e-7**） |
+| **Stage 2** | 🚫 **不得启动**（按终审令「不过即停」） |
 
 ---
 
@@ -23,26 +24,24 @@
 
 | 项 | 值 |
 |---|---|
-| 数据集 | 真实 dev OOF **9,331** 题，118 类，4 个来源（载体）分层 |
-| 来源与样本量 | **X 2,728** ／ **G 2,426** ／ **H 3,289** ／ **L 888** |
-| 类别分组 | **8,637** 个 group-cluster（min 1 / median 1 / max 24 题） |
-| 候选集 | `C3 Top-5`（`eval_exp012.py` 构造；CV-A1 只在其中重排） |
-| CV-A1 Top-5 Recall | 全集 **0.8874**（= 候选集上限） |
-| 每组支撑 | 每类每折 **5** 张，group-disjoint（`folds_5shot_cache.json` 的 `sup`） |
-| 封存区 | `val_agent` / `HUST-OBC Y` / `test_frozen` **零访问** |
+| 数据集 | 真实 dev OOF **9,331** 题，118 类，4 来源 |
+| 来源样本量 | X **2,728** ／ G **2,426** ／ H **3,289** ／ L **888** |
+| group-cluster | **8,637** 个（min 1 / median 1 / max 24） |
+| 候选集 | `C3 Top-5`（构造见 `eval_exp012.py`） |
+| Top-5 Recall | **0.8874** = 绝对天花板 |
+| 每折支撑 | 每类 5 张，group-disjoint（`folds_5shot_cache.json`） |
+| 封存区 | 零访问 |
 
-### 1.1 基线（固定，不得在本轮重算或调参）
+### 1.1 基线（固定）
 
-| 系统 | Top-1 | Macro-F1 | Tail-F1¹ |
+| 系统 | Top-1 | Macro-F1 | Tail-F1 |
 |---|---:|---:|---:|
-| C3 | 0.7161 | 0.7133 | — |
-| **CV-A1** | **0.7994** | **0.7945** | **0.7634** |
+| C3 | 0.7161 | 0.713334 | — |
+| **Historical CV-A1** | **0.799378** | **0.794501** | **0.763422** |
 
-¹ Tail-F1 = 按类频次取**最低 25%** 的 30 个类（freq ≤ 49）上的 macro-F1。
+### 1.2 各来源现状
 
-### 1.2 各来源的 CV-A1 现状（判据 §10 的"独立增益"基准）
-
-| 来源 | n | CV-A1 Top-1 | 错误数 | Top-5 Recall | **可救回错误数** |
+| 来源 | n | CV-A1 Top-1 | 错误 | Top-5 Recall | 可救回 |
 |---|---:|---:|---:|---:|---:|
 | X | 2,728 | 0.7632 | 646 | 0.8636 | **274** |
 | G | 2,426 | 0.8236 | 428 | 0.8994 | **184** |
@@ -50,8 +49,8 @@
 | L | 888 | 0.6903 | 275 | 0.8052 | **102** |
 | 合计 | 9,331 | 0.7994 | 1,872 | 0.8874 | **821** |
 
-> **关键约束**：可救回上限 821 题 = **+8.80 pp**（0.7994 → 0.8874）。
-> 任何超过该上限的声明都是不可能的，规格中一律以 0.8874 为**绝对天花板**。
+> **P0-2 修正后的口径（已实测验证）**：1,872 错题中可救回 **821（43.86%）**，不可救回 **1,051（56.14%）**，
+> Top-1 Oracle = **0.887365（+8.80 pp）**；`matches_spec = true`。
 
 ---
 
@@ -59,377 +58,330 @@
 
 | 记号 | 含义 |
 |---|---|
-| $S$ | 来源集合 $\{X,G,H,L\}$ |
-| $s_{\text{out}}$ | 外层留出来源（1 个） |
-| $D_{\text{dev}} = S \setminus \{s_{\text{out}}\}$ | 开发池（3 个来源） |
-| $\mathcal{M}(s)$ | 用来源 $s$ 的样本组成的一折 |
-| $f_{\text{CV}}$ | 冻结的 CV-A1 打分函数（**本轮不再训练**） |
-| $v_\theta$ | 残差验证器（待训） |
-| $\alpha$ | 残差融合系数（**仅内层确定**） |
-| $\tau_{\text{safe}}$ | 安全接受阈值（**仅内层确定**） |
-| $r$ | 路由比例（仅对最难的 $r$ 比例样本启用验证器） |
+| $s_{\text{out}}$ | 外层留出来源 |
+| $D_{\text{dev}} = S \setminus \{s_{\text{out}}\}$ | 开发池（3 来源） |
+| $f_{\text{A1}}$ | CV-A1 打分器（**必须按协议重训**，见 §5） |
+| $v_\theta$ | M0 残差验证器 |
+| $\alpha$ | 残差融合系数（内层定） |
+| $\tau_{\text{route}}$ | 路由阈值 = `Quantile(margin_inner, r)`（内层定，外层只套用数值） |
+| $\tau_{\text{safe}}$ | 安全接受阈值（内层定） |
+| $c_{\text{gain}}$ | 安全接受分数（§4.3） |
 
 ---
 
-## 3. 为什么必须做嵌套（失败教训）
+## 3. 为什么必须嵌套（历史教训）
 
-`exp_019` Track1 直接在外层折上选 $\alpha$（内层只用了 3 个来源中的留一折），
-导致报告口径与实际拟合口径一致但**外层统计不足**：Δ = +0.09 pp，95% CI **[−0.19, +0.36]** 跨 0。
+`exp_019` Track1 的 +0.09 pp 与 CI **[−0.19, +0.36]** 跨 0，根因是：
+1. 超参 $\alpha$ 的搜索与外层评价口径混用；
+2. 难例阈值用了**全集分位**（报告期泄漏）；
+3. 候选池与 A1 分数直接复用了**全折训练**的缓存。
 
-本规格的强制改动：
-1. $\alpha$、$\tau_{\text{safe}}$、$r$ 全部在**内层 OOF** 上选，且内层 OOF 必须由**三轮内层 Source-LOCO**产生（§5）；
-2. 外层只做**一次** `predict`，不许再回头调任何超参；
-3. 判据从"点估计为正"改为"**配对 bootstrap CI 下界 > 0**"（§10）。
+**Track1 的结果自此仅作历史诊断记录，禁止作为任何增益证据引用。**
 
 ---
 
-## 4. 安全接受机制（Safety Acceptance）
+## 4. 安全接受机制（P0-2 / §15 锁死）
 
-### 4.1 定义
-
-验证器对每题输出 $(\Delta s, c)$：残差修正向量 $\Delta s \in \mathbb{R}^5$ 与置信度 $c \in [0,1]$。
+### 4.1 接受规则
 
 ```
-s_final = s_CV + α · Δs
-î_new   = argmax_k s_final[k]
-î_CV    = argmax_k s_CV[k]
+b = argmax(s_A1)                         # 原预测
+s_final = s_A1 + α · Δs
+j = argmax(s_final)                      # 候选新预测
+p_final = Softmax(calibrate_inner(s_final))
+c_gain  = p_final[j] − p_final[b]        # 无 second-head，纯概率差
 
-接受规则（三条件同时满足才改写原预测）：
-  (a) î_new ≠ î_CV
-  (b) s_final[î_new] − s_final[î_CV] ≥ τ_margin     ← 残差必须"足够大"
-  (c) c ≥ τ_conf                                    ← 验证器自评置信度足够
-否则 保持 î_CV 不变（安全拒绝修改）
+路由：  routed  ⇔  margin ≤ τ_route
+接受：  accepted ⇔ routed ∧ (j ≠ b) ∧ (c_gain ≥ τ_safe)
+最终：  ŷ = j if accepted else b
 ```
 
-**三个阈值（$\tau_{\text{margin}}, \tau_{\text{conf}}, \alpha$）只由内层 OOF 网格搜索确定**，
-网格在 §4.4 预先固定，不允许按外层结果增删。
+### 4.2 修正后的 2×2 四格（**禁止**用"改/没改"计数）
 
-### 4.2 三路反事实统计表（必须逐折报告）
-
-对每个外层折 $s_{\text{out}}$，把测试样本按 **CV-A1 原本对/错** 分成两路，加第三路"安全拒绝"：
-
-| 路 | 定义 | 统计量 | 期望方向 |
-|---|---|---|---|
-| **A. Preservation** | CV-A1 原本**正确**的样本 | $\text{Preservation} = 1 - \dfrac{\#\{î_{\text{CV}}=y,\ \hat{y}_{\text{final}} \ne y\}}{\#\{î_{\text{CV}}=y\}}$ | 越接近 1 越好 |
-| **B. Rescue** | CV-A1 原本**错误**的样本 | $\text{RescueRate} = \dfrac{\#\{î_{\text{CV}} \ne y,\ \hat{y}_{\text{final}} = y\}}{\#\{î_{\text{CV}} \ne y\}}$ | 越大越好 |
-| **C. Safe-Reject** | 触发安全拒绝（$a \land \lnot(b \land c)$）的样本 | $\text{RejectRate} = \dfrac{\#\{\text{rejected}\}}{n}$，并拆分 CV-A1 对/错两条 | 拒绝应**偏向**原本会改错的样本 |
-
-**必须给出三路的 2×2 混淆**（改 / 不改 × 原本对 / 原本错），否则无法验证"安全"：
-
-|  | 原本正确 (n) | 原本错误 (n) |
+|  | 最终正确 | 最终错误 |
 |---|---:|---:|
-| **改了** | Damaged | Rescue |
-| **没改** | Preserved | Missed（可救未救） |
+| **A1 原本正确** | **Preserved** | **Damage** |
+| **A1 原本错误** | **Rescue** | **Missed** |
 
-恒等式（用于自检，必须成立）：
-$$\text{Damage} = \#\{î_{CV}=y\} \times (1-\text{Preservation}),\quad
-\text{Rescue} = \#\{î_{CV}\ne y\}\times \text{RescueRate},\quad
-\text{Net} = \text{Rescue} - \text{Damage}$$
+**强制恒等式**（`metric_identity_check.json` 已实测验证）：
+$$\text{Preserved}+\text{Damage}+\text{Rescue}+\text{Missed}=N,\qquad
+\Delta\text{Top1}=\frac{\text{Rescue}-\text{Damage}}{N}$$
+
+**`Missed` 必须拆分**：① 真类**不在候选池**（不可救）② 真类在池但未被救回（可救未救）。
+**另需独立统计**：`Changed`、`Unchanged`、`Wrong-to-Wrong`、`Rejected Change`、`Routed`、`Accepted Change`。
+
+**实测基线（final ≡ CV-A1 的退化情形）**：Preserved **7,459** / Damage **0** / Rescue **0** / Missed **1,872**
+（其中不在池 1,051、池内未救 821），恒等式成立 ✅
 
 ### 4.3 泄漏防线（写死）
 
 | 量 | 确定数据 | 外层参与 |
 |---|---|---|
-| $\alpha$ | 内层 OOF | ❌ 零参与 |
-| $\tau_{\text{margin}}, \tau_{\text{conf}}$ | 内层 OOF | ❌ 零参与 |
-| $r$（路由比例） | 内层 OOF | ❌ 零参与 |
-| 标准化均值/方差 | 内层训练部分 | ❌ 零参与 |
-| 验证器权重 $\theta$ | 内层训练部分 | ❌ 零参与 |
-| 外层评价 | — | ✅ **只执行一次** |
+| $\alpha,\tau_{\text{route}},\tau_{\text{safe}},r$ | 内层 OOF | ❌ |
+| 标准化均值/方差 | 内层训练分区 | ❌ |
+| 候选池 / A1 分数 | **每轮重训** | ❌ |
+| 外层评价 | — | ✅ **仅一次** |
 
-**违规即作废**：若任何超参在看过外层结果后被修改，该折结果作废并在报告中标注 `VIOLATION`。
+违规即标记 `VIOLATION`，该折作废且不得进入论文主表。
 
-### 4.4 固定的搜索网格（预先注册，不得扩容）
+### 4.4 36 组内层网格（锁定，不得扩容）
 
-| 超参 | 网格 |
-|---|---|
-| $\alpha$ | {0.1, 0.2, 0.3, 0.5, 1.0} |
-| $\tau_{\text{margin}}$ | {0.0, 0.05, 0.1, 0.2, 0.3}（对 `s_final` 的 z 分数尺度） |
-| $\tau_{\text{conf}}$ | {0.0, 0.3, 0.5, 0.7} |
-| $r$ | {0.10, 0.15, 0.20, 0.30, 1.00} |
+$r \in \{0.10, 0.20, 0.30\}$ × $\alpha \in \{0.1, 0.3, 0.5, 1.0\}$ × $\tau_{\text{safe}} \in \{0.00, 0.10, 0.20\}$ = **36 组**
+＋ 独立 $\alpha=0$ 的 Identity/Fallback 对照。
 
-选择准则（**只在内层**）：最大化内层 Net Rescue，且满足内层 Preservation ≥ 0.95
-（若不满足则退化为"不修改"，即 $\alpha=0$，如实记录）。
+**内层选参目标**：在满足内层保真约束（Preservation ≥ 0.95）下最大化 **Macro-F1**；
+平局依次选：更低 Damage → 更低实际路由成本 → 更小 $\alpha$。
+若某折无合法配置 → 用 $\alpha=0$ fallback 完成该折，**绝不丢折**。
+
+**外层只套用内层冻结的数值阈值** `τ_route = Quantile(margin_inner, r)`，
+**严禁在外层重算分位数**；如实记录实际外层触发率。
 
 ---
 
-## 5. 内层三轮 Source-LOCO（核心）
+## 5. 嵌套 LOCO 协议（P0-1 的落点）
 
-### 5.1 目的
-
-在外层留出来源**完全不可见**的前提下，为开发池 $D_{\text{dev}}$（3 个来源）生成
-**无泄漏的 CV-A1 风格 OOF 预测**与验证器 OOF 预测，用于选阈值。
-
-> **为什么不能直接用现成的 CV-A1 OOF**：现有 `cva1_margin.npz` 的 CV-A1 是**在 4 折上训练的**，
-> 其 $D_{\text{dev}}$ 部分的预测包含了外层折的信息（因为其中一个模型训练时用过外层数据）。
-> 用它选阈值 = **阈值泄漏**。必须重训。
-
-### 5.2 协议（对每个外层折 $s_{\text{out}}$ 各执行一次）
-
-设 $D_{\text{dev}} = \{A,B,C\}$（3 个来源）。
+### 5.1 协议
 
 ```
-外层留出：s_out
-开发池：  D_dev = {A, B, C}
-
-内层第 1 轮：留出 A → 用 {B, C} 训练 CV-A1' 与验证器 → 预测 A
-内层第 2 轮：留出 B → 用 {A, C} 训练 CV-A1' 与验证器 → 预测 B
-内层第 3 轮：留出 C → 用 {A, B} 训练 CV-A1' 与验证器 → 预测 C
-
-拼起来 = D_dev 的"内层 OOF"（n = |A|+|B|+|C|，零泄漏）
-在其上：选 α / τ_margin / τ_conf / r（§4.4 网格）
+for s_out in [X,G,H,L]:
+    D_dev = S \ {s_out}
+    for s_in in D_dev:                       # 内层三轮
+        train = D_dev \ {s_in}
+        A1' = fit_A1(train)                  # 重训，禁止复用 cva1_margin.npz
+        C3' = fit_C3(train)                  # 候选池也要重训
+        m0  = fit_M0(train)
+        oof[s_in] = predict(A1', C3', m0, M[s_in])
+    θ* = grid_search_36(oof)                 # α, r, τ_safe
+    A1  = fit_A1(D_dev); C3 = fit_C3(D_dev); m0 = fit_M0(D_dev)
+    pred = safe_accept(A1, m0, M[s_out], θ*)  # 冻结评价，仅一次
 ```
 
-### 5.3 数据流表（外层 = X 为例）
+### 5.2 数据流（外层 = X）
 
 | 集合 | 组成 | n | 用途 |
 |---|---|---:|---|
-| 外层测试 | $X$ | **2,728** | 冻结评价，**只跑一次** |
-| 开发池 | $G + H + L$ | **6,603** | 内层一切 |
-| ├ 内层第 1 轮 train | $H + L$ | 4,177 | 训 CV-A1' + 验证器 |
-| ├ 内层第 1 轮 val | $G$ | 2,426 | 产 OOF 预测 |
-| ├ 内层第 2 轮 train | $G + L$ | 3,314 | 同上 |
-| ├ 内层第 2 轮 val | $H$ | 3,289 | 产 OOF 预测 |
-| ├ 内层第 3 轮 train | $G + H$ | 5,715 | 同上 |
-| └ 内层第 3 轮 val | $L$ | 888 | 产 OOF 预测 |
-| **内层 OOF 合计** | $G+H+L$ | **6,603** | 选超参 |
+| 外层测试 | X | **2,728** | 冻结评价（一次） |
+| 开发池 | G+H+L | **6,603** | 内层全部 |
+| 内层 1 | train H+L=4,177 / val G=2,426 | | 产 OOF |
+| 内层 2 | train G+L=3,314 / val H=3,289 | | 产 OOF |
+| 内层 3 | train G+H=5,715 / val L=888 | | 产 OOF |
 
-### 5.4 四个外层折的规模一览
+四外层折开发池规模：**6,603 / 6,905 / 6,042 / 8,443**。
 
-| 外层留出 | 外层 n | 开发池 | 内层三轮 val 规模 |
-|---|---:|---:|---|
-| **X** | 2,728 | 6,603（G 2426 / H 3289 / L 888） | 2426 / 3289 / 888 |
-| **G** | 2,426 | 6,905（X 2728 / H 3289 / L 888） | 2728 / 3289 / 888 |
-| **H** | 3,289 | 6,042（X 2728 / G 2426 / L 888） | 2728 / 2426 / 888 |
-| **L** | 888 | 8,443（X 2728 / G 2426 / H 3289） | 2728 / 2426 / 3289 |
+### 5.3 ⛔ P0-1 实测结果（硬门控未过）
 
-### 5.5 计算成本（已实测，可行）
+**判据**：内层每轮只剩 2 个训练来源时，118 类是否都能构建合法支撑集（来源 ∈ 训练来源，且 group-disjoint）。
 
-| 项 | 单轮耗时 | 4 外层 × 3 内层 | 说明 |
-|---|---:|---:|---|
-| DINOv2 patch 特征（已缓存） | 0 | 0 | `dinov2_patches.npy` 复用 |
-| 墨水/几何特征 | ~12 min | **一次性** | `features_v1.npz` 已缓存，**零重算** |
-| CV-A1' 重训（MLP，4 折结构） | ~1.5 min | 18 次 ≈ **27 min** | CPU 可跑 |
-| 验证器训练（5 token Transformer） | ~40 s | 18 次 ≈ **12 min** | GPU 可选，CPU 亦可行 |
-| 外层冻结评价 | ~20 s | 4 次 | — |
-| **合计** | — | **≈ 45–60 min** | 远低于上次 4 折的 80 min |
+| outer | inner_val | 训练来源 | 缺任何支撑的类 | 缺 5-shot 的类数 |
+|---|---|---|---|---:|
+| X | G | H, L | **98** | 7 |
+| X | H | G, L | **108** | 30 |
+| X | L | G, H | — | 1 |
+| G | X | H, L | **98** | 7 |
+| G | H | X, L | — | 13 |
+| G | L | X, H | — | **0** |
+| H | X | G, L | **108** | 30 |
+| H | G | X, L | — | 13 |
+| H | L | X, G | — | 5 |
+| L | X | G, H | — | 1 |
+| L | G | X, H | — | **0** |
+| L | H | X, G | — | 5 |
+
+**受影响类别的支撑来源分布**：
+
+| 类 | X | G | H | L | 说明 |
+|---|---:|---:|---:|---:|---|
+| **98** | 10 | 10 | **0** | **0** | 支撑只在 X/G → 训练来源为 {H,L} 时完全不可用 |
+| **108** | 9 | 9 | **0** | **0** | 同上 |
+
+**是否实质影响**（已核查候选池）：
+- 类 98 在 **G 折**作为候选出现 **68 次**、作为查询 8 次；
+- 类 108 在 **H 折**作为候选出现 **307 次**、作为查询 42 次；
+→ 不是边角情形，**不可忽略**。
+
+**处置（按终审令「不过即停」）**：**Stage 2 阻断**，等待 §16 的三选一决议。
 
 ---
 
-## 6. 嵌套 LOCO 的完整伪代码
+## 6. 特征与模型（P0-3 冻结）
 
-```python
-for s_out in [X, G, H, L]:
-    D_dev = [s for s in [X,G,H,L] if s != s_out]
+### 6.1 特征（11 维，复用 `features_v1.npz` 需先解决 §5.3）
 
-    # ---------- 内层三轮 Source-LOCO ----------
-    oof = []
-    for s_in in D_dev:
-        train_src = [s for s in D_dev if s != s_in]
-        cv_model = fit_cv_a1(train_src)            # 重训 CV-A1'，只用 train_src
-        verifier = fit_verifier(train_src)         # 只用 train_src
-        d = {
-            "cv_score": cv_model.score(M[s_in]),   # (n, 5)
-            "ds":       verifier.predict(M[s_in]), # (n, 5)
-            "y":        Y[s_in], "fold": s_in,
-        }
-        oof.append(d)
-    oof = concat(oof)                              # 6,603 行，零泄漏
+7 维几何（`masked_r_free`, `mnn_n`, `mnn_mean`, `mnn_max`, `disp_std`, `q_ink_cov`, `s_ink_cov`）
+＋ 4 维基础分（`c3_prob`, `c3_logit`, `a1_score`, `a1_margin`，**必须内层 OOF**）。
 
-    # ---------- 内层选超参（§4.4 网格） ----------
-    alpha, tau_m, tau_c, r = grid_search(oof)      # 目标：Net Rescue↑，Preservation≥0.95
+### 6.2 架构（锁定，不得加编码器/second-head/外部注意力）
 
-    # ---------- 外层：训练一次、评价一次 ----------
-    cv_model = fit_cv_a1(D_dev)
-    verifier = fit_verifier(D_dev)
-    pred_final = safe_accept(cv_model.score(M[s_out]),
-                             verifier.predict(M[s_out]),
-                             alpha, tau_m, tau_c, r)
-    report(s_out, pred_final, Y[s_out])            # 只此一次
+```
+e_c = Transformer(candidate_features_c)     # 无位置编码，5 token
+Δs_c = Linear(e_c)                          # 零初始化
 ```
 
-**严禁**：外层 `report` 之后再回到 `grid_search`；若发生，整份结果作废。
+### 6.3 损失（锁定）
+
+$$\mathcal{L}=\frac{\sum_i w_i\cdot \mathrm{CE}\big(\mathrm{sg}(s_{A1,i})+\Delta s_i,\ y_i\big)}{\sum_i w_i}$$
+
+- $\mathrm{sg}$ = stop-gradient；
+- 标准化仅在对应训练分区拟合；
+- $w_i$ 只由合法训练 OOF 产生；
+- **真类不在候选池的样本不参与 5 分类 CE，但保留在全部评测与安全阈值评估中**。
+
+### 6.4 实测单测（`m0_unit_test.json`）
+
+| 项 | 值 |
+|---|---|
+| 精确参数量 | **67,777** |
+| 可训练参数量 | 67,777 |
+| Δs 在零初始化时是否恒为 0 | ✅ true（等价于 CV-A1） |
+| 候选排列等变最大误差 | **9.54e-7**（容差 1e-5，6 组随机排列） |
+| 判定 | ✅ **PASS**（消灭候选槽位偏置） |
+
+> 注：首轮测试因 `dropout=0.3` 未切 `eval()` 误报 4.81，已修正并记录，属测试实现缺陷而非模型缺陷。
 
 ---
 
-## 7. 特征与模型（沿用 Track1，不新增复杂度）
-
-### 7.1 每个 (query, candidate) 的 7 维几何特征（墨水掩码）
-
-1. `masked_r_free`：双向 Chamfer（仅含墨 patch）
-2. `mnn_n`：互近邻匹配数
-3. `mnn_mean` / `mnn_max`：匹配相似度均值 / 最大
-4. `disp_std`：匹配对坐标差的标准差（局部刚性畸变）
-5. `q_ink_cov` / `s_ink_cov`：双向笔画覆盖率（区分"多一笔/少一笔"）
-
-### 7.2 基础分数（4 维）
-
-`c3_prob`、`c3_logit`、`cva1_score`、`cva1_margin`（均为内层模型产出，非历史缓存）
-
-### 7.3 网络（5 token 跨候选）
-
-`Linear(d→64) → 2×TransformerEncoderLayer(d=64, heads=4, dropout=0.3) → Linear(64→1)`
-损失：`listwise CE + 难例加权`；输出残差 $Δs$ 与置信度 $c$（由 softmax 熵导出）。
-
----
-
-## 8. 评测指标（全集 + 分来源 + 分难例）
+## 7. 指标（§15 锁定）
 
 | 指标 | 定义 |
 |---|---|
+| **主终点** | 全集 **Macro-F1**（118 类宏平均，由完整 118×118 混淆矩阵算 per-class F1 后平均，**严禁先筛样本**） |
+| **Tail-F1** | dev 频次**最低 25%**（**30/118** 类），类别 ID 与并列规则冻结；同样先算全混淆矩阵再切片 |
 | Top-1 | 全集 / 每来源 |
-| **Macro-F1** | 118 类宏平均（**主判据**） |
-| **Tail-F1** | 最低 25% 频次的 30 类宏平均 |
-| Rescue / Damage / Net | 按 §4.2 的 2×2 定义 |
-| **配对 Group-Cluster Bootstrap 95% CI** | 见 §9 |
-| AURC / Risk–Coverage | 难例集，按 `c` 排序 |
-| 单题延迟 | (i) 有缓存（特征复用）(ii) 无缓存（含特征提取）(iii) 端到端 |
+| 四格 | Preserved / Damage / Rescue / Missed（§4.2） |
+
+**禁止**：把全集频次用于训练权重 / 路由 / 选参。
+**双基线**：`Historical CV-A1`（0.794501 / 0.799378）与 `Protocol-matched CV-A1`（新协议重训）
+必须并列报告；**正式配对比较强制使用 Protocol-matched**。
 
 ---
 
-## 9. 统计检验（必须执行）
+## 8. 统计检验（§15 锁定）
 
-**配对 Group-Cluster Bootstrap**（9,331 题 / 8,637 个 cluster）：
-
-```
-for b in 1..10000:
-    以 group_id 为单位有放回重采样 8,637 个 cluster → 得索引 I_b
-    Δ_b^F1  = MacroF1(final[I_b], y[I_b]) − MacroF1(cv_a1[I_b], y[I_b])
-    Δ_b^Acc = Acc(final[I_b]) − Acc(cv_a1[I_b])
-报告 Δ^F1 与 Δ^Acc 的 2.5% / 97.5% 分位
-```
-
-**同时报告**：每来源独立 Δ（4 个数）与"4 折全部为正"的计数（一致性检验）。
-
----
-
-## 10. 失败判据与停止条件（M0 成功判据）
-
-### 10.1 必须报告的全部量（缺一即不完整）
-
-| # | 量 | 口径 |
-|---|---|---|
-| 1 | Top-1 | 全集 |
-| 2 | **Macro-F1** | 全集（**主指标**） |
-| 3 | Tail-F1 | 最低 25% 频次 30 类 |
-| 4 | Rescue | 全集 |
-| 5 | Damage | 全集 |
-| 6 | Net Rescue = Rescue − Damage | 全集 |
-| 7 | **配对 Group-Cluster Bootstrap 95% CI** | Macro-F1 与 Top-1 各一份 |
-| 8 | 四个来源独立增益 | X / G / H / L 各自 ΔMacro-F1 与 ΔTop-1 |
-| 9 | 三路反事实 | Preservation / RescueRate / RejectRate（§4.2） |
-
-### 10.2 硬过关门槛（M0）
-
-> **M0 PASS** 当且仅当：
-> 1. 全集 **Macro-F1 配对 bootstrap 95% CI 下界 > 0**（`ΔF1_lower > 0`）；**且**
-> 2. 全集 Top-1 不显著下降（`ΔAcc_lower > −0.5 pp`）；**且**
-> 3. 四个来源中**至少 3 个** ΔMacro-F1 > 0。
-
-**明确禁止**的过关方式：
-
-| 禁止 | 原因 |
+| 项 | 规格 |
 |---|---|
-| ❌ 只用 `Rescue > Damage` 判胜 | 忽略样本量与类别不均衡；`exp_019` Track1 正是 Rescue 83 > Damage 75 却不显著 |
-| ❌ 只在难例子集上报正增益 | §10.2 要求**全集**；难例子集只能作为副表 |
-| ❌ 用点估计代替 CI | 单点 +0.09 pp 已在 CI [−0.19, +0.36] 内 |
-| ❌ 挑最好的 α / 路由比例报 | 超参由内层定，外层只评一次 |
+| 主检验 | 全集 Macro-F1 双侧配对 **Group-Cluster Bootstrap**，**10,000** 次（按 `group_id` 重采样 8,637 个 cluster） |
+| Top-1 非劣效 | $\Delta\text{Acc}_{\text{lower}} > -0.5$ pp |
+| 来源级 | X/G/H/L 各自效应量 + 常规 95% CI + **Holm-Bonferroni** 校正 |
 
-### 10.3 停止条件
+---
 
-| 触发 | 动作 |
+## 9. 成本实测口径（Stage 2）
+
+1. `CV-A1` 缓存条件延迟；2. `M0` 增量延迟；3. 路由后平均实际延迟；
+4. 无缓存端到端延迟（含 DINOv2 提特征）；5. 峰值显存与精确参数量。
+同硬件、同 batch、同精度与同步规则（1 CU = 1.6471 ms）。
+
+---
+
+## 10. M0 最终五重硬门槛（Stage 2 四折全跑完后统一裁决）
+
+| # | 门槛 |
 |---|---|
-| 内层网格全部使 Preservation < 0.95 | 退化 $\alpha=0$，报告"安全机制无法在保真前提下改写"，**停止** |
-| 外层 ΔF1 CI 下界 ≤ 0 | 判定 **M0 FAIL**，如实记录，**不得**再调参重跑 |
-| 四个来源中 ≥2 个为负 | 判定**跨来源不稳定**，即使全集为正也不得称"稳定增益" |
-| 任意外层折出现 `VIOLATION`（§4.3） | 该折作废，整体标记不可用于论文主表 |
+| 1 | 全集 **ΔMacro-F1 配对 95% CI 下界 > 0** |
+| 2 | 全集 **ΔTop-1 配对 95% CI 下界 > −0.5 pp** |
+| 3 | **≥3/4** 来源 ΔMacro-F1 > 0 |
+| 4 | **Rescue > Damage** |
+| 5 | **零**候选池 / 支撑集 / 嵌套验证违规 |
+
+**禁止**：仅 `Rescue>Damage` 判胜、只在难例报正、点估计代替 CI、挑最好 α、调参重跑刷过线。
 
 ---
 
-## 11. 六问证据链映射表（论文）
+## 11. 六问证据链映射
 
-| 问题 | 数据来源 | 论文位置 | 具体表格/图 | 预期判据 |
-|---|---|---|---|---|
-| **Q1**：CV-A1 的错误是否集中在**可识别的难例区域**？ | `cva1_margin.npz` + §1.2 | 主表前导 | **图 1**：margin 分位 vs 错误率曲线；**表 1**：10/15/20/30% 难例的路由精度（0.648/0.624/0.585/0.509） | 难例集错误率 ≥ 2× 基础错误率 |
-| **Q2**：局部 Query–Support 差异是否提供**额外信息**？ | Track1 的 7 维几何特征 | 消融表 | **表 2**：单特征 AUC / 与 CV-A1 margin 的偏相关；`w/o Ink-Mask` 对照 | 至少 2 个特征在控制 margin 后仍有增量 |
-| **Q3**：残差验证器能否**纠正**原模型错误？ | §4.2 的 Rescue 路 | 主表 | **主表**：Rescue / RescueRate；`no_residual` 消融（已测 0.8009） | RescueRate 显著 > 0 且 Net > 0 |
-| **Q4**：安全接受能否**减少对原本正确预测的破坏**？ | §4.2 的 Preservation 路 | 主表 + 消融 | **表 3**：2×2 反事实表；`w/o Safe-Accept`（$\tau=0$）对照 | Preservation ≥ 0.95 且 Damage 显著低于无安全机制 |
-| **Q5**：收益能否**跨 X/G/H/L 稳定**？ | §10.1 第 8 项 | 主表 | **表 4**：四来源独立 Δ 与 CI；一致性计数（≥3/4 为正） | 至少 3/4 来源为正 |
-| **Q6**：相比 **1.65 ms** 的 CV-A1，成本是否值得？ | 延迟测量三口径 | **效率图** | **图 2**：ΔF1 vs 单题延迟（含/不含缓存/端到端）；CU 换算（1 CU = 1.6471 ms） | 增益/CU 优于 MLLM 路线（~725 CU/题 vs 本方法 ~48 CU/题） |
-
-### 11.1 主表 / 消融表 / 效率图的最终形态
-
-**主表（Table 1）**
-
-| 系统 | Top-1 | Macro-F1 | Tail-F1 | ΔF1 [CI] | Rescue | Damage | Net | ms/题 |
-|---|---|---|---|---|---|---|---|---|
-
-行：C3 / CV-A1 / **EXP019-A（本方法）** / 参照（Qwen 冻结、Qwen QLoRA、Track1、Track2）
-
-**消融表（Table 2）**
-
-| 变体 | Macro-F1 | ΔF1 | Preservation | RescueRate |
-|---|---|---|---|---|
-
-行：full / w/o Ink-Mask / w/o Cross-Candidate / w/o Residual / w/o Safe-Accept
-
-**效率图（Figure 2）**：横轴 log(ms/题)，纵轴 Macro-F1；标注四个点：
-CV-A1 (1.65 ms) → EXP019-A 有缓存 (~2 ms) → EXP019-A 无缓存 (~80 ms) → Qwen-QLoRA (~1600 ms)
-
----
-
-## 12. 代码审计（223 / 231 / 256）
-
-审计对象：`experiments/exp_019_routed_visual_verifier/track1_ink_geo_ccv.py`
-（`629f48c` 版本，**本轮不修改**，仅在规格中登记问题与 EXP019-A 的修正要求）
-
-| 行 | 代码 | 审计结论 | EXP019-A 要求 |
+| 问 | 数据 | 位置 | 判据 |
 |---|---|---|---|
-| **223** | `n = int(fold_mask.sum())` | 口径正确（在 `hard_thr` 过滤后统计子集规模）。**但** `hard_thr` 由全集 `cv_margin` 分位算出（见 `main()` 的 `np.quantile(cv_margin, frac)`），属于**报告期泄漏**：用到了留出折的 margin 分布 | 难例阈值必须用**训练折/内层 OOF** 分位；全集分位只能作为描述性副表并显式标注 |
-| **231** | `dmg = int(((c == t) & (p != t)).sum())` | Damage 定义正确（原本对、改后错）。**但**它与 `resc` 都只在子集上算，未与 §4.2 的 Preservation 分母绑定，读者无法判断"改错率"相对**原本正确总数**的比例 | 必须同时输出 §4.2 的 2×2 四格与 Preservation/RescueRate 两个比率 |
-| **256** | `if len(w): pos[i] = w[0]` | 取首次出现正确（候选类唯一，至多一次）。**但**真类不在 Top-5 时 `pos=-1` 被排除出训练却在评测中保留，导致**可达上限被锁死在 Top-5 Recall 0.8874**；规格未显式声明 | 规格 §1.2 已写明 0.8874 天花板；EXP019-A 须在结果表脚注注明"错误中 43.9% 不可救回" |
-
-**额外发现（不在 223/231/256 但同源）**：`main()` 中 `hard_thr` 与 `alpha` 的选择混用了
-"训练折分位"与"全集分位"两种口径，是 Track1 结果不可尽信的直接原因之一。
-EXP019-A 通过 §5 的嵌套协议彻底消除。
+| Q1 错误是否集中在难例 | margin vs 错误率 | 图 1 / 表 1 | 难例错误率 ≥2× 基础 |
+| Q2 局部差异是否有额外信息 | 7 维几何特征 | 表 2 | 控制 margin 后仍有增量 |
+| Q3 能否纠正错误 | RescueRate | 主表 | 显著 >0 |
+| Q4 安全接受是否减少破坏 | Preservation | 表 3 | ≥0.95 |
+| Q5 是否跨来源稳定 | 四来源 Δ | 表 4 | ≥3/4 为正 |
+| Q6 成本是否值得 | 三口径延迟 | 图 2 | 增益/CU 优于 MLLM（~48 vs 725 CU） |
 
 ---
 
-## 13. 数据路径核查（CPU，只读）
+## 12. 代码审计（223 / 231 / 256 —— 指 **2026 模块库编号**，非行号）
 
-| 资源 | 路径 | 状态 |
+> 按终审令：这三项**外部模块**在 M0 正式 PASS 前**严禁引入或启动**。
+> 本规格仅登记其**能力缺口**，不实现、不调用。
+
+| 模块 | 能力 | M0 前状态 |
 |---|---|---|
-| DINOv2 patch 缓存 | `/home/lhdx/data/LZ/repo/experiments/exp_010a/cache/dinov2_patches.npy`（3.78 GB） | ✅ 存在 |
-| 图像路径表 + y + source | `.../exp_008_crosscarrier_fewshot_baselines/cache/dinov2.npz` | ✅ |
-| 5-shot 支撑 | `.../exp_008.../results/folds_5shot_cache.json`（71 KB） | ✅ |
-| C3 OOF | `.../exp_009b/pilot/c3_oof_predictions.npz`（4.0 MB） | ✅ |
-| CV-A1 分数/margin | `exp_018_routed_lora/cva1_margin.npz`（1.09 MB，本轮 `lab-3090` 重算） | ✅ |
-| 几何特征缓存 | `/home/lhdx/r08/exp019/features_v1.npz` | ✅ 可零重算复用 |
-| 墨水表 | `/home/lhdx/r08/exp019/ink_table.npy` | ✅ |
-| 封存区 | 未出现在任何路径中 | ✅ 零访问 |
+| 223 | （外部模块，编号见模块库） | 🚫 冻结 |
+| 231 | 同上 | 🚫 冻结 |
+| 256 | 同上 | 🚫 冻结 |
 
-**一致性核对**：`cva1_margin.npz` 的 `pred` 在 9,331 上 Top-1 = **0.79938**，
-Macro-F1 = **0.794501**，与历史冻结值逐位一致 ✅
+同时 **B3（DINOv2 last-block FT/LoRA）** 在 M0 PASS 前亦冻结。
 
 ---
 
-## 14. 与既往实验的关系（本规格的定位）
+## 13. 数据路径核查（纯 CPU，只读，已实测）
 
-| 实验 | 结论 | 本规格如何回应 |
+| 资源 | 状态 |
+|---|---|
+| `dinov2_patches.npy`（3.6 G） | ✅ |
+| `dinov2.npz`（13 M） | ✅ |
+| `folds_5shot_cache.json`（72 K） | ✅ |
+| `c3_oof_predictions.npz`（3.9 M） | ⚠️ 存在但**禁止**直接用于外层 |
+| `cva1_margin.npz`（1.1 M） | ⚠️ 同上 |
+| `features_v1.npz`（3.3 M） | ⚠️ 条件可用（依赖 §5.3 决议） |
+| `ink_table.npy`（9.4 M） | ✅ 可直接复用 |
+| 封存区 grep | **零命中** ✅ |
+
+---
+
+## 14. 与既往实验的关系
+
+| 实验 | 结论 | 本规格处置 |
 |---|---|---|
-| `exp_017`（7B 冻结） | −28.8 / −32.3 pp | 放弃 MLLM 生成式路线 |
-| `exp_018`（7B QLoRA） | 格式修好（1.00）但 −18.9 / −10.5 pp | 放弃 MLLM 微调路线 |
-| `exp_019` Track1 | +0.09 pp，CI 跨 0 | **保留方法，修正协议**（嵌套 + 安全接受 + CI 判据） |
-| `exp_019` Track2 | −0.49 pp | 放弃特征空间适配；若重做须真 ViT-LoRA |
-
-**本规格不承诺正结果**。若 §10.2 的 M0 失败，论文照实报告"CV-A1 已是 5-shot 跨载体的强基线，
-残差验证器无法取得统计显著增益"，并以 Q1/Q6 的证据支撑"成本-收益不划算"的结论。
+| `exp_017` | −28.8 / −32.3 pp | 放弃 MLLM 生成式 |
+| `exp_018` | 格式 1.00 但 −18.9 / −10.5 pp | 放弃 MLLM 微调 |
+| `exp_019` Track1 | +0.09 pp，CI 跨 0 | **仅历史诊断**，禁止引用为增益 |
+| `exp_019` Track2 | −0.49 pp | 放弃特征空间适配 |
 
 ---
 
-## 15. 待 GPT / Gemini 审定的开放点
+## 15. §15 四项开放点 —— 已锁定
 
-1. **Tail-F1 定义**：本规格用"最低 25% 频次（30 类）"，是否需要改为固定阈值（如 freq ≤ 30）？
-2. **内层网格规模**：5×5×4×5 = 500 组，内层 OOF 6,603 题上评估一次约 0.3 s → 150 s/外层折，可接受；是否需缩减？
-3. **安全接受的 $c$ 定义**：本规格用 softmax 熵导出，是否改为独立的 second-head 输出？
-4. **M0 的多重比较**：4 个外层折各自出 CI，是否需要对 4 次检验做 Bonferroni 校正（α=0.0125）？
+| 原开放点 | 锁定结论 |
+|---|---|
+| Tail-F1 定义 | 最低 dev 频次 **25%（30/118 类）**，冻结类别 ID 与并列规则，全混淆矩阵后切片 |
+| 网格规模 | **36 组**（3×4×3）+ α=0 对照；不扩容 |
+| 置信度 $c$ | **无 second-head**：`c_gain = p_final[j] − p_final[b]`，内层校准 |
+| 多重比较 | 主终点单一（Macro-F1）；来源级用 **Holm-Bonferroni** |
+
+---
+
+## 16. Stage 1 审计交付物与决议请求
+
+### 16.1 六项交付物（全部已落盘）
+
+| # | 文件 | 结论 |
+|---|---|---|
+| 1 | `EXP019_A_SPEC.md`（本文件 v1.1） | ✅ |
+| 2 | `candidate_support_provenance.json` | ❌ **P0-1 FAIL** |
+| 3 | `nested_split_audit.json` | ❌ 4 轮 blocked |
+| 4 | `feature_cache_dependency.json` | 3 可复用 / 2 条件 / 2 禁止 |
+| 5 | `metric_identity_check.json` | ✅ PASS |
+| 6 | `m0_unit_test.json` | ✅ PASS（67,777 参数 / 9.54e-7） |
+
+### 16.2 P0-1 的三个解法（需联合裁判选定其一，我方可立即实现）
+
+| 选项 | 做法 | 代价 / 风险 | 我的建议 |
+|---|---|---|---|
+| **O1** | 把 5-shot 支撑集视为**冻结评测资产**（exp_008 协议），内层只重训 A1/C3/M0，**不重建支撑** | 支撑图中可能含内层验证来源的图像，但支撑集是评测定义、不参与拟合；需在论文中明确声明 | ⭐ **推荐** |
+| **O2** | 支撑不足 5 张的类改用该轮可用的 ≥1 张（有放回补齐） | 改变 5-shot 定义，与历史 CV-A1 不可比；须同时报两套数字 | 次选 |
+| **O3** | 内层不做 Source-LOCO，改 group-based 3 折 | 失去跨载体不变性检验，违背 LOCO 初衷 | 不推荐 |
+
+**在选定前，Stage 2 一律不启动**（严格遵守「不过即停」）。
+
+---
+
+## 17. 复现命令（纯 CPU，已验证可跑）
+
+```bash
+PY=/home/lhdx/miniconda3/envs/lz_env/bin/python
+cd /home/lhdx/r08/experiments/exp_019_routed_visual_verifier
+CUDA_VISIBLE_DEVICES="" $PY stage1_provenance_audit.py   # → candidate_support_provenance.json（exit 2 = STOP）
+CUDA_VISIBLE_DEVICES="" $PY stage1_audits.py             # → metric_identity_check.json + m0_unit_test.json
+```

@@ -1,0 +1,270 @@
+{
+  "audit": "nested_split_audit",
+  "date": "2026-12-07",
+  "outer_folds": [
+    {
+      "fold": "X",
+      "n": 2728,
+      "dev_pool": "G+H+L",
+      "dev_n": 6603
+    },
+    {
+      "fold": "G",
+      "n": 2426,
+      "dev_pool": "X+H+L",
+      "dev_n": 6905
+    },
+    {
+      "fold": "H",
+      "n": 3289,
+      "dev_pool": "X+G+L",
+      "dev_n": 6042
+    },
+    {
+      "fold": "L",
+      "n": 888,
+      "dev_pool": "X+G+H",
+      "dev_n": 8443
+    }
+  ],
+  "inner_rounds": [
+    {
+      "outer_held": "X",
+      "inner_val": "G",
+      "inner_train_sources": [
+        "H",
+        "L"
+      ],
+      "n_missing_any": 1,
+      "n_missing_5shot": 7,
+      "missing_any_classes": [
+        98
+      ],
+      "feasible_5shot": false,
+      "feasible_1shot": false
+    },
+    {
+      "outer_held": "X",
+      "inner_val": "H",
+      "inner_train_sources": [
+        "G",
+        "L"
+      ],
+      "n_missing_any": 1,
+      "n_missing_5shot": 30,
+      "missing_any_classes": [
+        108
+      ],
+      "feasible_5shot": false,
+      "feasible_1shot": false
+    },
+    {
+      "outer_held": "X",
+      "inner_val": "L",
+      "inner_train_sources": [
+        "G",
+        "H"
+      ],
+      "n_missing_any": 0,
+      "n_missing_5shot": 1,
+      "missing_any_classes": [],
+      "feasible_5shot": false,
+      "feasible_1shot": true
+    },
+    {
+      "outer_held": "G",
+      "inner_val": "X",
+      "inner_train_sources": [
+        "H",
+        "L"
+      ],
+      "n_missing_any": 1,
+      "n_missing_5shot": 7,
+      "missing_any_classes": [
+        98
+      ],
+      "feasible_5shot": false,
+      "feasible_1shot": false
+    },
+    {
+      "outer_held": "G",
+      "inner_val": "H",
+      "inner_train_sources": [
+        "X",
+        "L"
+      ],
+      "n_missing_any": 0,
+      "n_missing_5shot": 13,
+      "missing_any_classes": [],
+      "feasible_5shot": false,
+      "feasible_1shot": true
+    },
+    {
+      "outer_held": "G",
+      "inner_val": "L",
+      "inner_train_sources": [
+        "X",
+        "H"
+      ],
+      "n_missing_any": 0,
+      "n_missing_5shot": 0,
+      "missing_any_classes": [],
+      "feasible_5shot": true,
+      "feasible_1shot": true
+    },
+    {
+      "outer_held": "H",
+      "inner_val": "X",
+      "inner_train_sources": [
+        "G",
+        "L"
+      ],
+      "n_missing_any": 1,
+      "n_missing_5shot": 30,
+      "missing_any_classes": [
+        108
+      ],
+      "feasible_5shot": false,
+      "feasible_1shot": false
+    },
+    {
+      "outer_held": "H",
+      "inner_val": "G",
+      "inner_train_sources": [
+        "X",
+        "L"
+      ],
+      "n_missing_any": 0,
+      "n_missing_5shot": 13,
+      "missing_any_classes": [],
+      "feasible_5shot": false,
+      "feasible_1shot": true
+    },
+    {
+      "outer_held": "H",
+      "inner_val": "L",
+      "inner_train_sources": [
+        "X",
+        "G"
+      ],
+      "n_missing_any": 0,
+      "n_missing_5shot": 5,
+      "missing_any_classes": [],
+      "feasible_5shot": false,
+      "feasible_1shot": true
+    },
+    {
+      "outer_held": "L",
+      "inner_val": "X",
+      "inner_train_sources": [
+        "G",
+        "H"
+      ],
+      "n_missing_any": 0,
+      "n_missing_5shot": 1,
+      "missing_any_classes": [],
+      "feasible_5shot": false,
+      "feasible_1shot": true
+    },
+    {
+      "outer_held": "L",
+      "inner_val": "G",
+      "inner_train_sources": [
+        "X",
+        "H"
+      ],
+      "n_missing_any": 0,
+      "n_missing_5shot": 0,
+      "missing_any_classes": [],
+      "feasible_5shot": true,
+      "feasible_1shot": true
+    },
+    {
+      "outer_held": "L",
+      "inner_val": "H",
+      "inner_train_sources": [
+        "X",
+        "G"
+      ],
+      "n_missing_any": 0,
+      "n_missing_5shot": 5,
+      "missing_any_classes": [],
+      "feasible_5shot": false,
+      "feasible_1shot": true
+    }
+  ],
+  "sample_sizes": {
+    "X": 2728,
+    "G": 2426,
+    "H": 3289,
+    "L": 888,
+    "total": 9331,
+    "groups": 8637,
+    "classes": 118
+  },
+  "gate": {
+    "feasible_5shot_all_rounds": false,
+    "feasible_1shot_all_rounds": false,
+    "verdict": "STOP",
+    "blocked_rounds": [
+      {
+        "outer": "X",
+        "inner_val": "G",
+        "train": [
+          "H",
+          "L"
+        ],
+        "missing_any": [
+          98
+        ],
+        "n_missing_5shot": 7
+      },
+      {
+        "outer": "X",
+        "inner_val": "H",
+        "train": [
+          "G",
+          "L"
+        ],
+        "missing_any": [
+          108
+        ],
+        "n_missing_5shot": 30
+      },
+      {
+        "outer": "G",
+        "inner_val": "X",
+        "train": [
+          "H",
+          "L"
+        ],
+        "missing_any": [
+          98
+        ],
+        "n_missing_5shot": 7
+      },
+      {
+        "outer": "H",
+        "inner_val": "X",
+        "train": [
+          "G",
+          "L"
+        ],
+        "missing_any": [
+          108
+        ],
+        "n_missing_5shot": 30
+      }
+    ],
+    "note": "12 个内层轮次中，5 轮存在「某类在 2 个训练来源里一张支撑图都没有」（类 98 出现 3 次、类 108 出现 2 次）；5-shot 完整性则每轮都有缺口（0-30 类）"
+  },
+  "leak_controls": {
+    "outer_fold_used_for": [
+      "单一冻结评价"
+    ],
+    "hyperparams_from": "inner OOF only",
+    "standardization_from": "inner train partition only",
+    "candidate_pool_from": "must be rebuilt per inner round (C3 全折训练，禁止复用)",
+    "a1_scores_from": "must be rebuilt per inner round"
+  }
+}

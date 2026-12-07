@@ -1,0 +1,29 @@
+{
+  "n": 9331,
+  "cells": {
+    "Preserved": 7459,
+    "Damage": 0,
+    "Rescue": 0,
+    "Missed": 1872
+  },
+  "sum_equals_n": true,
+  "delta_top1_formula": 0.0,
+  "delta_top1_actual": 0.0,
+  "identity_holds": true,
+  "missed_split": {
+    "not_in_candidate_pool": 1051,
+    "in_pool_but_not_rescued": 821
+  },
+  "recoverable": 821,
+  "unrecoverable": 1051,
+  "recoverable_rate_of_errors": 0.438568,
+  "top1_acc": 0.799378,
+  "oracle_top1_if_all_recoverable": 0.887365,
+  "spec_claims": {
+    "errors": 1872,
+    "recoverable": 821,
+    "rate": 0.4386,
+    "oracle": 0.8874
+  },
+  "matches_spec": true
+}
