@@ -1,0 +1,32 @@
+{
+  "experiment": "exp_019 Track2 Ink-DINO-Adapter",
+  "n": 9331,
+  "acc": 0.7944,
+  "cv_a1_acc": 0.7994,
+  "delta_pp": -0.49,
+  "rescued": 73,
+  "damaged": 119,
+  "per_fold": {
+    "G": {
+      "n": 2426,
+      "acc": 0.8199,
+      "cv_a1_acc": 0.8236
+    },
+    "H": {
+      "n": 3289,
+      "acc": 0.8358,
+      "cv_a1_acc": 0.841
+    },
+    "L": {
+      "n": 888,
+      "acc": 0.6881,
+      "cv_a1_acc": 0.6903
+    },
+    "X": {
+      "n": 2728,
+      "acc": 0.7566,
+      "cv_a1_acc": 0.7632
+    }
+  },
+  "caveat": "feature-space low-rank adapter on cached DINOv2 patches, NOT ViT LoRA"
+}
