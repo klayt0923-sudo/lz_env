@@ -1,0 +1,244 @@
+{
+  "B7_oracle_fix": {
+    "definition": "pred = y if 真类在 Top-5 候选池内 else B0 预测",
+    "top1": 0.957561,
+    "macro_f1": 0.958507,
+    "tail_f1": 0.9562,
+    "pool_coverage_top5_recall": 0.957561,
+    "per_fold": {
+      "X": {
+        "n": 2728,
+        "oracle_top1": 0.953446,
+        "oracle_macro_f1": 0.945161,
+        "b0_top1": 0.846774,
+        "b5_top1": 0.846774
+      },
+      "G": {
+        "n": 2426,
+        "oracle_top1": 0.979802,
+        "oracle_macro_f1": 0.972899,
+        "b0_top1": 0.915087,
+        "b5_top1": 0.915087
+      },
+      "H": {
+        "n": 3289,
+        "oracle_top1": 0.951961,
+        "oracle_macro_f1": 0.956763,
+        "b0_top1": 0.856187,
+        "b5_top1": 0.860444
+      },
+      "L": {
+        "n": 888,
+        "oracle_top1": 0.93018,
+        "oracle_macro_f1": 0.921106,
+        "b0_top1": 0.800676,
+        "b5_top1": 0.800676
+      }
+    },
+    "note": "原实现 b7 = cand[argmax(s_A1)] 与 B0 完全等价（未使用候选池真值），故回执中 B7=B0 是代码笔误；此处按真实 Oracle 重算"
+  },
+  "B0": {
+    "arm": "B0_protocol_CV_A1",
+    "n": 9331,
+    "errors": 1274,
+    "err_rate": 0.1365,
+    "in_pool": 878,
+    "in_pool_rate": 0.6892,
+    "out_pool": 396,
+    "out_pool_rate": 0.3108,
+    "by_fold": {
+      "X": {
+        "n": 2728,
+        "errors": 418,
+        "err_rate": 0.1532,
+        "in_pool": 291,
+        "out_pool": 127
+      },
+      "G": {
+        "n": 2426,
+        "errors": 206,
+        "err_rate": 0.0849,
+        "in_pool": 157,
+        "out_pool": 49
+      },
+      "H": {
+        "n": 3289,
+        "errors": 473,
+        "err_rate": 0.1438,
+        "in_pool": 315,
+        "out_pool": 158
+      },
+      "L": {
+        "n": 888,
+        "errors": 177,
+        "err_rate": 0.1993,
+        "in_pool": 115,
+        "out_pool": 62
+      }
+    },
+    "tail_class": {
+      "n": 1139,
+      "errors": 302,
+      "err_rate": 0.2651
+    },
+    "head_class": {
+      "n": 8192,
+      "errors": 972,
+      "err_rate": 0.1187
+    },
+    "top_confusions": [
+      {
+        "true": 102,
+        "pred": 87,
+        "n": 47
+      },
+      {
+        "true": 61,
+        "pred": 54,
+        "n": 37
+      },
+      {
+        "true": 87,
+        "pred": 102,
+        "n": 27
+      },
+      {
+        "true": 1,
+        "pred": 167,
+        "n": 25
+      },
+      {
+        "true": 208,
+        "pred": 207,
+        "n": 23
+      },
+      {
+        "true": 137,
+        "pred": 161,
+        "n": 22
+      },
+      {
+        "true": 195,
+        "pred": 66,
+        "n": 19
+      },
+      {
+        "true": 167,
+        "pred": 1,
+        "n": 18
+      },
+      {
+        "true": 75,
+        "pred": 83,
+        "n": 18
+      },
+      {
+        "true": 178,
+        "pred": 196,
+        "n": 18
+      }
+    ]
+  },
+  "B2": {
+    "arm": "B2_protocol_C3",
+    "n": 9331,
+    "errors": 1266,
+    "err_rate": 0.1357,
+    "in_pool": 870,
+    "in_pool_rate": 0.6872,
+    "out_pool": 396,
+    "out_pool_rate": 0.3128,
+    "by_fold": {
+      "X": {
+        "n": 2728,
+        "errors": 410,
+        "err_rate": 0.1503,
+        "in_pool": 283,
+        "out_pool": 127
+      },
+      "G": {
+        "n": 2426,
+        "errors": 206,
+        "err_rate": 0.0849,
+        "in_pool": 157,
+        "out_pool": 49
+      },
+      "H": {
+        "n": 3289,
+        "errors": 473,
+        "err_rate": 0.1438,
+        "in_pool": 315,
+        "out_pool": 158
+      },
+      "L": {
+        "n": 888,
+        "errors": 177,
+        "err_rate": 0.1993,
+        "in_pool": 115,
+        "out_pool": 62
+      }
+    },
+    "tail_class": {
+      "n": 1139,
+      "errors": 301,
+      "err_rate": 0.2643
+    },
+    "head_class": {
+      "n": 8192,
+      "errors": 965,
+      "err_rate": 0.1178
+    },
+    "top_confusions": [
+      {
+        "true": 102,
+        "pred": 87,
+        "n": 47
+      },
+      {
+        "true": 61,
+        "pred": 54,
+        "n": 37
+      },
+      {
+        "true": 87,
+        "pred": 102,
+        "n": 27
+      },
+      {
+        "true": 1,
+        "pred": 167,
+        "n": 25
+      },
+      {
+        "true": 208,
+        "pred": 207,
+        "n": 23
+      },
+      {
+        "true": 137,
+        "pred": 161,
+        "n": 22
+      },
+      {
+        "true": 195,
+        "pred": 66,
+        "n": 19
+      },
+      {
+        "true": 167,
+        "pred": 1,
+        "n": 18
+      },
+      {
+        "true": 75,
+        "pred": 83,
+        "n": 18
+      },
+      {
+        "true": 178,
+        "pred": 196,
+        "n": 18
+      }
+    ]
+  }
+}

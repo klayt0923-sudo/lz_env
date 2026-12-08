@@ -257,43 +257,39 @@
     "B7": {
       "full": {
         "n": 9331,
-        "top1": 0.863466,
-        "macro_f1": 0.841356,
-        "tail_f1": 0.85789,
+        "top1": 0.957561,
+        "macro_f1": 0.958507,
+        "tail_f1": 0.9562,
         "base_top1": 0.863466,
         "base_macro_f1": 0.841391
       },
       "fold_X": {
         "n": 2728,
-        "top1": 0.846774,
-        "macro_f1": 0.821435,
-        "tail_f1": 0.874085,
-        "base_top1": 0.846774,
-        "base_macro_f1": 0.821726
+        "oracle_top1": 0.953446,
+        "oracle_macro_f1": 0.945161,
+        "b0_top1": 0.846774,
+        "b5_top1": 0.846774
       },
       "fold_G": {
         "n": 2426,
-        "top1": 0.915087,
-        "macro_f1": 0.876324,
-        "tail_f1": 0.900143,
-        "base_top1": 0.915087,
-        "base_macro_f1": 0.876324
+        "oracle_top1": 0.979802,
+        "oracle_macro_f1": 0.972899,
+        "b0_top1": 0.915087,
+        "b5_top1": 0.915087
       },
       "fold_H": {
         "n": 3289,
-        "top1": 0.856187,
-        "macro_f1": 0.850371,
-        "tail_f1": 0.770267,
-        "base_top1": 0.856187,
-        "base_macro_f1": 0.850371
+        "oracle_top1": 0.951961,
+        "oracle_macro_f1": 0.956763,
+        "b0_top1": 0.856187,
+        "b5_top1": 0.860444
       },
       "fold_L": {
         "n": 888,
-        "top1": 0.800676,
-        "macro_f1": 0.742808,
-        "tail_f1": NaN,
-        "base_top1": 0.800676,
-        "base_macro_f1": 0.742808
+        "oracle_top1": 0.93018,
+        "oracle_macro_f1": 0.921106,
+        "b0_top1": 0.800676,
+        "b5_top1": 0.800676
       }
     }
   },
@@ -456,5 +452,20 @@
     "G": "5ab7fd3154eb70d0f9226ab394b8c3546d98a71e0cc600a576d1a2da24eafe83",
     "H": "da8c3b351b43d1443e1845ef6b7cb9df3f4129c92fb3bab8caa4f731739ca864",
     "L": "e19d3e95991ff6023625176ab591760c54a913043ec391032796ad954ff8736a"
+  },
+  "CORRECTION_B7": {
+    "bug": "b7 = cand[argmax(s_A1)] 与 B0 等价，未使用候选池真值",
+    "fixed": "pred = y if 真类在 Top-5 池内 else B0",
+    "real_oracle_top1": 0.957561,
+    "real_oracle_macro_f1": 0.958507,
+    "pool_top5_recall": 0.957561,
+    "note": "B7 0.9576 是候选池覆盖上限，非可达性能"
+  },
+  "POSTMORTEM": {
+    "B0_errors": 1274,
+    "B2_errors": 1266,
+    "in_pool_share": 0.6892,
+    "tail_err_rate": 0.2651,
+    "head_err_rate": 0.1187
   }
 }
