@@ -23,7 +23,8 @@
       "G": 0.979802,
       "H": 0.951961,
       "L": 0.93018
-    }
+    },
+    "oracle_tail_f1_note": "按冻结 30 个 Tail 类（频次<=49）在完整 118x118 混淆矩阵上切片的宏平均"
   },
   "top8_oracle_all_valid": {
     "k": 8,
@@ -39,7 +40,10 @@
     }
   },
   "top5_equals_top8": true,
-  "b0_pred_in_pool_first5_rate": 1.0,
-  "order_consistent_with_b0": true,
+  "order_consistent_with_b0": {
+    "statement": "B0 的预测恒为候选集合中的一员（包含关系），非顺序等价",
+    "b0_pred_in_pool_first5_rate": 1.0,
+    "verified": true
+  },
   "note": "B0 的 argmax 恒在自身候选池内 → 顺序与 B0 一致；Top-8 与 Top-5 等价（仅 5 个有效槽）"
 }

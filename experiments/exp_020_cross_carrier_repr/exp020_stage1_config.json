@@ -1,0 +1,60 @@
+{
+  "arms": [
+    "E0",
+    "E1-r4",
+    "E1-r8",
+    "E2"
+  ],
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "outer_folds": [
+    "X",
+    "G",
+    "H",
+    "L"
+  ],
+  "lora_targets": [
+    "blocks.11.attn.qkv",
+    "blocks.11.attn.proj"
+  ],
+  "lora_alpha": 16,
+  "lora_dropout": 0.05,
+  "weight_decay": 0.01,
+  "lr_head": 0.001,
+  "lr_lora": 0.0005,
+  "batch_size": 32,
+  "epochs": 12,
+  "early_stop": {
+    "metric": "inner_C_eval_macro_f1",
+    "patience": 3,
+    "min_delta": 0.001
+  },
+  "lambda_cc_grid": [
+    0.1,
+    0.3,
+    0.5,
+    1.0
+  ],
+  "tau": 0.07,
+  "freeze": [
+    "patch_embed",
+    "blocks.0..10",
+    "blocks.11 非 LoRA 权重",
+    "norm(final LayerNorm)"
+  ],
+  "head_params": {
+    "cls": 90742,
+    "metric": 98432
+  },
+  "lora_params": {
+    "r4": 18432,
+    "r8": 36864
+  },
+  "no_logit_adjust": true,
+  "no_focal": true,
+  "no_triplet": true,
+  "no_external_modules": true
+}

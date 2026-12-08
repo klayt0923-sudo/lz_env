@@ -1,0 +1,37 @@
+{
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "torch": "2.5.1+cu121",
+  "frozen_feature_shape": [
+    8,
+    768
+  ],
+  "E0": {
+    "trainable": 189174,
+    "backbone_params_with_grad": 0,
+    "expected_head": 189174
+  },
+  "E1-r4": {
+    "lora_trainable": 18432,
+    "expected": 18432,
+    "frozen_params_with_nonzero_grad": [],
+    "n_frozen_with_grad": 0,
+    "head_trainable": 189174
+  },
+  "E1-r8": {
+    "lora_trainable": 36864,
+    "expected": 36864,
+    "frozen_params_with_nonzero_grad": [],
+    "n_frozen_with_grad": 0,
+    "head_trainable": 189174
+  },
+  "E2": {
+    "sim_shape": [
+      8,
+      8
+    ],
+    "loss_cc_value": 10020.2217,
+    "tau": 0.07,
+    "note": "分母仅 P(i)∪N(i)，逐 anchor 归一化"
+  },
+  "grad_audit_pass": true
+}
