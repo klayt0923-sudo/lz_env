@@ -1,0 +1,72 @@
+{
+  "audit": "dinov2_lora_target_audit",
+  "model": "timm:vit_base_patch14_reg4_dinov2.lvd142m (DINOv2-B/14 + 4 registers)",
+  "n_blocks": 12,
+  "embed_dim": 768,
+  "total_params": 85727232,
+  "qkv_fused": true,
+  "last_block_linears": [
+    {
+      "name": "blocks.11.attn.qkv",
+      "shape": [
+        2304,
+        768
+      ],
+      "note": "**融合 QKV**，不能照搬 q_proj/v_proj"
+    },
+    {
+      "name": "blocks.11.attn.proj",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "name": "blocks.11.mlp.fc1",
+      "shape": [
+        3072,
+        768
+      ]
+    },
+    {
+      "name": "blocks.11.mlp.fc2",
+      "shape": [
+        768,
+        3072
+      ]
+    }
+  ],
+  "targets": {
+    "r4": {
+      "modules": [
+        "blocks.11.attn.qkv",
+        "blocks.11.attn.proj"
+      ],
+      "params": 18432,
+      "fraction_of_backbone": "0.0215%"
+    },
+    "r8": {
+      "modules": [
+        "blocks.11.attn.qkv",
+        "blocks.11.attn.proj"
+      ],
+      "params": 36864,
+      "fraction_of_backbone": "0.0430%"
+    },
+    "r8_with_mlp": {
+      "modules": [
+        "blocks.11.attn.qkv",
+        "blocks.11.attn.proj",
+        "blocks.11.mlp.fc1",
+        "blocks.11.mlp.fc2"
+      ],
+      "params": 98304,
+      "fraction_of_backbone": "0.1147%"
+    }
+  },
+  "warning": "DINOv2-B/14 在 timm 中 attn 是**融合 qkv**（2304=3×768）；按 q_proj/v_proj 配置会匹配不到任何模块",
+  "heads": {
+    "cls_head_118": 90742,
+    "metric_head_128": 98432
+  }
+}

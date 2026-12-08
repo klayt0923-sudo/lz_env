@@ -1,0 +1,182 @@
+{
+  "audit": "plugin_audit_223_231_256",
+  "torch_version": "2.5.1+cu121",
+  "cuda_used": false,
+  "device": "cpu",
+  "input_resolution": [
+    16,
+    16
+  ],
+  "modules": {
+    "223": {
+      "file": "223 Parameter-Free Edge-Structure Attention（MICCAI 2026）.py",
+      "classes": [
+        "PFESA"
+      ],
+      "main_class": "PFESA",
+      "init_args": {
+        "base_ratio": 0.1
+      },
+      "forward_signature": "forward(self, input_feature: Tensor[B,C,H,W]) -> Tensor[B,C,H,W]",
+      "io_verified": {
+        "input": [
+          1,
+          384,
+          16,
+          16
+        ],
+        "output": [
+          1,
+          384,
+          16,
+          16
+        ],
+        "same_shape": true
+      },
+      "dinov2_patch_compat": {
+        "expected_input": "[B, C, 16, 16]",
+        "works_directly": true,
+        "note": "纯逐元素/FFT 运算，无固定分辨率假设，16×16 可直接跑（已在 384×16×16 上实测）"
+      },
+      "params_by_C": [
+        {
+          "C": 384,
+          "params": 0,
+          "trainable_params": 0,
+          "flops_approx_MFLOPs": 4.424
+        },
+        {
+          "C": 768,
+          "params": 0,
+          "trainable_params": 0,
+          "flops_approx_MFLOPs": 8.847
+        }
+      ],
+      "cpu_forward_ms_C384_16x16": 16.32,
+      "deps": [
+        "torch",
+        "torch.fft（标准库内置）"
+      ],
+      "extra_deps": []
+    },
+    "231": {
+      "file": "231 Low-frequency Guided Feature Purification(CVPR 2026).py",
+      "import_error": "ModuleNotFoundError: No module named 'pkg_resources'",
+      "deps": [
+        "torch",
+        "pytorch_wavelets（第三方）"
+      ],
+      "extra_deps": [
+        "pytorch_wavelets",
+        "PyWavelets",
+        "setuptools<81（提供 pkg_resources）"
+      ],
+      "integration_status": "import OK，但实例化失败：pytorch_wavelets 依赖 pkg_resources（setuptools>=81 已移除）",
+      "io_verified": {
+        "input": "[B,C,16,16]",
+        "output": "[B,C,16,16]",
+        "same_shape": true,
+        "verified_by": "代码静态分析（未实例化）",
+        "note": "DWT 内部把 16×16 降到 8×8，再 F.interpolate 回 8×8，IDWT 后 interpolate 回 16×16"
+      },
+      "params_by_C": [
+        {
+          "C": 384,
+          "params_analytic": 99,
+          "breakdown": {
+            "spatial_attn_conv(2->1,k=7)": 98,
+            "learnable_sigma": 1
+          },
+          "note": "DWT/IDWT 无可学习参数；与通道数无关"
+        },
+        {
+          "C": 768,
+          "params_analytic": 99,
+          "breakdown": {
+            "spatial_attn_conv(2->1,k=7)": 98,
+            "learnable_sigma": 1
+          },
+          "note": "同上"
+        }
+      ],
+      "flops_note": "DWT/IDWT 各 O(N·C)（haar 下约 4C·H·W 次加减），depthwise 高斯平滑 3×3 在 3C×8×8 上约 2·64·3C·9 ≈ 3.5·C·k FLOPs；C=384,16×16 时估计 < 2 MFLOPs（远小于 256）"
+    },
+    "256": {
+      "file": "256 Component-wise Attention(CVPR 2026).py",
+      "classes": [
+        "ComponentWiseAttention"
+      ],
+      "main_class": "ComponentWiseAttention",
+      "init_args": {
+        "in_channels": "必填",
+        "kernel_size": 7
+      },
+      "forward_signature": "forward(self, input_features: Tensor[B,C,H,W]) -> Tensor[B,C,H,W]",
+      "io_verified": {
+        "input": [
+          1,
+          384,
+          16,
+          16
+        ],
+        "output": [
+          1,
+          384,
+          16,
+          16
+        ],
+        "same_shape": true,
+        "cpu_forward_ms": 3.09
+      },
+      "dinov2_patch_compat": {
+        "expected_input": "[B, C, 16, 16]",
+        "works_directly": true,
+        "note": "depthwise 7×7 + 1×1，无分辨率假设；注意 16×16 下 7×7 padding=3 会引入边界效应"
+      },
+      "params_by_C": [
+        {
+          "C": 384,
+          "params": 166272,
+          "flops_depthwise_MFLOPs": 9.634,
+          "flops_pointwise_MFLOPs": 75.497,
+          "flops_total_MFLOPs": 85.131
+        },
+        {
+          "C": 768,
+          "params": 627456,
+          "flops_depthwise_MFLOPs": 19.268,
+          "flops_pointwise_MFLOPs": 301.99,
+          "flops_total_MFLOPs": 321.257
+        }
+      ],
+      "deps": [
+        "torch"
+      ],
+      "extra_deps": []
+    }
+  },
+  "paper_metadata": {
+    "223": {
+      "paper_title_in_comment": "PFESA: FFT-based Parameter-Free Edge and Structure Attention for Medical Image Segmentation（MICCAI 2026）",
+      "url_in_comment": "https://papers.miccai.org/miccai-2025/paper/3694_paper.pdf",
+      "year_label_in_comment": "MICCAI 2026",
+      "anomaly": "注释写 MICCAI 2026，但 URL 路径是 miccai-2025 → 年份自相矛盾，必须人工核实",
+      "video_in_comment": "https://www.bilibili.com/video/BV185gh68EF2/"
+    },
+    "231": {
+      "paper_title_in_comment": "Seeing Through the Noise: Improving Infrared Small Target Detection and Segmentation from Noise Suppression Perspective（CVPR 2026）",
+      "url_in_comment": "https://arxiv.org/abs/2508.06878",
+      "year_label_in_comment": "CVPR 2026",
+      "anomaly": "arXiv 2508.xxxxx 编号对应 2025-08 提交，标注 CVPR 2026 需人工核实是否已中稿",
+      "video_in_comment": "https://www.bilibili.com/video/BV1BZ5s66EyH/"
+    },
+    "256": {
+      "paper_title_in_comment": "Multinex: Lightweight Low-light Image Enhancement via Multi-prior Retinex (CVPR 2026)",
+      "url_in_comment": "https://arxiv.org/abs/2604.10359",
+      "year_label_in_comment": "CVPR 2026",
+      "anomaly": "arXiv 编号 2604.xxxxx 指向 2026-04，晚于当前日期，**编号疑似不存在/伪造**，必须人工核实",
+      "video_in_comment": "https://www.bilibili.com/video/BV1bu1SzJEHP/"
+    },
+    "common_note": "三个文件的论文信息均来自 B 站/公众号教学代码注释，严禁直接照搬进论文；必须逐条核对原文与作者。"
+  }
+}

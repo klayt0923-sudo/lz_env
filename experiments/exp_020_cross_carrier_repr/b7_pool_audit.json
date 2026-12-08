@@ -1,0 +1,45 @@
+{
+  "audit": "b7_pool_audit",
+  "pool_shape": [
+    4,
+    9331,
+    8
+  ],
+  "valid_candidates_per_query": {
+    "5": 9331
+  },
+  "max_valid": 5,
+  "min_valid": 5,
+  "contains_8_candidates": false,
+  "generation_code": "pool = list(dict.fromkeys(labels[argsort(-ridge)[:5]])); POOL[oi,q,:len(pool)] = pool",
+  "top5_oracle": {
+    "k": 5,
+    "coverage": 0.957561,
+    "oracle_top1": 0.957561,
+    "oracle_macro_f1": 0.958507,
+    "oracle_tail_f1": 0.958507,
+    "per_fold": {
+      "X": 0.953446,
+      "G": 0.979802,
+      "H": 0.951961,
+      "L": 0.93018
+    }
+  },
+  "top8_oracle_all_valid": {
+    "k": 8,
+    "coverage": 0.957561,
+    "oracle_top1": 0.957561,
+    "oracle_macro_f1": 0.958507,
+    "oracle_tail_f1": 0.958507,
+    "per_fold": {
+      "X": 0.953446,
+      "G": 0.979802,
+      "H": 0.951961,
+      "L": 0.93018
+    }
+  },
+  "top5_equals_top8": true,
+  "b0_pred_in_pool_first5_rate": 1.0,
+  "order_consistent_with_b0": true,
+  "note": "B0 的 argmax 恒在自身候选池内 → 顺序与 B0 一致；Top-8 与 Top-5 等价（仅 5 个有效槽）"
+}

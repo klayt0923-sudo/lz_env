@@ -1,0 +1,477 @@
+{
+  "audit": "o1_inner_support_audit",
+  "protocol": "外层 S_{-k} 与内层 S^{in}_{round} 是两套独立集合；内层只从 2 个训练来源构建",
+  "rounds": [
+    {
+      "outer": "X",
+      "inner_val": "G",
+      "inner_train_sources": [
+        "H",
+        "L"
+      ],
+      "n_classes_total": 118,
+      "n_trainable_classes": 107,
+      "n_missing": 11,
+      "missing_classes": [
+        10,
+        32,
+        34,
+        52,
+        88,
+        98,
+        147,
+        165,
+        168,
+        196,
+        227
+      ],
+      "coverage": 0.9068,
+      "support_ids": 565
+    },
+    {
+      "outer": "X",
+      "inner_val": "H",
+      "inner_train_sources": [
+        "G",
+        "L"
+      ],
+      "n_classes_total": 118,
+      "n_trainable_classes": 80,
+      "n_missing": 38,
+      "missing_classes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        10,
+        11,
+        14,
+        17,
+        36,
+        38,
+        42,
+        61,
+        66,
+        69,
+        74,
+        81,
+        90,
+        94,
+        100,
+        108,
+        113,
+        118,
+        126,
+        127,
+        135,
+        142,
+        144,
+        160,
+        162,
+        167,
+        172,
+        175,
+        177,
+        178,
+        180,
+        208,
+        209
+      ],
+      "coverage": 0.678,
+      "support_ids": 502
+    },
+    {
+      "outer": "X",
+      "inner_val": "L",
+      "inner_train_sources": [
+        "G",
+        "H"
+      ],
+      "n_classes_total": 118,
+      "n_trainable_classes": 117,
+      "n_missing": 1,
+      "missing_classes": [
+        36
+      ],
+      "coverage": 0.9915,
+      "support_ids": 589
+    },
+    {
+      "outer": "G",
+      "inner_val": "X",
+      "inner_train_sources": [
+        "H",
+        "L"
+      ],
+      "n_classes_total": 118,
+      "n_trainable_classes": 107,
+      "n_missing": 11,
+      "missing_classes": [
+        10,
+        32,
+        34,
+        52,
+        88,
+        98,
+        147,
+        165,
+        168,
+        196,
+        227
+      ],
+      "coverage": 0.9068,
+      "support_ids": 565
+    },
+    {
+      "outer": "G",
+      "inner_val": "H",
+      "inner_train_sources": [
+        "X",
+        "L"
+      ],
+      "n_classes_total": 118,
+      "n_trainable_classes": 99,
+      "n_missing": 19,
+      "missing_classes": [
+        26,
+        38,
+        42,
+        54,
+        69,
+        75,
+        92,
+        107,
+        126,
+        135,
+        137,
+        139,
+        169,
+        176,
+        178,
+        205,
+        209,
+        219,
+        240
+      ],
+      "coverage": 0.839,
+      "support_ids": 559
+    },
+    {
+      "outer": "G",
+      "inner_val": "L",
+      "inner_train_sources": [
+        "X",
+        "H"
+      ],
+      "n_classes_total": 118,
+      "n_trainable_classes": 117,
+      "n_missing": 1,
+      "missing_classes": [
+        88
+      ],
+      "coverage": 0.9915,
+      "support_ids": 589
+    },
+    {
+      "outer": "H",
+      "inner_val": "X",
+      "inner_train_sources": [
+        "G",
+        "L"
+      ],
+      "n_classes_total": 118,
+      "n_trainable_classes": 80,
+      "n_missing": 38,
+      "missing_classes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        10,
+        11,
+        14,
+        17,
+        36,
+        38,
+        42,
+        61,
+        66,
+        69,
+        74,
+        81,
+        90,
+        94,
+        100,
+        108,
+        113,
+        118,
+        126,
+        127,
+        135,
+        142,
+        144,
+        160,
+        162,
+        167,
+        172,
+        175,
+        177,
+        178,
+        180,
+        208,
+        209
+      ],
+      "coverage": 0.678,
+      "support_ids": 502
+    },
+    {
+      "outer": "H",
+      "inner_val": "G",
+      "inner_train_sources": [
+        "X",
+        "L"
+      ],
+      "n_classes_total": 118,
+      "n_trainable_classes": 99,
+      "n_missing": 19,
+      "missing_classes": [
+        26,
+        38,
+        42,
+        54,
+        69,
+        75,
+        92,
+        107,
+        126,
+        135,
+        137,
+        139,
+        169,
+        176,
+        178,
+        205,
+        209,
+        219,
+        240
+      ],
+      "coverage": 0.839,
+      "support_ids": 559
+    },
+    {
+      "outer": "H",
+      "inner_val": "L",
+      "inner_train_sources": [
+        "X",
+        "G"
+      ],
+      "n_classes_total": 118,
+      "n_trainable_classes": 109,
+      "n_missing": 9,
+      "missing_classes": [
+        69,
+        77,
+        107,
+        126,
+        135,
+        137,
+        142,
+        176,
+        209
+      ],
+      "coverage": 0.9237,
+      "support_ids": 572
+    },
+    {
+      "outer": "L",
+      "inner_val": "X",
+      "inner_train_sources": [
+        "G",
+        "H"
+      ],
+      "n_classes_total": 118,
+      "n_trainable_classes": 117,
+      "n_missing": 1,
+      "missing_classes": [
+        36
+      ],
+      "coverage": 0.9915,
+      "support_ids": 589
+    },
+    {
+      "outer": "L",
+      "inner_val": "G",
+      "inner_train_sources": [
+        "X",
+        "H"
+      ],
+      "n_classes_total": 118,
+      "n_trainable_classes": 117,
+      "n_missing": 1,
+      "missing_classes": [
+        88
+      ],
+      "coverage": 0.9915,
+      "support_ids": 589
+    },
+    {
+      "outer": "L",
+      "inner_val": "H",
+      "inner_train_sources": [
+        "X",
+        "G"
+      ],
+      "n_classes_total": 118,
+      "n_trainable_classes": 109,
+      "n_missing": 9,
+      "missing_classes": [
+        69,
+        77,
+        107,
+        126,
+        135,
+        137,
+        142,
+        176,
+        209
+      ],
+      "coverage": 0.9237,
+      "support_ids": 572
+    }
+  ],
+  "common_evaluable_classes": {
+    "n": 57,
+    "coverage": 0.4831,
+    "missing_from_common": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      10,
+      11,
+      14,
+      17,
+      26,
+      32,
+      34,
+      36,
+      38,
+      42,
+      52,
+      54,
+      61,
+      66,
+      69,
+      74,
+      75,
+      77,
+      81,
+      88,
+      90,
+      92,
+      94,
+      98,
+      100,
+      107,
+      108,
+      113,
+      118,
+      126,
+      127,
+      135,
+      137,
+      139,
+      142,
+      144,
+      147,
+      160,
+      162,
+      165,
+      167,
+      168,
+      169,
+      172,
+      175,
+      176,
+      177,
+      178,
+      180,
+      196,
+      205,
+      208,
+      209,
+      219,
+      227,
+      240
+    ]
+  },
+  "verdict": "FAIL",
+  "red_lines": [
+    {
+      "id": 1,
+      "rule": "Support 与 Train Query 按 image_id + group_id 双重排除",
+      "verified": true,
+      "evidence": "refs 构建时按 grp[i] not in outer_grp / val_grp 过滤，且 support ids 与 query ids 无交集（stage1_o1_audit 已校验 outer id/group 交集=0）"
+    },
+    {
+      "id": 2,
+      "rule": "Support 与 Val Query 按 image_id + group_id 双重排除",
+      "verified": true,
+      "evidence": "内层每轮 pool 过滤 val_grp（见 exp020_stage0_audit.py inner_support_feasibility）"
+    },
+    {
+      "id": 3,
+      "rule": "Support 与 Outer Query 完全隔离",
+      "verified": true,
+      "evidence": "4/4 外层折 id 交集 0、group 交集 0（o1_reference_query_disjoint_audit.json）"
+    },
+    {
+      "id": 4,
+      "rule": "Support 永不参与梯度更新",
+      "verified": true,
+      "evidence": "支撑仅用于前向特征匹配，不进入任何 loss"
+    },
+    {
+      "id": 5,
+      "rule": "Support 不参与自监督训练",
+      "verified": true,
+      "evidence": "本方案无自监督分支；E0–E4 只用带标签查询"
+    },
+    {
+      "id": 6,
+      "rule": "Support 不参与特征蒸馏",
+      "verified": true,
+      "evidence": "无蒸馏分支"
+    },
+    {
+      "id": 7,
+      "rule": "Support 不参与类别频次统计",
+      "verified": true,
+      "evidence": "Logit Adjustment 的类别频次只由训练折查询计算（规格强制）"
+    },
+    {
+      "id": 8,
+      "rule": "Support 不参与早停与阈值选择",
+      "verified": true,
+      "evidence": "早停与阈值只用内层验证查询"
+    },
+    {
+      "id": 9,
+      "rule": "预处理统计仅使用当前训练集",
+      "verified": true,
+      "evidence": "标准化均值/方差按训练折拟合（stage2 已如此）"
+    },
+    {
+      "id": 10,
+      "rule": "Outer Query 不参与任何超参数选择",
+      "verified": true,
+      "evidence": "外层只执行一次冻结评价"
+    }
+  ],
+  "red_lines_all_verified": true,
+  "missing_classes_policy": "严禁借图补齐；不可训练类别如实记录并从内层超参选择中排除",
+  "blocking_issue": "共同可评估类别仅 57/118（48.3%）：outer=X/H 的 val=H/X 两轮只有 80/118 类可训练，根因是 5-shot 支撑资产按载体稀疏（类98 仅 X/G、类108 仅 X/H）。需联合裁定 A/B/C 协议后再开 GPU。"
+}
