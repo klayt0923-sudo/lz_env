@@ -1,0 +1,476 @@
+{
+  "inner_support": {
+    "protocol": "两套支持集：外层 S_{-k} 与内层按 2 训练来源重建，互不相同",
+    "rounds": [
+      {
+        "outer": "X",
+        "inner_val": "G",
+        "inner_train_sources": [
+          "H",
+          "L"
+        ],
+        "n_classes_total": 118,
+        "n_trainable_classes": 107,
+        "n_missing": 11,
+        "missing_classes": [
+          10,
+          32,
+          34,
+          52,
+          88,
+          98,
+          147,
+          165,
+          168,
+          196,
+          227
+        ],
+        "coverage": 0.9068,
+        "support_ids": 565
+      },
+      {
+        "outer": "X",
+        "inner_val": "H",
+        "inner_train_sources": [
+          "G",
+          "L"
+        ],
+        "n_classes_total": 118,
+        "n_trainable_classes": 80,
+        "n_missing": 38,
+        "missing_classes": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          10,
+          11,
+          14,
+          17,
+          36,
+          38,
+          42,
+          61,
+          66,
+          69,
+          74,
+          81,
+          90,
+          94,
+          100,
+          108,
+          113,
+          118,
+          126,
+          127,
+          135,
+          142,
+          144,
+          160,
+          162,
+          167,
+          172,
+          175,
+          177,
+          178,
+          180,
+          208,
+          209
+        ],
+        "coverage": 0.678,
+        "support_ids": 502
+      },
+      {
+        "outer": "X",
+        "inner_val": "L",
+        "inner_train_sources": [
+          "G",
+          "H"
+        ],
+        "n_classes_total": 118,
+        "n_trainable_classes": 117,
+        "n_missing": 1,
+        "missing_classes": [
+          36
+        ],
+        "coverage": 0.9915,
+        "support_ids": 589
+      },
+      {
+        "outer": "G",
+        "inner_val": "X",
+        "inner_train_sources": [
+          "H",
+          "L"
+        ],
+        "n_classes_total": 118,
+        "n_trainable_classes": 107,
+        "n_missing": 11,
+        "missing_classes": [
+          10,
+          32,
+          34,
+          52,
+          88,
+          98,
+          147,
+          165,
+          168,
+          196,
+          227
+        ],
+        "coverage": 0.9068,
+        "support_ids": 565
+      },
+      {
+        "outer": "G",
+        "inner_val": "H",
+        "inner_train_sources": [
+          "X",
+          "L"
+        ],
+        "n_classes_total": 118,
+        "n_trainable_classes": 99,
+        "n_missing": 19,
+        "missing_classes": [
+          26,
+          38,
+          42,
+          54,
+          69,
+          75,
+          92,
+          107,
+          126,
+          135,
+          137,
+          139,
+          169,
+          176,
+          178,
+          205,
+          209,
+          219,
+          240
+        ],
+        "coverage": 0.839,
+        "support_ids": 559
+      },
+      {
+        "outer": "G",
+        "inner_val": "L",
+        "inner_train_sources": [
+          "X",
+          "H"
+        ],
+        "n_classes_total": 118,
+        "n_trainable_classes": 117,
+        "n_missing": 1,
+        "missing_classes": [
+          88
+        ],
+        "coverage": 0.9915,
+        "support_ids": 589
+      },
+      {
+        "outer": "H",
+        "inner_val": "X",
+        "inner_train_sources": [
+          "G",
+          "L"
+        ],
+        "n_classes_total": 118,
+        "n_trainable_classes": 80,
+        "n_missing": 38,
+        "missing_classes": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          10,
+          11,
+          14,
+          17,
+          36,
+          38,
+          42,
+          61,
+          66,
+          69,
+          74,
+          81,
+          90,
+          94,
+          100,
+          108,
+          113,
+          118,
+          126,
+          127,
+          135,
+          142,
+          144,
+          160,
+          162,
+          167,
+          172,
+          175,
+          177,
+          178,
+          180,
+          208,
+          209
+        ],
+        "coverage": 0.678,
+        "support_ids": 502
+      },
+      {
+        "outer": "H",
+        "inner_val": "G",
+        "inner_train_sources": [
+          "X",
+          "L"
+        ],
+        "n_classes_total": 118,
+        "n_trainable_classes": 99,
+        "n_missing": 19,
+        "missing_classes": [
+          26,
+          38,
+          42,
+          54,
+          69,
+          75,
+          92,
+          107,
+          126,
+          135,
+          137,
+          139,
+          169,
+          176,
+          178,
+          205,
+          209,
+          219,
+          240
+        ],
+        "coverage": 0.839,
+        "support_ids": 559
+      },
+      {
+        "outer": "H",
+        "inner_val": "L",
+        "inner_train_sources": [
+          "X",
+          "G"
+        ],
+        "n_classes_total": 118,
+        "n_trainable_classes": 109,
+        "n_missing": 9,
+        "missing_classes": [
+          69,
+          77,
+          107,
+          126,
+          135,
+          137,
+          142,
+          176,
+          209
+        ],
+        "coverage": 0.9237,
+        "support_ids": 572
+      },
+      {
+        "outer": "L",
+        "inner_val": "X",
+        "inner_train_sources": [
+          "G",
+          "H"
+        ],
+        "n_classes_total": 118,
+        "n_trainable_classes": 117,
+        "n_missing": 1,
+        "missing_classes": [
+          36
+        ],
+        "coverage": 0.9915,
+        "support_ids": 589
+      },
+      {
+        "outer": "L",
+        "inner_val": "G",
+        "inner_train_sources": [
+          "X",
+          "H"
+        ],
+        "n_classes_total": 118,
+        "n_trainable_classes": 117,
+        "n_missing": 1,
+        "missing_classes": [
+          88
+        ],
+        "coverage": 0.9915,
+        "support_ids": 589
+      },
+      {
+        "outer": "L",
+        "inner_val": "H",
+        "inner_train_sources": [
+          "X",
+          "G"
+        ],
+        "n_classes_total": 118,
+        "n_trainable_classes": 109,
+        "n_missing": 9,
+        "missing_classes": [
+          69,
+          77,
+          107,
+          126,
+          135,
+          137,
+          142,
+          176,
+          209
+        ],
+        "coverage": 0.9237,
+        "support_ids": 572
+      }
+    ],
+    "common_evaluable_classes": {
+      "n": 57,
+      "coverage": 0.4831,
+      "missing_from_common": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        10,
+        11,
+        14,
+        17,
+        26,
+        32,
+        34,
+        36,
+        38,
+        42,
+        52,
+        54,
+        61,
+        66,
+        69,
+        74,
+        75,
+        77,
+        81,
+        88,
+        90,
+        92,
+        94,
+        98,
+        100,
+        107,
+        108,
+        113,
+        118,
+        126,
+        127,
+        135,
+        137,
+        139,
+        142,
+        144,
+        147,
+        160,
+        162,
+        165,
+        167,
+        168,
+        169,
+        172,
+        175,
+        176,
+        177,
+        178,
+        180,
+        196,
+        205,
+        208,
+        209,
+        219,
+        227,
+        240
+      ]
+    },
+    "verdict": "FAIL"
+  },
+  "dinov2": {
+    "model": "timm:vit_base_patch14_reg4_dinov2.lvd142m (DINOv2-B/14 + 4 registers)",
+    "n_blocks": 12,
+    "embed_dim": 768,
+    "total_params": 85727232,
+    "last_block_children": [
+      "norm1",
+      "attn",
+      "ls1",
+      "drop_path1",
+      "norm2",
+      "mlp",
+      "ls2",
+      "drop_path2"
+    ],
+    "last_block_linears": [
+      {
+        "name": "blocks.11.attn.qkv",
+        "shape": [
+          2304,
+          768
+        ],
+        "note": "**融合 QKV**，不能照搬 q_proj/v_proj"
+      },
+      {
+        "name": "blocks.11.attn.proj",
+        "shape": [
+          768,
+          768
+        ]
+      },
+      {
+        "name": "blocks.11.mlp.fc1",
+        "shape": [
+          3072,
+          768
+        ]
+      },
+      {
+        "name": "blocks.11.mlp.fc2",
+        "shape": [
+          768,
+          3072
+        ]
+      }
+    ],
+    "final_norm": {
+      "name": "norm",
+      "type": "LayerNorm",
+      "shape": [
+        768
+      ]
+    },
+    "qkv_fused": true,
+    "lora_targets_recommended": [
+      "blocks.11.attn.qkv",
+      "blocks.11.attn.proj"
+    ],
+    "lora_optional": [
+      "blocks.11.mlp.fc1",
+      "blocks.11.mlp.fc2"
+    ]
+  }
+}

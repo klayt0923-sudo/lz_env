@@ -1,0 +1,34 @@
+{
+  "question": "B7 Oracle 用的是 Top-5 还是 Top-8？",
+  "answer": "Top-5（每条查询恰好 5 个有效候选，其余槽位为 -1）",
+  "valid_candidate_count_distribution": {
+    "5": 9331
+  },
+  "max_candidates": 5,
+  "min_candidates": 5,
+  "mean_candidates": 5.0,
+  "duplicate_rows": 0,
+  "overlap_with_historical_c3_top5": {
+    "mean": 1.9713,
+    "hist": {
+      "0": 189,
+      "1": 2631,
+      "2": 4156,
+      "3": 1980,
+      "4": 364,
+      "5": 11
+    }
+  },
+  "caveat": "stage2_postmortem.py 里 pool_of() 取的是「所有非负槽」，但因为 POOL 只填了前 5 槽、其余为 -1，所以实际就是 Top-5",
+  "oracle_recompute": {
+    "top5_oracle_top1": 0.957561,
+    "previously_reported": 0.957561,
+    "consistent": true,
+    "per_fold": {
+      "X": 0.953446,
+      "G": 0.979802,
+      "H": 0.951961,
+      "L": 0.93018
+    }
+  }
+}
