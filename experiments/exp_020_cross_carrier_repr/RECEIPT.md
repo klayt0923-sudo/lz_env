@@ -61,6 +61,9 @@
 | `experiments/exp_020_cross_carrier_repr/stage1_v2_outer_seed{42,43,44}.json` + `_preds.npz` | 新增 | 外层逐折/pooled 指标与**真实类别 ID** 预测（npz 用 `git add -f`，共 ~170 KB） |
 | `experiments/exp_020_cross_carrier_repr/stage1_v2_probeB_seed42.*` | 新增 | 探针 B |
 | `experiments/exp_020_cross_carrier_repr/stage1_v2_final.json` / `STAGE1_V2_REPORT.md` | 新增 | 终审交付包（主表 / bootstrap / Holm / 分桶 / L_CC 诊断 / 曲线 / 效率 / 池外救回） |
+| `experiments/exp_020_cross_carrier_repr/stage1_v2_predictions.json`（513 KB） | 新增 | **纯文本**版 E0/E1/E2×3 种子 + 探针 B 预测（真实类别 ID），供脱离二进制复算 |
+| `experiments/exp_020_cross_carrier_repr/exp019_reference.json`（278 KB） | 新增 | **纯文本**版 B0/B2 预测 + `in_pool` 掩码（Top-5 池大小恒为 5） |
+| `experiments/exp_020_cross_carrier_repr/{export_preds.py,export_reference.py}` | 新增 | 上述两份文本参照的导出脚本 |
 | `experiments/exp_020_cross_carrier_repr/{STAGE1_V2_EXECUTION.md,RECEIPT.md}` | 新增 | 执行说明与回执 |
 
 ### 2.2 复现命令
@@ -201,6 +204,15 @@ python experiments/exp_020_cross_carrier_repr/stage1_v2_report.py
 - **未执行任何 `shutdown`/`reboot`**。
 - 外层训练期**完全不做验证**（`val_pos=None`），rank/λ/轮数全部读内层产物，零窥探。
 - 内层曾因「两头部恒挂载」的口径修正与断点续跑版本戳而重启 2 次，最终 84 runs 全部在同一代码版本（`ARCH_TAG=stage1_v2_two_heads_v3`）下完成。
+
+### 4.7 纯文本可复算性（本轮回执自查项）
+
+仓库红线禁止提交 `.npz/.npy`，因此把复算所需的**全部数组**导出为纯文本：
+`stage1_v2_predictions.json`（E0/E1/E2 × 3 种子 + 探针 B）与 `exp019_reference.json`（B0/B2 + `in_pool` 掩码，Top-5 池大小恒为 5）。
+
+**已实测**：把 `exp_020/*.npz` 与 `exp_019/{stage2_preds_final,pool_only}.npz` **全部移走后**重跑
+`stage1_v2_report.py`，生成的 `stage1_v2_final.json` 与提交版 **逐键完全相同**（`a == b` 为 `True`）；
+装回 npz 再跑一次，两条路径结果亦相同。即：**任何拿到本仓库文本的人都能独立复算主表、配对 bootstrap、Holm 与池外救回**。
 
 ---
 

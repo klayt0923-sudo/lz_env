@@ -32,9 +32,34 @@ REF_C0 = {"top1": 0.70882, "macro_f1": 0.642439, "tail_f1": 0.475846}
 REF_C1 = {"top1": 0.864216, "macro_f1": 0.842648, "tail_f1": 0.77011}
 
 
+REF_JSON = E20 / "exp019_reference.json"
+
+
 def load_e19():
-    d = np.load(E19 / "stage2_preds_final.npz", allow_pickle=True)
-    return d
+    """优先读 exp_019 的 npz（本地工作副本）；仓库里只有纯文本参照，故支持回退。"""
+    p = E19 / "stage2_preds_final.npz"
+    if p.exists():
+        return np.load(p, allow_pickle=True)
+    blob = json.loads(REF_JSON.read_text(encoding="utf-8"))
+    return _DictPreds({"B0": np.asarray(blob["B0"], dtype=np.int64),
+                       "B2": np.asarray(blob["B2"], dtype=np.int64),
+                       "y": np.asarray(blob["y"], dtype=np.int64),
+                       "fold": np.asarray(blob["fold"])})
+
+
+def load_in_pool(y: np.ndarray, fold: np.ndarray) -> np.ndarray:
+    """真类是否在该外层折的 Top-5 候选池内。"""
+    p = E19 / "pool_only.npz"
+    if p.exists():
+        POOL = np.load(p, allow_pickle=True)["POOL"]
+        in_pool = np.zeros(len(y), dtype=bool)
+        for oi, k in enumerate(SOURCES):
+            for q in np.flatnonzero(fold == k):
+                pg = POOL[oi, q][POOL[oi, q] >= 0]
+                in_pool[q] = y[q] in set(pg.tolist())
+        return in_pool
+    blob = json.loads(REF_JSON.read_text(encoding="utf-8"))
+    return np.asarray(blob["in_pool"], dtype=bool)
 
 
 PRED_JSON = E20 / "stage1_v2_predictions.json"
@@ -569,12 +594,7 @@ def main() -> int:
         if (E20 / "stage1_v2_efficiency.json").exists() else {}
 
     # ---- 池外错题救回 ----
-    POOL = np.load(E19 / "pool_only.npz", allow_pickle=True)["POOL"]
-    in_pool = np.zeros(len(y), dtype=bool)
-    for oi, k in enumerate(SOURCES):
-        for q in np.flatnonzero(fold == k):
-            pg = POOL[oi, q][POOL[oi, q] >= 0]
-            in_pool[q] = y[q] in set(pg.tolist())
+    in_pool = load_in_pool(y, fold)
     b0_err = b0 != y
     outside = b0_err & (~in_pool)
     rescue = {"n_b0_errors": int(b0_err.sum()), "n_in_pool": int((b0_err & in_pool).sum()),
