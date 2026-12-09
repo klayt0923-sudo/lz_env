@@ -10,7 +10,7 @@
 | 对应 SPEC | [`EXP020_SPEC.md`](EXP020_SPEC.md)（执行口径见 [`STAGE1_V2_EXECUTION.md`](STAGE1_V2_EXECUTION.md)） |
 | 分支 | `docs/mechanism-evidence`（沿用当前分支） |
 | Base Commit | `a784b1e`（Step① 收口门控全过） |
-| 本回执 commit | 与本回执同一 commit（`git log -1 --format=%H` 可查） |
+| 本回执 commit | `531c0f0`（主交付）＋ 本补记 commit（仅改本行） |
 | 开始 / 结束时间 | `2026-12-09 16:03` → `2026-12-09 19:20`（含冒烟、内层、外层、探针、效率） |
 | 实际耗时 / 卡时 | 约 **3.2 h 挂钟 / 3.2 GPU·h（GPU0 单卡）** |
 | 执行目标（机器） | `ssh lab-3090` · `lhdx-WS-C621E-SAGE-Series`（实验室 R08） |
