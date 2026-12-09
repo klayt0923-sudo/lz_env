@@ -1,0 +1,50 @@
+{
+  "gate": "STOP",
+  "rule": "cosine_sim > 0.9999 and max_abs_diff < 1e-3",
+  "attempt_1_no_normalization": {
+    "num_prefix_tokens": 5,
+    "patch_mean_vs_cached": {
+      "tag": "forward_features(patch_mean) vs cached mean",
+      "cos_mean": 0.01374733,
+      "cos_min": -0.04548559,
+      "max_abs_diff": 6.748318
+    },
+    "cls_vs_cached": {
+      "tag": "CLS vs cached mean",
+      "cos_mean": 0.00868745,
+      "cos_min": -0.05814058,
+      "max_abs_diff": 7.347202
+    },
+    "pass": false
+  },
+  "attempt_2_with_imagenet_normalization": {
+    "L": {
+      "patchmean_cos_mad": [
+        0.01700826,
+        6.55046
+      ],
+      "cls_cos_mad": [
+        0.01872232,
+        6.955354
+      ]
+    },
+    "RGB": {
+      "patchmean_cos_mad": [
+        0.01622446,
+        6.550459
+      ],
+      "cls_cos_mad": [
+        0.01839984,
+        6.955354
+      ]
+    }
+  },
+  "verdict": "在线 timm forward_features 的 patch-mean 与缓存 dinov2_patches 的均值 cosine 仅 0.014-0.018（近乎正交），无论是否做 ImageNet 归一化、无论灰度还是 RGB。两者不是同一个特征空间，不能直接互换。",
+  "implication": "探针 A 的结论 patch-mean 比 CLS 高 18pp 仍然成立（两者都在缓存空间内比较）；但不能直接把 timm 在线特征换成 patch-mean 去重训，否则 E0/E1 与 B2 依然不可比。",
+  "next_diagnostics": [
+    "1) 查 exp_010a 的缓存生成脚本，确认所用模型/权重/预处理/输出层",
+    "2) 确认 dinov2_patches.npy 是否已做 L2 归一化或已经过最终 LayerNorm",
+    "3) 若缓存来自另一个 DINOv2 权重（如 HF hub 版），在线侧必须加载同一权重",
+    "4) 对齐后才可重跑 Stage 1；否则 E0/E1 与 B2 不可比"
+  ]
+}
