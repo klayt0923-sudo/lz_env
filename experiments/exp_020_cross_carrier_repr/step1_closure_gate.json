@@ -1,0 +1,41 @@
+{
+  "unread_images": {
+    "n": 0,
+    "paths": [],
+    "in_dev_query": 0,
+    "in_support": 0
+  },
+  "phash_audit": {
+    "n_jiandu_phash": 37173,
+    "n_hust_checked": 9464,
+    "dist0_hits": 0,
+    "dist_le5_hits": 0,
+    "dist0_sample": [],
+    "dist5_sample": [],
+    "method": "DCT 8x8 64-bit pHash（HUST 侧现算；Jiandu 侧用 manifest 的 phash 转 int）"
+  },
+  "C0_original_pretrained_patchmean": {
+    "tag": "C0",
+    "top1": 0.70882,
+    "macro_f1": 0.642439,
+    "tail_f1": 0.475846,
+    "alpha_per_fold": {
+      "X": 0.01,
+      "G": 0.01,
+      "H": 0.001,
+      "L": 0.0001
+    }
+  },
+  "C1_exp001c_patchmean": {
+    "tag": "C1",
+    "top1": 0.864216,
+    "macro_f1": 0.842648,
+    "tail_f1": 0.77011,
+    "alpha_per_fold": {
+      "X": 0.0001,
+      "G": 0.0001,
+      "H": 0.0001,
+      "L": 0.0001
+    }
+  }
+}
