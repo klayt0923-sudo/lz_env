@@ -1,0 +1,280 @@
+{
+  "n": 9331,
+  "n_classes": 118,
+  "bucket_sizes_samples": {
+    "head": 3988,
+    "medium": 4204,
+    "tail": 1139
+  },
+  "tail_class_freq_range": [
+    15,
+    49
+  ],
+  "arms": {
+    "B0": {
+      "top1": 0.863466,
+      "macro_f1": 0.841391,
+      "weighted_f1": 0.855707,
+      "tail_f1": 0.768248,
+      "head": {
+        "n_samples": 3988,
+        "top1": 0.897944,
+        "mean_f1": 0.870148,
+        "n_classes": 30
+      },
+      "medium": {
+        "n_samples": 4204,
+        "top1": 0.865604,
+        "mean_f1": 0.86435,
+        "n_classes": 58
+      },
+      "tail": {
+        "n_samples": 1139,
+        "top1": 0.734855,
+        "mean_f1": 0.768248,
+        "n_classes": 30
+      }
+    },
+    "seed42": {
+      "E0": {
+        "top1": 0.742471,
+        "macro_f1": 0.717926,
+        "weighted_f1": 0.737016,
+        "tail_f1": 0.61986,
+        "head": {
+          "n_samples": 3988,
+          "top1": 0.784604,
+          "mean_f1": 0.763237,
+          "n_classes": 30
+        },
+        "medium": {
+          "n_samples": 4204,
+          "top1": 0.738582,
+          "mean_f1": 0.745213,
+          "n_classes": 58
+        },
+        "tail": {
+          "n_samples": 1139,
+          "top1": 0.609306,
+          "mean_f1": 0.61986,
+          "n_classes": 30
+        },
+        "encoding": "class_index"
+      },
+      "E1-r8": {
+        "top1": 0.840746,
+        "macro_f1": 0.823551,
+        "weighted_f1": 0.836809,
+        "tail_f1": 0.737989,
+        "head": {
+          "n_samples": 3988,
+          "top1": 0.868606,
+          "mean_f1": 0.855497,
+          "n_classes": 30
+        },
+        "medium": {
+          "n_samples": 4204,
+          "top1": 0.849191,
+          "mean_f1": 0.851284,
+          "n_classes": 58
+        },
+        "tail": {
+          "n_samples": 1139,
+          "top1": 0.712028,
+          "mean_f1": 0.737989,
+          "n_classes": 30
+        },
+        "encoding": "class_index"
+      },
+      "E2-r8-lam0.1": {
+        "top1": 0.839138,
+        "macro_f1": 0.822192,
+        "weighted_f1": 0.83496,
+        "tail_f1": 0.733313,
+        "head": {
+          "n_samples": 3988,
+          "top1": 0.863842,
+          "mean_f1": 0.853356,
+          "n_classes": 30
+        },
+        "medium": {
+          "n_samples": 4204,
+          "top1": 0.85157,
+          "mean_f1": 0.852044,
+          "n_classes": 58
+        },
+        "tail": {
+          "n_samples": 1139,
+          "top1": 0.70676,
+          "mean_f1": 0.733313,
+          "n_classes": 30
+        },
+        "encoding": "class_index"
+      }
+    },
+    "seed43": {
+      "E0": {
+        "top1": 0.739363,
+        "macro_f1": 0.711347,
+        "weighted_f1": 0.732828,
+        "tail_f1": 0.604434,
+        "head": {
+          "n_samples": 3988,
+          "top1": 0.780843,
+          "mean_f1": 0.76304,
+          "n_classes": 30
+        },
+        "medium": {
+          "n_samples": 4204,
+          "top1": 0.73882,
+          "mean_f1": 0.739908,
+          "n_classes": 58
+        },
+        "tail": {
+          "n_samples": 1139,
+          "top1": 0.596137,
+          "mean_f1": 0.604434,
+          "n_classes": 30
+        },
+        "encoding": "class_index"
+      },
+      "E1-r8": {
+        "top1": 0.840103,
+        "macro_f1": 0.824369,
+        "weighted_f1": 0.836212,
+        "tail_f1": 0.755217,
+        "head": {
+          "n_samples": 3988,
+          "top1": 0.864594,
+          "mean_f1": 0.855258,
+          "n_classes": 30
+        },
+        "medium": {
+          "n_samples": 4204,
+          "top1": 0.846099,
+          "mean_f1": 0.844159,
+          "n_classes": 58
+        },
+        "tail": {
+          "n_samples": 1139,
+          "top1": 0.732221,
+          "mean_f1": 0.755217,
+          "n_classes": 30
+        },
+        "encoding": "class_index"
+      },
+      "E2-r8-lam0.1": {
+        "top1": 0.84096,
+        "macro_f1": 0.827435,
+        "weighted_f1": 0.837693,
+        "tail_f1": 0.767097,
+        "head": {
+          "n_samples": 3988,
+          "top1": 0.86334,
+          "mean_f1": 0.851755,
+          "n_classes": 30
+        },
+        "medium": {
+          "n_samples": 4204,
+          "top1": 0.845385,
+          "mean_f1": 0.846064,
+          "n_classes": 58
+        },
+        "tail": {
+          "n_samples": 1139,
+          "top1": 0.746269,
+          "mean_f1": 0.767097,
+          "n_classes": 30
+        },
+        "encoding": "class_index"
+      }
+    },
+    "seed44": {
+      "E0": {
+        "top1": 0.742471,
+        "macro_f1": 0.719193,
+        "weighted_f1": 0.737918,
+        "tail_f1": 0.62437,
+        "head": {
+          "n_samples": 3988,
+          "top1": 0.781093,
+          "mean_f1": 0.764743,
+          "n_classes": 30
+        },
+        "medium": {
+          "n_samples": 4204,
+          "top1": 0.74001,
+          "mean_f1": 0.744678,
+          "n_classes": 58
+        },
+        "tail": {
+          "n_samples": 1139,
+          "top1": 0.61633,
+          "mean_f1": 0.62437,
+          "n_classes": 30
+        },
+        "encoding": "class_index"
+      },
+      "E1-r8": {
+        "top1": 0.843211,
+        "macro_f1": 0.827469,
+        "weighted_f1": 0.83981,
+        "tail_f1": 0.756338,
+        "head": {
+          "n_samples": 3988,
+          "top1": 0.87337,
+          "mean_f1": 0.859345,
+          "n_classes": 30
+        },
+        "medium": {
+          "n_samples": 4204,
+          "top1": 0.846575,
+          "mean_f1": 0.847774,
+          "n_classes": 58
+        },
+        "tail": {
+          "n_samples": 1139,
+          "top1": 0.725198,
+          "mean_f1": 0.756338,
+          "n_classes": 30
+        },
+        "encoding": "class_index"
+      },
+      "E2-r8-lam0.1": {
+        "top1": 0.843211,
+        "macro_f1": 0.825514,
+        "weighted_f1": 0.839889,
+        "tail_f1": 0.746472,
+        "head": {
+          "n_samples": 3988,
+          "top1": 0.874122,
+          "mean_f1": 0.861818,
+          "n_classes": 30
+        },
+        "medium": {
+          "n_samples": 4204,
+          "top1": 0.84705,
+          "mean_f1": 0.847621,
+          "n_classes": 58
+        },
+        "tail": {
+          "n_samples": 1139,
+          "top1": 0.720808,
+          "mean_f1": 0.746472,
+          "n_classes": 30
+        },
+        "encoding": "class_index"
+      }
+    }
+  },
+  "CORRECTED": {
+    "E1_top1": 0.841353,
+    "E1_macro_f1": 0.82513,
+    "E1_tail_f1": 0.749848,
+    "E1_vs_B0_top1_pp": -2.21,
+    "E1_vs_B0_macro_pp": -1.63,
+    "E1_vs_B0_tail_pp": -1.84,
+    "verdict": "此前 0.8904 的 Macro-F1 为编码错配导致的无效值；修正后 E1 在全部四项指标上均低于 B0"
+  },
+  "B0_tail_note": "exp_019 报的 0.8580 来自 min_count=49（筛 >=49 样本=头部类），不是 Tail；真实冻结 30 类 Tail-F1=0.768248"
+}
