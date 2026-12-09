@@ -353,11 +353,23 @@ def render_md(out: dict) -> str:
     r = out["pool_outside_rescue"]
     A(f"- B0 错题 **{r['n_b0_errors']}** 题，其中真类落在原 Top-5 候选池内 {r['n_in_pool']} 题、"
       f"**池外 {r['n_out_of_pool']} 题**（旧候选重排序在原理上永远救不回来）")
-    for s, v in r["per_seed"].items():
-        A(f"- seed {s}: E1-best 直接认对池外错题 **{v['rescued']}** 题 "
-          f"= 池外错题的 {v['rate_of_out_of_pool'] * 100:.2f}% / B0 全部错题的 {v['rate_of_b0_errors'] * 100:.2f}%")
-    if "seed_mean_rescued" in r:
-        A(f"- 3 种子平均救回 **{r['seed_mean_rescued']:.1f}** 题")
+    for arm, blk in (r.get("by_arm") or {"E1": r.get("per_seed", {})}).items():
+        A("")
+        A(f"**{arm}**")
+        A("")
+        A("| seed | 池外救回 | 占池外错题 | 占 B0 全部错题 | 全集救回（新对/B0错） | 全集损伤（新错/B0对） |")
+        A("|---|---:|---:|---:|---:|---:|")
+        for s, v in blk.items():
+            if s in ("seed_mean_rescued", "seed_mean_rate"):
+                continue
+            A(f"| {s} | **{v['rescued']}** | {v['rate_of_out_of_pool'] * 100:.2f}% "
+              f"| {v['rate_of_b0_errors'] * 100:.2f}% | {v.get('full_set_rescue', '—')} "
+              f"| {v.get('full_set_damage', '—')} |")
+        if blk.get("seed_mean_rescued") is not None:
+            A(f"| **均值** | **{blk['seed_mean_rescued']:.1f}** | {blk['seed_mean_rate'] * 100:.2f}% | — | — | — |")
+    A("")
+    A("> 「池外救回」只在 B0 原池外 396 错题子集内统计——该子集内 B0 本就全错，**只能产生救回、不可能产生损伤**；"
+      "真实损伤必须读「全集损伤」列（9,331 题口径）。")
     A("")
     A("## 7. 内层选参（rank / λ_cc / 停止轮数，100% 由内层决定）")
     A("")
@@ -593,27 +605,31 @@ def main() -> int:
     eff = json.loads((E20 / "stage1_v2_efficiency.json").read_text(encoding="utf-8")) \
         if (E20 / "stage1_v2_efficiency.json").exists() else {}
 
-    # ---- 池外错题救回 ----
+    # ---- 池外错题救回（E1/E2 两臂都报；damage 另按全集口径报） ----
     in_pool = load_in_pool(y, fold)
     b0_err = b0 != y
     outside = b0_err & (~in_pool)
     rescue = {"n_b0_errors": int(b0_err.sum()), "n_in_pool": int((b0_err & in_pool).sum()),
-              "n_out_of_pool": int(outside.sum()), "per_seed": {}}
-    for s in have:
-        e1 = np.asarray(e20[s]["E1"], dtype=np.int64)
-        fixed = outside & (e1 == y)
-        rescue["per_seed"][s] = {"rescued": int(fixed.sum()),
-                                 "rate_of_out_of_pool": round(float(fixed.sum() / max(outside.sum(), 1)), 4),
-                                 "rate_of_b0_errors": round(float(fixed.sum() / max(b0_err.sum(), 1)), 4),
-                                 "damaged": int((b0_err & in_pool & (e1 != y) & (b0 == y)).sum())}
+              "n_out_of_pool": int(outside.sum()), "per_seed": {}, "by_arm": {}}
+    for arm in ("E1", "E2"):
+        blk = {}
+        for s in have:
+            pr = np.asarray(e20[s][arm], dtype=np.int64)
+            fixed = outside & (pr == y)
+            blk[s] = {"rescued": int(fixed.sum()),
+                      "rate_of_out_of_pool": round(float(fixed.sum() / max(outside.sum(), 1)), 4),
+                      "rate_of_b0_errors": round(float(fixed.sum() / max(b0_err.sum(), 1)), 4),
+                      # 全集口径：新模型对 / B0 错（救回）与 新模型错 / B0 对（损伤）
+                      "full_set_rescue": int(((b0_err) & (pr == y)).sum()),
+                      "full_set_damage": int(((b0 == y) & (pr != y)).sum())}
+        blk["seed_mean_rescued"] = round(float(np.mean([blk[s]["rescued"] for s in have])), 2) if have else None
+        blk["seed_mean_rate"] = round(float(np.mean([blk[s]["rate_of_out_of_pool"] for s in have])), 4) if have else None
+        rescue["by_arm"][arm] = blk
+    rescue["per_seed"] = rescue["by_arm"].get("E1", {})
     if have:
-        e1s = np.stack([np.asarray(e20[s]["E1"], dtype=np.int64) for s in have])
-        maj = np.array([np.bincount(e1s[:, i], minlength=int(labels.max()) + 1).argmax()
-                        for i in range(len(y))])
-        rescue["seed_mean_rescued"] = round(float(np.mean(
-            [rescue["per_seed"][s]["rescued"] for s in have])), 2)
         rescue["note"] = ("池外 = B0 原 Top-5 候选池不含真类的错题；这些题旧的候选重排序永远救不回来，"
-                          "只能靠新模型直接判对。")
+                          "只能靠新模型直接判对。**该子集内 B0 本就全错，故只能产生救回、不可能产生损伤**；"
+                          "损伤请读 full_set_damage（全集 9,331 题口径）。")
 
     out = {"meta": {"n": int(len(y)), "n_classes": int(len(labels)),
                     "buckets": {"tail_freq_range": buckets["tail_freq_range"],

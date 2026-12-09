@@ -2074,22 +2074,78 @@
         "rescued": 55,
         "rate_of_out_of_pool": 0.1389,
         "rate_of_b0_errors": 0.0432,
-        "damaged": 0
+        "full_set_rescue": 462,
+        "full_set_damage": 478
       },
       "43": {
         "rescued": 50,
         "rate_of_out_of_pool": 0.1263,
         "rate_of_b0_errors": 0.0392,
-        "damaged": 0
+        "full_set_rescue": 476,
+        "full_set_damage": 482
       },
       "44": {
         "rescued": 53,
         "rate_of_out_of_pool": 0.1338,
         "rate_of_b0_errors": 0.0416,
-        "damaged": 0
+        "full_set_rescue": 479,
+        "full_set_damage": 490
+      },
+      "seed_mean_rescued": 52.67,
+      "seed_mean_rate": 0.133
+    },
+    "by_arm": {
+      "E1": {
+        "42": {
+          "rescued": 55,
+          "rate_of_out_of_pool": 0.1389,
+          "rate_of_b0_errors": 0.0432,
+          "full_set_rescue": 462,
+          "full_set_damage": 478
+        },
+        "43": {
+          "rescued": 50,
+          "rate_of_out_of_pool": 0.1263,
+          "rate_of_b0_errors": 0.0392,
+          "full_set_rescue": 476,
+          "full_set_damage": 482
+        },
+        "44": {
+          "rescued": 53,
+          "rate_of_out_of_pool": 0.1338,
+          "rate_of_b0_errors": 0.0416,
+          "full_set_rescue": 479,
+          "full_set_damage": 490
+        },
+        "seed_mean_rescued": 52.67,
+        "seed_mean_rate": 0.133
+      },
+      "E2": {
+        "42": {
+          "rescued": 60,
+          "rate_of_out_of_pool": 0.1515,
+          "rate_of_b0_errors": 0.0471,
+          "full_set_rescue": 469,
+          "full_set_damage": 437
+        },
+        "43": {
+          "rescued": 50,
+          "rate_of_out_of_pool": 0.1263,
+          "rate_of_b0_errors": 0.0392,
+          "full_set_rescue": 487,
+          "full_set_damage": 442
+        },
+        "44": {
+          "rescued": 47,
+          "rate_of_out_of_pool": 0.1187,
+          "rate_of_b0_errors": 0.0369,
+          "full_set_rescue": 485,
+          "full_set_damage": 414
+        },
+        "seed_mean_rescued": 52.33,
+        "seed_mean_rate": 0.1322
       }
     },
-    "seed_mean_rescued": 52.67,
-    "note": "池外 = B0 原 Top-5 候选池不含真类的错题；这些题旧的候选重排序永远救不回来，只能靠新模型直接判对。"
+    "note": "池外 = B0 原 Top-5 候选池不含真类的错题；这些题旧的候选重排序永远救不回来，只能靠新模型直接判对。**该子集内 B0 本就全错，故只能产生救回、不可能产生损伤**；损伤请读 full_set_damage（全集 9,331 题口径）。"
   }
 }
