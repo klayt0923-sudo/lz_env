@@ -1,0 +1,21 @@
+{
+  "gate": "STOP-CONFIRMED-ROOT-CAUSE-FOUND",
+  "source_script": "scripts/extract_hust_patches.py",
+  "root_cause": "dinov2_patches.npy 不是预训练 DINOv2 的输出，而是 build_model(\"dinov2_b14_full\") 加载 checkpoints/exp_001c/A0_80_full_s42/best_val_macro_f1.pt（HUST-OBC 上微调过的 254 类模型）后 model(x, return_patches=True)[\"patches\"] 的输出。",
+  "evidence": {
+    "ckpt_arg": "--ckpt checkpoints/exp_001c/A0_80_full_s42/best_val_macro_f1.pt",
+    "model": "build_model(\"dinov2_b14_full\", num_classes=254)",
+    "preprocess": "convert(\"L\") -> resize(224,BICUBIC) -> /255 -> stack 3ch -> ImageNet mean/std",
+    "precision": "bfloat16 autocast",
+    "output_key": "return_patches=True -> o[\"patches\"] (256x768)"
+  },
+  "why_alignment_failed": "我此前用 timm 的【预训练】vit_base_patch14_reg4_dinov2 做前向，与 exp_001c 微调后的权重完全不是同一个模型，cos 自然只有 0.013-0.018。",
+  "implication_for_exp020": "B2/B0/C3/CV-A1 全部建立在【微调过】的 DINOv2 特征空间上；而我的 E0/E1/E2 从【预训练】DINOv2 起步 → 两者不可比，18pp 落差主要来自这个起点差异，不是池化也不是优化。",
+  "required_fix": [
+    "1) E0/E1/E2 的初始化必须改为 exp_001c 的 best_val_macro_f1.pt（与 B2 同一起点）",
+    "2) 预处理必须改为：灰度->224 BICUBIC->/255->复制3通道->ImageNet mean/std",
+    "3) LoRA 只能挂在 blocks.11 上，且不得覆盖 exp_001c 已训练的权重之外的部分",
+    "4) 修完后重做对齐断言，cos 必须 >0.9999"
+  ],
+  "leak_caveat": "exp_001c 是在 HUST-OBC 训练集上微调的；该 checkpoint 是否见过当前 9,331 dev 查询，需按 exp_001c 的划分核查。若见过，则 B0/B2 本身就不是干净的零训练基线，必须重新定性。"
+}
