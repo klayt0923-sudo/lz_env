@@ -1,0 +1,24 @@
+{
+  "R1_cached_meanpool_ridge": {
+    "name": "meanpool+ridge",
+    "top1": 0.864323,
+    "macro_f1": 0.842469,
+    "tail_f1": 0.769864
+  },
+  "R2_timm_cls_ridge": {
+    "name": "cls+ridge",
+    "top1": 0.683957,
+    "macro_f1": 0.624918,
+    "tail_f1": 0.449152
+  },
+  "verdict": {
+    "root_cause": "特征池化方式不同，不是优化不足",
+    "R1_meanpool_ridge_top1": 0.864323,
+    "R2_cls_ridge_top1": 0.683957,
+    "gap_pp": 18.04,
+    "B2_reported": 0.864323,
+    "E0_reported": 0.7414,
+    "interpretation": "B2 用缓存 patch 的 mean-pool（256 个 patch 平均）；E0/E1 用的是 timm 的 CLS token。同一冻结主干、同一 Ridge、同一划折，mean-pool 比 CLS 高 18.04pp Top-1。E0 的 SGD(0.7414) 反而比 CLS+Ridge(0.6840) 高 5.7pp，说明训练没问题，是特征喂错了。",
+    "action": "把 E0-E4 的特征从 CLS 改为 patch-mean（或 CLS+patch-mean 拼接），重跑 Stage 1 外层"
+  }
+}
