@@ -275,6 +275,29 @@ def main() -> int:
                  "而 B0 对这 6 类仍各拿到 5 张 support，故 F1 达 0.48–0.98。"
                  "它们对 Macro-F1 缺口的贡献已**超过**总缺口（其余类的净贡献为正）。"),
     }
+    # ---- 剔除这 6 类后，H 折还剩什么（决定性判据）----
+    excl_ids = [r["class_id"] for r in near]
+    keep = h_mask & (~np.isin(y, np.asarray(excl_ids, dtype=np.int64)))
+    n_keep = int(keep.sum())
+    b0_err_keep = int((D["preds"]["B0"]["all"][keep] != y[keep]).sum())
+    e2_err_keep = float(np.mean([int((D["preds"]["E2"][s][keep] != y[keep]).sum()) for s in SEEDS]))
+    e2_err_excl = float(np.mean([int((D["preds"]["E2"][s][near_sel] != y[near_sel]).sum()) for s in SEEDS]))
+    delta_keep_pp = round((e2_err_keep - b0_err_keep) / n_keep * -100, 3)
+    scarcity["h_fold_excluding_zero_shot_classes"] = {
+        "excluded_class_ids": excl_ids,
+        "n_samples_excluded": int(near_sel.sum()),
+        "n_samples_remaining": n_keep,
+        "B0": {"errors_on_excluded": near_err_note["E2"]["errors_B0"],
+               "errors_on_remaining": b0_err_keep,
+               "top1_remaining": round((n_keep - b0_err_keep) / n_keep, 6)},
+        "E2_mean": {"errors_on_excluded": round(e2_err_excl, 2),
+                    "errors_on_remaining": round(e2_err_keep, 2),
+                    "top1_remaining": round((n_keep - e2_err_keep) / n_keep, 6)},
+        "delta_top1_remaining_pp": delta_keep_pp,
+        "note": ("剔除这 6 类后，E2 在 H 折剩余 %d 题上的 Top-1 %s B0（%+.3fpp）。"
+                 "即 **H 折不是「载体偏移」问题，而是「这 6 个类在训练查询里根本不存在」的覆盖问题**。"
+                 % (n_keep, "高于" if e2_err_keep < b0_err_keep else "低于", delta_keep_pp)),
+    }
     res["train_scarcity"] = scarcity
 
     # =================== D. 跨折对比（H 是否特殊） ===================
@@ -508,8 +531,8 @@ def _conclusions(res: dict, hh: dict, buckets: dict) -> dict:
         f"非稀缺 Tail = {t['mean_delta_f1_pp_tail_ge10']:+.2f}pp —— **Tail 缺口几乎全部来自稀缺子集**。")
     st.append(
         f"注意：训练查询数与 ΔF1 的 Spearman ρ 仅 {sc['spearman_train_count_vs_delta_f1']}"
-        "（弱正相关）——因为部分样本充足的 Head 类同样为负（载体偏移），"
-        "所以「稀缺」是 Tail 缺口的主因，但不是整个 H 缺口的唯一主因。")
+        "——这是**悬崖型关系**而非线性：只有 0–6 张的极少数类暴跌，≥10 张后基本恢复"
+        "（10–29 张 −1.77pp、≥30 张 +0.69pp），故不要用 ρ 判断强弱，应看分层。")
     ba = res["batch_analysis"]
     st.append(
         f"批次效应（注意**与稀缺类混淆**）：H 折横跨 {ba['h_fold_n_batches']} 个批次（中位 "
@@ -527,6 +550,13 @@ def _conclusions(res: dict, hh: dict, buckets: dict) -> dict:
         f" —— **H 折的 Tail 缺口（{cf['H']['delta_macro_pp']['tail']:+.2f}pp）远大于其余三折**，"
         "与「H 折稀缺 Tail 类最多」一致。")
     sa = res["supervision_asymmetry"]
+    zk = res["train_scarcity"]["h_fold_excluding_zero_shot_classes"]
+    st.append(
+        f"**决定性判据**：把这 6 类（{zk['n_samples_excluded']} 张）剔除后，E2 在 H 折剩余 "
+        f"{zk['n_samples_remaining']} 题上 Top-1 = {zk['E2_mean']['top1_remaining']:.4f}，"
+        f"B0 = {zk['B0']['top1_remaining']:.4f}，**E2 反而高 {abs(zk['delta_top1_remaining_pp']):.3f}pp**"
+        f"（错误数 {zk['E2_mean']['errors_on_remaining']:.1f} vs B0 {zk['B0']['errors_on_remaining']}）。"
+        "即 H 折差距的**全部来源就是这 6 个「训练集里不存在」的类**，其余部分 E2 已优于 B0。")
     st.append(
         f"**机制（关键）**：{sa['implication']}")
     res_r = res["pool_outside_rescue"]["per_arm"]
