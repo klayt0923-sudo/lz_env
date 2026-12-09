@@ -1,0 +1,59 @@
+{
+  "sha256_full_intersection": {
+    "n_jiandu_train": 37182,
+    "n_hust_checked": 9464,
+    "n_hust_hashed": 9458,
+    "intersection_size": 0,
+    "assertion_empty": true,
+    "sample_hashes": [
+      "19b66541b4d593505240d0eff0a144489f1a5bd5ea9828ee179d58b4092be9e4",
+      "87ca44b2b9de1b8c9ffa1c50fa5c5df34ae3cc3a73c91a96e0b991f0bde5e79e",
+      "2d3d0f3f058a9933a70ee746d6ca018deca9fba9ff835e98207f76592e460f38"
+    ]
+  },
+  "alignment_exp001c": {
+    "cos_mean": 1.0,
+    "max_abs_diff": 0.000319,
+    "pass": true
+  },
+  "blocks11_attn_params": [
+    {
+      "name": "backbone.blocks.11.attn.qkv.weight",
+      "shape": [
+        2304,
+        768
+      ]
+    },
+    {
+      "name": "backbone.blocks.11.attn.qkv.bias",
+      "shape": [
+        2304
+      ]
+    },
+    {
+      "name": "backbone.blocks.11.attn.proj.weight",
+      "shape": [
+        768,
+        768
+      ]
+    },
+    {
+      "name": "backbone.blocks.11.attn.proj.bias",
+      "shape": [
+        768
+      ]
+    }
+  ],
+  "total_params": 87104257,
+  "meta": {
+    "arch": "dinov2_b14_full",
+    "family": "vit",
+    "embed_dim": 768,
+    "drop_path": 0.0,
+    "mean": "(0.485, 0.456, 0.406)",
+    "std": "(0.229, 0.224, 0.225)",
+    "is_dinov2": true,
+    "norm": "imagenet",
+    "loader": "dinov2-local"
+  }
+}
