@@ -1,0 +1,87 @@
+{
+  "selection": {
+    "rank": 8,
+    "lam": 0.0,
+    "epochs": 8,
+    "inner_means": {
+      "E1-r4": 0.82308,
+      "E1-r8": 0.832,
+      "E2": 0.82238
+    },
+    "rule": "由内层 3 轮 C_eval Macro-F1 均值唯一确定，外层零参与"
+  },
+  "results": [
+    {
+      "fold": "X",
+      "arm": "E1-r8",
+      "lam_cc": 0.0,
+      "seed": 42,
+      "macro_f1": 0.87857,
+      "n": 2728,
+      "minutes": 1.87
+    },
+    {
+      "fold": "X",
+      "arm": "E2-r8",
+      "lam_cc": 0.0,
+      "seed": 42,
+      "macro_f1": 0.87867,
+      "n": 2728,
+      "minutes": 1.69
+    },
+    {
+      "fold": "G",
+      "arm": "E1-r8",
+      "lam_cc": 0.0,
+      "seed": 42,
+      "macro_f1": 0.93791,
+      "n": 2426,
+      "minutes": 1.79
+    },
+    {
+      "fold": "G",
+      "arm": "E2-r8",
+      "lam_cc": 0.0,
+      "seed": 42,
+      "macro_f1": 0.93791,
+      "n": 2426,
+      "minutes": 1.79
+    },
+    {
+      "fold": "H",
+      "arm": "E1-r8",
+      "lam_cc": 0.0,
+      "seed": 42,
+      "macro_f1": 0.89418,
+      "n": 3289,
+      "minutes": 1.58
+    },
+    {
+      "fold": "H",
+      "arm": "E2-r8",
+      "lam_cc": 0.0,
+      "seed": 42,
+      "macro_f1": 0.89418,
+      "n": 3289,
+      "minutes": 1.64
+    },
+    {
+      "fold": "L",
+      "arm": "E1-r8",
+      "lam_cc": 0.0,
+      "seed": 42,
+      "macro_f1": 0.83169,
+      "n": 888,
+      "minutes": 2.17
+    },
+    {
+      "fold": "L",
+      "arm": "E2-r8",
+      "lam_cc": 0.0,
+      "seed": 42,
+      "macro_f1": 0.83169,
+      "n": 888,
+      "minutes": 2.12
+    }
+  ]
+}
