@@ -1,0 +1,254 @@
+[
+  {
+    "outer": "X",
+    "inner_val": "G",
+    "arm": "E1-r4",
+    "inner_f1": 0.83773,
+    "minutes": 1.62
+  },
+  {
+    "outer": "X",
+    "inner_val": "G",
+    "arm": "E1-r8",
+    "inner_f1": 0.85411,
+    "minutes": 1.56
+  },
+  {
+    "outer": "X",
+    "inner_val": "G",
+    "arm": "E2",
+    "inner_f1": 0.82935,
+    "minutes": 1.64
+  },
+  {
+    "outer": "X",
+    "inner_val": "H",
+    "arm": "E1-r4",
+    "inner_f1": 0.81357,
+    "minutes": 1.56
+  },
+  {
+    "outer": "X",
+    "inner_val": "H",
+    "arm": "E1-r8",
+    "inner_f1": 0.8058,
+    "minutes": 1.58
+  },
+  {
+    "outer": "X",
+    "inner_val": "H",
+    "arm": "E2",
+    "inner_f1": 0.80381,
+    "minutes": 1.62
+  },
+  {
+    "outer": "X",
+    "inner_val": "L",
+    "arm": "E1-r4",
+    "inner_f1": 0.76465,
+    "minutes": 1.66
+  },
+  {
+    "outer": "X",
+    "inner_val": "L",
+    "arm": "E1-r8",
+    "inner_f1": 0.80213,
+    "minutes": 1.67
+  },
+  {
+    "outer": "X",
+    "inner_val": "L",
+    "arm": "E2",
+    "inner_f1": 0.78536,
+    "minutes": 1.74
+  },
+  {
+    "outer": "G",
+    "inner_val": "X",
+    "arm": "E1-r4",
+    "inner_f1": 0.78131,
+    "minutes": 1.75
+  },
+  {
+    "outer": "G",
+    "inner_val": "X",
+    "arm": "E1-r8",
+    "inner_f1": 0.79676,
+    "minutes": 1.69
+  },
+  {
+    "outer": "G",
+    "inner_val": "X",
+    "arm": "E2",
+    "inner_f1": 0.78234,
+    "minutes": 1.73
+  },
+  {
+    "outer": "G",
+    "inner_val": "H",
+    "arm": "E1-r4",
+    "inner_f1": 0.86766,
+    "minutes": 1.67
+  },
+  {
+    "outer": "G",
+    "inner_val": "H",
+    "arm": "E1-r8",
+    "inner_f1": 0.85403,
+    "minutes": 1.69
+  },
+  {
+    "outer": "G",
+    "inner_val": "H",
+    "arm": "E2",
+    "inner_f1": 0.87537,
+    "minutes": 1.71
+  },
+  {
+    "outer": "G",
+    "inner_val": "L",
+    "arm": "E1-r4",
+    "inner_f1": 0.72879,
+    "minutes": 1.75
+  },
+  {
+    "outer": "G",
+    "inner_val": "L",
+    "arm": "E1-r8",
+    "inner_f1": 0.75383,
+    "minutes": 1.77
+  },
+  {
+    "outer": "G",
+    "inner_val": "L",
+    "arm": "E2",
+    "inner_f1": 0.73288,
+    "minutes": 1.84
+  },
+  {
+    "outer": "H",
+    "inner_val": "X",
+    "arm": "E1-r4",
+    "inner_f1": 0.79275,
+    "minutes": 1.49
+  },
+  {
+    "outer": "H",
+    "inner_val": "X",
+    "arm": "E1-r8",
+    "inner_f1": 0.78711,
+    "minutes": 1.49
+  },
+  {
+    "outer": "H",
+    "inner_val": "X",
+    "arm": "E2",
+    "inner_f1": 0.77776,
+    "minutes": 1.53
+  },
+  {
+    "outer": "H",
+    "inner_val": "G",
+    "arm": "E1-r4",
+    "inner_f1": 0.88461,
+    "minutes": 1.51
+  },
+  {
+    "outer": "H",
+    "inner_val": "G",
+    "arm": "E1-r8",
+    "inner_f1": 0.88527,
+    "minutes": 1.51
+  },
+  {
+    "outer": "H",
+    "inner_val": "G",
+    "arm": "E2",
+    "inner_f1": 0.87716,
+    "minutes": 1.51
+  },
+  {
+    "outer": "H",
+    "inner_val": "L",
+    "arm": "E1-r4",
+    "inner_f1": 0.79155,
+    "minutes": 1.51
+  },
+  {
+    "outer": "H",
+    "inner_val": "L",
+    "arm": "E1-r8",
+    "inner_f1": 0.80524,
+    "minutes": 1.52
+  },
+  {
+    "outer": "H",
+    "inner_val": "L",
+    "arm": "E2",
+    "inner_f1": 0.79404,
+    "minutes": 1.64
+  },
+  {
+    "outer": "L",
+    "inner_val": "X",
+    "arm": "E1-r4",
+    "inner_f1": 0.85919,
+    "minutes": 2.08
+  },
+  {
+    "outer": "L",
+    "inner_val": "X",
+    "arm": "E1-r8",
+    "inner_f1": 0.86311,
+    "minutes": 2.1
+  },
+  {
+    "outer": "L",
+    "inner_val": "X",
+    "arm": "E2",
+    "inner_f1": 0.85462,
+    "minutes": 2.18
+  },
+  {
+    "outer": "L",
+    "inner_val": "G",
+    "arm": "E1-r4",
+    "inner_f1": 0.886,
+    "minutes": 2.1
+  },
+  {
+    "outer": "L",
+    "inner_val": "G",
+    "arm": "E1-r8",
+    "inner_f1": 0.89089,
+    "minutes": 2.11
+  },
+  {
+    "outer": "L",
+    "inner_val": "G",
+    "arm": "E2",
+    "inner_f1": 0.88164,
+    "minutes": 2.14
+  },
+  {
+    "outer": "L",
+    "inner_val": "H",
+    "arm": "E1-r4",
+    "inner_f1": 0.86917,
+    "minutes": 2.06
+  },
+  {
+    "outer": "L",
+    "inner_val": "H",
+    "arm": "E1-r8",
+    "inner_f1": 0.8857,
+    "minutes": 2.06
+  },
+  {
+    "outer": "L",
+    "inner_val": "H",
+    "arm": "E2",
+    "inner_f1": 0.87423,
+    "minutes": 2.13
+  }
+]
