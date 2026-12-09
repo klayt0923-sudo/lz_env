@@ -1,0 +1,1221 @@
+{
+  "focus_classes": [
+    {
+      "class_id": 107,
+      "char": "廣"
+    },
+    {
+      "class_id": 126,
+      "char": "斤"
+    },
+    {
+      "class_id": 209,
+      "char": "解"
+    },
+    {
+      "class_id": 135,
+      "char": "會"
+    },
+    {
+      "class_id": 38,
+      "char": "具"
+    },
+    {
+      "class_id": 90,
+      "char": "守"
+    }
+  ],
+  "meta": {
+    "id_space": "exp_008 dinov2.npz 行号（与 dev 查询 qry_idx 同一空间）",
+    "support_definition": "每类每折固定 5 张 group-disjoint support，由 folds_5shot_cache.json 提供，只从该折的开发来源池挑选",
+    "zero_gradient_red_line": "support 全程只用于闭式评测，不参与任何梯度/早停/超参"
+  },
+  "by_fold": {
+    "X": {
+      "dev_sources": [
+        "G",
+        "H",
+        "L"
+      ],
+      "n_support_total": 590,
+      "classes": {
+        "107": {
+          "char": "廣",
+          "n_support": 5,
+          "support_image_ids": [
+            9313,
+            9314,
+            9315,
+            9316,
+            9317
+          ],
+          "support_rel_paths": [
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0635/L_0635_11379.jpg",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0635/H_0635_60EAF_20.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0635/H_0635_60EAF_6.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0635/G_0635_甲骨文1.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0635/H_0635_60EAF_0.png"
+          ],
+          "source_distribution": {
+            "L": 1,
+            "H": 3,
+            "G": 1
+          },
+          "group_ids": [
+            "g004500",
+            "g004501",
+            "g004502",
+            "g004503",
+            "g004504"
+          ],
+          "n_distinct_groups": 5,
+          "all_groups_distinct": true,
+          "all_sources_in_dev": true,
+          "isolation": {
+            "support_x_outer_image_ids": 0,
+            "support_x_outer_group_ids": 0,
+            "support_x_train_image_ids": 2,
+            "support_x_train_group_ids": 2
+          },
+          "queries_in_train_fold": 9,
+          "queries_in_outer_fold": 0
+        },
+        "126": {
+          "char": "斤",
+          "n_support": 5,
+          "support_image_ids": [
+            9340,
+            9341,
+            9347,
+            9348,
+            9350
+          ],
+          "support_rel_paths": [
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0759/H_0759_60E52_6.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0759/H_0759_60E52_15.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0759/H_0759_60E52_17.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0759/H_0759_60E52_7.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0759/L_0759_174.jpg"
+          ],
+          "source_distribution": {
+            "H": 4,
+            "L": 1
+          },
+          "group_ids": [
+            "g005050",
+            "g005051",
+            "g005056",
+            "g005057",
+            "g005058"
+          ],
+          "n_distinct_groups": 5,
+          "all_groups_distinct": true,
+          "all_sources_in_dev": true,
+          "isolation": {
+            "support_x_outer_image_ids": 0,
+            "support_x_outer_group_ids": 0,
+            "support_x_train_image_ids": 0,
+            "support_x_train_group_ids": 0
+          },
+          "queries_in_train_fold": 0,
+          "queries_in_outer_fold": 0
+        },
+        "209": {
+          "char": "解",
+          "n_support": 5,
+          "support_image_ids": [
+            9284,
+            9287,
+            9288,
+            9289,
+            9291
+          ],
+          "support_rel_paths": [
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/1403/H_1403_60A77_18.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/1403/H_1403_60A77_12.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/1403/L_1403_7114.jpg",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/1403/H_1403_60A77_21.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/1403/H_1403_60A77_16.png"
+          ],
+          "source_distribution": {
+            "H": 4,
+            "L": 1
+          },
+          "group_ids": [
+            "g008156",
+            "g008159",
+            "g008160",
+            "g008161",
+            "g008163"
+          ],
+          "n_distinct_groups": 5,
+          "all_groups_distinct": true,
+          "all_sources_in_dev": true,
+          "isolation": {
+            "support_x_outer_image_ids": 0,
+            "support_x_outer_group_ids": 0,
+            "support_x_train_image_ids": 4,
+            "support_x_train_group_ids": 4
+          },
+          "queries_in_train_fold": 23,
+          "queries_in_outer_fold": 0
+        },
+        "135": {
+          "char": "會",
+          "n_support": 5,
+          "support_image_ids": [
+            9229,
+            9231,
+            9232,
+            9233,
+            9234
+          ],
+          "support_rel_paths": [
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0814/H_0814_603CE_17.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0814/G_0814_合1030正賓組.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0814/H_0814_603CE_16.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0814/H_0814_603CE_8.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0814/H_0814_603CE_7.png"
+          ],
+          "source_distribution": {
+            "H": 4,
+            "G": 1
+          },
+          "group_ids": [
+            "g005410",
+            "g005412",
+            "g005413",
+            "g005414",
+            "g005415"
+          ],
+          "n_distinct_groups": 5,
+          "all_groups_distinct": true,
+          "all_sources_in_dev": true,
+          "isolation": {
+            "support_x_outer_image_ids": 0,
+            "support_x_outer_group_ids": 0,
+            "support_x_train_image_ids": 4,
+            "support_x_train_group_ids": 4
+          },
+          "queries_in_train_fold": 19,
+          "queries_in_outer_fold": 0
+        },
+        "38": {
+          "char": "具",
+          "n_support": 5,
+          "support_image_ids": [
+            9201,
+            9203,
+            9204,
+            9206,
+            9209
+          ],
+          "support_rel_paths": [
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0207/G_0207_甲骨文0.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0207/L_0207_11121.jpg",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0207/H_0207_60FB5_15.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0207/H_0207_60FB5_7.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0207/H_0207_60FB5_20.png"
+          ],
+          "source_distribution": {
+            "G": 1,
+            "L": 1,
+            "H": 3
+          },
+          "group_ids": [
+            "g001676",
+            "g001678",
+            "g001679",
+            "g001680",
+            "g001683"
+          ],
+          "n_distinct_groups": 5,
+          "all_groups_distinct": true,
+          "all_sources_in_dev": true,
+          "isolation": {
+            "support_x_outer_image_ids": 0,
+            "support_x_outer_group_ids": 0,
+            "support_x_train_image_ids": 2,
+            "support_x_train_group_ids": 2
+          },
+          "queries_in_train_fold": 21,
+          "queries_in_outer_fold": 0
+        },
+        "90": {
+          "char": "守",
+          "n_support": 5,
+          "support_image_ids": [
+            9168,
+            9170,
+            9172,
+            9174,
+            9177
+          ],
+          "support_rel_paths": [
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0526/H_0526_604C0_6.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0526/G_0526_京都2330(甲).png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0526/H_0526_604C0_8.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0526/H_0526_604C0_11.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0526/H_0526_604C0_13.png"
+          ],
+          "source_distribution": {
+            "H": 4,
+            "G": 1
+          },
+          "group_ids": [
+            "g003968",
+            "g003970",
+            "g003972",
+            "g003974",
+            "g003977"
+          ],
+          "n_distinct_groups": 5,
+          "all_groups_distinct": true,
+          "all_sources_in_dev": true,
+          "isolation": {
+            "support_x_outer_image_ids": 0,
+            "support_x_outer_group_ids": 0,
+            "support_x_train_image_ids": 4,
+            "support_x_train_group_ids": 4
+          },
+          "queries_in_train_fold": 19,
+          "queries_in_outer_fold": 0
+        }
+      },
+      "fold_isolation_summary": {
+        "support_x_outer_image_ids": 93,
+        "support_x_outer_group_ids": 93,
+        "support_x_train_image_ids": 431,
+        "support_x_train_group_ids": 436
+      }
+    },
+    "G": {
+      "dev_sources": [
+        "X",
+        "H",
+        "L"
+      ],
+      "n_support_total": 590,
+      "classes": {
+        "107": {
+          "char": "廣",
+          "n_support": 5,
+          "support_image_ids": [
+            9313,
+            9314,
+            9315,
+            9317,
+            9318
+          ],
+          "support_rel_paths": [
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0635/L_0635_11379.jpg",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0635/H_0635_60EAF_20.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0635/H_0635_60EAF_6.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0635/H_0635_60EAF_0.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0635/H_0635_60EAF_12.png"
+          ],
+          "source_distribution": {
+            "L": 1,
+            "H": 4
+          },
+          "group_ids": [
+            "g004500",
+            "g004501",
+            "g004502",
+            "g004504",
+            "g004505"
+          ],
+          "n_distinct_groups": 5,
+          "all_groups_distinct": true,
+          "all_sources_in_dev": true,
+          "isolation": {
+            "support_x_outer_image_ids": 0,
+            "support_x_outer_group_ids": 0,
+            "support_x_train_image_ids": 3,
+            "support_x_train_group_ids": 3
+          },
+          "queries_in_train_fold": 7,
+          "queries_in_outer_fold": 0
+        },
+        "126": {
+          "char": "斤",
+          "n_support": 5,
+          "support_image_ids": [
+            9340,
+            9341,
+            9347,
+            9348,
+            9350
+          ],
+          "support_rel_paths": [
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0759/H_0759_60E52_6.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0759/H_0759_60E52_15.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0759/H_0759_60E52_17.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0759/H_0759_60E52_7.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0759/L_0759_174.jpg"
+          ],
+          "source_distribution": {
+            "H": 4,
+            "L": 1
+          },
+          "group_ids": [
+            "g005050",
+            "g005051",
+            "g005056",
+            "g005057",
+            "g005058"
+          ],
+          "n_distinct_groups": 5,
+          "all_groups_distinct": true,
+          "all_sources_in_dev": true,
+          "isolation": {
+            "support_x_outer_image_ids": 0,
+            "support_x_outer_group_ids": 0,
+            "support_x_train_image_ids": 0,
+            "support_x_train_group_ids": 0
+          },
+          "queries_in_train_fold": 0,
+          "queries_in_outer_fold": 0
+        },
+        "209": {
+          "char": "解",
+          "n_support": 5,
+          "support_image_ids": [
+            9284,
+            9287,
+            9288,
+            9289,
+            9291
+          ],
+          "support_rel_paths": [
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/1403/H_1403_60A77_18.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/1403/H_1403_60A77_12.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/1403/L_1403_7114.jpg",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/1403/H_1403_60A77_21.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/1403/H_1403_60A77_16.png"
+          ],
+          "source_distribution": {
+            "H": 4,
+            "L": 1
+          },
+          "group_ids": [
+            "g008156",
+            "g008159",
+            "g008160",
+            "g008161",
+            "g008163"
+          ],
+          "n_distinct_groups": 5,
+          "all_groups_distinct": true,
+          "all_sources_in_dev": true,
+          "isolation": {
+            "support_x_outer_image_ids": 0,
+            "support_x_outer_group_ids": 0,
+            "support_x_train_image_ids": 4,
+            "support_x_train_group_ids": 4
+          },
+          "queries_in_train_fold": 23,
+          "queries_in_outer_fold": 0
+        },
+        "135": {
+          "char": "會",
+          "n_support": 5,
+          "support_image_ids": [
+            9229,
+            9230,
+            9232,
+            9233,
+            9234
+          ],
+          "support_rel_paths": [
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0814/H_0814_603CE_17.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0814/X_0814_2636_1.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0814/H_0814_603CE_16.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0814/H_0814_603CE_8.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0814/H_0814_603CE_7.png"
+          ],
+          "source_distribution": {
+            "H": 4,
+            "X": 1
+          },
+          "group_ids": [
+            "g005410",
+            "g005411",
+            "g005413",
+            "g005414",
+            "g005415"
+          ],
+          "n_distinct_groups": 5,
+          "all_groups_distinct": true,
+          "all_sources_in_dev": true,
+          "isolation": {
+            "support_x_outer_image_ids": 0,
+            "support_x_outer_group_ids": 0,
+            "support_x_train_image_ids": 4,
+            "support_x_train_group_ids": 4
+          },
+          "queries_in_train_fold": 21,
+          "queries_in_outer_fold": 0
+        },
+        "38": {
+          "char": "具",
+          "n_support": 5,
+          "support_image_ids": [
+            9198,
+            9203,
+            9204,
+            9206,
+            9209
+          ],
+          "support_rel_paths": [
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0207/X_0207_1149_4.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0207/L_0207_11121.jpg",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0207/H_0207_60FB5_15.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0207/H_0207_60FB5_7.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0207/H_0207_60FB5_20.png"
+          ],
+          "source_distribution": {
+            "X": 1,
+            "L": 1,
+            "H": 3
+          },
+          "group_ids": [
+            "g001673",
+            "g001678",
+            "g001679",
+            "g001680",
+            "g001683"
+          ],
+          "n_distinct_groups": 5,
+          "all_groups_distinct": true,
+          "all_sources_in_dev": true,
+          "isolation": {
+            "support_x_outer_image_ids": 0,
+            "support_x_outer_group_ids": 0,
+            "support_x_train_image_ids": 3,
+            "support_x_train_group_ids": 3
+          },
+          "queries_in_train_fold": 23,
+          "queries_in_outer_fold": 0
+        },
+        "90": {
+          "char": "守",
+          "n_support": 5,
+          "support_image_ids": [
+            9168,
+            9171,
+            9172,
+            9174,
+            9177
+          ],
+          "support_rel_paths": [
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0526/H_0526_604C0_6.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0526/X_0526_3542_2.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0526/H_0526_604C0_8.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0526/H_0526_604C0_11.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0526/H_0526_604C0_13.png"
+          ],
+          "source_distribution": {
+            "H": 4,
+            "X": 1
+          },
+          "group_ids": [
+            "g003968",
+            "g003971",
+            "g003972",
+            "g003974",
+            "g003977"
+          ],
+          "n_distinct_groups": 5,
+          "all_groups_distinct": true,
+          "all_sources_in_dev": true,
+          "isolation": {
+            "support_x_outer_image_ids": 0,
+            "support_x_outer_group_ids": 0,
+            "support_x_train_image_ids": 4,
+            "support_x_train_group_ids": 4
+          },
+          "queries_in_train_fold": 26,
+          "queries_in_outer_fold": 0
+        }
+      },
+      "fold_isolation_summary": {
+        "support_x_outer_image_ids": 122,
+        "support_x_outer_group_ids": 122,
+        "support_x_train_image_ids": 414,
+        "support_x_train_group_ids": 418
+      }
+    },
+    "H": {
+      "dev_sources": [
+        "X",
+        "G",
+        "L"
+      ],
+      "n_support_total": 590,
+      "classes": {
+        "107": {
+          "char": "廣",
+          "n_support": 5,
+          "support_image_ids": [
+            9313,
+            9316,
+            9320,
+            9329,
+            9336
+          ],
+          "support_rel_paths": [
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0635/L_0635_11379.jpg",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0635/G_0635_甲骨文1.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0635/L_0635_11074.jpg",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0635/G_0635_甲骨文0.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0635/L_0635_5423.jpg"
+          ],
+          "source_distribution": {
+            "L": 3,
+            "G": 2
+          },
+          "group_ids": [
+            "g004500",
+            "g004503",
+            "g004507",
+            "g004516",
+            "g004520"
+          ],
+          "n_distinct_groups": 5,
+          "all_groups_distinct": true,
+          "all_sources_in_dev": true,
+          "isolation": {
+            "support_x_outer_image_ids": 0,
+            "support_x_outer_group_ids": 0,
+            "support_x_train_image_ids": 1,
+            "support_x_train_group_ids": 1
+          },
+          "queries_in_train_fold": 4,
+          "queries_in_outer_fold": 0
+        },
+        "126": {
+          "char": "斤",
+          "n_support": 5,
+          "support_image_ids": [
+            9350,
+            9351,
+            9353,
+            9357,
+            9361
+          ],
+          "support_rel_paths": [
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0759/L_0759_174.jpg",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0759/X_0759_6235_1.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0759/G_0759_甲骨文.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0759/G_0759_前8.7.1(甲).png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0759/X_0759_6235_2.png"
+          ],
+          "source_distribution": {
+            "L": 1,
+            "X": 2,
+            "G": 2
+          },
+          "group_ids": [
+            "g005058",
+            "g005059",
+            "g005061",
+            "g005064",
+            "g005067"
+          ],
+          "n_distinct_groups": 5,
+          "all_groups_distinct": true,
+          "all_sources_in_dev": true,
+          "isolation": {
+            "support_x_outer_image_ids": 0,
+            "support_x_outer_group_ids": 0,
+            "support_x_train_image_ids": 0,
+            "support_x_train_group_ids": 0
+          },
+          "queries_in_train_fold": 0,
+          "queries_in_outer_fold": 0
+        },
+        "209": {
+          "char": "解",
+          "n_support": 5,
+          "support_image_ids": [
+            9288,
+            9294,
+            9295,
+            9302,
+            9308
+          ],
+          "support_rel_paths": [
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/1403/L_1403_7114.jpg",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/1403/X_1403_2236_2.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/1403/G_1403_陳97.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/1403/X_1403_2236_1.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/1403/G_1403_甲骨文.png"
+          ],
+          "source_distribution": {
+            "L": 1,
+            "X": 2,
+            "G": 2
+          },
+          "group_ids": [
+            "g008160",
+            "g008166",
+            "g008167",
+            "g008174",
+            "g008157"
+          ],
+          "n_distinct_groups": 5,
+          "all_groups_distinct": true,
+          "all_sources_in_dev": true,
+          "isolation": {
+            "support_x_outer_image_ids": 0,
+            "support_x_outer_group_ids": 0,
+            "support_x_train_image_ids": 3,
+            "support_x_train_group_ids": 3
+          },
+          "queries_in_train_fold": 13,
+          "queries_in_outer_fold": 0
+        },
+        "135": {
+          "char": "會",
+          "n_support": 5,
+          "support_image_ids": [
+            9230,
+            9231,
+            9239,
+            9250,
+            9253
+          ],
+          "support_rel_paths": [
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0814/X_0814_2636_1.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0814/G_0814_合1030正賓組.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0814/L_0814_11848.jpg",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0814/L_0814_9890.jpg",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0814/G_0814_甲骨文.png"
+          ],
+          "source_distribution": {
+            "X": 1,
+            "G": 2,
+            "L": 2
+          },
+          "group_ids": [
+            "g005411",
+            "g005412",
+            "g005420",
+            "g005431",
+            "g005434"
+          ],
+          "n_distinct_groups": 5,
+          "all_groups_distinct": true,
+          "all_sources_in_dev": true,
+          "isolation": {
+            "support_x_outer_image_ids": 0,
+            "support_x_outer_group_ids": 0,
+            "support_x_train_image_ids": 5,
+            "support_x_train_group_ids": 5
+          },
+          "queries_in_train_fold": 19,
+          "queries_in_outer_fold": 0
+        },
+        "38": {
+          "char": "具",
+          "n_support": 5,
+          "support_image_ids": [
+            9198,
+            9201,
+            9203,
+            9213,
+            9214
+          ],
+          "support_rel_paths": [
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0207/X_0207_1149_4.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0207/G_0207_甲骨文0.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0207/L_0207_11121.jpg",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0207/X_0207_1149_3.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0207/G_0207_甲3365(甲).png"
+          ],
+          "source_distribution": {
+            "X": 2,
+            "G": 2,
+            "L": 1
+          },
+          "group_ids": [
+            "g001673",
+            "g001676",
+            "g001678",
+            "g001687",
+            "g001688"
+          ],
+          "n_distinct_groups": 5,
+          "all_groups_distinct": true,
+          "all_sources_in_dev": true,
+          "isolation": {
+            "support_x_outer_image_ids": 0,
+            "support_x_outer_group_ids": 0,
+            "support_x_train_image_ids": 5,
+            "support_x_train_group_ids": 5
+          },
+          "queries_in_train_fold": 22,
+          "queries_in_outer_fold": 0
+        },
+        "90": {
+          "char": "守",
+          "n_support": 5,
+          "support_image_ids": [
+            9170,
+            9171,
+            9179,
+            9182,
+            9190
+          ],
+          "support_rel_paths": [
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0526/G_0526_京都2330(甲).png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0526/X_0526_3542_2.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0526/X_0526_3542_1.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0526/X_0526_3541_1.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0526/X_0526_3541_2.png"
+          ],
+          "source_distribution": {
+            "G": 1,
+            "X": 4
+          },
+          "group_ids": [
+            "g003970",
+            "g003971",
+            "g003979",
+            "g003981",
+            "g003989"
+          ],
+          "n_distinct_groups": 5,
+          "all_groups_distinct": true,
+          "all_sources_in_dev": true,
+          "isolation": {
+            "support_x_outer_image_ids": 0,
+            "support_x_outer_group_ids": 0,
+            "support_x_train_image_ids": 3,
+            "support_x_train_group_ids": 3
+          },
+          "queries_in_train_fold": 25,
+          "queries_in_outer_fold": 0
+        }
+      },
+      "fold_isolation_summary": {
+        "support_x_outer_image_ids": 249,
+        "support_x_outer_group_ids": 249,
+        "support_x_train_image_ids": 303,
+        "support_x_train_group_ids": 302
+      }
+    },
+    "L": {
+      "dev_sources": [
+        "X",
+        "G",
+        "H"
+      ],
+      "n_support_total": 590,
+      "classes": {
+        "107": {
+          "char": "廣",
+          "n_support": 5,
+          "support_image_ids": [
+            9314,
+            9315,
+            9316,
+            9317,
+            9318
+          ],
+          "support_rel_paths": [
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0635/H_0635_60EAF_20.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0635/H_0635_60EAF_6.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0635/G_0635_甲骨文1.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0635/H_0635_60EAF_0.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0635/H_0635_60EAF_12.png"
+          ],
+          "source_distribution": {
+            "H": 4,
+            "G": 1
+          },
+          "group_ids": [
+            "g004501",
+            "g004502",
+            "g004503",
+            "g004504",
+            "g004505"
+          ],
+          "n_distinct_groups": 5,
+          "all_groups_distinct": true,
+          "all_sources_in_dev": true,
+          "isolation": {
+            "support_x_outer_image_ids": 5,
+            "support_x_outer_group_ids": 5,
+            "support_x_train_image_ids": 0,
+            "support_x_train_group_ids": 0
+          },
+          "queries_in_train_fold": 0,
+          "queries_in_outer_fold": 18
+        },
+        "126": {
+          "char": "斤",
+          "n_support": 5,
+          "support_image_ids": [
+            9340,
+            9341,
+            9347,
+            9348,
+            9351
+          ],
+          "support_rel_paths": [
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0759/H_0759_60E52_6.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0759/H_0759_60E52_15.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0759/H_0759_60E52_17.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0759/H_0759_60E52_7.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0759/X_0759_6235_1.png"
+          ],
+          "source_distribution": {
+            "H": 4,
+            "X": 1
+          },
+          "group_ids": [
+            "g005050",
+            "g005051",
+            "g005056",
+            "g005057",
+            "g005059"
+          ],
+          "n_distinct_groups": 5,
+          "all_groups_distinct": true,
+          "all_sources_in_dev": true,
+          "isolation": {
+            "support_x_outer_image_ids": 0,
+            "support_x_outer_group_ids": 0,
+            "support_x_train_image_ids": 0,
+            "support_x_train_group_ids": 0
+          },
+          "queries_in_train_fold": 0,
+          "queries_in_outer_fold": 0
+        },
+        "209": {
+          "char": "解",
+          "n_support": 5,
+          "support_image_ids": [
+            9284,
+            9287,
+            9289,
+            9291,
+            9293
+          ],
+          "support_rel_paths": [
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/1403/H_1403_60A77_18.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/1403/H_1403_60A77_12.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/1403/H_1403_60A77_21.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/1403/H_1403_60A77_16.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/1403/H_1403_60A77_14.png"
+          ],
+          "source_distribution": {
+            "H": 5
+          },
+          "group_ids": [
+            "g008156",
+            "g008159",
+            "g008161",
+            "g008163",
+            "g008165"
+          ],
+          "n_distinct_groups": 5,
+          "all_groups_distinct": true,
+          "all_sources_in_dev": true,
+          "isolation": {
+            "support_x_outer_image_ids": 5,
+            "support_x_outer_group_ids": 5,
+            "support_x_train_image_ids": 0,
+            "support_x_train_group_ids": 0
+          },
+          "queries_in_train_fold": 0,
+          "queries_in_outer_fold": 29
+        },
+        "135": {
+          "char": "會",
+          "n_support": 5,
+          "support_image_ids": [
+            9229,
+            9230,
+            9231,
+            9232,
+            9233
+          ],
+          "support_rel_paths": [
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0814/H_0814_603CE_17.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0814/X_0814_2636_1.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0814/G_0814_合1030正賓組.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0814/H_0814_603CE_16.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0814/H_0814_603CE_8.png"
+          ],
+          "source_distribution": {
+            "H": 3,
+            "X": 1,
+            "G": 1
+          },
+          "group_ids": [
+            "g005410",
+            "g005411",
+            "g005412",
+            "g005413",
+            "g005414"
+          ],
+          "n_distinct_groups": 5,
+          "all_groups_distinct": true,
+          "all_sources_in_dev": true,
+          "isolation": {
+            "support_x_outer_image_ids": 5,
+            "support_x_outer_group_ids": 5,
+            "support_x_train_image_ids": 0,
+            "support_x_train_group_ids": 0
+          },
+          "queries_in_train_fold": 0,
+          "queries_in_outer_fold": 29
+        },
+        "38": {
+          "char": "具",
+          "n_support": 5,
+          "support_image_ids": [
+            9198,
+            9201,
+            9204,
+            9206,
+            9209
+          ],
+          "support_rel_paths": [
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0207/X_0207_1149_4.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0207/G_0207_甲骨文0.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0207/H_0207_60FB5_15.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0207/H_0207_60FB5_7.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0207/H_0207_60FB5_20.png"
+          ],
+          "source_distribution": {
+            "X": 1,
+            "G": 1,
+            "H": 3
+          },
+          "group_ids": [
+            "g001673",
+            "g001676",
+            "g001679",
+            "g001680",
+            "g001683"
+          ],
+          "n_distinct_groups": 5,
+          "all_groups_distinct": true,
+          "all_sources_in_dev": true,
+          "isolation": {
+            "support_x_outer_image_ids": 5,
+            "support_x_outer_group_ids": 5,
+            "support_x_train_image_ids": 0,
+            "support_x_train_group_ids": 0
+          },
+          "queries_in_train_fold": 0,
+          "queries_in_outer_fold": 29
+        },
+        "90": {
+          "char": "守",
+          "n_support": 5,
+          "support_image_ids": [
+            9168,
+            9170,
+            9171,
+            9172,
+            9174
+          ],
+          "support_rel_paths": [
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0526/H_0526_604C0_6.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0526/G_0526_京都2330(甲).png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0526/X_0526_3542_2.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0526/H_0526_604C0_8.png",
+            "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0526/H_0526_604C0_11.png"
+          ],
+          "source_distribution": {
+            "H": 3,
+            "G": 1,
+            "X": 1
+          },
+          "group_ids": [
+            "g003968",
+            "g003970",
+            "g003971",
+            "g003972",
+            "g003974"
+          ],
+          "n_distinct_groups": 5,
+          "all_groups_distinct": true,
+          "all_sources_in_dev": true,
+          "isolation": {
+            "support_x_outer_image_ids": 5,
+            "support_x_outer_group_ids": 5,
+            "support_x_train_image_ids": 0,
+            "support_x_train_group_ids": 0
+          },
+          "queries_in_train_fold": 0,
+          "queries_in_outer_fold": 29
+        }
+      },
+      "fold_isolation_summary": {
+        "support_x_outer_image_ids": 110,
+        "support_x_outer_group_ids": 109,
+        "support_x_train_image_ids": 435,
+        "support_x_train_group_ids": 436
+      }
+    }
+  },
+  "checks": {
+    "all_have_5_support": true,
+    "all_support_from_dev_sources_only": true,
+    "all_support_groups_distinct": true,
+    "all_isolation_zero": false,
+    "per_fold_class": {
+      "X/107": {
+        "n5": true,
+        "dev_only": true,
+        "groups_distinct": true,
+        "isolated": false
+      },
+      "X/126": {
+        "n5": true,
+        "dev_only": true,
+        "groups_distinct": true,
+        "isolated": true
+      },
+      "X/209": {
+        "n5": true,
+        "dev_only": true,
+        "groups_distinct": true,
+        "isolated": false
+      },
+      "X/135": {
+        "n5": true,
+        "dev_only": true,
+        "groups_distinct": true,
+        "isolated": false
+      },
+      "X/38": {
+        "n5": true,
+        "dev_only": true,
+        "groups_distinct": true,
+        "isolated": false
+      },
+      "X/90": {
+        "n5": true,
+        "dev_only": true,
+        "groups_distinct": true,
+        "isolated": false
+      },
+      "G/107": {
+        "n5": true,
+        "dev_only": true,
+        "groups_distinct": true,
+        "isolated": false
+      },
+      "G/126": {
+        "n5": true,
+        "dev_only": true,
+        "groups_distinct": true,
+        "isolated": true
+      },
+      "G/209": {
+        "n5": true,
+        "dev_only": true,
+        "groups_distinct": true,
+        "isolated": false
+      },
+      "G/135": {
+        "n5": true,
+        "dev_only": true,
+        "groups_distinct": true,
+        "isolated": false
+      },
+      "G/38": {
+        "n5": true,
+        "dev_only": true,
+        "groups_distinct": true,
+        "isolated": false
+      },
+      "G/90": {
+        "n5": true,
+        "dev_only": true,
+        "groups_distinct": true,
+        "isolated": false
+      },
+      "H/107": {
+        "n5": true,
+        "dev_only": true,
+        "groups_distinct": true,
+        "isolated": false
+      },
+      "H/126": {
+        "n5": true,
+        "dev_only": true,
+        "groups_distinct": true,
+        "isolated": true
+      },
+      "H/209": {
+        "n5": true,
+        "dev_only": true,
+        "groups_distinct": true,
+        "isolated": false
+      },
+      "H/135": {
+        "n5": true,
+        "dev_only": true,
+        "groups_distinct": true,
+        "isolated": false
+      },
+      "H/38": {
+        "n5": true,
+        "dev_only": true,
+        "groups_distinct": true,
+        "isolated": false
+      },
+      "H/90": {
+        "n5": true,
+        "dev_only": true,
+        "groups_distinct": true,
+        "isolated": false
+      },
+      "L/107": {
+        "n5": true,
+        "dev_only": true,
+        "groups_distinct": true,
+        "isolated": false
+      },
+      "L/126": {
+        "n5": true,
+        "dev_only": true,
+        "groups_distinct": true,
+        "isolated": true
+      },
+      "L/209": {
+        "n5": true,
+        "dev_only": true,
+        "groups_distinct": true,
+        "isolated": false
+      },
+      "L/135": {
+        "n5": true,
+        "dev_only": true,
+        "groups_distinct": true,
+        "isolated": false
+      },
+      "L/38": {
+        "n5": true,
+        "dev_only": true,
+        "groups_distinct": true,
+        "isolated": false
+      },
+      "L/90": {
+        "n5": true,
+        "dev_only": true,
+        "groups_distinct": true,
+        "isolated": false
+      }
+    }
+  },
+  "verdict": "FAIL"
+}

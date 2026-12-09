@@ -1,0 +1,80 @@
+{
+  "tests": {
+    "set_counts": {
+      "P_CC": 8,
+      "P_SupCon": 12,
+      "N": 38,
+      "P_SupCon_minus_P_CC": 4,
+      "P_SupCon_superset_of_P_CC": true
+    },
+    "l_cc": {
+      "loss": 7.8705802,
+      "ref": 7.87057991,
+      "abs_diff": 2.8574724719732103e-07,
+      "diag": {
+        "valid_anchor_ratio": 0.75,
+        "mean_pos_per_anchor": 1.3333333730697632,
+        "n_pos_pairs": 8,
+        "n_neg_pairs": 38,
+        "no_pos_batch": 0.0
+      }
+    },
+    "l_supcon": {
+      "loss": 8.83353901,
+      "ref": 8.83353916,
+      "abs_diff": 1.5476303616424048e-07,
+      "diag": {
+        "valid_anchor_ratio": 0.75,
+        "mean_pos_per_anchor": 2.0,
+        "n_pos_pairs": 12,
+        "n_neg_pairs": 38,
+        "no_pos_batch": 0.0
+      }
+    },
+    "same_source_same_class_pairs": 4,
+    "denominator_sensitivity": {
+      "same_group_excluded_pair_delta": 0.0,
+      "valid_negative_pair_delta": 0.01966632902622223,
+      "note": "前者改的是同类同 group（无效项）→ 损失必须完全不变；后者改的是异类异 group（负样本）→ 必须变"
+    },
+    "excluded_same_group_pairs": [
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ]
+    ],
+    "empty_positive": {
+      "l_cc": 0.0,
+      "l_supcon": 0.0,
+      "no_pos_cc": 1.0,
+      "no_pos_supcon": 1.0
+    },
+    "single_source_batch": {
+      "l_cc": 0.0,
+      "l_supcon": 3.9614098072052,
+      "n_pos_cc": 0,
+      "n_pos_supcon": 6
+    }
+  },
+  "checks": {
+    "counts_match_ref": true,
+    "loss_matches_ref_cc": true,
+    "loss_matches_ref_supcon": true,
+    "supcon_pos_ge_cc": true,
+    "diff_equals_same_source_pairs": true,
+    "invalid_pair_does_not_change_loss": true,
+    "valid_pair_changes_loss": true,
+    "same_group_pairs_all_excluded": true,
+    "empty_positive_returns_zero": true,
+    "empty_positive_grad_finite": true,
+    "single_source_cc_zero_supcon_positive": true
+  },
+  "n_pos_cc": 8,
+  "n_pos_supcon": 12,
+  "n_neg": 38,
+  "verdict": "PASS"
+}

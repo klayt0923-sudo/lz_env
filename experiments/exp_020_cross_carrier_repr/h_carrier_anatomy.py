@@ -205,7 +205,7 @@ def main() -> int:
         acc_e2 = float(np.mean([float((h_pred_e2[s][m] == c).mean()) for s in SEEDS]))
         b = "head" if c in buckets["head"] else ("medium" if c in buckets["medium"] else "tail")
         rows.append({"class_id": int(c), "char": names.get(int(c), "?"), "bucket": b,
-                     "train_count_XGL": int(h_per_cls[str(int(c))]), "h_support": n_h,
+                     "train_count_XGL": int(h_per_cls[str(int(c))]), "h_eval_query_n": n_h,   # H 折**评测查询数**（不是 5-shot support 数）
                      "h_top1_B0": round(acc_b0, 4), "h_f1_B0": round(f1_b0, 4),
                      "h_top1_E2": round(acc_e2, 4), "h_f1_E2": round(f1_e2, 4),
                      "delta_f1_pp": round((f1_e2 - f1_b0) * 100, 2)})
@@ -295,7 +295,7 @@ def main() -> int:
                     "top1_remaining": round((n_keep - e2_err_keep) / n_keep, 6)},
         "delta_top1_remaining_pp": delta_keep_pp,
         "note": ("剔除这 6 类后，E2 在 H 折剩余 %d 题上的 Top-1 %s B0（%+.3fpp）。"
-                 "即 **H 折不是「载体偏移」问题，而是「这 6 个类在训练查询里根本不存在」的覆盖问题**。"
+                 "即在**排除这 6 个极端稀缺/零查询类后，未发现剩余类别整体上的净负向性能差距**（合规表述；不主张「H 不存在载体偏移」）。"
                  % (n_keep, "高于" if e2_err_keep < b0_err_keep else "低于", delta_keep_pp)),
     }
     res["train_scarcity"] = scarcity
@@ -403,12 +403,12 @@ def main() -> int:
         "e_arms_supervision": "按查询数分配：3 个开发来源的 Train_Query，类别样本数随查询分布而变",
         "support_classes_missing_5shot": sup_missing,
         "h_fold": {
-            "n_classes_with_support": 118,
+            "n_classes_with_5shot_support": 118,   # support 清单见 h_support_provenance.json
             "n_support_images": int(man["outer_folds"]["H"]["support_ids_n"]),
             "n_classes_with_lt10_train_query": len(h_scarce),
             "scarce_classes": [{"class_id": r["class_id"], "char": r["char"], "bucket": r["bucket"],
                                 "train_count_XGL": r["train_count_XGL"],
-                                "h_support": r["h_support"],
+                                "h_eval_query_n": r["h_eval_query_n"],
                                 "h_f1_B0": r["h_f1_B0"], "h_f1_E2": r["h_f1_E2"],
                                 "delta_f1_pp": r["delta_f1_pp"]} for r in h_scarce],
         },
@@ -556,7 +556,7 @@ def _conclusions(res: dict, hh: dict, buckets: dict) -> dict:
         f"{zk['n_samples_remaining']} 题上 Top-1 = {zk['E2_mean']['top1_remaining']:.4f}，"
         f"B0 = {zk['B0']['top1_remaining']:.4f}，**E2 反而高 {abs(zk['delta_top1_remaining_pp']):.3f}pp**"
         f"（错误数 {zk['E2_mean']['errors_on_remaining']:.1f} vs B0 {zk['B0']['errors_on_remaining']}）。"
-        "即 H 折差距的**全部来源就是这 6 个「训练集里不存在」的类**，其余部分 E2 已优于 B0。")
+        "即在**排除这 6 个极端稀缺/零查询类后，未发现剩余类别整体上的净负向性能差距**，其余部分 E2 点估计优于 B0。")
     st.append(
         f"**机制（关键）**：{sa['implication']}")
     res_r = res["pool_outside_rescue"]["per_arm"]
@@ -569,7 +569,7 @@ def _conclusions(res: dict, hh: dict, buckets: dict) -> dict:
             "verdict": ("H 折缺口 ≈80%（E0）/ 109%（E2，Head 为正抵消）来自 Tail 桶，"
                         "且 Tail 缺口几乎全部落在「训练查询 <10 张」的稀缺类上；"
                         "根因是 B0（每类恒 5 张 support）与 E 臂（按查询数分配）的**监督口径差异**；"
-                        "H 折缺口几乎全部由「0–2 张训练查询」的 6 个类造成（其余类净贡献为正）；批次集中只是稀有类聚集的代理，不是独立因素。")}
+                        "排除 6 个极端稀缺/零查询类后，未发现剩余类别整体上的净负向性能差距；批次集中只是稀有类聚集的代理，非独立因素。")}
 
 
 if __name__ == "__main__":

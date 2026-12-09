@@ -1,0 +1,166 @@
+{
+  "round": "outer=X val=G",
+  "epochs": 1,
+  "arms": {
+    "E0": {
+      "tau": 0.0,
+      "coverage": 117,
+      "C_train": 117,
+      "grad_pass": true,
+      "lora": null,
+      "n_trainable": 90742,
+      "diag": {
+        "valid_anchor_ratio": 0.0,
+        "mean_pos_per_anchor": 0.0,
+        "n_pos_pairs": 0.0,
+        "n_neg_pairs": 0.0,
+        "no_pos_batch": 1.0
+      },
+      "curve": [
+        {
+          "epoch": 1,
+          "loss": 1.971725,
+          "l_cls": 1.971725,
+          "class_coverage": 117,
+          "n_batches": 111,
+          "sec": 5.3,
+          "inner_top1_full": 0.729596,
+          "inner_macro_f1_full": 0.649242,
+          "inner_C_eval_macro_f1": 0.660435,
+          "inner_C_eval_top1": 0.731707
+        }
+      ]
+    },
+    "E1": {
+      "tau": 0.0,
+      "coverage": 117,
+      "C_train": 117,
+      "grad_pass": true,
+      "lora": 8,
+      "n_trainable": 127606,
+      "diag": {
+        "valid_anchor_ratio": 0.0,
+        "mean_pos_per_anchor": 0.0,
+        "n_pos_pairs": 0.0,
+        "n_neg_pairs": 0.0,
+        "no_pos_batch": 1.0
+      },
+      "curve": [
+        {
+          "epoch": 1,
+          "loss": 1.532861,
+          "l_cls": 1.532861,
+          "class_coverage": 117,
+          "n_batches": 111,
+          "sec": 5.6,
+          "inner_top1_full": 0.777824,
+          "inner_macro_f1_full": 0.696033,
+          "inner_C_eval_macro_f1": 0.708033,
+          "inner_C_eval_top1": 0.780074
+        }
+      ]
+    },
+    "E2": {
+      "tau": 0.0,
+      "coverage": 117,
+      "C_train": 117,
+      "grad_pass": true,
+      "lora": 8,
+      "n_trainable": 226038,
+      "diag": {
+        "valid_anchor_ratio": 1.0,
+        "mean_pos_per_anchor": 1.999437,
+        "n_pos_pairs": 63.981982,
+        "n_neg_pairs": 896.0,
+        "no_pos_batch": 0.0
+      },
+      "curve": [
+        {
+          "epoch": 1,
+          "loss": 2.760204,
+          "l_cls": 1.562924,
+          "class_coverage": 117,
+          "n_batches": 111,
+          "sec": 10.0,
+          "inner_top1_full": 0.78277,
+          "inner_macro_f1_full": 0.706688,
+          "inner_C_eval_macro_f1": 0.718872,
+          "inner_C_eval_top1": 0.785035
+        }
+      ]
+    },
+    "E2-SupCon": {
+      "tau": 0.0,
+      "coverage": 117,
+      "C_train": 117,
+      "grad_pass": true,
+      "lora": 8,
+      "n_trainable": 226038,
+      "diag": {
+        "valid_anchor_ratio": 1.0,
+        "mean_pos_per_anchor": 2.898649,
+        "n_pos_pairs": 92.756757,
+        "n_neg_pairs": 896.0,
+        "no_pos_batch": 0.0
+      },
+      "curve": [
+        {
+          "epoch": 1,
+          "loss": 3.1273,
+          "l_cls": 1.575863,
+          "class_coverage": 117,
+          "n_batches": 111,
+          "sec": 10.0,
+          "inner_top1_full": 0.784419,
+          "inner_macro_f1_full": 0.707079,
+          "inner_C_eval_macro_f1": 0.71927,
+          "inner_C_eval_top1": 0.786689
+        }
+      ]
+    },
+    "E3": {
+      "tau": 1.0,
+      "coverage": 117,
+      "C_train": 117,
+      "grad_pass": true,
+      "lora": 8,
+      "n_trainable": 226038,
+      "diag": {
+        "valid_anchor_ratio": 1.0,
+        "mean_pos_per_anchor": 1.999437,
+        "n_pos_pairs": 63.981982,
+        "n_neg_pairs": 896.0,
+        "no_pos_batch": 0.0
+      },
+      "curve": [
+        {
+          "epoch": 1,
+          "loss": 2.756535,
+          "l_cls": 1.559228,
+          "class_coverage": 117,
+          "n_batches": 111,
+          "sec": 11.2,
+          "inner_top1_full": 0.784419,
+          "inner_macro_f1_full": 0.701954,
+          "inner_C_eval_macro_f1": 0.714057,
+          "inner_C_eval_top1": 0.786689
+        }
+      ]
+    }
+  },
+  "checks": {
+    "coverage_all_C_train": true,
+    "grad_freeze_ok": true,
+    "params_expected": true,
+    "supcon_diag_distinct_from_cc": true
+  },
+  "peak_vram_mb": 1168.7,
+  "sec_per_epoch": {
+    "E0": 5.3,
+    "E1": 5.6,
+    "E2": 10.0,
+    "E2-SupCon": 10.0,
+    "E3": 11.2
+  },
+  "verdict": "PASS"
+}
