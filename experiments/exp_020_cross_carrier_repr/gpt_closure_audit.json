@@ -1,0 +1,71 @@
+{
+  "p0_1_phash": {
+    "error": "ModuleNotFoundError: No module named 'imagehash'"
+  },
+  "p0_1_assets": {
+    "ckpt_sha256": "bdd0f1e723a5f477fa448c5c4b33b93eec7e3c6f7b7d300d07805d7576f79c5d",
+    "ckpt_bytes": 1045490655,
+    "manifest_sha256": "e13c001f8626cbf41f30e817dba2bf5dd43ee993a06d0f9fe71d95b746d005b9",
+    "audit_script_version": "exp020_stage1_closure_v1"
+  },
+  "p0_2_class_overlap": {
+    "n_hust_target_classes": 118,
+    "n_jiandu_train_classes": 254,
+    "n_shared_exact": 118,
+    "n_uncertain": 0,
+    "shared_sample": [
+      "一",
+      "七",
+      "三",
+      "上",
+      "下",
+      "中",
+      "之",
+      "乙",
+      "九",
+      "五",
+      "井",
+      "亡",
+      "亥",
+      "人",
+      "今",
+      "令",
+      "何",
+      "來",
+      "元",
+      "光"
+    ],
+    "uncertain_sample": [],
+    "hust118_sample": [
+      "一",
+      "七",
+      "三",
+      "上",
+      "下",
+      "中",
+      "之",
+      "乙",
+      "九",
+      "五"
+    ],
+    "note": "经 NFKC 规范化后精确字符相等比对；古文字异体/异形未做字形相似度判定",
+    "claim_allowed": "Cross-corpus and cross-carrier transfer with image-disjoint training and evaluation data"
+  },
+  "p0_3_structure": {
+    "old_254_head_removed": true,
+    "new_118_head": "独立随机初始化（Eval 阶段新建 Heads(768,118)）",
+    "qkv_shape": [
+      2304,
+      768
+    ],
+    "proj_shape": [
+      768,
+      768
+    ],
+    "lora_trainable_r8": 36864,
+    "expected_lora_r8": 36864,
+    "zero_init_equivariance_max_abs_diff": 0.0,
+    "zero_init_pass": true,
+    "note": "lora_dropout=0 且 B 零初始化 => 注入 LoRA 后前向应完全一致"
+  }
+}
