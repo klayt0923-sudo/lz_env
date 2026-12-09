@@ -1,0 +1,16 @@
+{
+  "num_prefix_tokens": 5,
+  "patch_mean_vs_cached": {
+    "tag": "forward_features(patch_mean) vs cached mean",
+    "cos_mean": 0.01374733,
+    "cos_min": -0.04548559,
+    "max_abs_diff": 6.748318
+  },
+  "cls_vs_cached": {
+    "tag": "CLS vs cached mean",
+    "cos_mean": 0.00868745,
+    "cos_min": -0.05814058,
+    "max_abs_diff": 7.347202
+  },
+  "pass": false
+}
