@@ -1,0 +1,105 @@
+{
+  "exp001c": {
+    "ckpt": "/home/lhdx/data/LZ/repo/checkpoints/exp_001c/A0_80_full_s42/best_val_macro_f1.pt",
+    "exists": true,
+    "ckpt_keys": [
+      "model",
+      "optimizer",
+      "scheduler",
+      "scaler",
+      "epoch",
+      "global_step",
+      "best_metric",
+      "rng_states",
+      "args",
+      "manifest_sha256"
+    ],
+    "epoch": 14,
+    "args": {
+      "exp_name": "A0_80_full_s42",
+      "train_split": "train_backbone",
+      "loss": "ce",
+      "gamma": 0.0,
+      "seed": 42,
+      "epochs": 15,
+      "patience": 15,
+      "batch_size": 32,
+      "grad_accum": 4,
+      "num_workers": 8,
+      "img_size": 224,
+      "arch": "dinov2_b14_full",
+      "top_lr": null,
+      "llrd": null,
+      "head_lr": null,
+      "amp": "bf16",
+      "lr_backbone": 1e-05,
+      "lr_proj": 0.0003,
+      "lr_head": 0.0005,
+      "weight_decay": 0.05,
+      "warmup_ratio": 0.05,
+      "grad_clip": 1.0,
+      "label_smoothing": 0.0,
+      "grayscale": false,
+      "data_root": "/home/lhdx/data/LZ/data/Jiandu_Core_254",
+      "manifest": "experiments/exp_000d_jiandu_strict_split/jiandu_254_v1_clean_manifest.csv.gz",
+      "expected_sha256": "0a03b4828f6201bbe2e6fed84c37e16233fa53478acceab4fd58370cf7348178",
+      "backbone_ckpt": "",
+      "prefer_timm": false,
+      "ckpt_dir": "checkpoints/exp_001c/A0_80_full_s42",
+      "outdir": "experiments/exp_001_jiandu_baseline",
+      "resume": "auto",
+      "smoke": false,
+      "max_steps": 0,
+      "export_logits": true,
+      "device": "cuda",
+      "no_ddp": false,
+      "eval_only": false
+    },
+    "args_subset": {
+      "train_split": "train_backbone",
+      "arch": "dinov2_b14_full",
+      "epochs": 15
+    },
+    "train_scripts": [
+      "resume_exp001c_after_reboot.sh",
+      "run_exp001c_lab3090.sh",
+      "train_comparator_listwise.py",
+      "train_qwen3b_discriminative_lora.py"
+    ],
+    "split_files": [
+      "fix_strict_source_split.py",
+      "split_phase2_policy_and_val.py",
+      "jiandu_manifest.py"
+    ],
+    "likely_data_root": "/home/lhdx/data/LZ/repo/data (见 extract_hust_patches --data-root ~/data/LZ/data/HUST-OBC)"
+  },
+  "overlap_audit": {
+    "n_dev_queries": 9331,
+    "dev_query_sources": {
+      "X": 2728,
+      "G": 2426,
+      "H": 3289,
+      "L": 888
+    },
+    "dev_image_paths_sample": [
+      "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0508/X_0508_6541_3.png",
+      "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0508/X_0508_6549_2.png",
+      "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0508/X_0508_6548_1.png"
+    ],
+    "n_support_images": 2187,
+    "support_sources": {
+      "X": 621,
+      "G": 507,
+      "H": 855,
+      "L": 204
+    },
+    "support_group_count": 2182,
+    "dev_group_count": 8637,
+    "overlap_support_vs_dev_groups": 2049,
+    "sha256_sample": {
+      "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0508/X_0508_6541_3.png": "42e9121a67e0878e",
+      "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0508/X_0508_6549_2.png": "b4504dca63276dd6",
+      "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0508/X_0508_6548_1.png": "4c6e2b1a88d3cdb9"
+    }
+  }
+}
