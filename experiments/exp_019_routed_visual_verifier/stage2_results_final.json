@@ -7,41 +7,46 @@
         "n": 9331,
         "top1": 0.863466,
         "macro_f1": 0.841391,
-        "tail_f1": 0.858037,
+        "tail_f1": 0.768248,
         "base_top1": 0.863466,
-        "base_macro_f1": 0.841391
+        "base_macro_f1": 0.841391,
+        "tail_f1_legacy_min_count49": 0.858037
       },
       "fold_X": {
         "n": 2728,
         "top1": 0.846774,
         "macro_f1": 0.821726,
-        "tail_f1": 0.874085,
+        "tail_f1": 0.748092,
         "base_top1": 0.846774,
-        "base_macro_f1": 0.821726
+        "base_macro_f1": 0.821726,
+        "tail_f1_legacy_min_count49": 0.874085
       },
       "fold_G": {
         "n": 2426,
         "top1": 0.915087,
         "macro_f1": 0.876324,
-        "tail_f1": 0.900143,
+        "tail_f1": 0.816566,
         "base_top1": 0.915087,
-        "base_macro_f1": 0.876324
+        "base_macro_f1": 0.876324,
+        "tail_f1_legacy_min_count49": 0.900143
       },
       "fold_H": {
         "n": 3289,
         "top1": 0.856187,
         "macro_f1": 0.850371,
-        "tail_f1": 0.770267,
+        "tail_f1": 0.774391,
         "base_top1": 0.856187,
-        "base_macro_f1": 0.850371
+        "base_macro_f1": 0.850371,
+        "tail_f1_legacy_min_count49": 0.770267
       },
       "fold_L": {
         "n": 888,
         "top1": 0.800676,
         "macro_f1": 0.742808,
-        "tail_f1": NaN,
+        "tail_f1": 0.646042,
         "base_top1": 0.800676,
-        "base_macro_f1": 0.742808
+        "base_macro_f1": 0.742808,
+        "tail_f1_legacy_min_count49": null
       }
     },
     "B1": {
@@ -49,41 +54,46 @@
         "n": 9331,
         "top1": 0.836566,
         "macro_f1": 0.813805,
-        "tail_f1": 0.833967,
+        "tail_f1": 0.73155,
         "base_top1": 0.863466,
-        "base_macro_f1": 0.841391
+        "base_macro_f1": 0.841391,
+        "tail_f1_legacy_min_count49": 0.833967
       },
       "fold_X": {
         "n": 2728,
         "top1": 0.847141,
         "macro_f1": 0.821629,
-        "tail_f1": 0.876457,
+        "tail_f1": 0.748092,
         "base_top1": 0.846774,
-        "base_macro_f1": 0.821726
+        "base_macro_f1": 0.821726,
+        "tail_f1_legacy_min_count49": 0.876457
       },
       "fold_G": {
         "n": 2426,
         "top1": 0.914262,
         "macro_f1": 0.875823,
-        "tail_f1": 0.900143,
+        "tail_f1": 0.816566,
         "base_top1": 0.915087,
-        "base_macro_f1": 0.876324
+        "base_macro_f1": 0.876324,
+        "tail_f1_legacy_min_count49": 0.900143
       },
       "fold_H": {
         "n": 3289,
         "top1": 0.78048,
         "macro_f1": 0.776299,
-        "tail_f1": 0.678212,
+        "tail_f1": 0.709281,
         "base_top1": 0.856187,
-        "base_macro_f1": 0.850371
+        "base_macro_f1": 0.850371,
+        "tail_f1_legacy_min_count49": 0.678212
       },
       "fold_L": {
         "n": 888,
         "top1": 0.79955,
         "macro_f1": 0.742308,
-        "tail_f1": NaN,
+        "tail_f1": 0.646042,
         "base_top1": 0.800676,
-        "base_macro_f1": 0.742808
+        "base_macro_f1": 0.742808,
+        "tail_f1_legacy_min_count49": null
       }
     },
     "B2": {
@@ -91,41 +101,46 @@
         "n": 9331,
         "top1": 0.864323,
         "macro_f1": 0.842469,
-        "tail_f1": 0.858802,
+        "tail_f1": 0.769864,
         "base_top1": 0.863466,
-        "base_macro_f1": 0.841391
+        "base_macro_f1": 0.841391,
+        "tail_f1_legacy_min_count49": 0.858802
       },
       "fold_X": {
         "n": 2728,
         "top1": 0.849707,
         "macro_f1": 0.824031,
-        "tail_f1": 0.877654,
+        "tail_f1": 0.750718,
         "base_top1": 0.846774,
-        "base_macro_f1": 0.821726
+        "base_macro_f1": 0.821726,
+        "tail_f1_legacy_min_count49": 0.877654
       },
       "fold_G": {
         "n": 2426,
         "top1": 0.915087,
         "macro_f1": 0.876324,
-        "tail_f1": 0.900143,
+        "tail_f1": 0.816566,
         "base_top1": 0.915087,
-        "base_macro_f1": 0.876324
+        "base_macro_f1": 0.876324,
+        "tail_f1_legacy_min_count49": 0.900143
       },
       "fold_H": {
         "n": 3289,
         "top1": 0.856187,
         "macro_f1": 0.850371,
-        "tail_f1": 0.770267,
+        "tail_f1": 0.774391,
         "base_top1": 0.856187,
-        "base_macro_f1": 0.850371
+        "base_macro_f1": 0.850371,
+        "tail_f1_legacy_min_count49": 0.770267
       },
       "fold_L": {
         "n": 888,
         "top1": 0.800676,
         "macro_f1": 0.742808,
-        "tail_f1": NaN,
+        "tail_f1": 0.646042,
         "base_top1": 0.800676,
-        "base_macro_f1": 0.742808
+        "base_macro_f1": 0.742808,
+        "tail_f1_legacy_min_count49": null
       }
     },
     "B4": {
@@ -133,41 +148,46 @@
         "n": 9331,
         "top1": 0.781052,
         "macro_f1": 0.776176,
-        "tail_f1": 0.772427,
+        "tail_f1": 0.771617,
         "base_top1": 0.863466,
-        "base_macro_f1": 0.841391
+        "base_macro_f1": 0.841391,
+        "tail_f1_legacy_min_count49": 0.772427
       },
       "fold_X": {
         "n": 2728,
         "top1": 0.758431,
         "macro_f1": 0.713218,
-        "tail_f1": 0.779003,
+        "tail_f1": 0.614997,
         "base_top1": 0.846774,
-        "base_macro_f1": 0.821726
+        "base_macro_f1": 0.821726,
+        "tail_f1_legacy_min_count49": 0.779003
       },
       "fold_G": {
         "n": 2426,
         "top1": 0.8108,
         "macro_f1": 0.74395,
-        "tail_f1": 0.792052,
+        "tail_f1": 0.680162,
         "base_top1": 0.915087,
-        "base_macro_f1": 0.876324
+        "base_macro_f1": 0.876324,
+        "tail_f1_legacy_min_count49": 0.792052
       },
       "fold_H": {
         "n": 3289,
         "top1": 0.795987,
         "macro_f1": 0.79305,
-        "tail_f1": 0.710303,
+        "tail_f1": 0.795996,
         "base_top1": 0.856187,
-        "base_macro_f1": 0.850371
+        "base_macro_f1": 0.850371,
+        "tail_f1_legacy_min_count49": 0.710303
       },
       "fold_L": {
         "n": 888,
         "top1": 0.713964,
         "macro_f1": 0.669066,
-        "tail_f1": NaN,
+        "tail_f1": 0.633849,
         "base_top1": 0.800676,
-        "base_macro_f1": 0.742808
+        "base_macro_f1": 0.742808,
+        "tail_f1_legacy_min_count49": null
       }
     },
     "B5": {
@@ -175,41 +195,46 @@
         "n": 9331,
         "top1": 0.864966,
         "macro_f1": 0.844133,
-        "tail_f1": 0.858804,
+        "tail_f1": 0.776731,
         "base_top1": 0.863466,
-        "base_macro_f1": 0.841391
+        "base_macro_f1": 0.841391,
+        "tail_f1_legacy_min_count49": 0.858804
       },
       "fold_X": {
         "n": 2728,
         "top1": 0.846774,
         "macro_f1": 0.821726,
-        "tail_f1": 0.874085,
+        "tail_f1": 0.748092,
         "base_top1": 0.846774,
-        "base_macro_f1": 0.821726
+        "base_macro_f1": 0.821726,
+        "tail_f1_legacy_min_count49": 0.874085
       },
       "fold_G": {
         "n": 2426,
         "top1": 0.915087,
         "macro_f1": 0.876324,
-        "tail_f1": 0.900143,
+        "tail_f1": 0.816566,
         "base_top1": 0.915087,
-        "base_macro_f1": 0.876324
+        "base_macro_f1": 0.876324,
+        "tail_f1_legacy_min_count49": 0.900143
       },
       "fold_H": {
         "n": 3289,
         "top1": 0.860444,
         "macro_f1": 0.855319,
-        "tail_f1": 0.773434,
+        "tail_f1": 0.78696,
         "base_top1": 0.856187,
-        "base_macro_f1": 0.850371
+        "base_macro_f1": 0.850371,
+        "tail_f1_legacy_min_count49": 0.773434
       },
       "fold_L": {
         "n": 888,
         "top1": 0.800676,
         "macro_f1": 0.742808,
-        "tail_f1": NaN,
+        "tail_f1": 0.646042,
         "base_top1": 0.800676,
-        "base_macro_f1": 0.742808
+        "base_macro_f1": 0.742808,
+        "tail_f1_legacy_min_count49": null
       }
     },
     "B6": {
@@ -217,41 +242,46 @@
         "n": 9331,
         "top1": 0.865073,
         "macro_f1": 0.844214,
-        "tail_f1": 0.85891,
+        "tail_f1": 0.776731,
         "base_top1": 0.863466,
-        "base_macro_f1": 0.841391
+        "base_macro_f1": 0.841391,
+        "tail_f1_legacy_min_count49": 0.85891
       },
       "fold_X": {
         "n": 2728,
         "top1": 0.847141,
         "macro_f1": 0.821959,
-        "tail_f1": 0.87526,
+        "tail_f1": 0.748092,
         "base_top1": 0.846774,
-        "base_macro_f1": 0.821726
+        "base_macro_f1": 0.821726,
+        "tail_f1_legacy_min_count49": 0.87526
       },
       "fold_G": {
         "n": 2426,
         "top1": 0.915087,
         "macro_f1": 0.876324,
-        "tail_f1": 0.900143,
+        "tail_f1": 0.816566,
         "base_top1": 0.915087,
-        "base_macro_f1": 0.876324
+        "base_macro_f1": 0.876324,
+        "tail_f1_legacy_min_count49": 0.900143
       },
       "fold_H": {
         "n": 3289,
         "top1": 0.860444,
         "macro_f1": 0.855319,
-        "tail_f1": 0.773434,
+        "tail_f1": 0.78696,
         "base_top1": 0.856187,
-        "base_macro_f1": 0.850371
+        "base_macro_f1": 0.850371,
+        "tail_f1_legacy_min_count49": 0.773434
       },
       "fold_L": {
         "n": 888,
         "top1": 0.800676,
         "macro_f1": 0.742808,
-        "tail_f1": NaN,
+        "tail_f1": 0.646042,
         "base_top1": 0.800676,
-        "base_macro_f1": 0.742808
+        "base_macro_f1": 0.742808,
+        "tail_f1_legacy_min_count49": null
       }
     },
     "B7": {
@@ -261,35 +291,44 @@
         "macro_f1": 0.958507,
         "tail_f1": 0.9562,
         "base_top1": 0.863466,
-        "base_macro_f1": 0.841391
+        "base_macro_f1": 0.841391,
+        "tail_f1_legacy_min_count49": 0.9562
       },
       "fold_X": {
         "n": 2728,
         "oracle_top1": 0.953446,
         "oracle_macro_f1": 0.945161,
         "b0_top1": 0.846774,
-        "b5_top1": 0.846774
+        "b5_top1": 0.846774,
+        "tail_f1_legacy_min_count49": null,
+        "tail_f1": 0.926613
       },
       "fold_G": {
         "n": 2426,
         "oracle_top1": 0.979802,
         "oracle_macro_f1": 0.972899,
         "b0_top1": 0.915087,
-        "b5_top1": 0.915087
+        "b5_top1": 0.915087,
+        "tail_f1_legacy_min_count49": null,
+        "tail_f1": 0.964298
       },
       "fold_H": {
         "n": 3289,
         "oracle_top1": 0.951961,
         "oracle_macro_f1": 0.956763,
         "b0_top1": 0.856187,
-        "b5_top1": 0.860444
+        "b5_top1": 0.860444,
+        "tail_f1_legacy_min_count49": null,
+        "tail_f1": 0.958017
       },
       "fold_L": {
         "n": 888,
         "oracle_top1": 0.93018,
         "oracle_macro_f1": 0.921106,
         "b0_top1": 0.800676,
-        "b5_top1": 0.800676
+        "b5_top1": 0.800676,
+        "tail_f1_legacy_min_count49": null,
+        "tail_f1": 0.937317
       }
     }
   },
@@ -467,5 +506,66 @@
     "in_pool_share": 0.6892,
     "tail_err_rate": 0.2651,
     "head_err_rate": 0.1187
+  },
+  "TAIL_F1_CORRECTION": {
+    "fixed_at": "exp_020 step1 tail-f1 debt",
+    "bug": {
+      "location": "experiments/exp_019_routed_visual_verifier/stage2_full.py:387",
+      "expression": "macro_f1(p, t, labels, min_count=49)",
+      "actual_semantics": "min_count 过滤 support >= 49 -> 选中头部 30 类（最低频 96）",
+      "reported_as": "tail_f1（语义反转）"
+    },
+    "fix": "从完整 118x118 混淆矩阵切冻结的 30 类 Tail（频次 15..49）重算；full 与 per-fold 同步修正",
+    "frozen_tail_slice": {
+      "n_classes": 30,
+      "freq_range": [
+        15,
+        49
+      ],
+      "class_ids": [
+        88,
+        98,
+        126,
+        107,
+        90,
+        38,
+        135,
+        209,
+        137,
+        113,
+        219,
+        1,
+        142,
+        176,
+        85,
+        169,
+        81,
+        67,
+        2,
+        162,
+        0,
+        100,
+        3,
+        92,
+        167,
+        4,
+        74,
+        150,
+        61,
+        62
+      ],
+      "definition": "pooled 9,331 上按频次降序取末 30 类；与 {count<=49} 完全等价（已断言）"
+    },
+    "key_renaming": "原错误值改存 tail_f1_legacy_min_count49，tail_f1 现为真实 Tail-F1（null = 该折 tail 类 den 全为 0）",
+    "affected_arms": [
+      "B0",
+      "B1",
+      "B2",
+      "B4",
+      "B5",
+      "B6",
+      "B7"
+    ],
+    "impact": "exp_019 报告里所有 tail_f1 数字（含 B0 0.8580）作废；该列此前实为 Head-F1。top1 / macro_f1 / weighted_f1 / gates / bootstrap CI 未受影响（不读 tail_f1）。"
   }
 }

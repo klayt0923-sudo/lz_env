@@ -101,5 +101,106 @@
       "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0508/X_0508_6549_2.png": "b4504dca63276dd6",
       "/home/lhdx/data/LZ/data/HUST-OBC/deciphered/0508/X_0508_6548_1.png": "4c6e2b1a88d3cdb9"
     }
+  },
+  "phash_completeness_note": {
+    "question": "Jiandu train_backbone 的 SHA256 基数 37,182 与 exp_020 门控记录的 pHash 基数 37,173 相差 9，差额在哪",
+    "answer": "不存在「缺 pHash」的行：37,182 行全部有可解析的 16 进制 pHash。差额 9 = 行数与 set(phash) 去重基数之差",
+    "n_rows": 37182,
+    "n_unique_phash": 37173,
+    "gap_n": 9,
+    "n_duplicate_groups": 7,
+    "n_rows_in_duplicate_groups": 16,
+    "all_groups_same_file": false,
+    "root_cause": "7 组 pHash 完全相同的「不同文件」（md5 各异，16 行）：6 组集中在字符「一」（单横笔画，pHash 64bit 对近同构字形必然碰撞），1 组跨「五 / 士」。不是重复图、不是文件缺失、不是 manifest 缺列。",
+    "impact_on_gate": "无。零近重复门控是把 HUST 侧现算 pHash 与 Jiandu 的 pHash 集合做 Hamming<=5 比对，采集侧基数用的是去重集合；Jiandu 内部碰撞只会让集合变小，属漏检方向，而实测 dist0=0 / dist<=5=0 已通过，故结论不变。",
+    "correction_of_previous_handover": "交接单原文「上一轮 Jiandu train_backbone SHA256 37,182 条、pHash 37,173 条，请记录缺失 pHash 的 9 条路径/原因」——该描述口径错误，9 条并非缺失，已在此修正并留痕。",
+    "groups": [
+      {
+        "phash_hex": "2f6a5095af6a5095",
+        "n_rows": 2,
+        "n_unique_sha256": 2,
+        "n_unique_md5": 2,
+        "n_classes": 1,
+        "classes": [
+          "一"
+        ],
+        "exact_duplicate_file": false,
+        "verdict": "不同文件共享同一 pHash（64bit 碰撞 / 近空图退化）"
+      },
+      {
+        "phash_hex": "6a62159dea62159d",
+        "n_rows": 4,
+        "n_unique_sha256": 4,
+        "n_unique_md5": 4,
+        "n_classes": 1,
+        "classes": [
+          "一"
+        ],
+        "exact_duplicate_file": false,
+        "verdict": "不同文件共享同一 pHash（64bit 碰撞 / 近空图退化）"
+      },
+      {
+        "phash_hex": "6ad0152fead0152f",
+        "n_rows": 2,
+        "n_unique_sha256": 2,
+        "n_unique_md5": 2,
+        "n_classes": 1,
+        "classes": [
+          "一"
+        ],
+        "exact_duplicate_file": false,
+        "verdict": "不同文件共享同一 pHash（64bit 碰撞 / 近空图退化）"
+      },
+      {
+        "phash_hex": "6ae0151feae0151f",
+        "n_rows": 2,
+        "n_unique_sha256": 2,
+        "n_unique_md5": 2,
+        "n_classes": 1,
+        "classes": [
+          "一"
+        ],
+        "exact_duplicate_file": false,
+        "verdict": "不同文件共享同一 pHash（64bit 碰撞 / 近空图退化）"
+      },
+      {
+        "phash_hex": "73b10c4ef3b10c4e",
+        "n_rows": 2,
+        "n_unique_sha256": 2,
+        "n_unique_md5": 2,
+        "n_classes": 2,
+        "classes": [
+          "五",
+          "士"
+        ],
+        "exact_duplicate_file": false,
+        "verdict": "不同文件共享同一 pHash（64bit 碰撞 / 近空图退化）"
+      },
+      {
+        "phash_hex": "7ae0051ffae0051f",
+        "n_rows": 2,
+        "n_unique_sha256": 2,
+        "n_unique_md5": 2,
+        "n_classes": 1,
+        "classes": [
+          "一"
+        ],
+        "exact_duplicate_file": false,
+        "verdict": "不同文件共享同一 pHash（64bit 碰撞 / 近空图退化）"
+      },
+      {
+        "phash_hex": "7f60009fff60009f",
+        "n_rows": 2,
+        "n_unique_sha256": 2,
+        "n_unique_md5": 2,
+        "n_classes": 1,
+        "classes": [
+          "一"
+        ],
+        "exact_duplicate_file": false,
+        "verdict": "不同文件共享同一 pHash（64bit 碰撞 / 近空图退化）"
+      }
+    ],
+    "detail_file": "experiments/exp_020_cross_carrier_repr/exp001c_phash_gap.json"
   }
 }

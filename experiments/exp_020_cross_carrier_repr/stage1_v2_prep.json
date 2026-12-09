@@ -1,0 +1,361 @@
+{
+  "n_queries": 9331,
+  "n_classes": 118,
+  "image_cache": "/home/lhdx/r08/exp020/cache/hust224_gray_u8.npy",
+  "image_cache_shape": [
+    9331,
+    224,
+    224
+  ],
+  "buckets": {
+    "tail_freq_range": [
+      15,
+      49
+    ],
+    "head_min_freq": 96,
+    "n_head": 30,
+    "n_medium": 58,
+    "n_tail": 30
+  },
+  "tail_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    38,
+    61,
+    62,
+    67,
+    74,
+    81,
+    85,
+    88,
+    90,
+    92,
+    98,
+    100,
+    107,
+    113,
+    126,
+    135,
+    137,
+    142,
+    150,
+    162,
+    167,
+    169,
+    176,
+    209,
+    219
+  ],
+  "head_ids": [
+    6,
+    17,
+    22,
+    26,
+    29,
+    48,
+    51,
+    54,
+    58,
+    59,
+    60,
+    65,
+    87,
+    102,
+    104,
+    116,
+    117,
+    127,
+    128,
+    144,
+    147,
+    154,
+    164,
+    165,
+    168,
+    195,
+    207,
+    227,
+    237,
+    248
+  ],
+  "medium_ids": [
+    9,
+    10,
+    11,
+    14,
+    15,
+    18,
+    20,
+    21,
+    32,
+    33,
+    34,
+    36,
+    40,
+    42,
+    44,
+    45,
+    47,
+    52,
+    56,
+    66,
+    69,
+    75,
+    77,
+    83,
+    89,
+    94,
+    97,
+    108,
+    110,
+    118,
+    124,
+    132,
+    139,
+    140,
+    148,
+    152,
+    153,
+    158,
+    159,
+    160,
+    161,
+    166,
+    172,
+    173,
+    174,
+    175,
+    177,
+    178,
+    180,
+    196,
+    200,
+    201,
+    205,
+    208,
+    221,
+    232,
+    240,
+    246
+  ],
+  "outer": {
+    "X": {
+      "n_train": 5957,
+      "n_outer": 2728,
+      "n_support": 590,
+      "dev": [
+        "G",
+        "H",
+        "L"
+      ],
+      "sha256": "37627173490f838f9aa74380c9d8807d65822e600415570fc7cafe436c0b2eaa"
+    },
+    "G": {
+      "n_train": 6268,
+      "n_outer": 2426,
+      "n_support": 590,
+      "dev": [
+        "X",
+        "H",
+        "L"
+      ],
+      "sha256": "cd3d6321786ce3e84d70d506e670d34ce781e1de46b351a666039e7b530681d0"
+    },
+    "H": {
+      "n_train": 5396,
+      "n_outer": 3289,
+      "n_support": 590,
+      "dev": [
+        "X",
+        "G",
+        "L"
+      ],
+      "sha256": "5cbfe43a63a4ddc9eff019b4675c407666c6528ed9d43f50cb6afea2a52d65df"
+    },
+    "L": {
+      "n_train": 7811,
+      "n_outer": 888,
+      "n_support": 590,
+      "dev": [
+        "X",
+        "G",
+        "H"
+      ],
+      "sha256": "73fea29b6a6a506fea40212a0499cffb9ccefc327732c2d2b8f43af62243d4ee"
+    }
+  },
+  "inner": [
+    {
+      "outer": "X",
+      "inner_val": "G",
+      "train_sources": [
+        "H",
+        "L"
+      ],
+      "n_train": 3548,
+      "n_val": 2426,
+      "n_C_train": 117,
+      "n_C_eval": 116,
+      "C_eval_coverage": 0.9831,
+      "n_untrainable_but_in_val": 1
+    },
+    {
+      "outer": "X",
+      "inner_val": "H",
+      "train_sources": [
+        "G",
+        "L"
+      ],
+      "n_train": 2743,
+      "n_val": 3289,
+      "n_C_train": 112,
+      "n_C_eval": 110,
+      "C_eval_coverage": 0.9322,
+      "n_untrainable_but_in_val": 6
+    },
+    {
+      "outer": "X",
+      "inner_val": "L",
+      "train_sources": [
+        "G",
+        "H"
+      ],
+      "n_train": 5083,
+      "n_val": 888,
+      "n_C_train": 118,
+      "n_C_eval": 112,
+      "C_eval_coverage": 0.9492,
+      "n_untrainable_but_in_val": 0
+    },
+    {
+      "outer": "G",
+      "inner_val": "X",
+      "train_sources": [
+        "H",
+        "L"
+      ],
+      "n_train": 3548,
+      "n_val": 2728,
+      "n_C_train": 117,
+      "n_C_eval": 115,
+      "C_eval_coverage": 0.9746,
+      "n_untrainable_but_in_val": 1
+    },
+    {
+      "outer": "G",
+      "inner_val": "H",
+      "train_sources": [
+        "X",
+        "L"
+      ],
+      "n_train": 3014,
+      "n_val": 3289,
+      "n_C_train": 114,
+      "n_C_eval": 112,
+      "C_eval_coverage": 0.9492,
+      "n_untrainable_but_in_val": 4
+    },
+    {
+      "outer": "G",
+      "inner_val": "L",
+      "train_sources": [
+        "X",
+        "H"
+      ],
+      "n_train": 5398,
+      "n_val": 888,
+      "n_C_train": 117,
+      "n_C_eval": 111,
+      "C_eval_coverage": 0.9407,
+      "n_untrainable_but_in_val": 1
+    },
+    {
+      "outer": "H",
+      "inner_val": "X",
+      "train_sources": [
+        "G",
+        "L"
+      ],
+      "n_train": 2743,
+      "n_val": 2728,
+      "n_C_train": 112,
+      "n_C_eval": 111,
+      "C_eval_coverage": 0.9407,
+      "n_untrainable_but_in_val": 5
+    },
+    {
+      "outer": "H",
+      "inner_val": "G",
+      "train_sources": [
+        "X",
+        "L"
+      ],
+      "n_train": 3014,
+      "n_val": 2426,
+      "n_C_train": 114,
+      "n_C_eval": 113,
+      "C_eval_coverage": 0.9576,
+      "n_untrainable_but_in_val": 4
+    },
+    {
+      "outer": "H",
+      "inner_val": "L",
+      "train_sources": [
+        "X",
+        "G"
+      ],
+      "n_train": 4564,
+      "n_val": 888,
+      "n_C_train": 115,
+      "n_C_eval": 109,
+      "C_eval_coverage": 0.9237,
+      "n_untrainable_but_in_val": 3
+    },
+    {
+      "outer": "L",
+      "inner_val": "X",
+      "train_sources": [
+        "G",
+        "H"
+      ],
+      "n_train": 5083,
+      "n_val": 2728,
+      "n_C_train": 118,
+      "n_C_eval": 116,
+      "C_eval_coverage": 0.9831,
+      "n_untrainable_but_in_val": 0
+    },
+    {
+      "outer": "L",
+      "inner_val": "G",
+      "train_sources": [
+        "X",
+        "H"
+      ],
+      "n_train": 5398,
+      "n_val": 2426,
+      "n_C_train": 117,
+      "n_C_eval": 116,
+      "C_eval_coverage": 0.9831,
+      "n_untrainable_but_in_val": 1
+    },
+    {
+      "outer": "L",
+      "inner_val": "H",
+      "train_sources": [
+        "X",
+        "G"
+      ],
+      "n_train": 4564,
+      "n_val": 3289,
+      "n_C_train": 115,
+      "n_C_eval": 113,
+      "C_eval_coverage": 0.9576,
+      "n_untrainable_but_in_val": 3
+    }
+  ],
+  "checks": "划分与 exp020_split_manifest.json 全部一致（计数/缺5shot类/泄漏断言/SHA256）"
+}

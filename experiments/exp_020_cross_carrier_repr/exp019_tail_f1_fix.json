@@ -1,0 +1,291 @@
+{
+  "script": "fix_exp019_tail_f1.py",
+  "source_preds": "exp_019_routed_visual_verifier/stage2_preds_final.npz",
+  "n": 9331,
+  "n_classes": 118,
+  "tail_slice_size": 30,
+  "tail_slice_freq_range": [
+    15,
+    49
+  ],
+  "tail_slice_ids": [
+    88,
+    98,
+    126,
+    107,
+    90,
+    38,
+    135,
+    209,
+    137,
+    113,
+    219,
+    1,
+    142,
+    176,
+    85,
+    169,
+    81,
+    67,
+    2,
+    162,
+    0,
+    100,
+    3,
+    92,
+    167,
+    4,
+    74,
+    150,
+    61,
+    62
+  ],
+  "head_slice_min_freq": 96,
+  "bug": {
+    "location": "experiments/exp_019_routed_visual_verifier/stage2_full.py:387",
+    "expression": "macro_f1(p, t, labels, min_count=49)",
+    "actual_semantics": "min_count 过滤 support >= 49 -> 选中头部 30 类（最低频 96）",
+    "reported_as": "tail_f1（语义反转）"
+  },
+  "consistency_checks": {
+    "B0": {
+      "top1_recomputed": 0.863466,
+      "macro_f1_recomputed": 0.841391,
+      "matches_file": true
+    },
+    "B1": {
+      "top1_recomputed": 0.836566,
+      "macro_f1_recomputed": 0.813805,
+      "matches_file": true
+    },
+    "B2": {
+      "top1_recomputed": 0.864323,
+      "macro_f1_recomputed": 0.842469,
+      "matches_file": true
+    },
+    "B4": {
+      "top1_recomputed": 0.781052,
+      "macro_f1_recomputed": 0.776176,
+      "matches_file": true
+    },
+    "B5": {
+      "top1_recomputed": 0.864966,
+      "macro_f1_recomputed": 0.844133,
+      "matches_file": true
+    },
+    "B6": {
+      "top1_recomputed": 0.865073,
+      "macro_f1_recomputed": 0.844214,
+      "matches_file": true
+    },
+    "B7": {
+      "top1_recomputed": 0.957561,
+      "macro_f1_recomputed": 0.958507,
+      "matches_file": true
+    }
+  },
+  "arms": {
+    "B0": {
+      "full": {
+        "old_min_count49": 0.858037,
+        "new_frozen_tail30": 0.768248
+      },
+      "per_fold": {
+        "X": {
+          "old_min_count49": 0.874085,
+          "new_frozen_tail30": 0.748092,
+          "n": 2728
+        },
+        "G": {
+          "old_min_count49": 0.900143,
+          "new_frozen_tail30": 0.816566,
+          "n": 2426
+        },
+        "H": {
+          "old_min_count49": 0.770267,
+          "new_frozen_tail30": 0.774391,
+          "n": 3289
+        },
+        "L": {
+          "old_min_count49": NaN,
+          "new_frozen_tail30": 0.646042,
+          "n": 888
+        }
+      }
+    },
+    "B1": {
+      "full": {
+        "old_min_count49": 0.833967,
+        "new_frozen_tail30": 0.73155
+      },
+      "per_fold": {
+        "X": {
+          "old_min_count49": 0.876457,
+          "new_frozen_tail30": 0.748092,
+          "n": 2728
+        },
+        "G": {
+          "old_min_count49": 0.900143,
+          "new_frozen_tail30": 0.816566,
+          "n": 2426
+        },
+        "H": {
+          "old_min_count49": 0.678212,
+          "new_frozen_tail30": 0.709281,
+          "n": 3289
+        },
+        "L": {
+          "old_min_count49": NaN,
+          "new_frozen_tail30": 0.646042,
+          "n": 888
+        }
+      }
+    },
+    "B2": {
+      "full": {
+        "old_min_count49": 0.858802,
+        "new_frozen_tail30": 0.769864
+      },
+      "per_fold": {
+        "X": {
+          "old_min_count49": 0.877654,
+          "new_frozen_tail30": 0.750718,
+          "n": 2728
+        },
+        "G": {
+          "old_min_count49": 0.900143,
+          "new_frozen_tail30": 0.816566,
+          "n": 2426
+        },
+        "H": {
+          "old_min_count49": 0.770267,
+          "new_frozen_tail30": 0.774391,
+          "n": 3289
+        },
+        "L": {
+          "old_min_count49": NaN,
+          "new_frozen_tail30": 0.646042,
+          "n": 888
+        }
+      }
+    },
+    "B4": {
+      "full": {
+        "old_min_count49": 0.772427,
+        "new_frozen_tail30": 0.771617
+      },
+      "per_fold": {
+        "X": {
+          "old_min_count49": 0.779003,
+          "new_frozen_tail30": 0.614997,
+          "n": 2728
+        },
+        "G": {
+          "old_min_count49": 0.792052,
+          "new_frozen_tail30": 0.680162,
+          "n": 2426
+        },
+        "H": {
+          "old_min_count49": 0.710303,
+          "new_frozen_tail30": 0.795996,
+          "n": 3289
+        },
+        "L": {
+          "old_min_count49": NaN,
+          "new_frozen_tail30": 0.633849,
+          "n": 888
+        }
+      }
+    },
+    "B5": {
+      "full": {
+        "old_min_count49": 0.858804,
+        "new_frozen_tail30": 0.776731
+      },
+      "per_fold": {
+        "X": {
+          "old_min_count49": 0.874085,
+          "new_frozen_tail30": 0.748092,
+          "n": 2728
+        },
+        "G": {
+          "old_min_count49": 0.900143,
+          "new_frozen_tail30": 0.816566,
+          "n": 2426
+        },
+        "H": {
+          "old_min_count49": 0.773434,
+          "new_frozen_tail30": 0.78696,
+          "n": 3289
+        },
+        "L": {
+          "old_min_count49": NaN,
+          "new_frozen_tail30": 0.646042,
+          "n": 888
+        }
+      }
+    },
+    "B6": {
+      "full": {
+        "old_min_count49": 0.85891,
+        "new_frozen_tail30": 0.776731
+      },
+      "per_fold": {
+        "X": {
+          "old_min_count49": 0.87526,
+          "new_frozen_tail30": 0.748092,
+          "n": 2728
+        },
+        "G": {
+          "old_min_count49": 0.900143,
+          "new_frozen_tail30": 0.816566,
+          "n": 2426
+        },
+        "H": {
+          "old_min_count49": 0.773434,
+          "new_frozen_tail30": 0.78696,
+          "n": 3289
+        },
+        "L": {
+          "old_min_count49": NaN,
+          "new_frozen_tail30": 0.646042,
+          "n": 888
+        }
+      }
+    },
+    "B7": {
+      "full": {
+        "old_min_count49": 0.9562,
+        "new_frozen_tail30": 0.9562
+      },
+      "per_fold": {
+        "X": {
+          "old_min_count49": null,
+          "new_frozen_tail30": 0.926613,
+          "n": 2728
+        },
+        "G": {
+          "old_min_count49": null,
+          "new_frozen_tail30": 0.964298,
+          "n": 2426
+        },
+        "H": {
+          "old_min_count49": null,
+          "new_frozen_tail30": 0.958017,
+          "n": 3289
+        },
+        "L": {
+          "old_min_count49": null,
+          "new_frozen_tail30": 0.937317,
+          "n": 888
+        }
+      }
+    }
+  },
+  "b7_reconstruction": {
+    "method": "pred = y if 真类在 Top-5 池内 else B0（同 stage2_postmortem.py）",
+    "pool_coverage": 0.957561,
+    "top1": 0.957561,
+    "macro_f1": 0.958507
+  }
+}

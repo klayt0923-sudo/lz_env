@@ -1,0 +1,42 @@
+{
+  "round": "outer=X val=G",
+  "checks": {
+    "loss_positive": true,
+    "anchor_ratio_high": true,
+    "pos_per_anchor_ge1": true,
+    "no_pos_batch_low": true,
+    "grad_ratio_present": true,
+    "all_finite": true
+  },
+  "lam0.3": {
+    "l_cc": 0.918052,
+    "loss": 0.524088,
+    "C_eval": 0.662493,
+    "diag": {
+      "grad_norm_ratio_cc_over_cls": 0.22002,
+      "valid_anchor_ratio": 1.0,
+      "mean_pos_per_anchor": 1.999718,
+      "n_pos_pairs": 63.990991,
+      "n_neg_pairs": 896.0,
+      "no_pos_batch": 0.0
+    },
+    "all_finite": true,
+    "n_trainable": 207606
+  },
+  "lam1.0": {
+    "l_cc": 0.905602,
+    "loss": 1.145858,
+    "C_eval": 0.67503,
+    "diag": {
+      "grad_norm_ratio_cc_over_cls": 0.743383,
+      "valid_anchor_ratio": 1.0,
+      "mean_pos_per_anchor": 1.999718,
+      "n_pos_pairs": 63.990991,
+      "n_neg_pairs": 896.0,
+      "no_pos_batch": 0.0
+    },
+    "all_finite": true,
+    "n_trainable": 207606
+  },
+  "verdict": "PASS"
+}

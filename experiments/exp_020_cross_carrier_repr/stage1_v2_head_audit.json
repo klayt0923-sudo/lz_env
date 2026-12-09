@@ -1,0 +1,46 @@
+{
+  "round": "outer=X val=G",
+  "runs": {
+    "E0": {
+      "head_audit": {
+        "cls_params": 90742,
+        "metric_params": 98432,
+        "metric_trainable": false
+      },
+      "n_trainable": 90742,
+      "grad_pass": true,
+      "expected": 90742,
+      "rebuild_predict_ok": true
+    },
+    "E1": {
+      "head_audit": {
+        "cls_params": 90742,
+        "metric_params": 98432,
+        "metric_trainable": false
+      },
+      "n_trainable": 109174,
+      "grad_pass": true,
+      "expected": 109174,
+      "rebuild_predict_ok": true
+    },
+    "E2": {
+      "head_audit": {
+        "cls_params": 90742,
+        "metric_params": 98432,
+        "metric_trainable": true
+      },
+      "n_trainable": 207606,
+      "grad_pass": true,
+      "expected": 207606,
+      "rebuild_predict_ok": true
+    }
+  },
+  "checks": {
+    "two_heads_mounted_all_arms": true,
+    "metric_frozen_when_lambda0": true,
+    "params_exact": true,
+    "grad_freeze_ok": true,
+    "rebuild_ok": true
+  },
+  "verdict": "PASS"
+}

@@ -1,0 +1,34 @@
+{
+  "seed": 42,
+  "rank_best": 8,
+  "lam_best_nonzero": 1.0,
+  "params": {
+    "E0": 90742,
+    "head_cls": 90742,
+    "head_metric": 98432,
+    "lora": {
+      "r4": 18432,
+      "r8": 36864
+    },
+    "E1_best_total": 127606,
+    "E2_best_total": 226038,
+    "B0": 0,
+    "B2_note": "Ridge 闭式解，无梯度训练参数"
+  },
+  "latency_ms_no_cache": {
+    "mean": 10.207,
+    "median": 9.829,
+    "p90": 10.005,
+    "n": 40
+  },
+  "latency_ms_cached_feature": {
+    "mean": 0.063,
+    "median": 0.062,
+    "n": 200
+  },
+  "peak_vram_inference_mb": 527.8,
+  "peak_vram_train_step_mb": 647.8,
+  "n_trainable_train_step_probe": 226038,
+  "n_trainable_E1_best": 127606,
+  "n_trainable_E2_best": 226038
+}

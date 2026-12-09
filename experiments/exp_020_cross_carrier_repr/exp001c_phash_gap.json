@@ -1,0 +1,368 @@
+{
+  "split": "train_backbone",
+  "n_rows": 37182,
+  "n_unique_phash": 37173,
+  "gap_n": 9,
+  "gap_explained_by_duplicate_groups": true,
+  "n_duplicate_groups": 7,
+  "n_rows_in_duplicate_groups": 16,
+  "all_groups_exact_same_file": false,
+  "correction_of_previous_note": "上一轮把 37,182(行数) 与 37,173(set 基数) 的差额误记为「9 条缺 pHash」。复算：train_backbone 37,182 行全部有可解析 pHash，无缺失；差额 9 来自 pHash 去重基数与行数之差。",
+  "groups": [
+    {
+      "phash_hex": "2f6a5095af6a5095",
+      "n_rows": 2,
+      "n_unique_sha256": 2,
+      "n_unique_md5": 2,
+      "n_classes": 1,
+      "classes": [
+        "一"
+      ],
+      "exact_duplicate_file": false,
+      "verdict": "不同文件共享同一 pHash（64bit 碰撞 / 近空图退化）",
+      "rows": [
+        {
+          "rel_path": "train/一/3096_9.jpg",
+          "class_name": "一",
+          "sha256": "af3b8e3e0485",
+          "group_id": "",
+          "source": "",
+          "file_found": true,
+          "size": [
+            65,
+            65
+          ],
+          "px_mean": 30.6,
+          "px_std": 67.71,
+          "ink_ratio": 0.8869,
+          "md5_of_file": "a56d8985e6e0"
+        },
+        {
+          "rel_path": "train/一/7952_7.jpg",
+          "class_name": "一",
+          "sha256": "98120468af67",
+          "group_id": "",
+          "source": "",
+          "file_found": true,
+          "size": [
+            193,
+            193
+          ],
+          "px_mean": 25.83,
+          "px_std": 65.4,
+          "ink_ratio": 0.8872,
+          "md5_of_file": "996ab5d4190a"
+        }
+      ]
+    },
+    {
+      "phash_hex": "6a62159dea62159d",
+      "n_rows": 4,
+      "n_unique_sha256": 4,
+      "n_unique_md5": 4,
+      "n_classes": 1,
+      "classes": [
+        "一"
+      ],
+      "exact_duplicate_file": false,
+      "verdict": "不同文件共享同一 pHash（64bit 碰撞 / 近空图退化）",
+      "rows": [
+        {
+          "rel_path": "train/一/3002_2.jpg",
+          "class_name": "一",
+          "sha256": "8609b207fe2c",
+          "group_id": "",
+          "source": "",
+          "file_found": true,
+          "size": [
+            123,
+            123
+          ],
+          "px_mean": 31.31,
+          "px_std": 56.26,
+          "ink_ratio": 0.878,
+          "md5_of_file": "e6bf7fb052f6"
+        },
+        {
+          "rel_path": "train/一/3183_11.jpg",
+          "class_name": "一",
+          "sha256": "84ac4f60bd1d",
+          "group_id": "",
+          "source": "",
+          "file_found": true,
+          "size": [
+            150,
+            150
+          ],
+          "px_mean": 22.77,
+          "px_std": 52.41,
+          "ink_ratio": 0.8937,
+          "md5_of_file": "97d616e3cd13"
+        },
+        {
+          "rel_path": "train/一/4359_1.jpg",
+          "class_name": "一",
+          "sha256": "16e6aac33e87",
+          "group_id": "",
+          "source": "",
+          "file_found": true,
+          "size": [
+            145,
+            145
+          ],
+          "px_mean": 38.24,
+          "px_std": 82.05,
+          "ink_ratio": 0.8491,
+          "md5_of_file": "398c2857306b"
+        },
+        {
+          "rel_path": "train/一/4692_2.jpg",
+          "class_name": "一",
+          "sha256": "020f09d784e8",
+          "group_id": "",
+          "source": "",
+          "file_found": true,
+          "size": [
+            117,
+            117
+          ],
+          "px_mean": 29.51,
+          "px_std": 66.9,
+          "ink_ratio": 0.8697,
+          "md5_of_file": "73dd5d18abc7"
+        }
+      ]
+    },
+    {
+      "phash_hex": "6ad0152fead0152f",
+      "n_rows": 2,
+      "n_unique_sha256": 2,
+      "n_unique_md5": 2,
+      "n_classes": 1,
+      "classes": [
+        "一"
+      ],
+      "exact_duplicate_file": false,
+      "verdict": "不同文件共享同一 pHash（64bit 碰撞 / 近空图退化）",
+      "rows": [
+        {
+          "rel_path": "train/一/3183_13.jpg",
+          "class_name": "一",
+          "sha256": "5cfbc9ed1782",
+          "group_id": "",
+          "source": "",
+          "file_found": true,
+          "size": [
+            136,
+            136
+          ],
+          "px_mean": 16.21,
+          "px_std": 41.91,
+          "ink_ratio": 0.9425,
+          "md5_of_file": "d3c546e1f64a"
+        },
+        {
+          "rel_path": "train/一/7612_2.jpg",
+          "class_name": "一",
+          "sha256": "bb2ae4554f4c",
+          "group_id": "",
+          "source": "",
+          "file_found": true,
+          "size": [
+            145,
+            145
+          ],
+          "px_mean": 49.98,
+          "px_std": 88.23,
+          "ink_ratio": 0.803,
+          "md5_of_file": "b7ce4714852c"
+        }
+      ]
+    },
+    {
+      "phash_hex": "6ae0151feae0151f",
+      "n_rows": 2,
+      "n_unique_sha256": 2,
+      "n_unique_md5": 2,
+      "n_classes": 1,
+      "classes": [
+        "一"
+      ],
+      "exact_duplicate_file": false,
+      "verdict": "不同文件共享同一 pHash（64bit 碰撞 / 近空图退化）",
+      "rows": [
+        {
+          "rel_path": "train/一/3811_16.jpg",
+          "class_name": "一",
+          "sha256": "e968b7118315",
+          "group_id": "",
+          "source": "",
+          "file_found": true,
+          "size": [
+            143,
+            143
+          ],
+          "px_mean": 46.39,
+          "px_std": 76.93,
+          "ink_ratio": 0.7846,
+          "md5_of_file": "4b23a420b46e"
+        },
+        {
+          "rel_path": "train/一/6569_2.jpg",
+          "class_name": "一",
+          "sha256": "ad9abaf6ec94",
+          "group_id": "",
+          "source": "",
+          "file_found": true,
+          "size": [
+            162,
+            162
+          ],
+          "px_mean": 38.96,
+          "px_std": 73.44,
+          "ink_ratio": 0.8186,
+          "md5_of_file": "e1c4404ba4dc"
+        }
+      ]
+    },
+    {
+      "phash_hex": "73b10c4ef3b10c4e",
+      "n_rows": 2,
+      "n_unique_sha256": 2,
+      "n_unique_md5": 2,
+      "n_classes": 2,
+      "classes": [
+        "五",
+        "士"
+      ],
+      "exact_duplicate_file": false,
+      "verdict": "不同文件共享同一 pHash（64bit 碰撞 / 近空图退化）",
+      "rows": [
+        {
+          "rel_path": "train/五/2826_9.jpg",
+          "class_name": "五",
+          "sha256": "ca2baa5aa834",
+          "group_id": "",
+          "source": "",
+          "file_found": true,
+          "size": [
+            156,
+            156
+          ],
+          "px_mean": 67.71,
+          "px_std": 106.34,
+          "ink_ratio": 0.7217,
+          "md5_of_file": "97884be18e24"
+        },
+        {
+          "rel_path": "train/士/632_10.jpg",
+          "class_name": "士",
+          "sha256": "8f053201ccca",
+          "group_id": "",
+          "source": "",
+          "file_found": true,
+          "size": [
+            179,
+            179
+          ],
+          "px_mean": 44.42,
+          "px_std": 86.32,
+          "ink_ratio": 0.8093,
+          "md5_of_file": "421f145f08fe"
+        }
+      ]
+    },
+    {
+      "phash_hex": "7ae0051ffae0051f",
+      "n_rows": 2,
+      "n_unique_sha256": 2,
+      "n_unique_md5": 2,
+      "n_classes": 1,
+      "classes": [
+        "一"
+      ],
+      "exact_duplicate_file": false,
+      "verdict": "不同文件共享同一 pHash（64bit 碰撞 / 近空图退化）",
+      "rows": [
+        {
+          "rel_path": "train/一/142_29.jpg",
+          "class_name": "一",
+          "sha256": "72a9e1cc0b79",
+          "group_id": "",
+          "source": "",
+          "file_found": true,
+          "size": [
+            100,
+            100
+          ],
+          "px_mean": 35.08,
+          "px_std": 65.57,
+          "ink_ratio": 0.8119,
+          "md5_of_file": "06a04900aec3"
+        },
+        {
+          "rel_path": "train/一/355_45.jpg",
+          "class_name": "一",
+          "sha256": "53860a9dae9b",
+          "group_id": "",
+          "source": "",
+          "file_found": true,
+          "size": [
+            93,
+            93
+          ],
+          "px_mean": 32.24,
+          "px_std": 59.93,
+          "ink_ratio": 0.8373,
+          "md5_of_file": "5477ed708dc7"
+        }
+      ]
+    },
+    {
+      "phash_hex": "7f60009fff60009f",
+      "n_rows": 2,
+      "n_unique_sha256": 2,
+      "n_unique_md5": 2,
+      "n_classes": 1,
+      "classes": [
+        "一"
+      ],
+      "exact_duplicate_file": false,
+      "verdict": "不同文件共享同一 pHash（64bit 碰撞 / 近空图退化）",
+      "rows": [
+        {
+          "rel_path": "train/一/3186_2.jpg",
+          "class_name": "一",
+          "sha256": "12f7d06d48ee",
+          "group_id": "",
+          "source": "",
+          "file_found": true,
+          "size": [
+            126,
+            126
+          ],
+          "px_mean": 26.03,
+          "px_std": 49.16,
+          "ink_ratio": 0.9162,
+          "md5_of_file": "348d80d55fb0"
+        },
+        {
+          "rel_path": "train/一/355_2.jpg",
+          "class_name": "一",
+          "sha256": "cf749c2e53ad",
+          "group_id": "",
+          "source": "",
+          "file_found": true,
+          "size": [
+            105,
+            105
+          ],
+          "px_mean": 33.54,
+          "px_std": 65.86,
+          "ink_ratio": 0.8311,
+          "md5_of_file": "8a4d3b9acc11"
+        }
+      ]
+    }
+  ]
+}
