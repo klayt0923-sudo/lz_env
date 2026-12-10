@@ -1,0 +1,326 @@
+{
+  "item1_tr_mask": {
+    "code_quote_mask": "dev_mask = np.isin(fo, [s for s in SOURCES if s != k])",
+    "code_quote_call": "sc = ridge_scores(Z, pos_of, qry, qy, labels, dev_mask)",
+    "code_quote_pred": "b2 = cand_te[np.arange(len(te_idx)), p_te.argmax(1)]",
+    "found_in_source": {
+      "mask_line": true,
+      "call_line": true,
+      "pred_line": true
+    },
+    "tr_mask_definition": "该外层折**3 个开发来源的全部查询**（按 fold 字段筛选）",
+    "uses_support_images": false,
+    "uses_support_group_exclusion": false,
+    "fit_target": "Z[pos_of[qry[i]]] —— 即 dev 查询的 patch-mean 特征",
+    "per_fold": {
+      "X": {
+        "dev_mask_n (B2/C3 的 Ridge 拟合样本)": 6603,
+        "manifest_train_ids_n (E 臂训练集)": 5957,
+        "差 = support-group 排除掉的查询数": 646,
+        "n_support_images_in_fit": 0
+      },
+      "G": {
+        "dev_mask_n (B2/C3 的 Ridge 拟合样本)": 6905,
+        "manifest_train_ids_n (E 臂训练集)": 6268,
+        "差 = support-group 排除掉的查询数": 637,
+        "n_support_images_in_fit": 0
+      },
+      "H": {
+        "dev_mask_n (B2/C3 的 Ridge 拟合样本)": 6042,
+        "manifest_train_ids_n (E 臂训练集)": 5396,
+        "差 = support-group 排除掉的查询数": 646,
+        "n_support_images_in_fit": 0
+      },
+      "L": {
+        "dev_mask_n (B2/C3 的 Ridge 拟合样本)": 8443,
+        "manifest_train_ids_n (E 臂训练集)": 7811,
+        "差 = support-group 排除掉的查询数": 632,
+        "n_support_images_in_fit": 0
+      }
+    },
+    "decision_rule": "Ridge 打分**只在该查询的候选池 cand_te 内**取 argmax（`b2 = cand_te[..., p_te.argmax(1)]`），**不是全局 118 类 argmax**",
+    "paper_implication": "B2/C1 的监督预算 = 纯 Train_Query（H 折 6,042 条），**不含任何 support 图像**；因此 B2 与 E3 属于**同类监督口径**（都是 Train_Query-only），可作严格对照，但有两点差异必须声明：① B2 多用了 646 条 support-group 查询（未做 support 排除）；② B2 的决策被限制在候选池内（有 95.76% 的池覆盖率上界），不是全局 118 类判决。"
+  },
+  "item2_caliber_B_full": {
+    "metric_note": "下列全部为 Top-1 / Macro-F1 / Tail-F1（Tail = 冻结 30 类，频次 15–49）",
+    "support_fitted": {
+      "C1-support（冻结特征参照）": {
+        "head": "5-shot support 拟合 Ridge",
+        "top1": 0.743329,
+        "macro_f1": 0.742168,
+        "tail_f1": 0.73874,
+        "top1_std": null,
+        "macro_std": null,
+        "tail_std": null,
+        "prototype_top1": 0.672704,
+        "prototype_macro_f1": 0.659026,
+        "prototype_tail_f1": 0.624858
+      },
+      "E1": {
+        "head": "5-shot support 拟合 Ridge",
+        "top1": 0.793306,
+        "macro_f1": 0.785828,
+        "tail_f1": 0.762733,
+        "top1_std": 0.001095,
+        "macro_std": 0.001718,
+        "tail_std": 0.005656,
+        "prototype_top1": 0.745508,
+        "prototype_macro_f1": 0.728721,
+        "prototype_tail_f1": 0.677319
+      },
+      "E2": {
+        "head": "5-shot support 拟合 Ridge",
+        "top1": 0.800021,
+        "macro_f1": 0.792909,
+        "tail_f1": 0.7636,
+        "top1_std": 0.002511,
+        "macro_std": 0.002463,
+        "tail_std": 0.002697,
+        "prototype_top1": 0.752831,
+        "prototype_macro_f1": 0.738888,
+        "prototype_tail_f1": 0.688745
+      },
+      "E2-SupCon": {
+        "head": "5-shot support 拟合 Ridge",
+        "top1": 0.80413,
+        "macro_f1": 0.796871,
+        "tail_f1": 0.764311,
+        "top1_std": 0.000433,
+        "macro_std": 0.001419,
+        "tail_std": 0.00515,
+        "prototype_top1": 0.758832,
+        "prototype_macro_f1": 0.745547,
+        "prototype_tail_f1": 0.69614
+      },
+      "E3": {
+        "head": "5-shot support 拟合 Ridge",
+        "top1": 0.798771,
+        "macro_f1": 0.791483,
+        "tail_f1": 0.761321,
+        "top1_std": 0.000446,
+        "macro_std": 0.000994,
+        "tail_std": 0.005507,
+        "prototype_top1": 0.753188,
+        "prototype_macro_f1": 0.738743,
+        "prototype_tail_f1": 0.68661
+      }
+    },
+    "query_fitted": {
+      "C1 / B2（冻结特征参照）": {
+        "head": "训练查询拟合 Ridge",
+        "top1": 0.864216,
+        "macro_f1": 0.842648,
+        "tail_f1": 0.77011,
+        "note": "C1（全局 118 类）= 0.864216 / 0.842648 / 0.77011；B2（候选池内 argmax）= 0.864323，其 Macro/Tail 见 exp_019 修正后的 stage2_results_final.json"
+      },
+      "E1": {
+        "head": "训练查询拟合 Ridge",
+        "top1": 0.842425,
+        "macro_f1": 0.789616,
+        "tail_f1": 0.607333,
+        "top1_std": 0.001073,
+        "macro_std": 0.000288,
+        "tail_std": 0.004582,
+        "per_seed": {
+          "42": {
+            "top1": 0.841603,
+            "macro_f1": 0.789661,
+            "tail_f1": 0.611992
+          },
+          "43": {
+            "top1": 0.842032,
+            "macro_f1": 0.789309,
+            "tail_f1": 0.607174
+          },
+          "44": {
+            "top1": 0.843639,
+            "macro_f1": 0.789879,
+            "tail_f1": 0.602832
+          }
+        }
+      },
+      "E2": {
+        "head": "训练查询拟合 Ridge",
+        "top1": 0.851106,
+        "macro_f1": 0.799054,
+        "tail_f1": 0.616421,
+        "top1_std": 0.00086,
+        "macro_std": 0.002809,
+        "tail_std": 0.009429,
+        "per_seed": {
+          "42": {
+            "top1": 0.851034,
+            "macro_f1": 0.800011,
+            "tail_f1": 0.624233
+          },
+          "43": {
+            "top1": 0.851999,
+            "macro_f1": 0.801259,
+            "tail_f1": 0.619082
+          },
+          "44": {
+            "top1": 0.850284,
+            "macro_f1": 0.795892,
+            "tail_f1": 0.605947
+          }
+        }
+      },
+      "E2-SupCon": {
+        "head": "训练查询拟合 Ridge",
+        "top1": 0.852392,
+        "macro_f1": 0.799992,
+        "tail_f1": 0.615182,
+        "top1_std": 0.001116,
+        "macro_std": 0.002456,
+        "tail_std": 0.008542,
+        "per_seed": {
+          "42": {
+            "top1": 0.852749,
+            "macro_f1": 0.801227,
+            "tail_f1": 0.62242
+          },
+          "43": {
+            "top1": 0.853285,
+            "macro_f1": 0.801585,
+            "tail_f1": 0.617367
+          },
+          "44": {
+            "top1": 0.851141,
+            "macro_f1": 0.797164,
+            "tail_f1": 0.60576
+          }
+        }
+      },
+      "E3": {
+        "head": "训练查询拟合 Ridge",
+        "top1": 0.849605,
+        "macro_f1": 0.797383,
+        "tail_f1": 0.613603,
+        "top1_std": 0.001641,
+        "macro_std": 0.003142,
+        "tail_std": 0.007378,
+        "per_seed": {
+          "42": {
+            "top1": 0.850498,
+            "macro_f1": 0.798761,
+            "tail_f1": 0.618927
+          },
+          "43": {
+            "top1": 0.850606,
+            "macro_f1": 0.799601,
+            "tail_f1": 0.616702
+          },
+          "44": {
+            "top1": 0.847712,
+            "macro_f1": 0.793788,
+            "tail_f1": 0.605181
+          }
+        }
+      }
+    }
+  },
+  "item3_e3_decomposition": {
+    "per_seed": {
+      "42": {
+        "tau_star": 1.5,
+        "top1": 0.884578,
+        "macro_f1": 0.862976,
+        "tail_f1": 0.755154,
+        "tau_grid_scores": {
+          "0.0": 0.806337,
+          "0.5": 0.815615,
+          "1.0": 0.821703,
+          "1.5": 0.822392
+        }
+      },
+      "43": {
+        "tau_star": 1.0,
+        "top1": 0.887258,
+        "macro_f1": 0.864825,
+        "tail_f1": 0.758175,
+        "tau_grid_scores": {
+          "0.0": 0.800781,
+          "0.5": 0.810414,
+          "1.0": 0.815737,
+          "1.5": 0.814698
+        }
+      },
+      "44": {
+        "tau_star": 1.0,
+        "top1": 0.880077,
+        "macro_f1": 0.85348,
+        "tail_f1": 0.734286,
+        "tau_grid_scores": {
+          "0.0": 0.804225,
+          "0.5": 0.815238,
+          "1.0": 0.820668,
+          "1.5": 0.818162
+        }
+      }
+    },
+    "tau_star": {
+      "42": 1.5,
+      "43": 1.0,
+      "44": 1.0
+    },
+    "macro_f1_mean": 0.860427,
+    "macro_f1_std": 0.006087,
+    "std_explanation": "三种子 Macro-F1 = [0.862976, 0.864825, 0.85348]（均值 0.8604，std 0.61 pp）。拆解：seed 42 0.8630、seed 43 0.8648 接近，**seed 44 0.8535 偏低约 1.1 pp** 是离散度的主要来源；而 seed 44 与 seed 43 同样选中 τ*=1.0，故 **std 不能只归因于 τ\\* 差异**，主要来自训练随机性（LoRA 初始化 + 采样顺序）在外层折间的敏感性。τ* 的影响体现在 seed 42：它选中网格上界 τ=1.5，Top-1 最高（0.8846）但 Macro-F1 并非最高（0.8630 < seed 43 的 0.8648）。",
+    "tail_f1_recompute": {
+      "tail30_n": 30,
+      "tail27_n": 27,
+      "excluded_class_ids": [
+        107,
+        126,
+        209
+      ],
+      "variant_A_exclude_classes_entirely": {
+        "B0": {
+          "tail_f1": 0.747369,
+          "n_classes": 27
+        },
+        "E3_s42": {
+          "tail_f1": 0.805224,
+          "n_classes": 27
+        },
+        "E3_s43": {
+          "tail_f1": 0.803396,
+          "n_classes": 27
+        },
+        "E3_s44": {
+          "tail_f1": 0.776722,
+          "n_classes": 27
+        },
+        "summary": {
+          "B0": 0.747369,
+          "E3_mean": 0.795114,
+          "delta_pp": 4.775
+        }
+      },
+      "variant_B_exclude_only_H_fold_samples_of_those_classes": {
+        "B0": {
+          "tail_f1": 0.767504,
+          "n_classes": 30
+        },
+        "E3_s42": {
+          "tail_f1": 0.815471,
+          "n_classes": 30
+        },
+        "E3_s43": {
+          "tail_f1": 0.816072,
+          "n_classes": 30
+        },
+        "E3_s44": {
+          "tail_f1": 0.789755,
+          "n_classes": 30
+        },
+        "summary": {
+          "B0": 0.767504,
+          "E3_mean": 0.807099,
+          "delta_pp": 3.96
+        }
+      }
+    },
+    "note": "原始 Tail-30 上 E3 比 B0 低 1.90 pp；剔除 3 个零查询类后缺口大幅缩小，说明该缺口主要来自「E 臂训练集里不存在这些类」的覆盖问题，而非可训练长尾类的判别力不足。"
+  }
+}
