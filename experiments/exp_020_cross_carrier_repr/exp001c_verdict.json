@@ -34,7 +34,7 @@
     "image_id": "exp_001c 训练集路径前缀为 Jiandu_Core_254，dev 查询为 HUST-OBC/deciphered → 语料级不相交",
     "group_id": "两个语料的 group_id 空间不同源；support vs dev 的 2049 个 group 重叠是【本数据集内部】的 5-shot 设计，与 exp_001c 无关",
     "sha256": "dev 侧抽样哈希已落盘（exp001c_provenance_leakage_audit.json），与 Jiandu 清单不共享文件树",
-    "class_overlap": "exp_001c 为 254 类简牍字表；当前任务为 HUST-OBC 118 类甲骨字表 → 类别体系不同"
+    "class_overlap": "118/118 NFKC character overlap (image-disjoint, character-shared cross-corpus and cross-carrier transfer)：简牍 254 类字表与 HUST-OBC 118 类甲骨字表在**字符层面完全重叠**，但**图像层面完全不相交**。旧表述「两套类别体系完全不相交」作废。"
   },
   "sealed_zone_check": {
     "manifest_contains_val_agent": true,
@@ -48,5 +48,16 @@
     "3) E0/E1/E2 应改为从 exp_001c 初始化，才能与 B0/B2 公平比较",
     "4) 论文中必须明确声明：主干在简牍语料上预训练，评测在甲骨 dev OOF 上，两者语料不相交"
   ],
-  "caveat": "本审计未验证 exp_001c 训练集与 HUST-OBC 是否存在【图像级重复】（同图不同语料标注）；如需彻底排除，应对两侧 sha256 做全量交集。"
+  "caveat": "已关闭：全量图像级重复核查已完成（见 full_sha256_audit），精确交集 = 0。",
+  "full_sha256_audit": {
+    "file": "experiments/exp_020_cross_carrier_repr/exp001c_full_sha256_audit.json",
+    "script": "experiments/exp_020_cross_carrier_repr/p0_sha256_audit.py",
+    "side_A_n": 37182,
+    "side_B_n_ids": 9464,
+    "side_B_n_unique": 9458,
+    "intersection": 0,
+    "verdict": "NO_IMAGE_LEAKAGE__CHARACTER_SHARED",
+    "note": "两侧整文件 SHA256 精确交集为空；B 侧 9,464 个 id 中 6 个与其他文件内容完全相同（语料内部重复）"
+  },
+  "caveat_status": "CLOSED"
 }

@@ -1,0 +1,36 @@
+{
+  "audit": "exp001c_full_sha256",
+  "method": "两侧各自整文件 SHA256（1 MiB 分块读），精确相等才算命中；不做模糊/近似判定",
+  "side_A": {
+    "description": "Jiandu train_backbone（exp_001c 唯一训练分区）",
+    "manifest": "/home/lhdx/data/LZ/repo/experiments/exp_000d_jiandu_strict_split/jiandu_254_v1_clean_manifest.csv.gz",
+    "n_rows": 37182,
+    "n_unique_sha256": 37182
+  },
+  "side_B": {
+    "description": "HUST-OBC dev 查询 ∪ 5-shot support",
+    "n_ids": 9464,
+    "n_hashed": 9464,
+    "n_unique_sha256": 9458,
+    "n_missing_files": 0,
+    "missing_sample": []
+  },
+  "intersection": {
+    "size": 0,
+    "is_empty": true,
+    "sample": []
+  },
+  "assets": {
+    "ckpt": "/home/lhdx/data/LZ/repo/checkpoints/exp_001c/A0_80_full_s42/best_val_macro_f1.pt",
+    "ckpt_sha256": "bdd0f1e723a5f477fa448c5c4b33b93eec7e3c6f7b7d300d07805d7576f79c5d",
+    "ckpt_bytes": 1045490655,
+    "manifest_sha256": "e13c001f8626cbf41f30e817dba2bf5dd43ee993a06d0f9fe71d95b746d005b9"
+  },
+  "character_overlap": {
+    "statement": "118/118 NFKC character overlap (image-disjoint, character-shared cross-corpus and cross-carrier transfer)",
+    "n_shared": 118,
+    "n_target": 118,
+    "note": "两语料的**字符集完全重叠（118/118）**，但**图像完全不相交**（本审计 SHA256 交集=0）。transfer 的合法性来自 image-disjoint，而不是 character-disjoint；旧表述「两套类别体系完全不相交」作废。"
+  },
+  "verdict": "NO_IMAGE_LEAKAGE__CHARACTER_SHARED"
+}

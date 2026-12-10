@@ -1,0 +1,200 @@
+{
+  "seed": 42,
+  "arch": "stage2_dualstream_v1",
+  "epochs_budget": 8,
+  "arms": {
+    "E0": {
+      "mean_score": 0.788911,
+      "epochs": {
+        "X": {
+          "epochs": 5,
+          "inner": [
+            6,
+            7,
+            3
+          ]
+        },
+        "G": {
+          "epochs": 6,
+          "inner": [
+            7,
+            6,
+            5
+          ]
+        },
+        "H": {
+          "epochs": 7,
+          "inner": [
+            7,
+            6,
+            7
+          ]
+        },
+        "L": {
+          "epochs": 5,
+          "inner": [
+            4,
+            6,
+            5
+          ]
+        }
+      }
+    },
+    "E1": {
+      "mean_score": 0.799316,
+      "epochs": {
+        "X": {
+          "epochs": 5,
+          "inner": [
+            6,
+            2,
+            6
+          ]
+        },
+        "G": {
+          "epochs": 7,
+          "inner": [
+            5,
+            8,
+            7
+          ]
+        },
+        "H": {
+          "epochs": 4,
+          "inner": [
+            4,
+            5,
+            4
+          ]
+        },
+        "L": {
+          "epochs": 6,
+          "inner": [
+            7,
+            5,
+            7
+          ]
+        }
+      }
+    },
+    "E2": {
+      "mean_score": 0.806337,
+      "epochs": {
+        "X": {
+          "epochs": 5,
+          "inner": [
+            7,
+            7,
+            2
+          ]
+        },
+        "G": {
+          "epochs": 5,
+          "inner": [
+            5,
+            7,
+            4
+          ]
+        },
+        "H": {
+          "epochs": 4,
+          "inner": [
+            5,
+            3,
+            3
+          ]
+        },
+        "L": {
+          "epochs": 6,
+          "inner": [
+            7,
+            3,
+            7
+          ]
+        }
+      }
+    },
+    "E2-SupCon": {
+      "mean_score": 0.806858,
+      "epochs": {
+        "X": {
+          "epochs": 5,
+          "inner": [
+            3,
+            7,
+            5
+          ]
+        },
+        "G": {
+          "epochs": 6,
+          "inner": [
+            7,
+            7,
+            4
+          ]
+        },
+        "H": {
+          "epochs": 7,
+          "inner": [
+            7,
+            8,
+            5
+          ]
+        },
+        "L": {
+          "epochs": 6,
+          "inner": [
+            6,
+            6,
+            7
+          ]
+        }
+      }
+    },
+    "E3": {
+      "mean_score": 0.822392,
+      "epochs": {
+        "X": {
+          "epochs": 6,
+          "inner": [
+            8,
+            5,
+            6
+          ]
+        },
+        "G": {
+          "epochs": 5,
+          "inner": [
+            5,
+            7,
+            4
+          ]
+        },
+        "H": {
+          "epochs": 5,
+          "inner": [
+            5,
+            3,
+            7
+          ]
+        },
+        "L": {
+          "epochs": 6,
+          "inner": [
+            7,
+            4,
+            6
+          ]
+        }
+      }
+    }
+  },
+  "e3_tau_scores": {
+    "0.0": 0.806337,
+    "0.5": 0.815615,
+    "1.0": 0.821703,
+    "1.5": 0.822392
+  },
+  "e3_tau_star": 1.5,
+  "wall_minutes": 161.1
+}
