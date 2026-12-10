@@ -36,10 +36,28 @@ FOCUS_ZERO = [107, 126, 209]          # 廣/斤/解（H 折 0 训练查询）
 N_BOOT = 10000
 
 
+PRED_JSON2 = E20 / "stage2_predictions.json"
+
+
+class _View:
+    """让 JSON 回退结果也能像 npz 一样被 `x.files` / `x[k]` 访问。"""
+
+    def __init__(self, d: dict) -> None:
+        self._d = d
+        self.files = list(d.keys())
+
+    def __getitem__(self, k):
+        return self._d[k]
+
+    def __contains__(self, k) -> bool:
+        return k in self._d
+
+
 def load_all() -> dict:
     ref = json.loads((E20 / "exp019_reference.json").read_text(encoding="utf-8"))
     split = json.loads((E20 / "stage1_v2_split_ids.json").read_text(encoding="utf-8"))
     prep = json.loads((E20 / "stage1_v2_prep.json").read_text(encoding="utf-8"))
+    blob = json.loads(PRED_JSON2.read_text(encoding="utf-8")) if PRED_JSON2.exists() else {}
     y = np.asarray(ref["y"], dtype=np.int64)
     qsrc = np.asarray(ref["qsrc"])
     fold = np.asarray(ref["fold"])
@@ -47,17 +65,24 @@ def load_all() -> dict:
     labels = np.asarray(ref["labels"], dtype=np.int64)
     buckets = frozen_buckets(y)
     assert len(buckets["tail"]) == len(prep["tail_ids"])
+
     outer = {s: None for s in SEEDS}
     for s in SEEDS:
         p = E20 / f"stage2_outer_seed{s}_preds.npz"
         if p.exists():
             outer[s] = np.load(p, allow_pickle=True)
+        elif blob.get("A_parametric", {}).get(s):
+            outer[s] = _View({a: np.asarray(v, dtype=np.int64)
+                              for a, v in blob["A_parametric"][s].items()})
     cf = {s: {} for s in SEEDS}
     for s in SEEDS:
         for a in CF_ARMS:
             p = E20 / f"stage2_closedform_seed{s}_{a}_preds.npz"
             if p.exists():
                 cf[s][a] = np.load(p, allow_pickle=True)
+            elif blob.get("B_support", {}).get(s, {}).get(a):
+                cf[s][a] = _View({k: np.asarray(v, dtype=np.int64)
+                                  for k, v in blob["B_support"][s][a].items()})
     return dict(ref=ref, split=split, prep=prep, y=y, qsrc=qsrc, fold=fold, qgrp=qgrp,
                 labels=labels, buckets=buckets, outer=outer, cf=cf)
 

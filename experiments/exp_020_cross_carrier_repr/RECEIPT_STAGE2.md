@@ -113,7 +113,7 @@
 | **逐来源 + Holm** | 见 `stage2_final.json > per_source_vs_B0 / holm_bonferroni`；`H` 折在口径 A 下仍为负向 |
 | **Head/Medium/Tail** | 见 `stage2_final.json > buckets_vs_B0` |
 | **seed 42 checkpoint** | `ckpt_stage2/s42_{arm}_{fold}.pt`（5 臂 × 4 折，远端保存） |
-| **纯文本可复算** | `stage2_predictions.json`（1.96 MB，含 A/B 双口径全部 3 种子预测） |
+| **纯文本可复算** | `stage2_predictions.json`（1.91 MB，含 A/B 双口径全部 3 种子预测）。**已实测**：移走全部 `stage2_*_preds.npz` 后重跑 `stage2_report.py`，生成的 `stage2_final.json` 与提交版**逐键相同**（`a == b` 为 `True`） |
 | **延迟/显存** | 峰值显存 1.8 GB；单图端到端延迟复用 Stage 1 口径（10.21 ms，同架构同预处理） |
 
 ---
