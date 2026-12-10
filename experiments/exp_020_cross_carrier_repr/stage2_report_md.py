@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import json
+import sys
+
+import numpy as np
 from pathlib import Path
 
 E20 = Path(__file__).resolve().parent
@@ -15,6 +18,38 @@ STRATA = (("L0_n0", "n = 0（零训练查询）"), ("L1_n1_2", "n = 1–2（近�
 
 def f4(v):
     return "—" if v is None else f"{v:.4f}"
+
+
+def recompute_bquery_from_text() -> dict:
+    """P1-4：仅凭纯文本 `stage2_predictions.json` 现算 B-query（查询拟合闭式头）指标。"""
+    p = E20 / "stage2_predictions.json"
+    if not p.exists():
+        return {}
+    blob = json.loads(p.read_text(encoding="utf-8"))
+    if not blob.get("B_query"):
+        return {}
+    sh = blob["shared"]
+    try:
+        sys.path.insert(0, str(E20))
+        from stage1_v2 import frozen_buckets, metrics_block   # noqa: WPS433
+    except Exception:                                        # noqa: BLE001
+        return {}
+    y = np.asarray(sh["y"], dtype=np.int64)
+    labels = np.asarray(sh["labels"], dtype=np.int64)
+    buckets = frozen_buckets(y)
+    arms = sorted({a for s in blob["B_query"] for a in blob["B_query"][s]})
+    out = {}
+    for a in arms:
+        per = []
+        for s, blk in blob["B_query"].items():
+            if a not in blk:
+                continue
+            pred = np.asarray(blk[a]["ridge"], dtype=np.int64)
+            per.append(metrics_block(pred, y, labels, buckets))
+        if per:
+            out[a] = {k: float(np.mean([v[k] for v in per]))
+                      for k in ("top1", "macro_f1", "tail_f1")}
+    return out
 
 
 def ms(d, k="top1"):
@@ -61,7 +96,7 @@ def main() -> int:
     for r in ("B0", "B2", "C1"):
         v = R.get(r)
         if v:
-            A_(f"| {r}（参照，2 万题口径不同） | {f4(v.get('top1'))} | {f4(v.get('macro_f1'))} | "
+            A_(f"| {r}（参照；同一 9,331 评测集，差异在监督/拟合协议） | {f4(v.get('top1'))} | {f4(v.get('macro_f1'))} | "
                f"{f4(v.get('weighted_f1'))} | {f4(v.get('tail_f1'))} |")
     A_("")
     A_("### 1.1 训练样本量三层分桶（界定 E3 的真实生效区间）")
@@ -87,6 +122,10 @@ def main() -> int:
     A_("")
     A_("### 2.1 support 拟合（5-shot，零梯度；与 Stage 2 主口径 B 同拟合集）")
     A_("")
+    A_("> **Support usage statement**：Support images are used exclusively for internal "
+       "three-fold regularization selection and closed-form fitting, without gradient updates "
+       "or outer-query-based model selection.")
+    A_("")
     A_("| 模型 | Ridge Top-1 | Ridge Macro-F1 | 原型 Top-1 |")
     A_("|---|---:|---:|---:|")
     if X.get("c1_support"):
@@ -101,26 +140,34 @@ def main() -> int:
     A_("")
     A_("### 2.2 查询拟合（与 C1/B2 **真实**口径一致）")
     A_("")
-    A_("| 模型 | Ridge Top-1 | Ridge Macro-F1 |")
-    A_("|---|---:|---:|")
+    A_("| 模型 | Ridge Top-1 | Ridge Macro-F1 | Ridge Tail-F1 |")
+    A_("|---|---:|---:|---:|")
     A_(f"| **C1 / B2（冻结特征参照）** | {f4(R['C1']['top1'])} / {f4(R['B2']['top1'])} "
-       f"| {f4(R['C1']['macro_f1'])} / {f4(R['B2']['macro_f1'])} |")
+       f"| {f4(R['C1']['macro_f1'])} / {f4(R['B2']['macro_f1'])} "
+       f"| {f4(R['C1']['tail_f1'])} / {f4(R['B2']['tail_f1'])} |")
+    bq = recompute_bquery_from_text()          # ★ 纯文本复算路径
     for a in CF_ARMS:
         vals = [X["b_query"][s][a] for s in X.get("b_query", {}) if a in X["b_query"][s]]
-        if vals:
+        if bq.get(a):
+            A_(f"| {a} + 查询 Ridge（**由 `stage2_predictions.json` 现算**） "
+               f"| {bq[a]['top1']:.4f} | {bq[a]['macro_f1']:.4f} | {bq[a]['tail_f1']:.4f} |")
+        elif vals:
             t = sum(v["ridge"]["top1"] for v in vals) / len(vals)
             m = sum(v["ridge"]["macro_f1"] for v in vals) / len(vals)
-            A_(f"| {a} + 查询 Ridge | {t:.4f} | {m:.4f} |")
+            A_(f"| {a} + 查询 Ridge | {t:.4f} | {m:.4f} | — |")
     A_("")
     A_("> 两套拟合集给出**相反方向**：support 拟合下微调特征全面优于冻结特征（+5~6 pp）；"
       "查询拟合下微调特征反而低于冻结特征（−1.2~−2.3 pp）。"
       "说明微调提升了「参数化头可用的判别信息」，但略微破坏了「闭式线性可分的几何结构」。")
     A_("")
-    A_("## 3. 配对 Group-Cluster Bootstrap（10,000 次，每种子独立）")
+    A_(f"> **纯文本复算范围**：本节 B-query 行由 `stage2_predictions.json`（纯文本）现算，"
+      f"覆盖 {sorted(bq) if bq else '—'}；口径 A 与 B-support 同样可仅凭该 JSON 复算。")
+    A_("")
+    A_("## 3. 配对 Group-Cluster Bootstrap（10,000 次，每种子独立；p 用 add-one correction，p<0.0001 时显示为 `p<0.0001`）")
     A_("")
     A_("| 对比 | ΔTop-1 (pp) | ΔMacro-F1 (pp) | Macro CI 下界三种子 |")
     A_("|---|---:|---:|---|")
-    for pair in ("E1_vs_E0", "E2_vs_E1", "E2-SupCon_vs_E2", "E3_vs_E2", "E3_vs_B0"):
+    for pair in ("E1_vs_E0", "E2_vs_E1", "E2-SupCon_vs_E2", "E3_vs_E2", "E3_vs_B0", "E3_vs_B2"):
         rows = [(s, b[pair]) for s, b in D["paired_bootstrap"].items() if pair in b]
         if not rows:
             continue

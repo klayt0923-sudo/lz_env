@@ -185,14 +185,37 @@ def main() -> int:
 
     # 参照臂（评测口径一致）
     out["references"] = {
-        "C0": dict(REF_C0, note="预训练 Patch-Mean + Ridge（5-shot）"),
-        "C1": dict(REF_C1, note="exp_001c Patch-Mean + Ridge（5-shot）"),
+        "C0": dict(REF_C0, note="预训练 Patch-Mean + Ridge；Ridge 由**该折 3 开发来源的 Train_Query** 拟合（非 support）"),
+        "C1": dict(REF_C1, note="exp_001c Patch-Mean + Ridge；Ridge 由**该折 3 开发来源的 Train_Query** 拟合（非 support）"),
         "B0": {k: metrics_block(b0, y, labels, buckets)[k]
                for k in ("top1", "macro_f1", "weighted_f1", "tail_f1")},
-        "B2": {k: metrics_block(b2, y, labels, buckets)[k]
-               for k in ("top1", "macro_f1", "weighted_f1", "tail_f1")},
+        "B2": {**{k: metrics_block(b2, y, labels, buckets)[k]
+                  for k in ("top1", "macro_f1", "weighted_f1", "tail_f1")},
+               "note": ("C3 Ridge：Ridge 由**该折 3 开发来源的 Train_Query** 拟合（非 support），"
+                        "判决为**候选池内 argmax**（池覆盖率上界 95.76%），非全局 118 类")},
         "B0_by_stratum": by_stratum(b0, D, strat),
         "B2_by_stratum": by_stratum(b2, D, strat),
+        "caliber_notes": {
+            "same_eval_set": ("全部参照臂（C0/C1/B0/B2）与全部 E 臂均在**同一个 9,331 题 dev 查询集**上评测；"
+                              "差异只在**监督信号与拟合协议**，不存在「评测样本数不同」的问题"),
+            "fit_sets": {
+                "C0": "Train_Query 拟合 Ridge（预训练特征）",
+                "C1": "Train_Query 拟合 Ridge（exp_001c 特征，全局 118 类 argmax）",
+                "B0": "5-shot support **余弦原型**（0 超参，无拟合）",
+                "B2": "Train_Query 拟合 Ridge（候选池内 argmax）",
+                "E*": "Train_Query 训练参数化 118 类头（3 开发来源，已排除 support group）",
+                "B-support": "5-shot support 拟合闭式头（Ridge/原型，零梯度）",
+                "B-query": "Train_Query 拟合闭式头（与 C1/B2 同拟合集，用于口径对齐）",
+            },
+            "support_usage_statement": (
+                "Support images are used exclusively for internal three-fold regularization "
+                "selection and closed-form fitting, without gradient updates or "
+                "outer-query-based model selection."),
+            "p_value_convention": (
+                "全部 10,000 次 Group-Cluster Bootstrap 的 p 值采用 **add-one correction** "
+                "p = min(1, 2·(k+1)/(B+1))；当 p < 1e-4 时展示为 `p<0.0001`，"
+                "严禁出现精确零值 p。"),
+        },
     }
 
     # ---------------- 口径 B：support-assisted 闭式头 ----------------
@@ -223,13 +246,13 @@ def main() -> int:
     qgrp = D["qgrp"]
     boot = {}
     pairs = [("E1", "E0"), ("E2", "E1"), ("E2-SupCon", "E2"), ("E3", "E2"),
-             ("E2-SupCon", "E1"), ("E3", "E1"), ("E2", "B0"), ("E3", "B0")]
+             ("E2-SupCon", "E1"), ("E3", "E1"), ("E2", "B0"), ("E3", "B0"), ("E3", "B2")]
     for s in have:
         boot[s] = {}
         for a, b in pairs:
             if a not in D["outer"][s].files:
                 continue
-            pb = b0 if b == "B0" else np.asarray(D["outer"][s][b], dtype=np.int64)
+            pb = {"B0": b0, "B2": b2}[b] if b in ("B0", "B2") else np.asarray(D["outer"][s][b], dtype=np.int64)
             boot[s][f"{a}_vs_{b}"] = boot_pair(np.asarray(D["outer"][s][a], dtype=np.int64), pb,
                                                y, qgrp, labels, n_boot=N_BOOT, seed=1000 + int(s))
         # 闭式头：E*+Ridge vs C1/B0
@@ -263,9 +286,9 @@ def main() -> int:
                                         "d_top1_pp": round((ma["top1"] - mb0["top1"]) * 100, 3),
                                         "d_macro_pp": round((ma["macro_f1"] - mb0["macro_f1"]) * 100, 3),
                                         "ci95_macro_pp": bp["macro_f1"]["ci95_pp"],
-                                        "p_macro": bp["macro_f1"]["p_two_sided"],
+                                        "p_macro": bp["macro_f1"]["p_add_one"], "p_macro_display": bp["macro_f1"]["p_display"],
                                         "tail_f1_arm": ma["tail_f1"], "tail_f1_B0": mb0["tail_f1"]}
-                pv[src] = bp["macro_f1"]["p_two_sided"]
+                pv[src] = bp["macro_f1"]["p_add_one"]
             holm_out[key] = holm(pv)
     out["per_source_vs_B0"] = per_source
     out["holm_bonferroni"] = holm_out

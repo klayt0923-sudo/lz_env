@@ -165,10 +165,17 @@ def boot_pair(pred_a, pred_b, y, groups, labels, n_boot=N_BOOT, seed=0, mask=Non
     for name, d, pa, pb in (("top1", d_top, point["a"][0], point["b"][0]),
                             ("macro_f1", d_f1, point["a"][1], point["b"][1])):
         lo, hi = np.percentile(d, [2.5, 97.5])
-        p = 2 * min(float((d <= 0).mean()), float((d >= 0).mean()))
+        k_le = int((d <= 0).sum())
+        k_ge = int((d >= 0).sum())
+        k_min = min(k_le, k_ge)
+        # 预登记口径：add-one correction p = min(1, 2*(k+1)/(B+1))，并给出展示串
+        p_add = min(1.0, 2.0 * (k_min + 1) / (n_boot + 1))
         out[name] = {"delta_pp": round((pa - pb) * 100, 3),
                      "ci95_pp": [round(float(lo) * 100, 3), round(float(hi) * 100, 3)],
-                     "p_two_sided": round(min(1.0, p), 4),
+                     "k_minority": k_min, "n_boot": n_boot,
+                     "p_add_one": round(p_add, 6),
+                     # 预登记展示口径：add-one p < 1e-4 一律记作 "<0.0001"，严禁出现精确 p=0
+                     "p_display": "<0.0001" if p_add < 1e-4 else f"{p_add:.4f}",
                      "ci_excludes_zero": bool(lo > 0 or hi < 0)}
     out["n_boot"] = n_boot
     out["n_groups"] = int(n_g)
