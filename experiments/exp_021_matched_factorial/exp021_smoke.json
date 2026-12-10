@@ -1,0 +1,151 @@
+{
+  "round": "X/G",
+  "seed": 42,
+  "epochs": 1,
+  "batch_id_hash": "c61509a8bf9ca6df3bc4c7351eb1159c48abf9def9dfead51e35f6efb33db97f",
+  "C_train_n": 117,
+  "arms": {
+    "E1-DualCE|tau=0.0": {
+      "coverage": 117,
+      "C_train": 117,
+      "grad_pass": true,
+      "n_trainable": 226038,
+      "batch_id_hash": "c61509a8bf9ca6df3bc4c7351eb1159c48abf9def9dfead51e35f6efb33db97f",
+      "l_main": 1.401252,
+      "l_aux": 1.351963,
+      "grad_norm": 6.919566,
+      "sec": 22.7
+    },
+    "E2|tau=0.0": {
+      "coverage": 117,
+      "C_train": 117,
+      "grad_pass": true,
+      "n_trainable": 226038,
+      "batch_id_hash": "c61509a8bf9ca6df3bc4c7351eb1159c48abf9def9dfead51e35f6efb33db97f",
+      "l_main": 1.562925,
+      "l_aux": 1.19728,
+      "grad_norm": 5.884353,
+      "sec": 13.4
+    },
+    "E2-SupCon|tau=0.0": {
+      "coverage": 117,
+      "C_train": 117,
+      "grad_pass": true,
+      "n_trainable": 226038,
+      "batch_id_hash": "c61509a8bf9ca6df3bc4c7351eb1159c48abf9def9dfead51e35f6efb33db97f",
+      "l_main": 1.575856,
+      "l_aux": 1.551436,
+      "grad_norm": 4.959282,
+      "sec": 13.6
+    },
+    "E3-noContrast|tau=0.5": {
+      "coverage": 117,
+      "C_train": 117,
+      "grad_pass": true,
+      "n_trainable": 226038,
+      "batch_id_hash": "c61509a8bf9ca6df3bc4c7351eb1159c48abf9def9dfead51e35f6efb33db97f",
+      "l_main": 1.405234,
+      "l_aux": 1.355009,
+      "grad_norm": 6.968632,
+      "sec": 14.3
+    },
+    "E3-noContrast|tau=1.0": {
+      "coverage": 117,
+      "C_train": 117,
+      "grad_pass": true,
+      "n_trainable": 226038,
+      "batch_id_hash": "c61509a8bf9ca6df3bc4c7351eb1159c48abf9def9dfead51e35f6efb33db97f",
+      "l_main": 1.406675,
+      "l_aux": 1.353971,
+      "grad_norm": 6.973058,
+      "sec": 14.8
+    },
+    "E3-noContrast|tau=1.5": {
+      "coverage": 117,
+      "C_train": 117,
+      "grad_pass": true,
+      "n_trainable": 226038,
+      "batch_id_hash": "c61509a8bf9ca6df3bc4c7351eb1159c48abf9def9dfead51e35f6efb33db97f",
+      "l_main": 1.419948,
+      "l_aux": 1.360051,
+      "grad_norm": 7.01834,
+      "sec": 14.9
+    },
+    "E3|tau=0.5": {
+      "coverage": 117,
+      "C_train": 117,
+      "grad_pass": true,
+      "n_trainable": 226038,
+      "batch_id_hash": "c61509a8bf9ca6df3bc4c7351eb1159c48abf9def9dfead51e35f6efb33db97f",
+      "l_main": 1.556113,
+      "l_aux": 1.197228,
+      "grad_norm": 5.86217,
+      "sec": 15.5
+    },
+    "E3|tau=1.0": {
+      "coverage": 117,
+      "C_train": 117,
+      "grad_pass": true,
+      "n_trainable": 226038,
+      "batch_id_hash": "c61509a8bf9ca6df3bc4c7351eb1159c48abf9def9dfead51e35f6efb33db97f",
+      "l_main": 1.559226,
+      "l_aux": 1.197309,
+      "grad_norm": 5.857891,
+      "sec": 15.9
+    },
+    "E3|tau=1.5": {
+      "coverage": 117,
+      "C_train": 117,
+      "grad_pass": true,
+      "n_trainable": 226038,
+      "batch_id_hash": "c61509a8bf9ca6df3bc4c7351eb1159c48abf9def9dfead51e35f6efb33db97f",
+      "l_main": 1.572031,
+      "l_aux": 1.197425,
+      "grad_norm": 5.871482,
+      "sec": 15.7
+    },
+    "E3-SupCon|tau=0.5": {
+      "coverage": 117,
+      "C_train": 117,
+      "grad_pass": true,
+      "n_trainable": 226038,
+      "batch_id_hash": "c61509a8bf9ca6df3bc4c7351eb1159c48abf9def9dfead51e35f6efb33db97f",
+      "l_main": 1.568788,
+      "l_aux": 1.551408,
+      "grad_norm": 4.937576,
+      "sec": 15.8
+    },
+    "E3-SupCon|tau=1.0": {
+      "coverage": 117,
+      "C_train": 117,
+      "grad_pass": true,
+      "n_trainable": 226038,
+      "batch_id_hash": "c61509a8bf9ca6df3bc4c7351eb1159c48abf9def9dfead51e35f6efb33db97f",
+      "l_main": 1.570597,
+      "l_aux": 1.551337,
+      "grad_norm": 4.931307,
+      "sec": 16.1
+    },
+    "E3-SupCon|tau=1.5": {
+      "coverage": 117,
+      "C_train": 117,
+      "grad_pass": true,
+      "n_trainable": 226038,
+      "batch_id_hash": "c61509a8bf9ca6df3bc4c7351eb1159c48abf9def9dfead51e35f6efb33db97f",
+      "l_main": 1.581998,
+      "l_aux": 1.551187,
+      "grad_norm": 4.944629,
+      "sec": 16.0
+    }
+  },
+  "checks": {
+    "coverage_all_C_train": true,
+    "grad_freeze_ok": true,
+    "batch_hash_identical_across_arms": true,
+    "params_expected": true,
+    "aux_loss_nonzero_for_dual_arms": true,
+    "aux_loss_ce_positive": true
+  },
+  "peak_vram_mb": 1169.8,
+  "verdict": "PASS"
+}

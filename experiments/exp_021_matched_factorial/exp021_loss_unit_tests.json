@@ -1,0 +1,56 @@
+{
+  "tests": {
+    "CE_B": {
+      "loss": 3.26572561,
+      "ref": 3.26572585,
+      "abs_diff": 2.384185791015625e-07
+    },
+    "L_BS": {
+      "tau0_loss": 3.26572561,
+      "ce_loss": 3.26572561,
+      "tau0_abs_diff": 0.0,
+      "tau1_loss": 3.06078196,
+      "tau1_ref": 3.06078196,
+      "tau1_abs_diff": 0.0
+    },
+    "tau0_grad_max_abs_diff": 0.0,
+    "L_CC": {
+      "loss": 9.66386795,
+      "ref": 9.66386795,
+      "n_pos": 12,
+      "n_neg": 74,
+      "ref_n_pos": 12,
+      "ref_n_neg": 74
+    },
+    "L_SupCon": {
+      "loss": 11.21890068,
+      "ref": 11.21890068,
+      "n_pos": 16,
+      "n_neg": 74,
+      "ref_n_pos": 16,
+      "ref_n_neg": 74
+    },
+    "shared_stream_contract": {
+      "note": "CE(B) 与 L_CC(B)/L_SupCon(B) 使用**同一** Stream B 索引序列与同一增强，由 exp021_factorial.DualStreamSampler 一次性生成并哈希",
+      "batch_id_hash_available": true
+    },
+    "empty_positive_fallback": {
+      "loss": 0.0,
+      "no_pos": 1.0
+    }
+  },
+  "checks": {
+    "ce_matches_ref": true,
+    "tau0_equals_ce": true,
+    "tau1_matches_ref": true,
+    "tau0_grad_equals_ce": true,
+    "cc_matches_ref": true,
+    "supcon_matches_ref": true,
+    "cc_counts_match": true,
+    "supcon_counts_match": true,
+    "supcon_pos_gt_cc": true,
+    "shared_stream_contract_documented": true,
+    "empty_positive_zero": true
+  },
+  "verdict": "PASS"
+}

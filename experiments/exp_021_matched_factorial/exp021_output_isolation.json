@@ -1,0 +1,37 @@
+{
+  "meta": {
+    "checked_at": "2026-12-10 15:12:35",
+    "since_epoch": 1796886481.4019363,
+    "since": "2026-12-10 15:08:01",
+    "elapsed_sec": 0.0
+  },
+  "A_exp021_files": {
+    "n": 10,
+    "sample": [
+      "__pycache__/exp021_factorial.cpython-310.pyc",
+      "exp021_batch_alignment_audit.json",
+      "exp021_factorial.py",
+      "exp021_gate4_isolation.py",
+      "exp021_loss_unit_tests.json",
+      "exp021_loss_unit_tests.py",
+      "exp021_output_isolation.json",
+      "exp021_smoke.json",
+      "logs/gate2.log",
+      "logs/gate3_smoke.log"
+    ]
+  },
+  "B_exp020_untouched": {
+    "n": 0,
+    "files": []
+  },
+  "checks": {
+    "all_new_files_under_exp021": true,
+    "exp020_has_no_new_writes": true,
+    "exp021_has_outputs": true
+  },
+  "notes": {
+    "code_level_guard": "exp021_factorial._guard_path() 在每次写前断言路径前缀",
+    "local_check": "本地另跑 `git status --short experiments/exp_020_cross_carrier_repr`，应只显示 Part 1 勘误涉及的 5 个文件（且已在 f3a7602 提交）"
+  },
+  "verdict": "PASS"
+}
