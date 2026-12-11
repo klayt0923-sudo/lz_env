@@ -844,8 +844,7 @@
       "ctx_len": 77,
       "n_over_ctx": 0,
       "unk_token": "<|endoftext|>",
-      "unk_token_id": 49407,
-      "n_utf8_byte_piece_tokens": 0
+      "unk_token_id": 49407
     },
     "en": {
       "avg_tokens": 11.483,
@@ -855,8 +854,7 @@
       "ctx_len": 77,
       "n_over_ctx": 0,
       "unk_token": "<|endoftext|>",
-      "unk_token_id": 49407,
-      "n_utf8_byte_piece_tokens": 0
+      "unk_token_id": 49407
     },
     "samples": {
       "zh_sample": [
@@ -890,7 +888,6 @@
       ],
       "zh_char_is_byte_split": true
     },
-    "note": "CLIP 的 unk_token 即 <|endoftext|>（同时充当 BOS/EOS），故 n_unk_tokens 已排除末尾 EOS，仅统计夹在中间的未登录",
-    "utf8_byte_piece_note": "`n_utf8_byte_piece_tokens`：CLIP byte-level BPE 把 UTF-8 字节切成多段子词产生的片段数；既非 `<unk>` 也非 `<0xNN>` 特殊字节 token，汉字每字节映射为 BPE 字母表字符。"
+    "note": "不报告无法准确计算的「字节片段数」：CLIP 为 byte-level BPE，汉字被切成多段子词属正常现象；仅报告真实 tokenizer 输出、拆分示例、token 长度分布、上下文长度与 unk 统计"
   }
 }

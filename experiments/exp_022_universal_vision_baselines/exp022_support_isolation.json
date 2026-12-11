@@ -1,0 +1,59 @@
+{
+  "meta": {
+    "support_source": "EXP020 冻结 h_support_provenance.json（未新造 Support）",
+    "criterion": "support∩train 与 support∩outer 的 image_id/group_id 必须全 0"
+  },
+  "folds": {
+    "X": {
+      "n_support_images": 30,
+      "support_x_train_image_ids": 0,
+      "support_x_train_group_ids": 0,
+      "support_x_outer_image_ids": 0,
+      "support_x_outer_group_ids": 0,
+      "all_four_zero": true
+    },
+    "G": {
+      "n_support_images": 30,
+      "support_x_train_image_ids": 0,
+      "support_x_train_group_ids": 0,
+      "support_x_outer_image_ids": 0,
+      "support_x_outer_group_ids": 0,
+      "all_four_zero": true
+    },
+    "H": {
+      "n_support_images": 30,
+      "support_x_train_image_ids": 0,
+      "support_x_train_group_ids": 0,
+      "support_x_outer_image_ids": 0,
+      "support_x_outer_group_ids": 0,
+      "all_four_zero": true
+    },
+    "L": {
+      "n_support_images": 30,
+      "support_x_train_image_ids": 0,
+      "support_x_train_group_ids": 0,
+      "support_x_outer_image_ids": 0,
+      "support_x_outer_group_ids": 0,
+      "all_four_zero": true
+    }
+  },
+  "all_four_zero": true,
+  "support_not_in_own_fold_prior_stats": {
+    "X": {
+      "n_support": 30,
+      "n_overlap_with_own_fold_train": 0
+    },
+    "G": {
+      "n_support": 30,
+      "n_overlap_with_own_fold_train": 0
+    },
+    "H": {
+      "n_support": 30,
+      "n_overlap_with_own_fold_train": 0
+    },
+    "L": {
+      "n_support": 30,
+      "n_overlap_with_own_fold_train": 0
+    }
+  }
+}

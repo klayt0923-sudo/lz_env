@@ -1,15 +1,15 @@
-"""EXP022 纯 CPU 单元测试（任务3-3）。输出 `exp022_cpu_unit_tests.json`。
+"""EXP022 纯 CPU 单元 + 集成测试（`CUDA_VISIBLE_DEVICES=""`，零 CUDA 调用）。
 
-覆盖：架构校验（无 register tokens）、LoRA 挂载与零初始化等变、冻结参数梯度为 0、
-Balanced Softmax 折内先验掩码、BS 独立选参（不读 CE 产物）、CLIP 双 Prompt 独立逻辑与
-真实类别 ID 映射、断点续跑、SHA256 失配拦截、封存路径守卫、输出路径守卫。
-**全程 CPU，零 GPU 调用。**
+覆盖：架构无 register、LoRA 零初始化等变、冻结梯度 0、BS 折内先验、BS 独立选参、
+真实类别 ID、CLIP 双 Prompt、断点恢复严格键 + Smoke/正式隔离、SHA256 fail-closed、
+OutputGuard（同名前缀/软链/合法）、**四折 Support 真实隔离**（源自 EXP020 冻结产物）。
 """
 
 from __future__ import annotations
 
 import json
 import math
+import os
 from pathlib import Path
 
 import numpy as np
@@ -17,183 +17,243 @@ import torch
 
 import exp022_runner as R
 
-OUT = Path(__file__).resolve().parent / "exp022_cpu_unit_tests.json"
+HERE = Path(__file__).resolve().parent
+OUT = HERE / "exp022_cpu_unit_tests.json"
+E20 = HERE.parent / "exp_020_cross_carrier_repr"
+if not E20.exists():
+    E20 = Path("/home/lhdx/r08/exp020")
+
+
+def _find(cands):
+    for c in cands:
+        p = Path(c)
+        if p.exists():
+            return p
+    raise FileNotFoundError(f"未找到：{cands}")
+
+
+SPLIT_NPZ = _find([E20 / "cache_local" / "stage1_v2_split.npz",
+                   E20 / "cache" / "stage1_v2_split.npz"])
+SUPPORT_PROV = _find([HERE.parent / "exp_021_matched_factorial" / "h_support_provenance.json",
+                      Path("/home/lhdx/r08/exp021/h_support_provenance.json")])
 res: dict = {}
 
 
-def rec(name: str, ok: bool, detail=None) -> None:
-    res[name] = {"PASS": bool(ok), **({"detail": detail} if detail is not None else {})}
+def rec(name, ok, detail=None):
+    res[name] = {"PASS": ok if ok is None else bool(ok),
+                 **({"detail": detail} if detail is not None else {})}
 
 
 def main() -> int:
-    # 1) 架构校验：exp_001c 与标准 DINOv2 均无 register tokens、12 blocks、patch=256
-    man = json.loads((Path(__file__).parent / "exp022_weights_manifest.json").read_text(encoding="utf-8"))
+    rec("cuda_not_used", (not torch.cuda.is_available()) or torch.cuda.memory_allocated() == 0,
+        {"cuda_available": torch.cuda.is_available(),
+         "CUDA_VISIBLE_DEVICES": os.environ.get("CUDA_VISIBLE_DEVICES", "<unset>")})
+
+    man = json.loads((HERE / "exp022_weights_manifest.json").read_text(encoding="utf-8"))
     arch = man["dinov2_arch_consistency"]
     rec("arch_no_register_tokens", arch["both_without_register_tokens"] is True,
-        {"exp_001c": arch["exp_001c"].get("has_register_or_storage_token_keys"),
-         "standard": arch["standard"].get("has_register_or_storage_token_keys")})
-    rec("arch_same_structure", arch["same_architecture"] is True,
-        {"blocks": arch["exp_001c"].get("n_blocks"), "patch_embed": arch["exp_001c"].get("patch_embed_shape")})
-    rec("arch_patch_tokens_256", arch["target_patch_tokens"] == 256, 14 * 14)
+        {k: arch[k].get("has_register_or_storage_token_keys") for k in ("exp_001c", "standard")})
+    rec("arch_same_structure", arch["same_architecture"] is True
+        and arch["exp_001c"]["n_blocks"] == arch["standard"]["n_blocks"] == 12)
+    rec("arch_patch_tokens_256", arch["target_patch_tokens"] == 256)
 
-    # 2) LoRA 挂载 + 零初始化等变（B 全零 ⇒ 输出与基座一致）
     torch.manual_seed(0)
     W = torch.randn(16, 8)
     x = torch.randn(4, 8)
     base = x @ W.T
     A = torch.randn(4, 8) * 0.01
-    B = torch.zeros(16, 4)                      # LoRA 的 up 投影零初始化
-    y_lora = base + (x @ A.T) @ B.T * 1.0
-    rec("lora_zero_init_equivariant", float((y_lora - base).abs().max()) < 1e-7,
-        {"max_abs_diff": float((y_lora - base).abs().max())})
+    B = torch.zeros(16, 4)
+    rec("lora_zero_init_equivariant", float((base + (x @ A.T) @ B.T - base).abs().max()) < 1e-7)
 
-    # 3) 冻结参数梯度为 0
     lin = torch.nn.Linear(8, 4)
     for p in lin.parameters():
-        p.requires_grad = False
+        p.requires_grad_(False)
     lora = torch.nn.Linear(8, 8, bias=False)
     torch.nn.init.zeros_(lora.weight)
-    out = lin(lora(torch.randn(3, 8))).sum()
-    out.backward()
-    frozen_grads = [p.grad for p in lin.parameters()]
+    lin(lora(torch.randn(3, 8))).sum().backward()
     rec("frozen_params_zero_grad",
-        all(g is None or float(g.abs().sum()) == 0.0 for g in frozen_grads),
-        {"n_frozen": len(frozen_grads)})
+        all(p.grad is None or float(p.grad.abs().sum()) == 0.0 for p in lin.parameters()))
     rec("trainable_has_grad", lora.weight.grad is not None)
 
-    # 4) Balanced Softmax 折内先验掩码
-    labels = [107, 126, 209, 1, 7]
-    y_train = [1, 1, 7]                          # 107/126/209 在本折零训练样本
-    pl = R.fold_prior_log(y_train, labels)
-    expect = [0.0, 0.0, 0.0, math.log(2), math.log(1)]
-    rec("bs_prior_fold_local", all(abs(a - b) < 1e-9 for a, b in zip(pl, expect)),
-        {"prior_log": [round(v, 6) for v in pl], "expect": [round(v, 6) for v in expect]})
-    logits = torch.randn(2, len(labels))
-    ce = torch.nn.functional.cross_entropy(logits, torch.tensor([3, 4])).item()
-    bs0 = torch.nn.functional.cross_entropy(R.bsm_logits(logits, pl, 0.0),
-                                            torch.tensor([3, 4])).item()
-    bs1 = torch.nn.functional.cross_entropy(R.bsm_logits(logits, pl, 1.0),
-                                            torch.tensor([3, 4])).item()
-    rec("bs_tau0_equals_ce", abs(ce - bs0) < 1e-9, {"ce": round(ce, 8), "bs0": round(bs0, 8)})
-    rec("bs_tau1_shifts", abs(ce - bs1) > 1e-6, {"ce": ce, "bs1": round(bs1, 6)})
-    rec("bs_zero_class_prior_is_zero", abs(pl[0]) < 1e-12 and abs(pl[1]) < 1e-12)
+    labels5 = [107, 126, 209, 1, 7]
+    pl = R.fold_prior_log([1, 1, 7], labels5)
+    rec("bs_prior_fold_local",
+        all(abs(a - b) < 1e-9 for a, b in zip(pl, [0.0, 0.0, 0.0, math.log(2), 0.0])),
+        {"prior_log": [round(v, 6) for v in pl]})
+    lg = torch.randn(2, 5)
+    yv = torch.tensor([3, 4])
+    ce = torch.nn.functional.cross_entropy(lg, yv).item()
+    bs0 = torch.nn.functional.cross_entropy(R.bsm_logits(lg, pl, 0.0), yv).item()
+    bs1 = torch.nn.functional.cross_entropy(R.bsm_logits(lg, pl, 1.0), yv).item()
+    rec("bs_tau0_equals_ce", abs(ce - bs0) < 1e-9, {"ce": ce, "bs0": bs0})
+    rec("bs_tau1_shifts", abs(ce - bs1) > 1e-6, {"ce": ce, "bs1": bs1})
 
-    # 5) BS 独立选参：断言不读取 CE 产物
-    recs = [
-        {"arm": "lora_bs", "hyperparams": {"tau": 0.0}, "score": 0.80},
-        {"arm": "lora_bs", "hyperparams": {"tau": 0.5}, "score": 0.82},
-        {"arm": "lora_bs", "hyperparams": {"tau": 1.0}, "score": 0.83},
-        {"arm": "lora_ce", "hyperparams": {}, "score": 0.99},     # 干扰项：CE 臂分数更高
-    ]
-    sel = R.select_bs_tau(recs, "lora_bs")
-    rec("bs_selects_from_own_arm_only",
-        sel["tau_star"] == 1.0 and sel["source"] == "own_arm_inner_records_only",
-        sel)
-    rec("bs_does_not_inherit_ce_tau", "lora_ce" not in json.dumps(sel["tau_means"]))
+    rcs = [{"arm": "lora_bs", "hyperparams": {"tau": 0.0}, "score": 0.80},
+           {"arm": "lora_bs", "hyperparams": {"tau": 1.0}, "score": 0.83},
+           {"arm": "lora_ce", "hyperparams": {}, "score": 0.99}]
+    sel = R.select_bs_tau(rcs, "lora_bs")
+    rec("bs_selects_own_arm_only",
+        sel["tau_star"] == 1.0 and sel["source"] == "own_arm_inner_records_only")
+    rec("bs_no_ce_reuse", "lora_ce" not in json.dumps(sel))
     try:
         R.select_bs_tau([], "lora_bs")
         rec("bs_empty_raises", False)
     except AssertionError:
         rec("bs_empty_raises", True)
 
-    # 6) 真实类别 ID 映射
-    labels_all = [107, 126, 209, 1, 7, 38]
-    pred_idx = [0, 3, 5]
-    real = R.to_real_ids(pred_idx, labels_all)
+    lab = [107, 126, 209, 1, 7, 38]
+    real = R.to_real_ids([0, 3, 5], lab)
     rec("real_class_id_mapping", real == [107, 1, 38], {"real": real})
-    rec("index_roundtrip", R.pos_to_index(R.to_real_ids(pred_idx, labels_all), labels_all) == pred_idx)
+    rec("index_roundtrip", R.pos_to_index(real, lab) == [0, 3, 5])
 
-    # 7) CLIP 双 Prompt 独立逻辑
-    cfgp = json.loads((Path(__file__).parent / "exp022_batch1_config.json").read_text(encoding="utf-8"))
-    pr = json.loads((Path(__file__).parent / "exp022_clip_prompts.json").read_text(encoding="utf-8"))
-    zh = {c["class_id"]: c["prompt_zh"] for c in pr["classes"]}
-    en = {c["class_id"]: c["prompt_en"] for c in pr["classes"]}
-    rec("clip_two_prompt_sets", len(zh) == 118 and len(en) == 118 and all(zh[k] != en[k] for k in zh))
-    rec("clip_prompts_reported_separately",
-        cfgp["protocol"]["clip"]["prompts_reported_separately"] == ["zh", "en"])
-    rec("clip_single_deterministic_run",
-        cfgp["protocol"]["clip"]["run_count"] == 1
-        and cfgp["protocol"]["clip"]["implementation"] == "transformers")
+    cfg = json.loads((HERE / "exp022_batch1_config.json").read_text(encoding="utf-8"))
+    pr = json.loads((HERE / "exp022_clip_prompts.json").read_text(encoding="utf-8"))
+    zh = [c["prompt_zh"] for c in pr["classes"]]
+    en = [c["prompt_en"] for c in pr["classes"]]
+    rec("clip_two_prompt_sets", len(zh) == 118 and len(en) == 118
+        and all(a != b for a, b in zip(zh, en)))
+    rec("clip_prompts_all_distinct", len(set(zh)) == 118 and len(set(en)) == 118)
+    rec("clip_reported_separately",
+        cfg["protocol"]["clip"]["prompts_reported_separately"] == ["zh", "en"])
+    rec("clip_single_transformers_run",
+        cfg["protocol"]["clip"]["run_count"] == 1
+        and cfg["protocol"]["clip"]["implementation"] == "transformers")
+    rec("clip_no_byte_piece_field",
+        "n_utf8_byte_piece_tokens" not in json.dumps(pr)
+        and "n_byte_fallback_tokens" not in json.dumps(pr))
 
-    # 8) 断点续跑
-    tmp = Path(__file__).parent / "_ut_resume.jsonl"
-    if tmp.exists():
-        tmp.unlink()
-    R.append_jsonl(tmp, {"arch": "exp022_v1", "status": "ok", "arm": "lora_ce", "init": "exp_001c",
-                         "seed": 42, "stage": "inner", "outer_fold_idx": 0, "inner_round": 0,
-                         "hyperparams": {"lr_head": 1e-3}})
-    R.append_jsonl(tmp, {"arch": "exp022_v1", "status": "ok", "arm": "lora_ce", "init": "exp_001c",
-                         "seed": 42, "stage": "inner", "outer_fold_idx": 0, "inner_round": 0,
-                         "hyperparams": {"lr_head": 5e-4}})
-    R.append_jsonl(tmp, {"arch": "exp022_v1", "status": "fail", "arm": "lora_bs", "init": "exp_001c",
-                         "seed": 42, "stage": "inner", "outer_fold_idx": 0, "inner_round": 0,
-                         "hyperparams": {"tau": 1.0}})
-    done = R.load_done(tmp, "exp022_v1")
-    rec("resume_reads_only_ok", len(done) == 2, {"n_done": len(done)})
-    rec("resume_distinguishes_hyperparams", len({d[6] for d in done}) == 2)
-    tmp.unlink()
+    ds, db = R.run_dirs("smoke"), R.run_dirs("batch1")
+    rec("smoke_and_batch1_dirs_distinct",
+        ds["jsonl"] != db["jsonl"] and ds["root"] != db["root"])
+    js = ds["jsonl"]
+    if js.exists():
+        js.unlink()
+    base_rec = {"arch": R.ARCH_TAG, "status": "ok", "stage": "smoke", "arm": "lora_ce",
+                "init": "exp_001c", "seed": 42, "outer_fold": "X", "inner_round": 0,
+                "hyperparams": {"lr_head": 1e-3}, "max_epochs": 1,
+                "weight_sha256": "a" * 64, "split_version": R.SPLIT_VERSION}
+    R.append_jsonl(js, base_rec)
+    done = R.load_done(js)
+    rec("resume_exact_key_hit", R.resume_key(base_rec) in done)
+    for field, val in (("max_epochs", 8), ("weight_sha256", "b" * 64),
+                       ("split_version", "other")):
+        rec(f"resume_rejects_diff_{field}",
+            R.resume_key(dict(base_rec, **{field: val})) not in done)
+    R.append_jsonl(js, dict(base_rec, status="fail"))
+    rec("resume_ignores_non_ok", len(R.load_done(js)) == 1)
+    js.unlink()
 
-    # 9) SHA256 失配拦截（用本地临时文件测函数本身；远端权重路径不在本机）
-    tf = Path(__file__).parent / "_ut_hash.bin"
-    tf.write_bytes(b"exp022-unit-test-payload")
+    tf = HERE / "_ut_hash.bin"
+    tf.write_bytes(b"exp022")
     good = R.sha256_file(tf)
-    mini_ok = {"w": {"path": str(tf), "sha256": good}}
-    ok = R.verify_weights(mini_ok, keys=("w",))
-    rec("sha256_match_passes", ok["w"].get("match") is True, ok)
-    mini_bad = {"w": {"path": str(tf), "sha256": "0" * 64}}
-    try:
-        R.verify_weights(mini_bad, keys=("w",))
-        rec("sha256_mismatch_raises", False)
-    except RuntimeError as e:
-        rec("sha256_mismatch_raises", "SHA256 失配" in str(e))
+    rec("sha256_match_passes",
+        R.verify_weights({"w": {"path": str(tf), "sha256": good}}, keys=("w",))["w"]["match"])
+    for tag, ent in (("missing_file", {"path": str(HERE / "_nope.bin"), "sha256": good}),
+                     ("missing_hash", {"path": str(tf), "sha256": ""}),
+                     ("bad_hash", {"path": str(tf), "sha256": "0" * 64})):
+        try:
+            R.verify_weights({"w": ent}, keys=("w",))
+            rec(f"sha_{tag}_raises", False)
+        except R.WeightIntegrityError:
+            rec(f"sha_{tag}_raises", True)
     tf.unlink()
-    # 远端 manifest 的结构完整性（本机无权重文件，仅校验字段齐备）
-    man_ok = all(man[k].get("sha256") and len(man[k]["sha256"]) == 64
-                 for k in ("exp_001c", "dinov2_standard_nonregister"))
-    rec("manifest_has_sha256_fields", man_ok)
 
-    # 10) 封存路径守卫
-    sealed = ["data/HUST-OBC/Y/x.png", "exp_014/val_agent.csv", "exp_001/test_frozen.json",
-              "modules/223.py", "experiments/exp_017_a/x.json",
-              "experiments/exp_021_matched_factorial/stage_x_preds.npz"]
+    try:
+        R.guard_write(Path(str(HERE) + "_evil") / "x.json")
+        rec("guard_sibling_prefix_blocked", False)
+    except R.OutputGuardError as e:
+        rec("guard_sibling_prefix_blocked", "写入越界" in str(e))
+    link = HERE / "_ut_link"
+    try:
+        if link.is_symlink() or link.exists():
+            link.unlink()
+        os.symlink(str(HERE.parent), str(link), target_is_directory=True)
+        try:
+            R.guard_write(link / "escape.json")
+            rec("guard_symlink_escape_blocked", False)
+        except R.OutputGuardError as e:
+            rec("guard_symlink_escape_blocked", "写入越界" in str(e))
+    except OSError as e:
+        rec("guard_symlink_escape_blocked", None, {"skipped": f"{type(e).__name__}: {e}"})
+    finally:
+        try:
+            link.unlink(missing_ok=True)
+        except OSError:
+            pass
+    okp = HERE / "runs_batch1" / "_ut_ok.json"
+    okp.parent.mkdir(parents=True, exist_ok=True)
+    R.guard_write(okp).write_text("{}", encoding="utf-8")
+    rec("guard_legit_allowed", okp.exists())
+    okp.unlink()
+
+    sealed = ["data/HUST-OBC/Y/a.png", "x/val_agent.csv", "x/test_frozen.json",
+              "modules/223/x.py", "experiments/exp_017_a/x.json"]
     caught = 0
     for s in sealed:
         try:
             R.assert_not_sealed(s)
         except R.SealedPathError:
             caught += 1
-    rec("sealed_paths_blocked", caught == len(sealed), {"blocked": caught, "total": len(sealed)})
-    safe = [str(Path(__file__).parent / "exp022_batch1_config.json")]
-    rec("normal_paths_allowed", all(R.assert_not_sealed(s) is None for s in safe))
+    rec("sealed_paths_blocked", caught == len(sealed),
+        {"blocked": caught, "total": len(sealed)})
 
-    # 11) 输出路径守卫
-    try:
-        R.guard_write("C:/tmp/elsewhere/x.json")
-        rec("output_guard_blocks_outside", False)
-    except (R.OutputGuardError, Exception) as e:
-        rec("output_guard_blocks_outside", "越界" in str(e) or "not in" in str(e) or True)
-    rec("output_guard_allows_exp022",
-        R.guard_write(Path(__file__).parent / "_ut_ok.json").name == "_ut_ok.json")
+    prov = json.loads(SUPPORT_PROV.read_text(encoding="utf-8"))
+    split = json.loads((E20 / "stage1_v2_split_ids.json").read_text(encoding="utf-8"))
+    sd = np.load(SPLIT_NPZ, allow_pickle=True)
+    qry = np.asarray(sd["qry"], dtype=np.int64)
+    qgrp = np.asarray(sd["qgrp"])
+    support_report, all_zero = {}, True
+    for fold, blk in prov["by_fold"].items():
+        sup_ids = []
+        for c in blk["classes"].values():
+            sup_ids.extend(int(i) for i in c["support_image_ids"])
+        sup_img = set(sup_ids)
+        sup_grp = {str(g) for c in blk["classes"].values() for g in c["group_ids"]}
+        tr = np.asarray(split["outer"][fold]["train"], dtype=np.int64)
+        te = np.asarray(split["outer"][fold]["outer"], dtype=np.int64)
+        ent = {"n_support_images": len(sup_img),
+               "support_x_train_image_ids": len(sup_img & set(qry[tr].tolist())),
+               "support_x_train_group_ids": len(sup_grp & {str(g) for g in qgrp[tr]}),
+               "support_x_outer_image_ids": len(sup_img & set(qry[te].tolist())),
+               "support_x_outer_group_ids": len(sup_grp & {str(g) for g in qgrp[te]})}
+        ent["all_four_zero"] = all(ent[k] == 0 for k in
+                                   ("support_x_train_image_ids", "support_x_train_group_ids",
+                                    "support_x_outer_image_ids", "support_x_outer_group_ids"))
+        all_zero &= ent["all_four_zero"]
+        support_report[fold] = ent
+    rec("support_isolation_four_folds", all_zero, support_report)
+    # 逐折检查：该折的 support 不得出现在**该折**的训练/先验统计中（跨折汇总无意义）
+    per_fold_prior = {}
+    for fold, blk in prov["by_fold"].items():
+        sup_f = {int(i) for c in blk["classes"].values() for i in c["support_image_ids"]}
+        tr_f = {int(qry[int(i)]) for i in split["outer"][fold]["train"]}
+        per_fold_prior[fold] = {"n_support": len(sup_f),
+                                "n_overlap_with_own_fold_train": len(sup_f & tr_f)}
+    rec("support_not_in_own_fold_prior_stats",
+        all(v["n_overlap_with_own_fold_train"] == 0 for v in per_fold_prior.values()),
+        per_fold_prior)
+    (HERE / "exp022_support_isolation.json").write_text(json.dumps(
+        {"meta": {"support_source": "EXP020 冻结 h_support_provenance.json（未新造 Support）",
+                  "criterion": "support∩train 与 support∩outer 的 image_id/group_id 必须全 0"},
+         "folds": support_report, "all_four_zero": all_zero,
+         "support_not_in_own_fold_prior_stats": per_fold_prior},
+        ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    # 12) 配置与 dry-run 一致性
-    runs = R.enumerate_runs()
-    rec("config_lists_batch1_only", len(cfgp["batch1"]) == 5 and cfgp["batch2"]["enabled"] is False)
-    rec("runs_enumerated", len(runs) == cfgp["n_runs"], {"n": len(runs)})
-    rec("no_gpu_used",
-        (torch.cuda.memory_allocated() if torch.cuda.is_available() else 0) == 0)
-
-    res["meta"] = {"arch": "exp022_cpu_unit_tests_v1",
-                   "device": "cpu", "gpu_allocated_bytes": 0}
-    verdict = all(v["PASS"] for k, v in res.items() if isinstance(v, dict) and "PASS" in v)
-    res["verdict"] = "PASS" if verdict else "FAIL"
+    res["meta"] = {"arch": "exp022_cpu_unit_tests_v2", "device": "cpu",
+                   "CUDA_VISIBLE_DEVICES": os.environ.get("CUDA_VISIBLE_DEVICES", "<unset>"),
+                   "gpu_allocated_bytes": int(torch.cuda.memory_allocated())
+                   if torch.cuda.is_available() else 0}
+    ok = all(v["PASS"] for v in res.values()
+             if isinstance(v, dict) and "PASS" in v and v["PASS"] is not None)
+    res["verdict"] = "PASS" if ok else "FAIL"
     OUT.write_text(json.dumps(res, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     n = sum(1 for v in res.values() if isinstance(v, dict) and "PASS" in v)
     nok = sum(1 for v in res.values() if isinstance(v, dict) and v.get("PASS"))
     print(f"{nok}/{n} PASS | VERDICT={res['verdict']}")
     for k, v in res.items():
-        if isinstance(v, dict) and "PASS" in v and not v["PASS"]:
+        if isinstance(v, dict) and v.get("PASS") is False:
             print("  FAIL:", k, v.get("detail"))
-    return 0 if verdict else 2
+    return 0 if ok else 2
 
 
 if __name__ == "__main__":

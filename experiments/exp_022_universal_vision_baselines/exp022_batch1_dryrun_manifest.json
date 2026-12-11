@@ -1,12 +1,14 @@
 {
   "meta": {
-    "arch": "exp022_batch1_dryrun_v1",
-    "at": "2026-12-11 12:22:20",
+    "arch": "exp022_batch1_dryrun_v2",
+    "at": "2026-12-11 13:10:26",
     "gpu_calls": 0,
-    "gpu_memory_allocated_before": 0,
-    "gpu_memory_allocated_after": 0
+    "cuda_visible_devices": "<unset>",
+    "gpu_bytes_before": 0,
+    "gpu_bytes_after": 0
   },
   "n_runs": 698,
+  "n_smoke_runs": 6,
   "by_arm": {
     "frozen_linear@dinov2_standard": 156,
     "frozen_linear@exp_001c": 156,
@@ -23,10 +25,9 @@
     "X": {
       "n_train": 5957,
       "n_outer": 2728,
-      "group_overlap_train_outer": 42,
-      "image_overlap_train_outer": 0,
-      "support_group_overlap_train": null,
-      "source_of_train": [
+      "image_overlap": 0,
+      "group_overlap": 42,
+      "sources_train": [
         "G",
         "H",
         "L"
@@ -35,10 +36,9 @@
     "G": {
       "n_train": 6268,
       "n_outer": 2426,
-      "group_overlap_train_outer": 47,
-      "image_overlap_train_outer": 0,
-      "support_group_overlap_train": null,
-      "source_of_train": [
+      "image_overlap": 0,
+      "group_overlap": 47,
+      "sources_train": [
         "H",
         "L",
         "X"
@@ -47,10 +47,9 @@
     "H": {
       "n_train": 5396,
       "n_outer": 3289,
-      "group_overlap_train_outer": 32,
-      "image_overlap_train_outer": 0,
-      "support_group_overlap_train": null,
-      "source_of_train": [
+      "image_overlap": 0,
+      "group_overlap": 32,
+      "sources_train": [
         "G",
         "L",
         "X"
@@ -59,44 +58,38 @@
     "L": {
       "n_train": 7811,
       "n_outer": 888,
-      "group_overlap_train_outer": 6,
-      "image_overlap_train_outer": 0,
-      "support_group_overlap_train": null,
-      "source_of_train": [
+      "image_overlap": 0,
+      "group_overlap": 6,
+      "sources_train": [
         "G",
         "H",
         "X"
       ]
     }
   },
-  "grid_non_empty": true,
   "budget": {
     "per_arm_hours": {
       "frozen_linear@dinov2_standard": 0.13,
       "frozen_linear@exp_001c": 0.13,
-      "lora_ce@exp_001c": 2.51,
+      "lora_ce@exp_001c": 2.506,
       "lora_bs@exp_001c": 8.95,
       "clip_zeroshot@hf_openai_clip": 0.4
     },
     "total_hours": 12.12,
-    "n_runs": 698
+    "n_runs": 698,
+    "formula": "Σ_runs (per_run_minutes/60)；per-run 取自 EXP021 实测校准"
   },
   "diagnostics": {
-    "group_overlap_train_outer": {
-      "X": 42,
-      "G": 47,
-      "H": 32,
-      "L": 6
-    },
-    "note": "`group_id` 在 Source-LOCO 下**可以跨来源出现**（一个 group 的多张拓片可能分属不同来源），故 train∩outer 的 group 重叠不为 0 属协议预期，**不作为泄漏判据**；真正的泄漏判据是 support∩train / support∩outer / 来源不相交 / 图像不相交。"
+    "note": "Source-LOCO 下 group_id 可跨来源；判据=来源不相交+图像零重叠"
   },
   "checks": {
     "n_runs_matches_config": true,
-    "source_disjoint_train_outer": true,
-    "zero_image_overlap_train_outer": true,
+    "source_disjoint": true,
+    "image_overlap_zero": true,
     "batch2_disabled": true,
     "bs_tau_reuse_forbidden": true,
     "clip_single_run": true,
+    "smoke_matrix_separate": true,
     "zero_gpu_calls": true
   },
   "verdict": "PASS"

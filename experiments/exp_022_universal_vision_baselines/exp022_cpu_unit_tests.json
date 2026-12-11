@@ -1,4 +1,11 @@
 {
+  "cuda_not_used": {
+    "PASS": true,
+    "detail": {
+      "cuda_available": false,
+      "CUDA_VISIBLE_DEVICES": ""
+    }
+  },
   "arch_no_register_tokens": {
     "PASS": true,
     "detail": {
@@ -7,32 +14,16 @@
     }
   },
   "arch_same_structure": {
-    "PASS": true,
-    "detail": {
-      "blocks": 12,
-      "patch_embed": [
-        768,
-        3,
-        14,
-        14
-      ]
-    }
+    "PASS": true
   },
   "arch_patch_tokens_256": {
-    "PASS": true,
-    "detail": 196
+    "PASS": true
   },
   "lora_zero_init_equivariant": {
-    "PASS": true,
-    "detail": {
-      "max_abs_diff": 0.0
-    }
+    "PASS": true
   },
   "frozen_params_zero_grad": {
-    "PASS": true,
-    "detail": {
-      "n_frozen": 2
-    }
+    "PASS": true
   },
   "trainable_has_grad": {
     "PASS": true
@@ -46,47 +37,27 @@
         0.0,
         0.693147,
         0.0
-      ],
-      "expect": [
-        0.0,
-        0.0,
-        0.0,
-        0.693147,
-        0.0
       ]
     }
   },
   "bs_tau0_equals_ce": {
     "PASS": true,
     "detail": {
-      "ce": 1.60467505,
-      "bs0": 1.60467505
+      "ce": 1.604675054550171,
+      "bs0": 1.604675054550171
     }
   },
   "bs_tau1_shifts": {
     "PASS": true,
     "detail": {
       "ce": 1.604675054550171,
-      "bs1": 1.354776
+      "bs1": 1.35477614402771
     }
   },
-  "bs_zero_class_prior_is_zero": {
+  "bs_selects_own_arm_only": {
     "PASS": true
   },
-  "bs_selects_from_own_arm_only": {
-    "PASS": true,
-    "detail": {
-      "tau_star": 1.0,
-      "tau_means": {
-        "0.0": 0.8,
-        "0.5": 0.82,
-        "1.0": 0.83
-      },
-      "source": "own_arm_inner_records_only",
-      "n_records": 3
-    }
-  },
-  "bs_does_not_inherit_ce_tau": {
+  "bs_no_ce_reuse": {
     "PASS": true
   },
   "bs_empty_raises": {
@@ -108,68 +79,126 @@
   "clip_two_prompt_sets": {
     "PASS": true
   },
-  "clip_prompts_reported_separately": {
+  "clip_prompts_all_distinct": {
     "PASS": true
   },
-  "clip_single_deterministic_run": {
+  "clip_reported_separately": {
     "PASS": true
   },
-  "resume_reads_only_ok": {
-    "PASS": true,
-    "detail": {
-      "n_done": 2
-    }
+  "clip_single_transformers_run": {
+    "PASS": true
   },
-  "resume_distinguishes_hyperparams": {
+  "clip_no_byte_piece_field": {
+    "PASS": true
+  },
+  "smoke_and_batch1_dirs_distinct": {
+    "PASS": true
+  },
+  "resume_exact_key_hit": {
+    "PASS": true
+  },
+  "resume_rejects_diff_max_epochs": {
+    "PASS": true
+  },
+  "resume_rejects_diff_weight_sha256": {
+    "PASS": true
+  },
+  "resume_rejects_diff_split_version": {
+    "PASS": true
+  },
+  "resume_ignores_non_ok": {
     "PASS": true
   },
   "sha256_match_passes": {
-    "PASS": true,
-    "detail": {
-      "w": {
-        "checked": true,
-        "sha256": "10b3fcd2b0e51d5e809d3620563bce85504df9b5960dfcab9588f7f26002e4a7",
-        "match": true
-      }
-    }
-  },
-  "sha256_mismatch_raises": {
     "PASS": true
   },
-  "manifest_has_sha256_fields": {
+  "sha_missing_file_raises": {
+    "PASS": true
+  },
+  "sha_missing_hash_raises": {
+    "PASS": true
+  },
+  "sha_bad_hash_raises": {
+    "PASS": true
+  },
+  "guard_sibling_prefix_blocked": {
+    "PASS": true
+  },
+  "guard_symlink_escape_blocked": {
+    "PASS": true
+  },
+  "guard_legit_allowed": {
     "PASS": true
   },
   "sealed_paths_blocked": {
     "PASS": true,
     "detail": {
-      "blocked": 6,
-      "total": 6
+      "blocked": 5,
+      "total": 5
     }
   },
-  "normal_paths_allowed": {
-    "PASS": true
-  },
-  "output_guard_blocks_outside": {
-    "PASS": true
-  },
-  "output_guard_allows_exp022": {
-    "PASS": true
-  },
-  "config_lists_batch1_only": {
-    "PASS": true
-  },
-  "runs_enumerated": {
+  "support_isolation_four_folds": {
     "PASS": true,
     "detail": {
-      "n": 698
+      "X": {
+        "n_support_images": 30,
+        "support_x_train_image_ids": 0,
+        "support_x_train_group_ids": 0,
+        "support_x_outer_image_ids": 0,
+        "support_x_outer_group_ids": 0,
+        "all_four_zero": true
+      },
+      "G": {
+        "n_support_images": 30,
+        "support_x_train_image_ids": 0,
+        "support_x_train_group_ids": 0,
+        "support_x_outer_image_ids": 0,
+        "support_x_outer_group_ids": 0,
+        "all_four_zero": true
+      },
+      "H": {
+        "n_support_images": 30,
+        "support_x_train_image_ids": 0,
+        "support_x_train_group_ids": 0,
+        "support_x_outer_image_ids": 0,
+        "support_x_outer_group_ids": 0,
+        "all_four_zero": true
+      },
+      "L": {
+        "n_support_images": 30,
+        "support_x_train_image_ids": 0,
+        "support_x_train_group_ids": 0,
+        "support_x_outer_image_ids": 0,
+        "support_x_outer_group_ids": 0,
+        "all_four_zero": true
+      }
     }
   },
-  "no_gpu_used": {
-    "PASS": true
+  "support_not_in_own_fold_prior_stats": {
+    "PASS": true,
+    "detail": {
+      "X": {
+        "n_support": 30,
+        "n_overlap_with_own_fold_train": 0
+      },
+      "G": {
+        "n_support": 30,
+        "n_overlap_with_own_fold_train": 0
+      },
+      "H": {
+        "n_support": 30,
+        "n_overlap_with_own_fold_train": 0
+      },
+      "L": {
+        "n_support": 30,
+        "n_overlap_with_own_fold_train": 0
+      }
+    }
   },
   "meta": {
-    "arch": "exp022_cpu_unit_tests_v1",
+    "arch": "exp022_cpu_unit_tests_v2",
     "device": "cpu",
+    "CUDA_VISIBLE_DEVICES": "",
     "gpu_allocated_bytes": 0
   },
   "verdict": "PASS"

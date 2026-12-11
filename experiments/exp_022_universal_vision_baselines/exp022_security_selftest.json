@@ -1,0 +1,11 @@
+{
+  "sibling_prefix_blocked": true,
+  "symlink_escape_blocked": null,
+  "symlink_skip_reason": "OSError: [WinError 1314] 客户端没有所需的特权。: 'D:\\\\刘圳\\\\第三篇论文\\\\experiments' -> 'D:\\\\刘圳\\\\第三篇论文\\\\experiments\\\\exp_022_universal_vision_baselines\\\\_selftest_link'",
+  "legit_write_allowed": true,
+  "weight_missing_file_blocked": true,
+  "weight_missing_hash_blocked": true,
+  "weight_bad_hash_blocked": true,
+  "weight_valid_passes": true,
+  "verdict": "PASS"
+}
