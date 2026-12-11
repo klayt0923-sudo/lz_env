@@ -22,7 +22,7 @@
       "cuda_visible_devices": "",
       "gpu_allocated_bytes": 0
     },
-    "elapsed_sec": 90.1
+    "elapsed_sec": 85.7
   },
   "cuda_visible_devices_empty": {
     "PASS": true,
@@ -47,7 +47,7 @@
     "PASS": true,
     "detail": {
       "returncode": 0,
-      "seconds": 38.1
+      "seconds": 37.4
     }
   },
   "inner_six_records": {
@@ -71,8 +71,8 @@
         "backbone_info",
         "best_epoch",
         "bs",
-        "c_eval_n",
-        "ckpt"
+        "buckets_source",
+        "c_eval_n"
       ]
     }
   },
@@ -148,33 +148,33 @@
     "PASS": true,
     "detail": {
       "r0_tau0.5": {
-        "sha256": "84db3e5e12dccbda95d5c9ea444874f39a8e132cda06bef87c911a3f4fef5621",
-        "bytes": 514578,
+        "sha256": "a56be6341fc307b3b1cc15552c1c7892f8bb683c35b3f653e5b0710b5165421e",
+        "bytes": 515090,
         "disk_match": true
       },
       "r1_tau0.5": {
-        "sha256": "9c52becc7e99a58e834ddc34028d4252345db356d72760587abc5bca23312287",
-        "bytes": 514578,
+        "sha256": "f9576e904d9f3142a85ad32a1f56141d6bec4a3db9c61d6799328bf473088543",
+        "bytes": 515090,
         "disk_match": true
       },
       "r2_tau0.5": {
-        "sha256": "588e9d6653a1f057cbf519a97c77b889a3f905fd728b83b6c166ca0c4ad71af9",
-        "bytes": 514578,
+        "sha256": "b3d3af0f565564ce2ce4de3d0f475d3b885ac0a5f890a9e6266af1c773df4670",
+        "bytes": 515090,
         "disk_match": true
       },
       "r0_tau1.0": {
-        "sha256": "3a08e62f0d26dc0130fe9d1f1e219aeb273291971344cfcce877f659249b3ded",
-        "bytes": 514578,
+        "sha256": "efd02ea145051d22c2adb0c11c59c817003f36fe7530822eaab63a83dc04f67f",
+        "bytes": 515090,
         "disk_match": true
       },
       "r1_tau1.0": {
-        "sha256": "2d4951680e9bcade011cf6781b286b1023cf32d8603c4cd50de54e825d0c8f73",
-        "bytes": 514578,
+        "sha256": "38da0bb29c9696d1c03205cebaf460c2d3aeb6b9c99b91701754c5773df41303",
+        "bytes": 515090,
         "disk_match": true
       },
       "r2_tau1.0": {
-        "sha256": "07834673c03496ce07f6271f1bab201561151ebe3e49d693c64f1dc58f572c06",
-        "bytes": 514578,
+        "sha256": "b2c9d802a5cf4e7e1f27010379d9a95973cc27993ab89b2efe45ebf9e7470ffa",
+        "bytes": 515090,
         "disk_match": true
       }
     }
@@ -212,7 +212,7 @@
     "PASS": true,
     "detail": {
       "returncode": 0,
-      "seconds": 19.0
+      "seconds": 18.0
     }
   },
   "outer_single_record": {
@@ -261,12 +261,43 @@
       "epochs_run": 1
     }
   },
+  "all_runs_bound_to_exp001c_weights": {
+    "PASS": true,
+    "detail": {
+      "n": 7,
+      "sha": [
+        "bdd0f1e723a5f477"
+      ]
+    }
+  },
+  "seed_applied_before_model_init_flag": {
+    "PASS": true,
+    "detail": {}
+  },
+  "resource_telemetry_and_pixel_augment_recorded": {
+    "PASS": true,
+    "detail": {
+      "resource_sample": {
+        "actual_device": "cpu",
+        "gpu_name": null,
+        "elapsed_sec": 12.342,
+        "max_memory_allocated_bytes": 0,
+        "max_memory_reserved_bytes": 0,
+        "cuda_call_order": [],
+        "cuda_synchronized": false,
+        "peak_memory_source": "cpu_no_cuda"
+      },
+      "augment_impl": [
+        "exp022_pixel_augment.pixel_augment"
+      ]
+    }
+  },
   "outer_ckpt_on_disk_sha256": {
     "PASS": true,
     "detail": {
       "path": "/home/lhdx/r08/exp022/_e2e_tmp/nested/ckpt/outer_lora_bs_exp_001c_s42_X_r-1_ae74397f.pt",
-      "bytes": 515484,
-      "sha256": "9e5fed739816b40ab8236eba861797ef7c66916a031d020fa5f9b0f99dc04dfa"
+      "bytes": 515996,
+      "sha256": "51188876f8b936055c385df02c0832b301c7708d9ea789f3c2d473a7d591fbce"
     }
   },
   "outer_inference_reloaded_from_disk_ckpt": {
@@ -343,7 +374,7 @@
   "early_stop_wired_and_replayable": {
     "PASS": true,
     "detail": {
-      "seconds": 19.1,
+      "seconds": 18.3,
       "scores": [
         0.0,
         0.0

@@ -37,17 +37,18 @@
   "train_linear_head_prod": {
     "PASS": true,
     "detail": {
-      "best_score": 1.0,
+      "best_score": 0.466667,
       "curve": [
         {
           "epoch": 1,
-          "loss": 3.982363,
-          "score": 1.0,
+          "loss": 4.019154,
+          "score": 0.466667,
+          "lr": 0.0,
           "c_eval": {
             "n": 8,
-            "top1": 1.0,
-            "macro_f1": 1.0,
-            "n_classes_evaluated": 1
+            "top1": 0.875,
+            "macro_f1": 0.466667,
+            "n_classes_evaluated": 2
           }
         }
       ]
@@ -66,26 +67,26 @@
     "detail": {
       "n_lora_tensors": 4,
       "grad_norm_mean": {
-        "base_model.model.backbone.blocks.11.attn.qkv.lora_A.default.weight": 1.925321,
-        "base_model.model.backbone.blocks.11.attn.qkv.lora_B.default.weight": 3.150102,
-        "base_model.model.backbone.blocks.11.attn.proj.lora_A.default.weight": 2.920966,
-        "base_model.model.backbone.blocks.11.attn.proj.lora_B.default.weight": 3.520585
+        "base_model.model.backbone.blocks.11.attn.qkv.lora_A.default.weight": 2.279993,
+        "base_model.model.backbone.blocks.11.attn.qkv.lora_B.default.weight": 3.429872,
+        "base_model.model.backbone.blocks.11.attn.proj.lora_A.default.weight": 3.104634,
+        "base_model.model.backbone.blocks.11.attn.proj.lora_B.default.weight": 3.642432
       },
       "param_delta_norm": {
-        "base_model.model.backbone.blocks.11.attn.qkv.lora_A.default.weight": 0.10190363,
-        "base_model.model.backbone.blocks.11.attn.qkv.lora_B.default.weight": 0.31896973,
-        "base_model.model.backbone.blocks.11.attn.proj.lora_A.default.weight": 0.10517674,
-        "base_model.model.backbone.blocks.11.attn.proj.lora_B.default.weight": 0.20045337
+        "base_model.model.backbone.blocks.11.attn.qkv.lora_A.default.weight": 0.10475598,
+        "base_model.model.backbone.blocks.11.attn.qkv.lora_B.default.weight": 0.31858212,
+        "base_model.model.backbone.blocks.11.attn.proj.lora_A.default.weight": 0.10364173,
+        "base_model.model.backbone.blocks.11.attn.proj.lora_B.default.weight": 0.19320399
       },
       "frozen_with_grad": 0,
       "tau": 0.0,
-      "loss": 2.2673
+      "loss": 2.525495
     }
   },
   "lora_ce_ckpt_sha256": {
     "PASS": true,
     "detail": {
-      "sha": "357513cb303db67b",
+      "sha": "9186594fa36f6e69",
       "bytes": 149936
     }
   },
@@ -94,26 +95,26 @@
     "detail": {
       "n_lora_tensors": 4,
       "grad_norm_mean": {
-        "base_model.model.backbone.blocks.11.attn.qkv.lora_A.default.weight": 1.473161,
-        "base_model.model.backbone.blocks.11.attn.qkv.lora_B.default.weight": 2.417396,
-        "base_model.model.backbone.blocks.11.attn.proj.lora_A.default.weight": 1.888401,
-        "base_model.model.backbone.blocks.11.attn.proj.lora_B.default.weight": 2.320527
+        "base_model.model.backbone.blocks.11.attn.qkv.lora_A.default.weight": 1.587895,
+        "base_model.model.backbone.blocks.11.attn.qkv.lora_B.default.weight": 2.432394,
+        "base_model.model.backbone.blocks.11.attn.proj.lora_A.default.weight": 1.78884,
+        "base_model.model.backbone.blocks.11.attn.proj.lora_B.default.weight": 2.179453
       },
       "param_delta_norm": {
-        "base_model.model.backbone.blocks.11.attn.qkv.lora_A.default.weight": 0.10367434,
-        "base_model.model.backbone.blocks.11.attn.qkv.lora_B.default.weight": 0.31761158,
-        "base_model.model.backbone.blocks.11.attn.proj.lora_A.default.weight": 0.10472933,
-        "base_model.model.backbone.blocks.11.attn.proj.lora_B.default.weight": 0.19114986
+        "base_model.model.backbone.blocks.11.attn.qkv.lora_A.default.weight": 0.10256046,
+        "base_model.model.backbone.blocks.11.attn.qkv.lora_B.default.weight": 0.31660506,
+        "base_model.model.backbone.blocks.11.attn.proj.lora_A.default.weight": 0.09954784,
+        "base_model.model.backbone.blocks.11.attn.proj.lora_B.default.weight": 0.18188092
       },
       "frozen_with_grad": 0,
       "tau": 1.0,
-      "loss": 1.274653
+      "loss": 1.327887
     }
   },
   "lora_bs_ckpt_sha256": {
     "PASS": true,
     "detail": {
-      "sha": "034304dbed96ba2c",
+      "sha": "d64d9b73f99f48f6",
       "bytes": 149936
     }
   },

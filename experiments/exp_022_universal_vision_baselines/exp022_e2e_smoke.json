@@ -11,7 +11,7 @@
       "clip_limit_n": 4
     },
     "jsonl_copy": "/home/lhdx/r08/exp022/audit_telemetry/e2e_smoke_runs.jsonl",
-    "jsonl_sha256": "003f186fed2248c3f159468baaec44a60e084567b1897cdc8367c0db32159d4a",
+    "jsonl_sha256": "dea6d9cf5e47534eaf1254f40596f6b4e56e6747ea900ff6d33f63f4c2170963",
     "device_report": {
       "device": "cpu",
       "cuda_available": false,
@@ -19,7 +19,7 @@
       "gpu_allocated_bytes": 0
     },
     "gpu_allocated_bytes": 0,
-    "elapsed_sec": 36.4
+    "elapsed_sec": 40.7
   },
   "cuda_visible_devices_empty": {
     "PASS": true,
@@ -101,10 +101,10 @@
     "detail": {
       "n_lora_tensors": 4,
       "grad_norm_mean": {
-        "attn.qkv.lora_A.default.weight": 1.534559,
-        "attn.qkv.lora_B.default.weight": 3.884624,
-        "attn.proj.lora_A.default.weight": 2.089386,
-        "attn.proj.lora_B.default.weight": 3.88022
+        "attn.qkv.lora_A.default.weight": 1.718363,
+        "attn.qkv.lora_B.default.weight": 4.014246,
+        "attn.proj.lora_A.default.weight": 2.003614,
+        "attn.proj.lora_B.default.weight": 3.502221
       }
     }
   },
@@ -112,10 +112,10 @@
     "PASS": true,
     "detail": {
       "param_delta_norm": {
-        "attn.qkv.lora_A.default.weight": 0.05321325,
-        "attn.qkv.lora_B.default.weight": 0.16156632,
-        "attn.proj.lora_A.default.weight": 0.05428664,
-        "attn.proj.lora_B.default.weight": 0.09992415
+        "attn.qkv.lora_A.default.weight": 0.05408972,
+        "attn.qkv.lora_B.default.weight": 0.15854742,
+        "attn.proj.lora_A.default.weight": 0.05195485,
+        "attn.proj.lora_B.default.weight": 0.09562012
       }
     }
   },
@@ -130,7 +130,7 @@
     "detail": {
       "tau": 0.0,
       "augment": true,
-      "augment_impl": "stage1_v2.augment"
+      "augment_impl": "exp022_pixel_augment.pixel_augment"
     }
   },
   "lora_bs_four_grad_norms_positive": {
@@ -138,10 +138,10 @@
     "detail": {
       "n_lora_tensors": 4,
       "grad_norm_mean": {
-        "attn.qkv.lora_A.default.weight": 1.080945,
-        "attn.qkv.lora_B.default.weight": 2.276803,
-        "attn.proj.lora_A.default.weight": 1.516532,
-        "attn.proj.lora_B.default.weight": 2.998657
+        "attn.qkv.lora_A.default.weight": 1.500304,
+        "attn.qkv.lora_B.default.weight": 3.612992,
+        "attn.proj.lora_A.default.weight": 1.754413,
+        "attn.proj.lora_B.default.weight": 3.139283
       }
     }
   },
@@ -149,10 +149,10 @@
     "PASS": true,
     "detail": {
       "param_delta_norm": {
-        "attn.qkv.lora_A.default.weight": 0.05291962,
-        "attn.qkv.lora_B.default.weight": 0.15622084,
-        "attn.proj.lora_A.default.weight": 0.05325831,
-        "attn.proj.lora_B.default.weight": 0.09718315
+        "attn.qkv.lora_A.default.weight": 0.05407666,
+        "attn.qkv.lora_B.default.weight": 0.15859108,
+        "attn.proj.lora_A.default.weight": 0.05192871,
+        "attn.proj.lora_B.default.weight": 0.0956649
       }
     }
   },
@@ -167,15 +167,16 @@
     "detail": {
       "tau": 1.0,
       "augment": true,
-      "augment_impl": "stage1_v2.augment"
+      "augment_impl": "exp022_pixel_augment.pixel_augment"
     }
   },
-  "frozen_linear_augment_train_only": {
+  "frozen_linear_pixel_space_augment_train_only": {
     "PASS": true,
     "detail": [
       {
         "init": "dinov2_standard",
         "augment": true,
+        "augment_impl": "exp022_pixel_augment.pixel_augment",
         "monitor": "inner_C_eval_macro_f1",
         "best_epoch": 1,
         "epochs_run": 1
@@ -183,6 +184,7 @@
       {
         "init": "exp_001c",
         "augment": true,
+        "augment_impl": "exp022_pixel_augment.pixel_augment",
         "monitor": "inner_C_eval_macro_f1",
         "best_epoch": 1,
         "epochs_run": 1
@@ -222,29 +224,29 @@
     "detail": {
       "frozen_linear@dinov2_standard": {
         "path": "/home/lhdx/r08/exp022/runs_smoke/ckpt/smoke_frozen_linear_dinov2_standard_s42_X_r0_645580e1.pt",
-        "bytes": 365868,
-        "sha256": "076fbf46a1df90b1b22bd399504b1972579cdb2a59adaa0d7cc0d6bb876994f6",
+        "bytes": 366380,
+        "sha256": "95643bb06fcd59dae834023b98c0abadce80aad70ea26e904e663c8ba4d31888",
         "disk_sha256_matches": true,
         "best_epoch": null
       },
       "frozen_linear@exp_001c": {
         "path": "/home/lhdx/r08/exp022/runs_smoke/ckpt/smoke_frozen_linear_exp_001c_s42_X_r0_645580e1.pt",
-        "bytes": 365762,
-        "sha256": "e5365993c6e3f31f2c3a4663b6e81713cbd29a83f1175f3f78ae7952d2e40091",
+        "bytes": 366274,
+        "sha256": "06e6859d46292cfa0cf28265f705d76090950d4f6008a4f4e5155695d49c39f3",
         "disk_sha256_matches": true,
         "best_epoch": null
       },
       "lora_ce@exp_001c": {
         "path": "/home/lhdx/r08/exp022/runs_smoke/ckpt/smoke_lora_ce_exp_001c_s42_X_r0_645580e1.pt",
-        "bytes": 514578,
-        "sha256": "2f0ba8633213290c82b60152a35c7287cb4c33d86cd0fef4dd720683c0b44fa1",
+        "bytes": 515090,
+        "sha256": "0240d9390aa840712ff803331396fbfc48bd898b5c4e1e42d68dcfaaed9182c0",
         "disk_sha256_matches": true,
         "best_epoch": null
       },
       "lora_bs@exp_001c": {
         "path": "/home/lhdx/r08/exp022/runs_smoke/ckpt/smoke_lora_bs_exp_001c_s42_X_r0_fc961f68.pt",
-        "bytes": 514578,
-        "sha256": "413d9056d62ad77564363ab879e3e8aa6b9b1dc93d7b649fea22b0a5a15763f6",
+        "bytes": 515090,
+        "sha256": "03b366c5d8df1c7696b0526a89c38ec5e5c4b4d0e82cfe85e98044fa75a8db2b",
         "disk_sha256_matches": true,
         "best_epoch": null
       }
@@ -269,16 +271,16 @@
       "impl": "transformers",
       "n_classes": 118,
       "pred_real_ids": [
-        97,
         83,
+        3,
         83,
-        3
+        2
       ],
       "pred_index": [
-        54,
         46,
+        3,
         46,
-        3
+        2
       ]
     }
   },
@@ -292,15 +294,15 @@
       "impl": "transformers",
       "n_classes": 118,
       "pred_real_ids": [
-        10,
-        144,
-        144,
+        158,
+        248,
+        118,
         207
       ],
       "pred_index": [
-        7,
-        76,
-        76,
+        83,
+        117,
+        65,
         107
       ]
     }
@@ -309,15 +311,15 @@
     "PASS": true,
     "detail": {
       "zh": [
-        97,
         83,
+        3,
         83,
-        3
+        2
       ],
       "en": [
-        10,
-        144,
-        144,
+        158,
+        248,
+        118,
         207
       ]
     }
@@ -333,15 +335,16 @@
   "jsonl_written_under_smoke_root": {
     "PASS": true
   },
-  "inner_split_12_entries_wired": {
+  "smoke_rebuilds_only_x_fold_three_inner_sources": {
     "PASS": true,
     "detail": {
-      "n": 12,
-      "X": {
+      "n": 3,
+      "rounds": {
         "X/0": "G",
         "X/1": "H",
         "X/2": "L"
-      }
+      },
+      "note": "Smoke 只重建 Outer X 折；4 折 12 组的完整接线由单测与对齐审计覆盖"
     }
   },
   "stage_meta_gpu_bytes_zero": {
@@ -353,6 +356,143 @@
         "cuda_visible_devices": "",
         "gpu_allocated_bytes": 0
       }
+    }
+  },
+  "smoke_lock_declared_in_stage_meta": {
+    "PASS": true,
+    "detail": {
+      "locked": true,
+      "seed": 42,
+      "outer_fold": "X",
+      "max_epochs": 1,
+      "clip_limit_n": 4,
+      "root": "runs_smoke",
+      "n_runs": 6,
+      "n_clip": 2
+    }
+  },
+  "isolation_layers_declared_in_stage_meta": {
+    "PASS": true,
+    "detail": {
+      "verdict": "PASS",
+      "layer1": {
+        "layer": "entry_loading",
+        "sentinel": -999999,
+        "outer_x_query_positions": 2728,
+        "outer_x_image_ids": 2728,
+        "labels_stripped_qy": 2728,
+        "labels_stripped_y_img": 2728,
+        "source": "stage1_v2.load_split_raw()（只读）→ 就地哨兵化副本"
+      },
+      "layer2": {
+        "inner_val_sources": [
+          "G",
+          "H",
+          "L"
+        ],
+        "train_x_test_pos_overlap": 0,
+        "full_reconstruct_splits_called": false,
+        "frozen_buckets_called": false
+      },
+      "layer4": {
+        "layer": "clip_sampling",
+        "positions": [
+          2729,
+          2730,
+          2731,
+          2732
+        ],
+        "is_subset_of_outer_x_train_query": true,
+        "disjoint_from_outer_x_test": true,
+        "n": 4,
+        "limit": 4
+      }
+    }
+  },
+  "weight_sha256_bound_to_actual_init": {
+    "PASS": true,
+    "detail": {
+      "frozen_linear@dinov2_standard": {
+        "weight_name": "dinov2_standard_nonregister",
+        "init": "dinov2_standard",
+        "sha": "0b8b82f85de91b42",
+        "ok": true
+      },
+      "frozen_linear@exp_001c": {
+        "weight_name": "exp_001c",
+        "init": "exp_001c",
+        "sha": "bdd0f1e723a5f477",
+        "ok": true
+      },
+      "lora_ce@exp_001c": {
+        "weight_name": "exp_001c",
+        "init": "exp_001c",
+        "sha": "bdd0f1e723a5f477",
+        "ok": true
+      },
+      "lora_bs@exp_001c": {
+        "weight_name": "exp_001c",
+        "init": "exp_001c",
+        "sha": "bdd0f1e723a5f477",
+        "ok": true
+      },
+      "clip_zh": {
+        "weight_name": "hf_openai_clip",
+        "sha": "a0378cb999e6d37d",
+        "files_n": 11,
+        "ok": true
+      },
+      "clip_en": {
+        "weight_name": "hf_openai_clip",
+        "sha": "a0378cb999e6d37d",
+        "files_n": 11,
+        "ok": true
+      }
+    }
+  },
+  "seed_applied_before_model_init_flag": {
+    "PASS": true,
+    "detail": {
+      "frozen_linear": true,
+      "lora_ce": true,
+      "lora_bs": true,
+      "clip_zeroshot": true
+    }
+  },
+  "resource_telemetry_recorded_per_run": {
+    "PASS": true,
+    "detail": {
+      "frozen_linear": {
+        "actual_device": "cpu",
+        "gpu_name": null,
+        "elapsed_sec": 3.758,
+        "max_memory_allocated_bytes": 0,
+        "max_memory_reserved_bytes": 0,
+        "cuda_call_order": [],
+        "cuda_synchronized": false,
+        "peak_memory_source": "cpu_no_cuda"
+      }
+    }
+  },
+  "clip_actual_device_recorded": {
+    "PASS": true,
+    "detail": {
+      "zh": {
+        "record": "cpu",
+        "preds_json": "cpu"
+      },
+      "en": {
+        "record": "cpu",
+        "preds_json": "cpu"
+      }
+    }
+  },
+  "buckets_not_derived_from_outer_x_labels": {
+    "PASS": true,
+    "detail": {
+      "frozen_linear": "structurally_unavailable_in_smoke(requires_full_qy)",
+      "lora_ce": "structurally_unavailable_in_smoke(requires_full_qy)",
+      "lora_bs": "structurally_unavailable_in_smoke(requires_full_qy)"
     }
   },
   "gpu_bytes_zero": {

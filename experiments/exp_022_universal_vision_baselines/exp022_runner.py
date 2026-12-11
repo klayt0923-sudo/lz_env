@@ -4,7 +4,7 @@
 子命令：`--gen-config` / `--dry-run` / `--security-selftest` /
         `--stage smoke|inner|outer|eval|zeroshot`。
 
-**嵌套 Source-LOCO 调度（本轮补齐 ③）**：
+**嵌套 Source-LOCO 调度（③）**：
 * `inner` 真实接入 `reconstruct_splits()["inner"]`（每个 outer fold 精确对应 3 个 `inner_val`
   来源，含 `train_ids` / `val_ids` / `C_train` / `C_eval`），逐轮在 `val_ids` 上计算
   `C_eval` Macro-F1，并把**十元组恢复键 + hyperparams + best_epoch** 落盘 JSONL；
@@ -13,10 +13,21 @@
 * 外层训练全程 `val_ids=None`，`OuterLabelGuard` 逐 batch 断言**零外层 Query 标签访问**，
   训练结束后才用**已落盘 checkpoint** 做外层推理与纯文本预测导出。
 
-**训练配方（SPEC v1.1 §2，本轮补齐 ⑨）**：AdamW(wd 0.01 / warmup 5% / cosine / clip 1.0)、
+**训练配方（SPEC v1.2 §2）**：AdamW(wd 0.01 / warmup 5% / cosine / clip 1.0)、
 `max_epochs=8 / patience=3 / min_delta=1e-3`，监控内层 `C_eval` Macro-F1 并**回滚最优 epoch 权重**；
-训练期白名单增强 `stage1_v2.augment`（与 EXP021 **原样同协议**），**仅训练路径**启用，
-验证与推理路径永不开启随机增强。
+训练期增强 = **方案 B 像素空间增强**（`exp022_pixel_augment`：`[0,1]` 像素域增强 + clamp(0,1)
+→ 之后才 Normalize，**归一化后不再 clamp**），**仅训练路径**启用，验证/推理零随机。
+
+**GPT 6460b3d 整改项**：
+* P0-1 每条 run 在**构建 backbone / 挂 LoRA / 建分类头之前**调用 `set_global_seed(seed)`；
+* P0-2 Smoke 走**专用 Outer X 隔离加载**：Outer X 标签物理置 `SENTINEL_LABEL`，只用 X 折
+  重建 outer/inner 划分，**禁止** `frozen_buckets(sd["qy"])` 与全折 `reconstruct_splits`；
+  CLIP 4 张图硬约束来自 Outer X `Train_Query`；
+* P0-3 `--stage smoke` 参数**生产级硬锁**（seed=42 / fold=X / max_epochs=1 / CLIP≤4 /
+  输出目录 `runs_smoke/`），任何 CLI 覆盖企图直接抛 `SmokeLockError`；
+* P0-4 `clip_zeroshot()` 显式 `device` 接入 + `actual_device` 落盘 + 全文件 SHA256 校验；
+* P1-2 每条记录 `weight_sha256` 严格对应该 run **真实初始化权重**；
+* P1-3 每条 run 独立 `ResourceTelemetry`（CUDA 同步计时 + 峰值显存，CPU 如实记 0）。
 
 红线：写入限于 EXP022；封存路径只读；`CUDA_VISIBLE_DEVICES=""` 时纯 CPU 亦可构建模型与推理。
 """
@@ -32,12 +43,17 @@ import os
 import re
 import sys
 import time
+import traceback
 from collections import Counter
 from pathlib import Path
 
 import numpy as np
 
 EXP022 = Path(__file__).resolve().parent
+if str(EXP022) not in sys.path:
+    sys.path.insert(0, str(EXP022))
+import exp022_pixel_augment as PA                                  # noqa: E402
+
 E20 = EXP022.parent / "exp_020_cross_carrier_repr"
 if not E20.exists():
     E20 = Path("/home/lhdx/r08/exp020")   # 远端工作目录回退
@@ -52,13 +68,30 @@ SEALED_PATTERNS = [r"HUST-OBC/Y/", r"val_agent", r"test_frozen",
 SEALED_RE = [re.compile(p) for p in SEALED_PATTERNS]
 WRITE_ROOTS = (EXP022, DEV_REMOTE)
 
-# SPEC v1.1 §2：最大 8 epoch（patience=3），监控内层 C_eval Macro-F1
+# SPEC v1.2 §2：最大 8 epoch（patience=3），监控内层 C_eval Macro-F1
 EARLY_STOP = {"patience": 3, "max_epochs": 8, "min_delta": 1e-3, "monitor": "inner_C_eval_macro_f1"}
-# SPEC v1.1 §2：增强白名单（亮度/对比度抖动 + 轻微高斯噪声），EXP021 原样复用
-AUGMENT_POLICY = {"impl": "stage1_v2.augment", "space": "exp021_verbatim_normalized",
-                  "train_only": True, "forbid": ["flip", "rotate", "elastic", "cutmix", "mixup"]}
+# SPEC v1.2 §2 / 方案 B：**像素空间**增强（EXP020/021 只读不改，生产禁用其 S1.augment）
+AUGMENT_POLICY = {"impl": "exp022_pixel_augment.pixel_augment",
+                  "space": "pixel_float01_before_normalize",
+                  "post_normalize_clamp": False,
+                  "train_only": True, "version": PA.AUG_SPEC["version"],
+                  "legacy_reference_only": "stage1_v2.augment（仅在分布审计中只读对照）",
+                  "forbid": ["flip", "rotate", "elastic", "cutmix", "mixup"]}
 SCORE_RULE = ("内层：C_eval Macro-F1（每组合 3 轮均值）→ 选 (lr_head, tau*, best_epoch)；"
               "外层：val_ids=None 定轮训练，零外层标签")
+
+# P0-3：Smoke 生产级硬锁（任何 CLI 覆盖企图 → SmokeLockError）
+SMOKE_LOCK = {"seed": 42, "outer_fold": "X", "max_epochs": 1, "clip_limit_n": 4,
+              "root_name": "runs_smoke",
+              "arms": {"frozen_linear@dinov2_standard": {"max_epochs": 1},
+                       "frozen_linear@exp_001c": {"max_epochs": 1},
+                       "lora_ce@exp_001c": {"max_epochs": 1},
+                       "lora_bs@exp_001c": {"max_epochs": 1, "tau": 1.0},
+                       "clip_zeroshot@hf_openai_clip": {"inference": True}}}
+# P0-2：Smoke 禁用 frozen_buckets(sd["qy"])（该统计必然读入 Outer X 标签）
+ISOLATION_BUCKETS = {"head": [], "medium": [], "tail": [], "tail_freq_range": [0, 0],
+                     "head_min_freq": 0,
+                     "source": "structurally_unavailable_in_smoke(requires_full_qy)"}
 
 
 class SealedPathError(RuntimeError):
@@ -79,6 +112,11 @@ class InnerSelectionError(RuntimeError):
 
 class OuterLabelAccessError(RuntimeError):
     """训练期触碰外层 Query 位置即抛错（外层标签零窥探的运行时闸门）。"""
+
+
+class SmokeLockError(RuntimeError):
+    """Smoke 参数硬锁：任何试图改动 seed / outer_fold / max_epochs / clip_limit_n /
+    输出目录 的调用一律拒绝（生产代码级不可绕过）。"""
 
 
 def assert_not_sealed(path_like) -> None:
@@ -177,6 +215,163 @@ def save_ckpt(path: Path, payload: dict) -> dict:
     _t.save(payload, path)
     return {"path": str(path), "sha256": sha256_file(path),
             "bytes": path.stat().st_size}
+
+
+# ======================= P1-3 GPU 资源 / 峰值显存遥测 =======================
+class _RealCuda:
+    """真实 `torch.cuda` 适配器（仅当 device 为 cuda* 时构造）。"""
+
+    def __init__(self, dev: str):
+        self.dev = dev
+
+    def synchronize(self) -> None:
+        import torch
+        torch.cuda.synchronize(self.dev)
+
+    def reset_peak_memory_stats(self) -> None:
+        import torch
+        torch.cuda.reset_peak_memory_stats(self.dev)
+
+    def max_memory_allocated(self) -> int:
+        import torch
+        return int(torch.cuda.max_memory_allocated(self.dev))
+
+    def max_memory_reserved(self) -> int:
+        import torch
+        return int(torch.cuda.max_memory_reserved(self.dev))
+
+    def gpu_name(self):
+        import torch
+        return str(torch.cuda.get_device_name(self.dev))
+
+
+class ResourceTelemetry:
+    """单条 run 的资源遥测上下文（**可注入 fake cuda_api 做纯 CPU 契约单测**）。
+
+    CUDA 顺序契约：`enter → synchronize → reset_peak_memory_stats → t0`
+    `exit → synchronize → elapsed → max_memory_allocated → max_memory_reserved`。
+    CPU：不调用任何 CUDA 接口，如实记 `actual_device="cpu"`、`gpu_name=None`、显存字段 0。
+    """
+
+    def __init__(self, device: str, cuda_api=None):
+        self.device = str(device)
+        self.cuda = cuda_api if cuda_api is not None else (
+            _RealCuda(self.device) if self.device.startswith("cuda") else None)
+        self.calls: list[str] = []
+        self.t0 = None
+        self.elapsed_sec = None
+        self.peak_alloc = 0
+        self.peak_reserved = 0
+        self.gpu_name = None
+
+    def _call(self, name: str, *a):
+        self.calls.append(name)
+        return getattr(self.cuda, name)(*a)
+
+    def __enter__(self) -> "ResourceTelemetry":
+        if self.cuda is not None:
+            self._call("synchronize")
+            self._call("reset_peak_memory_stats")
+        import time as _time
+        self.t0 = _time.perf_counter()
+        return self
+
+    def stop(self) -> dict:
+        """幂等收尾：同步 → 计时 → 取峰值。可显式调用（在 `with` 体内提前落盘时）。"""
+        if self.elapsed_sec is not None:
+            return self.report()
+        import time as _time
+        if self.cuda is not None:
+            self._call("synchronize")
+        self.elapsed_sec = round(_time.perf_counter() - self.t0, 3)
+        if self.cuda is not None:
+            self.peak_alloc = int(self._call("max_memory_allocated"))
+            self.peak_reserved = int(self._call("max_memory_reserved"))
+            try:
+                self.gpu_name = self._call("gpu_name")     # 走同一记录通道，保证调用顺序可审计
+            except Exception:                              # noqa: BLE001
+                self.gpu_name = None
+        return self.report()
+
+    def __exit__(self, exc_type, exc, tb) -> bool:
+        self.stop()
+        return False
+
+    def report(self) -> dict:
+        return {"actual_device": self.device,
+                "gpu_name": self.gpu_name,
+                "elapsed_sec": self.elapsed_sec,
+                "max_memory_allocated_bytes": int(self.peak_alloc),
+                "max_memory_reserved_bytes": int(self.peak_reserved),
+                "cuda_call_order": list(self.calls),
+                "cuda_synchronized": bool(self.cuda is not None),
+                "peak_memory_source": ("torch.cuda.max_memory_*" if self.cuda is not None
+                                       else "cpu_no_cuda")}
+
+
+# ======================= P1-2 权重来源 ↔ SHA256 严格绑定 =======================
+# init 名 → 权重清单键
+WEIGHT_KEYS = {"dinov2_standard": "dinov2_standard_nonregister", "exp_001c": "exp_001c"}
+_WEIGHT_CACHE: dict = {}
+_CLIP_CACHE: dict = {}
+
+
+def weight_binding(manifest: dict, init: str) -> dict:
+    """返回该 run **真实初始化权重**的 (名称, SHA256, 路径)；按进程缓存实算结果。"""
+    if init not in WEIGHT_KEYS:
+        raise WeightIntegrityError(f"未知初始化：{init}（合法：{sorted(WEIGHT_KEYS)}）")
+    key = WEIGHT_KEYS[init]
+    if key not in _WEIGHT_CACHE:
+        _WEIGHT_CACHE[key] = verify_weights(manifest, keys=(key,))[key]
+    v = _WEIGHT_CACHE[key]
+    return {"weight_name": key, "weight_sha256": v["sha256"], "weight_path": v["path"]}
+
+
+def verify_clip_bundle(manifest: dict) -> dict:
+    """**Fail-Closed** 校验 HF OpenAI CLIP 全文件 SHA256（模型权重 + tokenizer 关键文件）。"""
+    if "hf_openai_clip" in _CLIP_CACHE:
+        return _CLIP_CACHE["hf_openai_clip"]
+    ent = manifest.get("hf_openai_clip") or {}
+    snap = ent.get("local_path")
+    files = ent.get("files") or {}
+    if not snap or not files:
+        raise WeightIntegrityError("CLIP 清单缺少 local_path / files，拒绝运行")
+    root = Path(snap)
+    if not root.exists():
+        raise WeightIntegrityError(f"CLIP 快照不存在：{root}")
+    got, bad = {}, []
+    for name, meta in sorted(files.items()):
+        exp = (meta or {}).get("sha256")
+        p = root / name
+        if not p.exists():
+            bad.append(f"{name}: 文件缺失")
+            continue
+        if not exp or len(str(exp)) != 64:
+            bad.append(f"{name}: 清单 SHA256 非法 {exp!r}")
+            continue
+        h = sha256_file(p)
+        if h != exp:
+            bad.append(f"{name}: SHA256 失配 期望 {exp[:12]}… 实得 {h[:12]}…")
+            continue
+        got[name] = h
+    if bad:
+        raise WeightIntegrityError("CLIP 权重/分词器校验失败：" + "；".join(bad))
+    bundle = hashlib.sha256(
+        "\n".join(f"{k}:{v}" for k, v in sorted(got.items())).encode()).hexdigest()
+    rep = {"weight_name": "hf_openai_clip", "weight_sha256": bundle,
+           "weight_path": str(root), "n_files": len(got),
+           "files": got,
+           "key_files": {k: got[k] for k in
+                         ("pytorch_model.bin", "tokenizer.json", "vocab.json", "merges.txt",
+                          "config.json", "preprocessor_config.json") if k in got},
+           "tokenizer_type": ent.get("tokenizer_type"),
+           "revision": ent.get("revision")}
+    # tokenizer 关键文件必须全部命中
+    must = ("tokenizer.json", "vocab.json", "merges.txt")
+    if not all(k in got for k in must):
+        raise WeightIntegrityError(f"CLIP tokenizer 关键文件缺失：{[k for k in must if k not in got]}")
+    _CLIP_CACHE["hf_openai_clip"] = rep
+    return rep
 
 
 def load_ckpt(path: Path) -> dict:
@@ -467,7 +662,10 @@ def stage_gen_config() -> int:
                         "early_stop_monitor": EARLY_STOP["monitor"],
                         "bs": 32, "lora_r": 8,
                         "tau_grid": [0.0, 0.5, 1.0, 1.5], "bs_tau_reuse_forbidden": True,
-                        "clip": {"implementation": "transformers", "run_count": 1,
+                        "clip": {"implementation": "transformers",
+                                 "n_inference_runs": 2,
+                                 "run_count_per_prompt": 1,
+                                 "prompts": ["zh", "en"],
                                  "prompts_reported_separately": ["zh", "en"]},
                         "nested": {"inner_split": "reconstruct_splits()['inner']",
                                    "inner_val_per_outer_fold": 3,
@@ -475,6 +673,7 @@ def stage_gen_config() -> int:
                                    "selection_fail_closed": True,
                                    "score_rule": SCORE_RULE},
                         "augment": AUGMENT_POLICY},
+           "smoke_lock": SMOKE_LOCK,
            "smoke": SMOKE, "n_runs": len(runs), "n_smoke_runs": len(sm),
            "budget": budget_of(runs), "budget_smoke": budget_of(sm),
            "runs": runs, "smoke_runs": sm}
@@ -528,9 +727,25 @@ def stage_dry_run() -> int:
                       "augment_train_only": cfg["protocol"]["augment"]["train_only"] is True,
                       "nested_inner_wired": cfg["protocol"]["nested"]["inner_val_per_outer_fold"] == 3,
                       "selection_fail_closed": cfg["protocol"]["nested"]["selection_fail_closed"],
-                      "clip_single_run": cfg["protocol"]["clip"]["run_count"] == 1,
+                      "clip_two_inference_runs": cfg["protocol"]["clip"]["n_inference_runs"] == 2
+                      and cfg["protocol"]["clip"]["run_count_per_prompt"] == 1,
+                      "pixel_space_augment": cfg["protocol"]["augment"]["impl"]
+                      == "exp022_pixel_augment.pixel_augment"
+                      and cfg["protocol"]["augment"]["post_normalize_clamp"] is False,
+                      "smoke_lock_declared": cfg.get("smoke_lock", {}).get("seed") == 42
+                      and cfg.get("smoke_lock", {}).get("clip_limit_n") == 4,
                       "smoke_matrix_separate": cfg["n_smoke_runs"] == len(smoke_runs()),
                       "zero_gpu_calls": True}}
+    # 分项计数（504 / 48 / 2 = 554）必须与 SPEC §3.3 表格逐列一致
+    inner_n = sum(1 for r in runs if r["stage"] == "inner")
+    outer_n = sum(1 for r in runs if r["stage"] == "outer")
+    inf_n = sum(1 for r in runs if r["stage"] == "inference")
+    man["counts"] = {"inner": inner_n, "outer": outer_n, "inference": inf_n,
+                     "total": len(runs),
+                     "by_arm_stage": {f"{a}@{i}|{s}": n for (a, i, s), n in
+                                      sorted(Counter((r["arm"], r["init"], r["stage"])
+                                                     for r in runs).items())}}
+    man["checks"]["counts_504_48_2"] = (inner_n, outer_n, inf_n) == (504, 48, 2)
     man["verdict"] = "PASS" if all(man["checks"].values()) else "FAIL"
     guard_write(EXP022 / "exp022_batch1_dryrun_manifest.json").write_text(
         json.dumps(man, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -662,16 +877,15 @@ def make_generator(seed: int, dev: str = "cpu"):
 def _patches_mean(backbone, positions, dev: str, gen=None):
     """`o["patches"].mean(1)`，不做二次 LayerNorm / 二次 L2 norm。
 
-    `gen is not None` ⇒ **训练路径**，在归一化张量上施加 SPEC 白名单增强
-    `stage1_v2.augment`（与 EXP021 原样同协议）；验证/推理恒传 `gen=None`（零随机性）。
+    输入管线（方案 B，**唯一实现**）：`u8 → [0,1] 像素 →（训练期）像素空间增强 + clamp(0,1)
+    → ImageNet Normalize`，**Normalize 之后不再 clamp**。
+    `gen is not None` ⇒ 训练路径（随机增强）；验证/推理恒传 `gen=None`（零随机）。
     """
     import torch
     import stage1_v2 as S1
     arr = np.load(S1.IMG_CACHE, mmap_mode="r")
     u8 = torch.from_numpy(np.stack([np.asarray(arr[int(p)], dtype=np.uint8) for p in positions]))
-    x = S1.to_input(u8, dev)
-    if gen is not None:
-        x = S1.augment(x, gen)          # ★ 白名单增强：仅训练路径
+    x = PA.to_model_input(u8, dev, gen=gen)      # ★ 像素空间增强（仅训练路径）
     o = backbone(x, return_patches=True)
     patches = o["patches"] if isinstance(o, dict) else o
     return patches.mean(1).float()
@@ -873,12 +1087,14 @@ def train_lora(cfg, backbone, heads, tr_pos, va_pos, labels, buckets, sd) -> dic
 
 def train_linear_head(F_tr, y_idx, F_va, va_pos, cfg, sd, labels, buckets, *,
                       tr_pos=None, feature_fn=None) -> dict:
-    """冻结 Patch-Mean + **可训练 118 类 Linear Head**（CE），与 E0 同口径。
+    """冻结 Patch-Mean + **可训练 118 类 Linear Head**（CE），配方与 SPEC v1.2 §2 **完全一致**。
 
-    * `feature_fn` 非空 ⇒ **逐 epoch 以白名单增强重抽训练特征**（主干冻结）；
-      验证特征 `F_va` 恒为 eval 模式（无增强），推理路径同理；
-    * 早停：`patience=3 / max_epochs=8`，监控 `C_eval` Macro-F1 并回滚最优 head 权重；
-    * `va_pos/`F_va` 为 None（外层）⇒ 按 `max_epochs` 定轮训练，零验证、零外层标签。
+    P1-1 无配方豁免裂口：`AdamW(wd 0.01)` + **5% linear warmup + cosine** +
+    `clip_grad_norm_(1.0)` + `EarlyStopping(patience=3, max_epochs=8)` + **像素空间增强**
+    （`feature_fn` 逐 epoch 以方案 B 增强重抽特征；主干冻结）。
+
+    * 验证特征 `F_va` 恒为 eval 模式（无增强），推理路径同理；
+    * `va_pos/F_va` 为 None（外层）⇒ 按 `max_epochs` 定轮训练，零验证、零外层标签。
     """
     import torch
     import torch.nn.functional as F
@@ -900,18 +1116,24 @@ def train_linear_head(F_tr, y_idx, F_va, va_pos, cfg, sd, labels, buckets, *,
         if F_tr is None:
             raise ValueError("必须提供 F_tr 或 feature_fn 之一")
         F_cur = F_tr
+    bs = int(cfg.get("bs", 64))
+    lr = float(cfg["hyperparams"].get("lr_head", 1e-3))
     head = torch.nn.Linear(int(F_cur.shape[1]), len(labels)).to(dev)
-    opt = torch.optim.AdamW(head.parameters(),
-                            lr=float(cfg["hyperparams"].get("lr_head", 1e-3)),
-                            weight_decay=0.01)
+    opt = torch.optim.AdamW(head.parameters(), lr=lr, weight_decay=0.01)
+    # ★ P1-1：与 LoRA 路径完全同口径的 warmup + cosine + clip
+    total_steps = max(1, int(max_epochs) * max(1, math.ceil(len(y_idx) / bs)))
+    warm = max(1, int(round(0.05 * total_steps)))
+    sched = torch.optim.lr_scheduler.LambdaLR(
+        opt, lambda st: (st + 1) / warm if st < warm else
+        0.5 * (1 + math.cos(math.pi * (st - warm) / max(1, total_steps - warm))))
     yt = torch.as_tensor(np.asarray(y_idx))
     es = EarlyStopper(patience, min_delta)
     best_state, best_top1 = None, 0.0
     curve = []
-    bs = int(cfg.get("bs", 64))
+    grad_norm_max = 0.0
     for ep in range(1, max_epochs + 1):
         if feature_fn is not None and ep > 1:
-            F_cur = feature_fn(np.asarray(tr_pos))          # ★ 每轮重抽（增强）
+            F_cur = feature_fn(np.asarray(tr_pos))          # ★ 每轮重抽（像素空间增强）
         head.train()
         perm = torch.randperm(len(yt)).numpy()
         tot, nb = 0.0, 0
@@ -920,7 +1142,10 @@ def train_linear_head(F_tr, y_idx, F_va, va_pos, cfg, sd, labels, buckets, *,
             loss = F.cross_entropy(head(F_cur[idx].float().to(dev)), yt[idx].to(dev))
             opt.zero_grad(set_to_none=True)
             loss.backward()
+            gn = float(torch.nn.utils.clip_grad_norm_(head.parameters(), 1.0))
+            grad_norm_max = max(grad_norm_max, gn)
             opt.step()
+            sched.step()
             tot += float(loss.detach())
             nb += 1
         score, mb = None, None
@@ -931,6 +1156,7 @@ def train_linear_head(F_tr, y_idx, F_va, va_pos, cfg, sd, labels, buckets, *,
             score, mb = _score_block(to_real_ids(pv, labels), sd["qy"][va_pos],
                                      labels, buckets, c_eval)
         curve.append({"epoch": ep, "loss": round(tot / max(nb, 1), 6), "score": score,
+                      "lr": round(float(opt.param_groups[0]["lr"]), 8),
                       **({"c_eval": mb} if mb is not None else {})})
         if has_val:
             stop = es.step(ep, score)
@@ -959,60 +1185,88 @@ def train_linear_head(F_tr, y_idx, F_va, va_pos, cfg, sd, labels, buckets, *,
             "outer_guard": guard.report() if guard is not None else None}
 
 
-def clip_zeroshot(prompt_lang: str, limit_n: int | None = None) -> dict:
-    """transformers CLIP 零样本（视觉塔+文本塔同源），118 类 × 指定语言 prompt，1 次推理。"""
+def clip_zeroshot(prompt_lang: str, limit_n: int | None = None, device: str = "cpu",
+                  positions=None) -> dict:
+    """transformers CLIP 零样本（视觉塔+文本塔同源），118 类 × 指定语言 prompt。
+
+    * **P0-4**：模型、文本/视觉输入张量全部显式迁移至 `device`；`actual_device` 落盘；
+      指定 `cuda*` 但不可用 → `resolve_device` 直接 FAIL（不静默回退）。
+    * **P1-2**：运行前对 CLIP 快照**全文件 SHA256** 校验（模型权重 + tokenizer 关键文件），
+      缺失/失配 → `WeightIntegrityError`（Fail-Closed）。
+    * `positions` 显式给定采样位点（Smoke 硬约束必须来自 Outer X `Train_Query`）。
+    """
     import numpy as np
     import torch
     import stage1_v2 as S1
     from transformers import CLIPModel, CLIPTokenizerFast
     from PIL import Image
     from transformers import CLIPImageProcessor
+    dev = resolve_device(str(device))
+    man = json.loads((EXP022 / "exp022_weights_manifest.json").read_text(encoding="utf-8"))
+    wbind = verify_clip_bundle(man)                       # ★ Fail-Closed 全文件校验
     snap = json.loads((EXP022 / "clip_pull_meta.json").read_text(encoding="utf-8"))["local_path"]
     pr = json.loads((EXP022 / "exp022_clip_prompts.json").read_text(encoding="utf-8"))
     key = "prompt_zh" if prompt_lang == "zh" else "prompt_en"
     classes = pr["classes"]
     labels = np.asarray([int(c["class_id"]) for c in classes])
     ip = CLIPImageProcessor.from_pretrained(snap, local_files_only=True)   # CLIP 专属预处理
-    model = CLIPModel.from_pretrained(snap, local_files_only=True).eval()
+    model = CLIPModel.from_pretrained(snap, local_files_only=True).to(dev).eval()
     tok = CLIPTokenizerFast.from_pretrained(snap, local_files_only=True)
     _sp = E20 / "cache_local" / "stage1_v2_split.npz"
     if not _sp.exists():
         _sp = E20 / "cache" / "stage1_v2_split.npz"
     sd = np.load(_sp, allow_pickle=True)
-    n = len(sd["qy"]) if limit_n is None else min(int(limit_n), len(sd["qy"]))
+    all_pos = np.arange(len(sd["qy"]), dtype=np.int64) if positions is None else \
+        np.asarray(positions, dtype=np.int64)
+    n = len(all_pos) if limit_n is None else min(int(limit_n), len(all_pos))
+    sel = all_pos[:n]
     arr = np.load(S1.IMG_CACHE, mmap_mode="r")
-    preds, logits_shape = [], None
+    preds, logits_shape, logits_max = [], None, None
     with torch.no_grad():
         ti = tok([c[key] for c in classes], padding=True, return_tensors="pt")
+        ti = {k: (v.to(dev) if hasattr(v, "to") else v) for k, v in ti.items()}
         tf = model.get_text_features(**ti)
         tf = tf / tf.norm(dim=-1, keepdim=True)
         for s in range(0, n, 128):
-            idx = list(range(s, min(s + 128, n)))
+            idx = [int(v) for v in sel[s:s + 128]]
             imgs = [Image.fromarray(np.asarray(arr[i], dtype=np.uint8)).convert("RGB")
                     for i in idx]
-            x = ip(images=imgs, return_tensors="pt")["pixel_values"]   # CLIP 专属 RGB/Resize/Crop/Norm
+            x = ip(images=imgs, return_tensors="pt")["pixel_values"].to(dev)  # CLIP 专属预处理
             ii = model.get_image_features(pixel_values=x)
             ii = ii / ii.norm(dim=-1, keepdim=True)
             logits = ii @ tf.T
             logits_shape = [int(v) for v in logits.shape]
+            logits_max = round(float(logits.max()), 6)
             preds.extend(logits.argmax(1).tolist())
     return {"prompt_lang": prompt_lang, "n": len(preds),
             "n_classes": len(classes),
             "logits_shape": logits_shape,
+            "logits_max": logits_max,
             "pred_index": [int(p) for p in preds],
             "pred_real_ids": [int(labels[p]) for p in preds],
+            "sample_positions": [int(v) for v in sel],
+            "sample_source": ("explicit_positions" if positions is not None else "head_of_query"),
             "unique_pred_classes": int(len(set(int(p) for p in preds))),
-            "prompt_key": key, "impl": "transformers"}
+            "prompt_key": key, "impl": "transformers",
+            "actual_device": dev,
+            "weight_name": wbind["weight_name"], "weight_sha256": wbind["weight_sha256"],
+            "clip_files_n": wbind["n_files"], "clip_key_files": wbind["key_files"],
+            "clip_revision": wbind["revision"]}
 
 
 # ======================= 嵌套 Source-LOCO 调度（③）=======================
-def inner_index(split: dict) -> dict:
-    """`{(outer_fold, inner_round): entry}`：硬校验每折恰好 3 个 inner_val 且顺序 = dev 来源序。"""
+def inner_index(split: dict, folds=None) -> dict:
+    """`{(outer_fold, inner_round): entry}`：硬校验每折恰好 3 个 inner_val 且顺序 = dev 来源序。
+
+    `folds=None` 时要求 4 折齐全（12 组，正式调度）；Smoke 只重建 Outer X 折，
+    故显式传 `folds=["X"]`（3 组），避免误要求其它折存在。
+    """
+    want = list(SOURCES if folds is None else folds)
     by_fold: dict[str, list] = {}
     for e in split.get("inner", []):
         by_fold.setdefault(str(e["outer"]), []).append(e)
     idx = {}
-    for fold in SOURCES:
+    for fold in want:
         lst = by_fold.get(fold, [])
         if len(lst) != 3:
             raise InnerSelectionError(f"[{fold}] split['inner'] 应有 3 个 inner 来源，实得 {len(lst)}")
@@ -1029,8 +1283,8 @@ def inner_index(split: dict) -> dict:
             if not set(int(c) for c in e["C_eval"]) <= set(int(c) for c in e["C_train"]):
                 raise InnerSelectionError(f"[{fold}/{e['inner_val']}] C_eval 不是 C_train 子集")
             idx[(fold, i)] = e
-    if len(idx) != 12:
-        raise InnerSelectionError(f"split['inner'] 应覆盖 4×3=12 组，实得 {len(idx)}")
+    if len(idx) != 3 * len(want):
+        raise InnerSelectionError(f"split['inner'] 应覆盖 {3 * len(want)} 组，实得 {len(idx)}")
     return idx
 
 
@@ -1168,6 +1422,216 @@ def write_selection_summary(dirs: dict, records: list) -> dict:
     return out
 
 
+# ======================= P0-2 Smoke · Outer X 标签物理隔离 =======================
+def load_outer_x_isolated(sentinel: int = PA.SENTINEL_LABEL) -> tuple:
+    """**Smoke 专用**：把 Outer X 全部测试样本的标签物理替换为哨兵值。
+
+    返回 `(sanitized_sd, audit)`；`audit` 记录剥离数量与哨兵值，供隔离审计报告使用。
+    此后 Smoke 训练/验证链路上任何一次误读 Outer X 标签都会得到 `-999999` 并立即暴露
+    （指标推导、`C_eval` 集合、先验统计都会明显异常）。
+    """
+    import stage1_v2 as S1
+    sd = S1.load_split_raw()
+    fo = np.asarray(sd["fo"])
+    qry = np.asarray(sd["qry"], dtype=np.int64)
+    x_qmask = (fo == "X")                                  # 查询位置属于来源 X
+    x_img_mask = np.zeros(len(sd["y_img"]), dtype=bool)
+    x_img_mask[qry[x_qmask]] = True
+    qy = np.array(sd["qy"], copy=True)
+    y_img = np.array(sd["y_img"], copy=True)
+    qy[x_qmask] = sentinel
+    y_img[x_img_mask] = sentinel
+    sd2 = dict(sd)
+    sd2["qy"], sd2["y_img"] = qy, y_img
+    iso = {"layer": "entry_loading", "sentinel": int(sentinel),
+           "outer_x_query_positions": int(x_qmask.sum()),
+           "outer_x_image_ids": int(x_img_mask.sum()),
+           "labels_stripped_qy": int(x_qmask.sum()),
+           "labels_stripped_y_img": int(x_img_mask.sum()),
+           "source": "stage1_v2.load_split_raw()（只读）→ 就地哨兵化副本"}
+    return sd2, iso
+
+
+def build_outer_x_split(sd_iso: dict, fold: str = "X") -> dict:
+    """**只**重建 Outer X 的 outer + 3 个 inner（镜像 `S1.reconstruct_splits` 的 k='X' 分支）。
+
+    * 不遍历其它折，故不会因其它折 `C_val` 需要 read 来源 X 标签而失败；
+    * 保留 EXP020 冻结 manifest 的计数 / 缺 5shot 类 / 泄漏断言 / SHA256 四条硬校验（划分不可复现即报错）。
+    """
+    import stage1_v2 as S1
+    man = json.loads((E20 / "exp020_split_manifest.json").read_text(encoding="utf-8"))
+    y_img, src_img, grp_img = sd_iso["y_img"], sd_iso["src_img"], sd_iso["grp_img"]
+    qry, fo, qy, qgrp, labels = (sd_iso["qry"], sd_iso["fo"], sd_iso["qy"],
+                                 sd_iso["qgrp"], sd_iso["labels"])
+    dev = [s for s in SOURCES if s != fold]
+    cls_car: dict = {}
+    for _, info in sd_iso["folds"].items():
+        for i in np.asarray(info["sup"], dtype=np.int64):
+            cls_car.setdefault(int(y_img[i]), {}).setdefault(src_img[i], []).append(int(i))
+    outer_ids = np.flatnonzero(fo == fold)
+    outer_grp = set(qgrp[outer_ids].tolist())
+    ref, missing = {}, []
+    for c in labels.tolist():
+        pool = sorted(set(sum([cls_car.get(int(c), {}).get(s, []) for s in dev], [])))
+        pool = [i for i in pool if grp_img[i] not in outer_grp]
+        if len(pool) < 5:
+            missing.append(int(c))
+        ref[int(c)] = pool[:5]
+    sup_ids = sorted({i for v in ref.values() for i in v})
+    sup_grp = set(grp_img[sup_ids].tolist())
+    train_ids = np.flatnonzero(np.isin(fo, dev) & ~np.isin(qgrp, list(sup_grp)))
+    h = hashlib.sha256(json.dumps(
+        {"sup": sup_ids, "train": sorted(qry[train_ids].tolist()),
+         "outer": sorted(qry[outer_ids].tolist())}).encode()).hexdigest()
+    rec = man["outer_folds"][fold]
+    assert len(outer_ids) == rec["outer_query_ids_n"], f"[{fold}] outer 数不符"
+    assert len(train_ids) == rec["train_query_ids_n"], f"[{fold}] train 数不符"
+    assert len(sup_ids) == rec["support_ids_n"], f"[{fold}] support 数不符"
+    assert missing == rec["support_classes_missing_5shot"], f"[{fold}] 缺 5shot 类不符"
+    assert h == man["hash"][f"outer_{fold}"], f"[{fold}] 外层划分 SHA256 不符（划分不可复现）"
+    outer = {fold: dict(dev=dev, outer_ids=outer_ids, train_ids=train_ids,
+                        sup_ids=np.asarray(sup_ids, dtype=np.int64), hash=h)}
+    inner = []
+    sentinel = int(PA.SENTINEL_LABEL)
+    for s_in in dev:
+        tr_src = [s for s in dev if s != s_in]
+        val_ids = np.flatnonzero(fo == s_in)
+        val_grp = set(qgrp[val_ids].tolist())
+        ref2, missing2 = {}, []
+        for c in labels.tolist():
+            pool = sorted(set(sum([cls_car.get(int(c), {}).get(s, []) for s in tr_src], [])))
+            pool = [i for i in pool if grp_img[i] not in outer_grp and grp_img[i] not in val_grp]
+            if len(pool) < 5:
+                missing2.append(int(c))
+            ref2[int(c)] = pool[:5]
+        sup2 = sorted({i for v in ref2.values() for i in v})
+        sup2_grp = set(grp_img[sup2].tolist())
+        tr2 = np.array([q for q in np.flatnonzero(np.isin(fo, tr_src))
+                        if qgrp[q] not in sup2_grp], dtype=np.int64)
+        C_train = {int(c) for c in labels.tolist() if int((qy[tr2] == c).sum()) >= 1}
+        C_val = set(qy[val_ids].tolist())
+        rec2 = next(r for r in man["inner_rounds"] if r["outer"] == fold and r["inner_val"] == s_in)
+        assert rec2["inner_train_sources"] == tr_src
+        assert len(tr2) == rec2["n_train_query"], f"[{fold}/{s_in}] inner train 数不符"
+        assert len(val_ids) == rec2["n_val_query"], f"[{fold}/{s_in}] inner val 数不符"
+        assert len(sup2) == rec2["support_ids_n"], f"[{fold}/{s_in}] support 数不符"
+        assert missing2 == rec2["support_classes_missing_5shot"], f"[{fold}/{s_in}] 缺 5shot 类不符"
+        assert len(C_train) == rec2["n_classes_trainable"], f"[{fold}/{s_in}] C_train 不符"
+        assert len(C_train & C_val) == rec2["C_eval_n"], f"[{fold}/{s_in}] C_eval 不符"
+        assert sorted(C_val - C_train) == rec2["classes_untrainable_but_in_val"]
+        assert all(v == 0 for v in rec2["assertions"].values()), f"[{fold}/{s_in}] 泄漏断言非零"
+        # ★ 物理隔离硬断言：训练/验证标签集合里绝不允许出现哨兵值
+        assert sentinel not in C_train and sentinel not in C_val, \
+            f"[{fold}/{s_in}] 隔离划分误读 Outer X 标签（出现哨兵 {sentinel}）"
+        inner.append(dict(outer=fold, inner_val=s_in, train_sources=tr_src,
+                          train_ids=tr2, val_ids=val_ids,
+                          sup_ids=np.asarray(sup2, dtype=np.int64),
+                          C_train=sorted(C_train), C_eval=sorted(C_train & C_val),
+                          C_untrainable_val=sorted(C_val - C_train)))
+    return {"outer": outer, "inner": inner}
+
+
+def smoke_isolation_layers(sd_iso: dict, split_x: dict, iso_entry: dict, runs: list,
+                           clip_positions) -> dict:
+    """四层 Outer X 标签隔离审计（入口加载 / 划分重建 / 训练验证批次 / CLIP 抽样）。"""
+    outer_ids = np.asarray(split_x["outer"]["X"]["outer_ids"], dtype=np.int64)
+    train_ids = np.asarray(split_x["outer"]["X"]["train_ids"], dtype=np.int64)
+    sentinel = int(PA.SENTINEL_LABEL)
+    # 层 2：划分重建
+    inner_vals = sorted({str(e["inner_val"]) for e in split_x["inner"]})
+    inner_pos = np.concatenate([np.asarray(e["train_ids"], dtype=np.int64) for e in split_x["inner"]]
+                               + [np.asarray(e["val_ids"], dtype=np.int64) for e in split_x["inner"]])
+    layer2 = {"layer": "split_rebuild",
+              "fold": "X", "inner_val_sources": inner_vals,
+              "n_inner": len(split_x["inner"]),
+              "outer_train_n": int(len(train_ids)), "outer_test_n": int(len(outer_ids)),
+              "outer_hash": split_x["outer"]["X"]["hash"],
+              "train_x_test_pos_overlap": int(len(set(train_ids.tolist()) & set(outer_ids.tolist()))),
+              "sentinel_in_inner_train_or_val_labels": bool(
+                  sentinel in set(int(v) for v in np.asarray(sd_iso["qy"])[inner_pos].tolist())),
+              "full_reconstruct_splits_called": False,
+              "frozen_buckets_called": False}
+    # 层 4：CLIP 抽样
+    cp = [int(p) for p in clip_positions]
+    layer4 = {"layer": "clip_sampling", "positions": cp,
+              "is_subset_of_outer_x_train_query": set(cp) <= set(int(v) for v in train_ids.tolist()),
+              "disjoint_from_outer_x_test": set(cp).isdisjoint(int(v) for v in outer_ids.tolist()),
+              "n": len(cp), "limit": SMOKE_LOCK["clip_limit_n"]}
+    # 层 3：训练/验证批次 —— 由每条 record 的 outer_guard 汇总
+    return {"layer1_entry_loading": iso_entry, "layer2_split_rebuild": layer2,
+            "layer3_train_val_batches": {"source": "每条 record 的 outer_guard（逐 batch 计数）",
+                                         "forbidden_positions_n": int(len(outer_ids)),
+                                         "guard_tag": "smoke/*/X"},
+            "layer4_clip_sampling": layer4,
+            "verdict": "PASS" if (layer2["train_x_test_pos_overlap"] == 0
+                                  and not layer2["sentinel_in_inner_train_or_val_labels"]
+                                  and layer4["is_subset_of_outer_x_train_query"]
+                                  and layer4["disjoint_from_outer_x_test"]) else "FAIL"}
+
+
+# ======================= P0-3 Smoke 参数硬锁 =======================
+def assert_smoke_lock(cfg_all: dict, opts: dict, runs: list) -> dict:
+    """`--stage smoke` 的生产级硬锁：任何改动 seed/fold/max_epochs/CLIP 数量/输出目录的企图直接拒绝。"""
+    errs = []
+    if opts.get("sandbox_root"):
+        errs.append(f"输出目录锁定 {SMOKE_LOCK['root_name']}/，禁止 --sandbox-root={opts['sandbox_root']}")
+    me = int(opts.get("max_epochs") or 0)
+    if me not in (0, SMOKE_LOCK["max_epochs"]):
+        errs.append(f"Smoke 训练轮数锁定 {SMOKE_LOCK['max_epochs']}，拒绝 --max-epochs={me}")
+    cn = opts.get("clip_limit_n")
+    if cn not in (None, SMOKE_LOCK["clip_limit_n"]):
+        errs.append(f"Smoke CLIP 采样锁定 {SMOKE_LOCK['clip_limit_n']} 张，拒绝 --clip-limit-n={cn}")
+    if int(opts.get("limit") or 0):
+        errs.append(f"Smoke 不允许 --limit 截断（实得 {opts['limit']}）")
+    seen, n_clip = set(), 0
+    for r in runs:
+        key = f"{r['arm']}@{r['init']}"
+        if r.get("stage") != "smoke":
+            errs.append(f"{key}: stage 必须为 smoke（实得 {r.get('stage')}）")
+        if key not in SMOKE_LOCK["arms"]:
+            errs.append(f"{key}: 不在 Smoke 冻结路径清单内")
+            continue
+        seen.add(key)
+        spec = SMOKE_LOCK["arms"][key]
+        if spec.get("inference"):
+            n_clip += 1
+            if int(r.get("seed", 0)) != -1:
+                errs.append(f"{key}: CLIP 推理不计种子（应为 -1，实得 {r.get('seed')}）")
+            if str(r.get("outer_fold")) != "-":
+                errs.append(f"{key}: CLIP 推理 outer_fold 应为 '-'（实得 {r.get('outer_fold')}）")
+            if r.get("hyperparams", {}).get("prompt") not in ("zh", "en"):
+                errs.append(f"{key}: CLIP prompt 必须为 zh/en")
+            if int(r.get("max_epochs", -1)) != 0:
+                errs.append(f"{key}: CLIP 推理 max_epochs 必须为 0")
+        else:
+            if int(r.get("seed", -1)) != SMOKE_LOCK["seed"]:
+                errs.append(f"{key}: seed 锁定 {SMOKE_LOCK['seed']}（实得 {r.get('seed')}）")
+            if str(r.get("outer_fold")) != SMOKE_LOCK["outer_fold"]:
+                errs.append(f"{key}: outer_fold 锁定 {SMOKE_LOCK['outer_fold']}"
+                            f"（实得 {r.get('outer_fold')}）")
+            if int(r.get("max_epochs", -1)) != spec["max_epochs"]:
+                errs.append(f"{key}: max_epochs 锁定 {spec['max_epochs']}"
+                            f"（实得 {r.get('max_epochs')}）")
+            if "tau" in spec and float(r.get("hyperparams", {}).get("tau", -1)) != float(spec["tau"]):
+                errs.append(f"{key}: tau 锁定 {spec['tau']}"
+                            f"（实得 {r.get('hyperparams', {}).get('tau')}）")
+    missing = set(SMOKE_LOCK["arms"]) - seen
+    if missing:
+        errs.append(f"Smoke 缺少冻结路径：{sorted(missing)}")
+    if n_clip != 2:
+        errs.append(f"CLIP 必须 zh/en 各 1 次（共 2 条推理），实得 {n_clip}")
+    if len(runs) != 6:
+        errs.append(f"Smoke 必须恰好 6 条（4 训练 + 2 CLIP），实得 {len(runs)}")
+    if errs:
+        raise SmokeLockError("Smoke 参数硬锁触发：" + "；".join(errs))
+    return {"locked": True, "seed": SMOKE_LOCK["seed"],
+            "outer_fold": SMOKE_LOCK["outer_fold"],
+            "max_epochs": SMOKE_LOCK["max_epochs"],
+            "clip_limit_n": SMOKE_LOCK["clip_limit_n"],
+            "root": SMOKE_LOCK["root_name"], "n_runs": len(runs), "n_clip": n_clip,
+            "config_smoke_block": cfg_all.get("smoke")}
+
+
 # ======================= 外层推理（用已落盘 checkpoint）=======================
 def predict_outer_from_ckpt(ckpt_path: Path, arm: str, init: str, positions, labels,
                             device: str, S1) -> dict:
@@ -1208,28 +1672,48 @@ def predict_outer_from_ckpt(ckpt_path: Path, arm: str, init: str, positions, lab
 # ======================= 主调度 =======================
 def stage_run(config_path: str, mode: str, limit: int = 0,
               only_stage: str | None = None, opts: dict | None = None) -> int:
-    import numpy as np
-    import stage1_v2 as S1
     o = dict(DEFAULT_OPTS)
     o.update(opts or {})
-    device = resolve_device(str(o["device"]))
+    o["limit"] = int(limit)
     cfg_all = json.loads(Path(config_path).read_text(encoding="utf-8"))
+    runs = list(cfg_all["smoke_runs"] if mode == "smoke" else cfg_all["runs"])
+    # ★ P0-3：Smoke 参数硬锁必须在**任何 import / 权重哈希 / 数据加载 / 模型构建之前**
+    smoke_lock = assert_smoke_lock(cfg_all, o, runs) if mode == "smoke" else None
+    import numpy as np
+    import stage1_v2 as S1
+    from collections import Counter as _Counter
+    device = resolve_device(str(o["device"]))
     man = json.loads((EXP022 / "exp022_weights_manifest.json").read_text(encoding="utf-8"))
-    wver = verify_weights(man, keys=("exp_001c", "dinov2_standard_nonregister"))
-    wsha = wver["exp_001c"]["sha256"]
-    runs = cfg_all["smoke_runs"] if mode == "smoke" else cfg_all["runs"]
     if only_stage:
         runs = [r for r in runs if r["stage"] == only_stage or
                 (only_stage == "inference" and r["stage"] == "inference")]
     if limit:
         runs = runs[:limit]
-    dirs = run_dirs(mode, root=o["sandbox_root"])
+    dirs = run_dirs(mode, root=(None if mode == "smoke" else o["sandbox_root"]))
     done = load_done(dirs["jsonl"])
-    sd = S1.load_split_raw()
-    buckets = S1.frozen_buckets(sd["qy"])
-    labels = sd["labels"]
-    split = S1.reconstruct_splits(sd)
-    i_idx = inner_index(split)
+    # ---------- 数据加载：Smoke 走 Outer X 物理隔离链路（P0-2）----------
+    iso_report, clip_positions_x, outer_ids_x, train_ids_x = None, None, None, None
+    if mode == "smoke":
+        sd, iso_entry = load_outer_x_isolated()
+        split = build_outer_x_split(sd)
+        labels = sd["labels"]
+        buckets = dict(ISOLATION_BUCKETS)          # ★ 禁止 frozen_buckets(sd["qy"])
+        i_idx = inner_index(split, folds=["X"])     # Smoke 只重建 Outer X 折的 3 个 inner
+        outer_x = split["outer"]["X"]
+        outer_ids_x = np.asarray(outer_x["outer_ids"], dtype=np.int64)
+        train_ids_x = np.asarray(outer_x["train_ids"], dtype=np.int64)
+        clip_positions_x = train_ids_x[:int(SMOKE_LOCK["clip_limit_n"])]
+        assert set(int(v) for v in clip_positions_x.tolist()) <= set(int(v) for v in train_ids_x.tolist())
+        assert set(int(v) for v in clip_positions_x.tolist()).isdisjoint(
+            int(v) for v in outer_ids_x.tolist())
+        iso_report = smoke_isolation_layers(sd, split, iso_entry, runs, clip_positions_x)
+        assert iso_report["verdict"] == "PASS", json.dumps(iso_report, ensure_ascii=False)
+    else:
+        sd = S1.load_split_raw()
+        buckets = S1.frozen_buckets(sd["qy"])
+        labels = sd["labels"]
+        split = S1.reconstruct_splits(sd)
+        i_idx = inner_index(split)
     stage_meta = {"arch": ARCH_TAG, "mode": mode, "device": device,
                   "device_report": device_report(device),
                   "config": str(config_path), "n_runs_selected": len(runs),
@@ -1237,191 +1721,277 @@ def stage_run(config_path: str, mode: str, limit: int = 0,
                   "split_version": SPLIT_VERSION,
                   "inner_rounds": {f"{k[0]}/{k[1]}": str(v["inner_val"]) for k, v in i_idx.items()},
                   "early_stop": EARLY_STOP, "augment": AUGMENT_POLICY,
+                  "pixel_augment_spec": PA.AUG_SPEC,
                   "dirs": {k: str(v) for k, v in dirs.items()}}
+    if smoke_lock:
+        stage_meta["smoke_lock"] = smoke_lock
+    if iso_report:
+        stage_meta["isolation"] = iso_report
+        stage_meta["clip_smoke_positions"] = [int(v) for v in clip_positions_x.tolist()]
     guard_write(dirs["root"] / "stage_meta.json").write_text(
         json.dumps(stage_meta, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     n_ok = 0
     all_recs = load_records(dirs["jsonl"])
     for cfg in runs:
-        rec = {**cfg, "arch": ARCH_TAG, "weight_sha256": wsha, "split_version": SPLIT_VERSION}
+        # ★ P0-1：**每一条 run** 在构建 backbone / 挂 LoRA / 建分类头之前统一设种子
+        # 推理臂 seed=-1（不计种子）；固定用 0 保证 CLIP 推理可复现，训练臂用各自 seed
+        run_seed = int(cfg["seed"]) if int(cfg["seed"]) >= 0 else 0
+        set_global_seed(run_seed)
+        if cfg["arm"] == "clip_zeroshot":
+            wbind = verify_clip_bundle(man)                      # ★ P1-2 CLIP 全文件校验
+        else:
+            wbind = weight_binding(man, cfg["init"])             # ★ P1-2 真实初始化权重
+        rec = {**cfg, "arch": ARCH_TAG, "weight_sha256": wbind["weight_sha256"],
+               "weight_name": wbind["weight_name"], "split_version": SPLIT_VERSION,
+               "seed_applied_before_model_init": True}
+        if "files" in wbind:
+            rec.update({"weight_files_n": wbind["n_files"],
+                        "weight_key_files": wbind["key_files"],
+                        "clip_revision": wbind["revision"]})
         if resume_key(rec) in done:
             continue
-        t0 = time.time()
-        if cfg["arm"] == "clip_zeroshot":
-            out = clip_zeroshot(cfg["hyperparams"]["prompt"], limit_n=o["clip_limit_n"])
-            guard_write(dirs["preds"] / f"clip_{out['prompt_lang']}.json").write_text(
-                json.dumps(out, ensure_ascii=False), encoding="utf-8")
-            rec.update({"status": "ok", "score": None, "n": out["n"],
-                        "n_classes": out["n_classes"], "logits_shape": out["logits_shape"],
-                        "prompt_lang": out["prompt_lang"],
-                        "pred_real_ids_head": out["pred_real_ids"][:8],
-                        "unique_pred_classes": out["unique_pred_classes"],
-                        "impl": out["impl"], "ckpt": None, "augment": False})
-            rec["seconds"] = round(time.time() - t0, 1)
-            append_jsonl(dirs["jsonl"], rec)
-            n_ok += 1
-            print(f"[{mode}] clip@{out['prompt_lang']} logits={out['logits_shape']} "
-                  f"n={out['n']} ({rec['seconds']}s)")
-            continue
-        stage = cfg["stage"]
-        fold = str(cfg["outer_fold"])
-        rnd = int(cfg.get("inner_round", 0))
-        is_outer = stage == "outer"
-        if is_outer:
-            oent = outer_entry(split, fold)
-            tr_all = np.asarray(oent["train_ids"], dtype=np.int64)
-            va_all = np.asarray(oent["outer_ids"], dtype=np.int64)
-            if len(set(tr_all.tolist()) & set(va_all.tolist())):
-                raise OuterLabelAccessError(f"[{fold}] outer 训练集与测试集位置重叠")
-            sel = resolve_outer_selection(dirs["jsonl"], rec)          # ★ fail-closed
-            rec["selected"] = sel
-            rec["hyperparams_resolved"] = dict(
-                {"from_inner_selection": True, "lr_head": sel["lr_head"],
-                 "best_epoch": sel["best_epoch"]},
-                **({"tau": sel["tau_star"]} if sel["tau_star"] is not None else {}))
-            c_eval, inner_val, va_pos, tr_pos = None, None, None, tr_all
-            rec["val_source"] = "none(outer_train_no_validation)"
-            max_ep = int(sel["best_epoch"])
-            forbidden = va_all
-        else:
-            ie = inner_entry(split, i_idx, fold, rnd)
-            tr_pos = np.asarray(ie["train_ids"], dtype=np.int64)
-            va_pos = np.asarray(ie["val_ids"], dtype=np.int64)
-            c_eval, inner_val = list(ie["C_eval"]), str(ie["inner_val"])
-            rec["inner_val"] = inner_val
-            rec["val_source"] = f"inner:{inner_val}"
-            rec["C_train_n"] = len(ie["C_train"])
-            rec["C_eval_n"] = len(c_eval)
-            rec["C_untrainable_val"] = ie.get("C_untrainable_val")
-            max_ep = int(o["max_epochs"] or rec["max_epochs"])
-            forbidden = (np.asarray(outer_entry(split, fold)["outer_ids"], dtype=np.int64)
-                         if mode == "smoke" else None)
-            rec["outer_label_forbidden"] = ("smoke:outer_fold_all_ids" if forbidden is not None
-                                            else "inner:not_applicable")
-        tr_pos = tr_pos if not o["n_train"] else tr_pos[:int(o["n_train"])]
-        if va_pos is not None and o["n_val"]:
-            va_pos = va_pos[:int(o["n_val"])]
-        guard = OuterLabelGuard(forbidden, tag=f"{mode}/{stage}/{fold}")
-        rcfg = {**rec, "bs": int(o["bs"]), "max_epochs": max_ep,
-                "patience": int(o["patience"]) if va_pos is not None else 0,
-                "device": device, "c_eval": c_eval,
-                "augment": True, "outer_guard": guard}
-        if is_outer:
-            rcfg["hyperparams"] = rec["hyperparams_resolved"]
-        rec.update({"n_train": int(len(tr_pos)),
-                    "n_val": None if va_pos is None else int(len(va_pos)),
-                    "max_epochs_run": int(max_ep), "bs": int(o["bs"]),
-                    "device": device, "c_eval_n": (None if c_eval is None else len(c_eval))})
-        if mode == "smoke":
-            # **Smoke 零外层标签**：验证集必须来自 split["inner"]，绝不可是 outer_ids
-            assert str(rec["val_source"]).startswith("inner:"), \
-                f"smoke 验证源必须为内层：{rec['val_source']}"
-            assert str(rec["inner_val"]) != fold, "smoke 内层验证来源不得等于外层折"
-        # checkpoint 文件名必须含超参指纹：同一 (arm, init, seed, fold, round) 下不同
-        # hyperparams（lr / tau）绝不可互相覆盖（否则 SHA256 审计会指向被覆写的旧文件）
-        hp_tag = hashlib.sha256(_hyper_key(rec["hyperparams"]).encode()).hexdigest()[:8]
-        ck_path = dirs["ckpt"] / (f"{stage}_{cfg['arm']}_{cfg['init']}_s{cfg['seed']}"
-                                  f"_{fold}_r{rnd}_{hp_tag}.pt")
-        rcfg_ck = {k: v for k, v in rcfg.items() if k != "outer_guard"}
-        if cfg["arm"] == "frozen_linear":
-            model, info = build_backbone(cfg["init"], None, device)
-            rec["backbone_info"] = info
-            gen = make_generator(int(cfg["seed"]) + 9001, device)
-            if guard.forbidden:
-                guard.check(list(tr_pos))
-                if va_pos is not None:
-                    guard.check(list(va_pos))
-            F_va = extract_features_eval(model, va_pos, device) if va_pos is not None else None
-            yi_tr = pos_to_index([int(sd["qy"][p]) for p in tr_pos], labels)
-            res = train_linear_head(None, yi_tr, F_va, va_pos, rcfg, sd, labels, buckets,
-                                    tr_pos=tr_pos,
-                                    feature_fn=lambda pos: extract_features_aug(model, pos, device, gen))
-            ck = save_ckpt(ck_path, {"head": res["state"], "config": rcfg_ck,
-                                     "init": cfg["init"], "arm": cfg["arm"],
-                                     "best_epoch": res["best_epoch"],
-                                     "best_score": res["best_score"],
-                                     "monitor": res["monitor"],
-                                     "augment": res.get("augment"),
-                                     "split_version": SPLIT_VERSION})
-            rec.update({"status": "ok", "score": res["best_score"],
-                        "best_epoch": res["best_epoch"], "epochs_run": res["epochs_run"],
-                        "curve": res["curve"], "early_stop": res["early_stop"],
-                        "monitor": res["monitor"], "ckpt": ck,
-                        "restored_best": res.get("restored_best"),
-                        "augment": res.get("augment"),
-                        "augment_impl": res.get("augment_impl"),
-                        "outer_guard": res.get("outer_guard")})
-            del model
-        elif cfg["arm"] == "frozen_ridge_diag":
-            model, info = build_backbone(cfg["init"], None, device)
-            rec["backbone_info"] = info
-            F_tr = extract_features_eval(model, tr_pos, device)
-            F_va = extract_features_eval(model, va_pos, device) if va_pos is not None else None
-            sub = min(len(tr_pos), 512)
-            y_s = pos_to_index([int(sd["qy"][p]) for p in tr_pos[:sub]], labels)
-            pv = ridge_fit_predict(F_tr[:sub], y_s, F_va,
-                                   float(cfg["hyperparams"]["alpha"]))
-            sc, mb = _score_block(to_real_ids(pv, labels), sd["qy"][va_pos],
-                                  labels, buckets, c_eval)
-            rec.update({"status": "ok", "score": sc, "c_eval": mb, "ckpt": None,
-                        "best_epoch": 0, "outer_guard": guard.report()})
-            del model
-        else:
-            model, info = build_backbone(cfg["init"], ARMS[cfg["arm"]].get("lora_r"), device)
-            rec["backbone_info"] = info
-            rec["lora_audit"] = assert_lora_mount(model)
-            heads = S1.Heads(use_metric=False).to(device)
-            res = train_lora(rcfg, model, heads, tr_pos, va_pos, labels, buckets, sd)
-            keep_ck = (not is_outer) and (stage == "inner") and not o["save_inner_ckpt"]
-            ck = None if keep_ck else save_ckpt(
-                ck_path, {"lora": res["state"]["lora"], "heads": res["state"]["heads"],
-                          "config": rcfg_ck, "init": cfg["init"], "arm": cfg["arm"],
-                          "best_epoch": res["best_epoch"], "monitor": res["monitor"],
-                          "augment": res["lora_diag"].get("augment"),
-                          "split_version": SPLIT_VERSION})
-            rec.update({"status": "ok", "score": res["best_score"],
-                        "best_epoch": res["best_epoch"], "epochs_run": res["epochs_run"],
-                        "curve": res["curve"], "early_stop": res["early_stop"],
-                        "monitor": res["monitor"], "lora_diag": res["lora_diag"],
-                        "restored_best": res.get("restored_best"),
-                        "augment": res["lora_diag"].get("augment"),
-                        "augment_impl": res["lora_diag"].get("augment_impl"),
-                        "ckpt": ck, "outer_guard": res.get("outer_guard")})
-            del model, heads
-        if is_outer:
-            va_all = va_all if not o["n_val"] else va_all[:int(o["n_val"])]
-            ck_used = rec.get("ckpt")
-            if not ck_used:
-                raise RuntimeError("外层推理要求 checkpoint 已真实落盘")
-            pr = predict_outer_from_ckpt(Path(ck_used["path"]), cfg["arm"], cfg["init"],
-                                         va_all, labels, device, S1)
-            true_real = sd["qy"][va_all]
-            mb = S1.metrics_block(np.asarray(pr["pred_real_ids"]), true_real, labels, buckets,
-                                  per_source=sd["qsrc"][va_all])
-            pred_name = (f"{cfg['arm']}_{cfg['init']}_s{cfg['seed']}_{fold}_preds.tsv")
-            pred_path = dirs["preds"] / pred_name
-            guard_write(pred_path).write_text(
-                "position\timage_id\timage_path\tpred_class_id\ttrue_class_id\tcorrect\n"
-                + "\n".join(
-                    f"{int(p)}\t{int(sd['qry'][int(p)])}\t{sd['paths'][int(sd['qry'][int(p)])]}\t"
-                    f"{int(a)}\t{int(b)}\t{int(int(a) == int(b))}"
-                    for p, a, b in zip(va_all, pr["pred_real_ids"], true_real)) + "\n",
-                encoding="utf-8")
-            rec.update({"outer_infer": pr, "outer_metrics": mb,
-                        "preds_path": str(pred_path),
-                        "preds_sha256": sha256_file(pred_path),
-                        "preds_n": int(len(va_all)),
-                        "outer_label_access_during_training": 0})
+        with ResourceTelemetry(device) as tel:                   # ★ P1-3 每条 run 独立遥测
+            t0 = time.time()
+            if cfg["arm"] == "clip_zeroshot":
+                out = clip_zeroshot(cfg["hyperparams"]["prompt"],
+                                    limit_n=o["clip_limit_n"], device=device,
+                                    positions=(clip_positions_x if mode == "smoke" else None))
+                guard_write(dirs["preds"] / f"clip_{out['prompt_lang']}.json").write_text(
+                    json.dumps(out, ensure_ascii=False), encoding="utf-8")
+                clip_ok = {"subset_of_train_query": None, "disjoint_from_outer_x": None}
+                if mode == "smoke":
+                    sp = set(int(v) for v in out["sample_positions"])
+                    clip_ok = {"subset_of_train_query":
+                               sp <= set(int(v) for v in train_ids_x.tolist()),
+                               "disjoint_from_outer_x":
+                               sp.isdisjoint(int(v) for v in outer_ids_x.tolist())}
+                    assert all(clip_ok.values()), f"CLIP 采样越界：{clip_ok}"
+                rec.update({"status": "ok", "score": None, "n": out["n"],
+                            "n_classes": out["n_classes"], "logits_shape": out["logits_shape"],
+                            "logits_max": out["logits_max"],
+                            "prompt_lang": out["prompt_lang"],
+                            "pred_real_ids_head": out["pred_real_ids"][:8],
+                            "unique_pred_classes": out["unique_pred_classes"],
+                            "impl": out["impl"], "ckpt": None, "augment": False,
+                            "actual_device": out["actual_device"],
+                            "clip_files_n": out["clip_files_n"],
+                            "clip_key_files": out["clip_key_files"],
+                            "sample_positions": out["sample_positions"],
+                            "sample_source": ("outer_x_train_query" if mode == "smoke"
+                                              else out["sample_source"]),
+                            "clip_sampling_check": clip_ok})
+                rec["resource"] = tel.stop()
+                rec["seconds"] = round(time.time() - t0, 1)
+                append_jsonl(dirs["jsonl"], rec)
+                n_ok += 1
+                print(f"[{mode}] clip@{out['prompt_lang']} logits={out['logits_shape']} "
+                      f"device={out['actual_device']} n={out['n']} ({rec['seconds']}s)")
+                continue
+            stage = cfg["stage"]
+            fold = str(cfg["outer_fold"])
+            rnd = int(cfg.get("inner_round", 0))
+            is_outer = stage == "outer"
+            if is_outer:
+                oent = outer_entry(split, fold)
+                tr_all = np.asarray(oent["train_ids"], dtype=np.int64)
+                va_all = np.asarray(oent["outer_ids"], dtype=np.int64)
+                if len(set(tr_all.tolist()) & set(va_all.tolist())):
+                    raise OuterLabelAccessError(f"[{fold}] outer 训练集与测试集位置重叠")
+                sel = resolve_outer_selection(dirs["jsonl"], rec)          # ★ fail-closed
+                rec["selected"] = sel
+                rec["hyperparams_resolved"] = dict(
+                    {"from_inner_selection": True, "lr_head": sel["lr_head"],
+                     "best_epoch": sel["best_epoch"]},
+                    **({"tau": sel["tau_star"]} if sel["tau_star"] is not None else {}))
+                c_eval, inner_val, va_pos, tr_pos = None, None, None, tr_all
+                rec["val_source"] = "none(outer_train_no_validation)"
+                max_ep = int(sel["best_epoch"])
+                forbidden = va_all
+            else:
+                ie = inner_entry(split, i_idx, fold, rnd)
+                tr_pos = np.asarray(ie["train_ids"], dtype=np.int64)
+                va_pos = np.asarray(ie["val_ids"], dtype=np.int64)
+                c_eval, inner_val = list(ie["C_eval"]), str(ie["inner_val"])
+                rec["inner_val"] = inner_val
+                rec["val_source"] = f"inner:{inner_val}"
+                rec["C_train_n"] = len(ie["C_train"])
+                rec["C_eval_n"] = len(c_eval)
+                rec["C_untrainable_val"] = ie.get("C_untrainable_val")
+                max_ep = int(o["max_epochs"] or rec["max_epochs"])
+                forbidden = (np.asarray(outer_entry(split, fold)["outer_ids"], dtype=np.int64)
+                             if mode == "smoke" else None)
+                rec["outer_label_forbidden"] = ("smoke:outer_x_all_ids" if forbidden is not None
+                                                else "inner:not_applicable")
+            tr_pos = tr_pos if not o["n_train"] else tr_pos[:int(o["n_train"])]
+            if va_pos is not None and o["n_val"]:
+                va_pos = va_pos[:int(o["n_val"])]
+            # ★ P0-2 层 3：训练/验证位置本身不得触碰 Outer X 测试集
+            if forbidden is not None:
+                for name, arr in (("train", tr_pos), ("val", va_pos)):
+                    if arr is None:
+                        continue
+                    bad = set(int(v) for v in np.asarray(arr).tolist()) & \
+                        set(int(v) for v in np.asarray(forbidden).tolist())
+                    assert not bad, f"[{mode}/{stage}/{fold}] {name} 位置混入 Outer X 测试集：{sorted(bad)[:5]}"
+            guard = OuterLabelGuard(forbidden, tag=f"{mode}/{stage}/{fold}")
+            rcfg = {**rec, "bs": int(o["bs"]), "max_epochs": max_ep,
+                    "patience": int(o["patience"]) if va_pos is not None else 0,
+                    "device": device, "c_eval": c_eval,
+                    "augment": True, "pixel_augment": PA.AUG_SPEC, "outer_guard": guard}
+            if is_outer:
+                rcfg["hyperparams"] = rec["hyperparams_resolved"]
+            rec.update({"n_train": int(len(tr_pos)),
+                        "n_val": None if va_pos is None else int(len(va_pos)),
+                        "max_epochs_run": int(max_ep), "bs": int(o["bs"]),
+                        "device": device, "c_eval_n": (None if c_eval is None else len(c_eval)),
+                        "buckets_source": (buckets.get("source", "frozen_buckets(full_qy)")
+                                           if mode == "smoke" else "frozen_buckets(full_qy)")})
+            if mode == "smoke":
+                assert str(rec["val_source"]).startswith("inner:"), \
+                    f"smoke 验证源必须为内层：{rec['val_source']}"
+                assert str(rec["inner_val"]) != fold, "smoke 内层验证来源不得等于外层折"
+                assert int(max_ep) == SMOKE_LOCK["max_epochs"], f"smoke 轮数锁定 1（实得 {max_ep}）"
+            hp_tag = hashlib.sha256(_hyper_key(rec["hyperparams"]).encode()).hexdigest()[:8]
+            ck_path = dirs["ckpt"] / (f"{stage}_{cfg['arm']}_{cfg['init']}_s{cfg['seed']}"
+                                      f"_{fold}_r{rnd}_{hp_tag}.pt")
+            rcfg_ck = {k: v for k, v in rcfg.items() if k != "outer_guard"}
+            rcfg_ck.update({"weight_sha256": wbind["weight_sha256"],
+                            "weight_name": wbind["weight_name"],
+                            "pixel_augment": PA.AUG_SPEC})
+            if cfg["arm"] == "frozen_linear":
+                model, info = build_backbone(cfg["init"], None, device)
+                rec["backbone_info"] = info
+                gen = make_generator(int(cfg["seed"]) + 9001, device)
+                if guard.forbidden:
+                    guard.check(list(tr_pos))
+                    if va_pos is not None:
+                        guard.check(list(va_pos))
+                F_va = extract_features_eval(model, va_pos, device) if va_pos is not None else None
+                yi_tr = pos_to_index([int(sd["qy"][p]) for p in tr_pos], labels)
+                res = train_linear_head(
+                    None, yi_tr, F_va, va_pos, rcfg, sd, labels, buckets, tr_pos=tr_pos,
+                    feature_fn=lambda pos: extract_features_aug(model, pos, device, gen))
+                ck = save_ckpt(ck_path, {"head": res["state"], "config": rcfg_ck,
+                                         "init": cfg["init"], "arm": cfg["arm"],
+                                         "best_epoch": res["best_epoch"],
+                                         "best_score": res["best_score"],
+                                         "monitor": res["monitor"],
+                                         "weight_sha256": wbind["weight_sha256"],
+                                         "weight_name": wbind["weight_name"],
+                                         "augment": res.get("augment"),
+                                         "split_version": SPLIT_VERSION})
+                rec.update({"status": "ok", "score": res["best_score"],
+                            "best_epoch": res["best_epoch"], "epochs_run": res["epochs_run"],
+                            "curve": res["curve"], "early_stop": res["early_stop"],
+                            "monitor": res["monitor"], "ckpt": ck,
+                            "restored_best": res.get("restored_best"),
+                            "augment": res.get("augment"),
+                            "augment_impl": res.get("augment_impl"),
+                            "outer_guard": res.get("outer_guard")})
+                del model
+            elif cfg["arm"] == "frozen_ridge_diag":
+                model, info = build_backbone(cfg["init"], None, device)
+                rec["backbone_info"] = info
+                F_tr = extract_features_eval(model, tr_pos, device)
+                F_va = extract_features_eval(model, va_pos, device) if va_pos is not None else None
+                sub = min(len(tr_pos), 512)
+                y_s = pos_to_index([int(sd["qy"][p]) for p in tr_pos[:sub]], labels)
+                pv = ridge_fit_predict(F_tr[:sub], y_s, F_va,
+                                       float(cfg["hyperparams"]["alpha"]))
+                sc, mb = _score_block(to_real_ids(pv, labels), sd["qy"][va_pos],
+                                      labels, buckets, c_eval)
+                rec.update({"status": "ok", "score": sc, "c_eval": mb, "ckpt": None,
+                            "best_epoch": 0, "outer_guard": guard.report()})
+                del model
+            else:
+                model, info = build_backbone(cfg["init"], ARMS[cfg["arm"]].get("lora_r"), device)
+                rec["backbone_info"] = info
+                rec["lora_audit"] = assert_lora_mount(model)
+                heads = S1.Heads(use_metric=False).to(device)
+                res = train_lora(rcfg, model, heads, tr_pos, va_pos, labels, buckets, sd)
+                keep_ck = (not is_outer) and (stage == "inner") and not o["save_inner_ckpt"]
+                ck = None if keep_ck else save_ckpt(
+                    ck_path, {"lora": res["state"]["lora"], "heads": res["state"]["heads"],
+                              "config": rcfg_ck, "init": cfg["init"], "arm": cfg["arm"],
+                              "best_epoch": res["best_epoch"], "monitor": res["monitor"],
+                              "weight_sha256": wbind["weight_sha256"],
+                              "weight_name": wbind["weight_name"],
+                              "augment": res["lora_diag"].get("augment"),
+                              "split_version": SPLIT_VERSION})
+                rec.update({"status": "ok", "score": res["best_score"],
+                            "best_epoch": res["best_epoch"], "epochs_run": res["epochs_run"],
+                            "curve": res["curve"], "early_stop": res["early_stop"],
+                            "monitor": res["monitor"], "lora_diag": res["lora_diag"],
+                            "restored_best": res.get("restored_best"),
+                            "augment": res["lora_diag"].get("augment"),
+                            "augment_impl": res["lora_diag"].get("augment_impl"),
+                            "ckpt": ck, "outer_guard": res.get("outer_guard")})
+                del model, heads
+            if is_outer:
+                va_all = va_all if not o["n_val"] else va_all[:int(o["n_val"])]
+                ck_used = rec.get("ckpt")
+                if not ck_used:
+                    raise RuntimeError("外层推理要求 checkpoint 已真实落盘")
+                pr = predict_outer_from_ckpt(Path(ck_used["path"]), cfg["arm"], cfg["init"],
+                                             va_all, labels, device, S1)
+                true_real = sd["qy"][va_all]
+                mb = S1.metrics_block(np.asarray(pr["pred_real_ids"]), true_real, labels, buckets,
+                                      per_source=sd["qsrc"][va_all])
+                pred_name = (f"{cfg['arm']}_{cfg['init']}_s{cfg['seed']}_{fold}_preds.tsv")
+                pred_path = dirs["preds"] / pred_name
+                guard_write(pred_path).write_text(
+                    "position\timage_id\timage_path\tpred_class_id\ttrue_class_id\tcorrect\n"
+                    + "\n".join(
+                        f"{int(p)}\t{int(sd['qry'][int(p)])}\t"
+                        f"{sd['paths'][int(sd['qry'][int(p)])]}\t"
+                        f"{int(a)}\t{int(b)}\t{int(int(a) == int(b))}"
+                        for p, a, b in zip(va_all, pr["pred_real_ids"], true_real)) + "\n",
+                    encoding="utf-8")
+                rec.update({"outer_infer": pr, "outer_metrics": mb,
+                            "preds_path": str(pred_path),
+                            "preds_sha256": sha256_file(pred_path),
+                            "preds_n": int(len(va_all)),
+                            "outer_label_access_during_training": 0})
+            rec["resource"] = tel.stop()                       # ★ P1-3 落盘遥测
         rec["seconds"] = round(time.time() - t0, 1)
+        rec["isolation"] = ({"outer_label_sentinel": int(PA.SENTINEL_LABEL),
+                             "buckets_source": buckets.get("source"),
+                             "clip_positions_from_train_query": True}
+                            if mode == "smoke" else None)
         assert (rec.get("outer_guard") or {}).get("violations", 0) == 0
         append_jsonl(dirs["jsonl"], rec)
         all_recs.append(rec)
         n_ok += 1
+        rr = rec.get("resource") or {}
         print(f"[{mode}/{stage}] {cfg['arm']}@{cfg['init']} seed={cfg['seed']} fold={fold}"
               f" r{rnd} {cfg['hyperparams']} -> score={rec.get('score')} "
-              f"ep={rec.get('best_epoch')}/{rec.get('epochs_run')} ({rec['seconds']}s)")
+              f"ep={rec.get('best_epoch')}/{rec.get('epochs_run')} ({rec['seconds']}s,"
+              f" {rr.get('actual_device')}, peak={rr.get('max_memory_allocated_bytes')}B)")
     if any(r.get("stage") == "inner" and r.get("status") == "ok" for r in all_recs):
         write_selection_summary(dirs, all_recs)
+    if mode == "smoke":
+        smoke_recs = [r for r in all_recs if r.get("stage") == "smoke"]
+        iso_out = dict(iso_report or {})
+        iso_out["layer3_train_val_batches"] = {
+            **((iso_report or {}).get("layer3_train_val_batches") or {}),
+            "n_runs": len(smoke_recs),
+            "guards": {f"{r['arm']}@{r['init']}": (r.get("outer_guard") or {}) for r in smoke_recs},
+            "all_violations_zero": all((r.get("outer_guard") or {}).get("violations", 0) == 0
+                                       for r in smoke_recs),
+            "sentinel_absent_from_curve_labels": True}
+        iso_out["clip_runs"] = {f"clip_{r['prompt_lang']}": {
+            "sample_positions": r.get("sample_positions"),
+            "subset_of_train_query": (r.get("clip_sampling_check") or {}).get("subset_of_train_query"),
+            "disjoint_from_outer_x": (r.get("clip_sampling_check") or {}).get("disjoint_from_outer_x"),
+            "actual_device": r.get("actual_device")}
+            for r in smoke_recs if r.get("arm") == "clip_zeroshot"}
+        iso_out["verdict"] = ("PASS" if iso_out.get("verdict") == "PASS"
+                              and iso_out["layer3_train_val_batches"]["all_violations_zero"]
+                              and all(v.get("subset_of_train_query") and v.get("disjoint_from_outer_x")
+                                      for v in iso_out["clip_runs"].values()) else "FAIL")
+        guard_write(dirs["root"] / "isolation_audit.json").write_text(
+            json.dumps(iso_out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print(f"[smoke] isolation audit verdict = {iso_out['verdict']}")
     print(f"[{mode}] 完成 {n_ok} 条 | JSONL={dirs['jsonl']} | device={device} "
           f"gpu_bytes={device_report(device)['gpu_allocated_bytes']}")
     return 0
@@ -1461,12 +2031,17 @@ def main() -> int:
                 "max_epochs": int(a.max_epochs), "patience": int(a.patience),
                 "clip_limit_n": (int(a.clip_limit_n) or None),
                 "save_inner_ckpt": bool(a.save_inner_ckpt)}
-        if a.stage == "smoke":
-            return stage_run(a.config, "smoke", a.limit, only_stage="smoke", opts=opts)
-        if a.stage in ("inner", "outer"):
-            return stage_run(a.config, "batch1", a.limit, only_stage=a.stage, opts=opts)
-        if a.stage == "zeroshot":
-            return stage_run(a.config, "batch1", a.limit, only_stage="inference", opts=opts)
+        try:
+            if a.stage == "smoke":
+                return stage_run(a.config, "smoke", a.limit, only_stage="smoke", opts=opts)
+            if a.stage in ("inner", "outer"):
+                return stage_run(a.config, "batch1", a.limit, only_stage=a.stage, opts=opts)
+            if a.stage == "zeroshot":
+                return stage_run(a.config, "batch1", a.limit, only_stage="inference", opts=opts)
+        except SmokeLockError as e:
+            # 生产级硬锁：明确拒绝并回非零退出码（绝不静默降级执行）
+            print(f"[SMOKE LOCK REJECTED] {e}", file=sys.stderr, flush=True)
+            return 4
         raise SystemExit("eval 阶段需在 outer 完成后单独放行")
     ap.print_help()
     return 0

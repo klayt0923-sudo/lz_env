@@ -228,6 +228,22 @@ def main() -> int:
         and int(o.get("epochs_run", -1)) == int(sel["best_epoch"]),
         {"n_val": o.get("n_val"), "val_source": o.get("val_source"),
          "guard": o.get("outer_guard"), "epochs_run": o.get("epochs_run")})
+    rec("all_runs_bound_to_exp001c_weights",
+        all(str(r.get("weight_sha256", "")).startswith("bdd0f1e723a5f477")
+            and r.get("weight_name") == "exp_001c" for r in all_recs),
+        {"n": len(all_recs),
+         "sha": sorted({str(r.get("weight_sha256"))[:16] for r in all_recs})})
+    rec("seed_applied_before_model_init_flag",
+        all(r.get("seed_applied_before_model_init") is True for r in all_recs), {})
+    rec("resource_telemetry_and_pixel_augment_recorded",
+        all((r.get("resource") or {}).get("actual_device") == "cpu"
+            and int((r.get("resource") or {}).get("max_memory_allocated_bytes", -1)) == 0
+            for r in all_recs)
+        and all(r.get("augment") is True
+                and r.get("augment_impl") == "exp022_pixel_augment.pixel_augment"
+                for r in all_recs),
+        {"resource_sample": (all_recs[0].get("resource") or {}) if all_recs else {},
+         "augment_impl": sorted({r.get("augment_impl") for r in all_recs})})
     ck = o.get("ckpt") or {}
     ck_p = Path(ck.get("path", "") or "/nonexistent_outer_ckpt.pt")
     rec("outer_ckpt_on_disk_sha256",

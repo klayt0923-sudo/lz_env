@@ -89,32 +89,83 @@
   "n_runs": 554,
   "formula": "Σ_runs (per_run_minutes/60)；per-run 取自 EXP021 实测校准"
  },
+ "spec_batch1_table": {
+  "sums": {
+   "inner": 504,
+   "outer": 48,
+   "inference": 2,
+   "total": 554,
+   "hours": 12.836
+  },
+  "total_row": {
+   "inner": 504,
+   "outer": 48,
+   "inference": 2,
+   "total": 554,
+   "hours": 12.84
+  }
+ },
+ "spec_optionb_table": {
+  "sums": {
+   "inner": 288,
+   "outer": 12,
+   "inference": 0,
+   "total": 300,
+   "hours": 11.17
+  },
+  "total_row": {
+   "inner": 288,
+   "outer": 12,
+   "inference": 0,
+   "total": 300,
+   "hours": 11.17
+  }
+ },
  "checks": {
   "runs_config_eq_dryrun": true,
   "budget_config_eq_dryrun": true,
   "no_null_in_dryrun": true,
-  "no_stale_698_runs": true,
   "smoke_matrix_separate": true,
   "batch2_disabled": true,
   "bs_tau_reuse_forbidden": true,
-  "spec_has_same_runs": true,
-  "spec_has_same_hours": true,
   "per_path_sum_eq_total": true,
+  "table_batch1_all_rows_ok": true,
+  "table_batch1_sums_504_48_2_554": true,
+  "table_batch1_total_row_12_84": true,
+  "table_batch1_equals_config": true,
+  "no_553_or_12_92": true,
+  "no_ridge_arm_in_batch1": true,
+  "table_optionb_all_rows_ok": true,
+  "table_optionb_totals_300_11_17": true,
+  "optionb_not_mixed_into_batch1": true,
+  "spec_declares_exp021_frozen": true,
+  "spec_declares_no_mixing": true,
+  "spec_has_grand_total": true,
   "patience3_max8_in_config": true,
   "early_stop_monitor_is_c_eval": true,
   "spec_declares_patience3": true,
-  "spec_declares_augment_whitelist": true,
   "augment_only_in_pixel_training_forward": true,
+  "pixel_augment_no_post_normalize_clamp": true,
   "augment_train_path_passes_gen": true,
   "eval_and_infer_path_have_no_gen": true,
   "early_stop_applied_in_both_trainers": true,
   "outer_has_no_validation_branch": true,
+  "linear_head_full_recipe": true,
+  "seed_before_model_init_in_stage_run": true,
+  "smoke_isolation_wired": true,
+  "smoke_never_calls_frozen_buckets": true,
+  "smoke_clip_from_train_query": true,
+  "smoke_lock_wired": true,
+  "clip_device_wired": true,
+  "weight_binding_per_init": true,
+  "resource_telemetry_wired": true,
   "nested_inner_split_wired": true,
   "nested_inner_3_sources_per_fold": true,
   "inner_runs_three_rounds_each": true,
   "outer_from_inner_selection_fail_closed": true,
   "outer_fixed_rounds_eight_epochs": true,
-  "selection_reads_jsonl_only": true
+  "selection_reads_jsonl_only": true,
+  "clip_two_inference_runs": true
  },
  "verdict": "PASS"
 }

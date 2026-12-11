@@ -85,8 +85,23 @@
   "clip_reported_separately": {
     "PASS": true
   },
-  "clip_single_transformers_run": {
-    "PASS": true
+  "clip_two_inference_runs_zh_en": {
+    "PASS": true,
+    "detail": {
+      "clip_protocol": {
+        "implementation": "transformers",
+        "n_inference_runs": 2,
+        "run_count_per_prompt": 1,
+        "prompts": [
+          "zh",
+          "en"
+        ],
+        "prompts_reported_separately": [
+          "zh",
+          "en"
+        ]
+      }
+    }
   },
   "clip_no_byte_piece_field": {
     "PASS": true
@@ -280,9 +295,12 @@
   "augment_policy_train_only": {
     "PASS": true,
     "detail": {
-      "impl": "stage1_v2.augment",
-      "space": "exp021_verbatim_normalized",
+      "impl": "exp022_pixel_augment.pixel_augment",
+      "space": "pixel_float01_before_normalize",
+      "post_normalize_clamp": false,
       "train_only": true,
+      "version": "exp022_pixel_v1",
+      "legacy_reference_only": "stage1_v2.augment（仅在分布审计中只读对照）",
       "forbid": [
         "flip",
         "rotate",
@@ -305,6 +323,124 @@
     "detail": {
       "len": 10,
       "order_key_stable": true
+    }
+  },
+  "smoke_lock_accepts_frozen_matrix": {
+    "PASS": true,
+    "detail": {
+      "n_runs": 6,
+      "seed": 42,
+      "fold": "X"
+    }
+  },
+  "smoke_lock_rejects_all_overrides": {
+    "PASS": true,
+    "detail": {
+      "max_epochs_override": true,
+      "clip_limit_override": true,
+      "sandbox_root_override": true,
+      "limit_override": true,
+      "seed_override": true,
+      "fold_override": true,
+      "tau_override": true,
+      "missing_run": true
+    }
+  },
+  "stage_run_rejects_seed_override_before_loading": {
+    "PASS": true
+  },
+  "telemetry_contract_order_and_fields": {
+    "PASS": true,
+    "detail": {
+      "calls": [
+        "sync",
+        "reset",
+        "sync",
+        "alloc",
+        "reserved",
+        "name"
+      ],
+      "report": {
+        "actual_device": "cuda:0",
+        "gpu_name": "FakeGPU",
+        "max_memory_allocated_bytes": 4096,
+        "max_memory_reserved_bytes": 8192
+      }
+    }
+  },
+  "telemetry_cpu_zero_cuda": {
+    "PASS": true,
+    "detail": {
+      "actual_device": "cpu",
+      "gpu_name": null,
+      "max_memory_allocated_bytes": 0
+    }
+  },
+  "pixel_augment_stays_in_0_1_and_normalize_extremes": {
+    "PASS": true,
+    "detail": {
+      "raw": [
+        0.0,
+        1.0
+      ],
+      "augmented": [
+        0.0,
+        1.0
+      ],
+      "normalized": [
+        -2.118,
+        2.64
+      ],
+      "neg_frac": 0.4639
+    }
+  },
+  "pixel_augment_no_legacy_call_in_prod_module": {
+    "PASS": true,
+    "detail": {
+      "post_normalize_clamp": false
+    }
+  },
+  "weight_binding_per_init": {
+    "PASS": true,
+    "detail": {
+      "synthetic_std": "9a497a4f3deb",
+      "synthetic_exp_001c": "94448eaec9ac",
+      "real_manifest_std": "0b8b82f85de91b42",
+      "real_manifest_exp_001c": "bdd0f1e723a5f477"
+    }
+  },
+  "weight_binding_rejects_unknown_init": {
+    "PASS": true
+  },
+  "clip_bundle_verifies_all_files": {
+    "PASS": true,
+    "detail": {
+      "n_files": 4,
+      "bundle": "dbffbf6f6793e13f"
+    }
+  },
+  "clip_bundle_fail_closed_on_tamper_and_missing": {
+    "PASS": true,
+    "detail": {
+      "tamper_blocked": true,
+      "missing_blocked": true
+    }
+  },
+  "budget_table_parser_detects_bad_arithmetic": {
+    "PASS": true,
+    "detail": {
+      "good": "PASS",
+      "bad": "FAIL",
+      "bad_row_sum_ok": false
+    }
+  },
+  "linear_head_full_recipe_static": {
+    "PASS": true,
+    "detail": {
+      "has_warmup": true,
+      "has_cosine": true,
+      "has_clip": true,
+      "has_early_stop": true
     }
   },
   "support_isolation_four_folds_590": {

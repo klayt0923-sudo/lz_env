@@ -1,0 +1,15 @@
+  [PASS] layer1_outer_x_labels_physically_stripped -> {"outer_x_positions": 2728, "sentinel_hits_after": 2728, "sentinel_hits_before": 0, "non_outer_labels_unchanged": true, "y_img_stripped": 2728}
+  [PASS] layer1_sentinel_is_illegal_class_id -> {"sentinel": -999999, "n_classes": 118}
+  [PASS] layer2_split_matches_frozen_manifest -> {"n_outer": 2728, "n_train": 5957, "n_support": 590, "hash_matches": true}
+  [PASS] layer2_only_x_fold_rebuilt -> {"inner_val_sources": ["G", "H", "L"], "n_inner": 3, "full_reconstruct_splits_called": false, "frozen_buckets_called": false}
+  [PASS] layer2_no_sentinel_in_train_or_val_labels -> {"positions_read": 17977, "sentinel_hits": 0}
+  [PASS] layer2_c_eval_subset_and_clean -> {"X/G": {"C_train": 117, "C_eval": 116}, "X/H": {"C_train": 112, "C_eval": 110}, "X/L": {"C_train": 118, "C_eval": 112}}
+  [PASS] layer2_train_and_test_positions_disjoint -> {"overlap": 0}
+  [PASS] layer3_smoke_records_present -> {"n_records": 6, "arms": ["frozen_linear@dinov2_standard", "frozen_linear@exp_001c", "lora_ce@exp_001c", "lora_bs@exp_001c", "clip_zeroshot@hf_openai_clip", "clip_zeroshot@hf_openai_clip"], "source": "/home/lhdx/r08/exp022/audit_telemetry/e2e_smoke_runs.jsonl"}
+  [PASS] layer3_guards_cover_all_batches_with_zero_violations -> {"frozen_linear@dinov2_standard": {"forbidden_n": 2728, "checked_batches": 3, "violations": 0}, "frozen_linear@exp_001c": {"forbidden_n": 2728, "checked_batches": 3, "violations": 0}, "lora_ce@exp_001c": {"forbidden_n": 2728, "checked_batches": 5, "violations": 0}, "lora_bs@exp_001c": {"forbidden_n": 2728, "checked_bat
+  [PASS] layer3_validation_from_inner_only -> {"frozen_linear": "inner:G", "lora_ce": "inner:G", "lora_bs": "inner:G"}
+  [PASS] layer3_no_bucket_stats_derived_from_outer_x -> {"frozen_linear": "structurally_unavailable_in_smoke(requires_full_qy)", "lora_ce": "structurally_unavailable_in_smoke(requires_full_qy)", "lora_bs": "structurally_unavailable_in_smoke(requires_full_qy)"}
+  [PASS] layer4_clip_four_images_from_outer_x_train_query -> {"zh": {"positions": [2729, 2730, 2731, 2732], "n": 4, "subset_of_train_query": true, "disjoint_from_outer_x": true, "record_source": "outer_x_train_query", "actual_device": "cpu"}, "en": {"positions": [2729, 2730, 2731, 2732], "n": 4, "subset_of_train_query": true, "disjoint_from_outer_x": true, "record_source": "oute
+  [PASS] production_isolation_report_archived -> {"src": "/home/lhdx/r08/exp022/runs_smoke/isolation_audit.json", "dst": "/home/lhdx/r08/exp022/audit_telemetry/smoke_run_isolation_audit.json"}
+
+13/13 PASS | VERDICT=PASS | layers=1/2/3/4

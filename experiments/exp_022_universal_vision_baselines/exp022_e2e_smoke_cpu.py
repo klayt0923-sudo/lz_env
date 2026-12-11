@@ -129,12 +129,14 @@ def main() -> int:
             d.get("augment") is True and (arm != "lora_bs" or float(d.get("tau", 0)) == 1.0),
             {"tau": d.get("tau"), "augment": d.get("augment"),
              "augment_impl": d.get("augment_impl")})
-    # 冻结路径：增强特征训练 + 早停记录
+    # 冻结路径：增强改走方案 B 像素空间 + 早停记录
     lin = [r for r in recs if r["arm"] == "frozen_linear"]
-    rec("frozen_linear_augment_train_only",
-        all(r.get("augment") is True and r.get("augment_impl") == "stage1_v2.augment"
+    rec("frozen_linear_pixel_space_augment_train_only",
+        all(r.get("augment") is True
+            and r.get("augment_impl") == "exp022_pixel_augment.pixel_augment"
             for r in lin),
         [{"init": r["init"], "augment": r.get("augment"),
+          "augment_impl": r.get("augment_impl"),
           "monitor": r.get("monitor"), "best_epoch": r.get("best_epoch"),
           "epochs_run": r.get("epochs_run")} for r in lin])
 
@@ -218,15 +220,84 @@ def main() -> int:
     meta_path = dirs_smoke["root"] / "stage_meta.json"
     smeta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
     rounds = smeta.get("inner_rounds") or {}
-    rec("inner_split_12_entries_wired",
-        len(rounds) == 12 and all(rounds.get(f"{f}/{i}") == s
-                                  for f in R.SOURCES
-                                  for i, s in enumerate([x for x in R.SOURCES if x != f])),
-        {"n": len(rounds), "X": {k: v for k, v in rounds.items() if k.startswith("X/")}})
+    rec("smoke_rebuilds_only_x_fold_three_inner_sources",
+        len(rounds) == 3 and rounds == {"X/0": "G", "X/1": "H", "X/2": "L"},
+        {"n": len(rounds), "rounds": rounds,
+         "note": "Smoke 只重建 Outer X 折；4 折 12 组的完整接线由单测与对齐审计覆盖"})
     rec("stage_meta_gpu_bytes_zero",
         int((smeta.get("device_report") or {}).get("gpu_allocated_bytes", -1)) == 0
         and (smeta.get("device_report") or {}).get("device") == "cpu",
         {"device_report": smeta.get("device_report")})
+    lock = smeta.get("smoke_lock") or {}
+    rec("smoke_lock_declared_in_stage_meta",
+        lock.get("locked") is True and lock.get("seed") == 42 and lock.get("outer_fold") == "X"
+        and lock.get("max_epochs") == 1 and lock.get("clip_limit_n") == 4
+        and lock.get("root") == "runs_smoke" and lock.get("n_runs") == 6,
+        {k: lock.get(k) for k in ("locked", "seed", "outer_fold", "max_epochs",
+                                  "clip_limit_n", "root", "n_runs", "n_clip")})
+    iso = smeta.get("isolation") or {}
+    rec("isolation_layers_declared_in_stage_meta",
+        iso.get("verdict") == "PASS"
+        and (iso.get("layer1_entry_loading") or {}).get("sentinel") == -999999
+        and (iso.get("layer2_split_rebuild") or {}).get("full_reconstruct_splits_called") is False
+        and (iso.get("layer2_split_rebuild") or {}).get("frozen_buckets_called") is False
+        and (iso.get("layer4_clip_sampling") or {}).get("is_subset_of_outer_x_train_query") is True,
+        {"verdict": iso.get("verdict"),
+         "layer1": iso.get("layer1_entry_loading"),
+         "layer2": {k: (iso.get("layer2_split_rebuild") or {}).get(k) for k in
+                    ("inner_val_sources", "train_x_test_pos_overlap",
+                     "full_reconstruct_splits_called", "frozen_buckets_called")},
+         "layer4": iso.get("layer4_clip_sampling")})
+
+    # P1-2：每条 run 的 weight_sha256 必须对应该 run 真实初始化权重
+    exp1c_sha = "bdd0f1e723a5f477"
+    std_sha = "0b8b82f85de91b42"
+    wmap, wok = {}, True
+    for r in recs:
+        if r["arm"] == "clip_zeroshot":
+            okw = (len(str(r.get("weight_sha256"))) == 64
+                   and int(r.get("weight_files_n", 0)) == 11
+                   and "pytorch_model.bin" in (r.get("clip_key_files") or {})
+                   and "tokenizer.json" in (r.get("clip_key_files") or {}))
+            wmap[f"clip_{r.get('prompt_lang')}"] = {"weight_name": r.get("weight_name"),
+                                                    "sha": str(r.get("weight_sha256"))[:16],
+                                                    "files_n": r.get("weight_files_n"),
+                                                    "ok": okw}
+        else:
+            want = std_sha if r["init"] == "dinov2_standard" else exp1c_sha
+            okw = (str(r.get("weight_sha256", "")).startswith(want)
+                   and r.get("weight_name") == ("dinov2_standard_nonregister"
+                                                if r["init"] == "dinov2_standard" else "exp_001c"))
+            wmap[f"{r['arm']}@{r['init']}"] = {"weight_name": r.get("weight_name"),
+                                               "init": r["init"],
+                                               "sha": str(r.get("weight_sha256"))[:16],
+                                               "ok": okw}
+        wok &= okw
+    rec("weight_sha256_bound_to_actual_init", wok, wmap)
+
+    # P0-1 / P1-3：种子前置标记 + 逐 run 资源遥测
+    rec("seed_applied_before_model_init_flag",
+        all(r.get("seed_applied_before_model_init") is True for r in recs),
+        {r["arm"]: r.get("seed_applied_before_model_init") for r in recs})
+    res_ok = all(
+        (r.get("resource") or {}).get("actual_device") == "cpu"
+        and (r.get("resource") or {}).get("gpu_name") is None
+        and int((r.get("resource") or {}).get("max_memory_allocated_bytes", -1)) == 0
+        and int((r.get("resource") or {}).get("max_memory_reserved_bytes", -1)) == 0
+        and isinstance((r.get("resource") or {}).get("elapsed_sec"), (int, float))
+        for r in recs)
+    rec("resource_telemetry_recorded_per_run", res_ok,
+        {r["arm"]: (r.get("resource") or {}) for r in recs[:2]})
+    rec("clip_actual_device_recorded",
+        all((r.get("actual_device") == "cpu") for r in recs if r["arm"] == "clip_zeroshot")
+        and all(obj.get("actual_device") == "cpu" for obj in preds.values()),
+        {lang: {"record": (clips.get(lang) or {}).get("actual_device"),
+                "preds_json": preds.get(lang, {}).get("actual_device")}
+         for lang in ("zh", "en")})
+    rec("buckets_not_derived_from_outer_x_labels",
+        all(str(r.get("buckets_source", "")).startswith("structurally_unavailable_in_smoke")
+            for r in recs if r["arm"] != "clip_zeroshot"),
+        {r["arm"]: r.get("buckets_source") for r in recs if r["arm"] != "clip_zeroshot"})
 
     res["meta"]["device_report"] = R.device_report("cpu")
     res["meta"]["gpu_allocated_bytes"] = int(torch.cuda.memory_allocated()) \

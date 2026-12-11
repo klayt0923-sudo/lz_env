@@ -1,7 +1,7 @@
 {
  "meta": {
   "arch": "exp022_batch1_config_v2",
-  "generated": "2026-12-11 15:22:51",
+  "generated": "2026-12-11 16:20:44",
   "split_version": "exp020_frozen_source_loco_v1"
  },
  "arms": {
@@ -122,7 +122,12 @@
   "bs_tau_reuse_forbidden": true,
   "clip": {
    "implementation": "transformers",
-   "run_count": 1,
+   "n_inference_runs": 2,
+   "run_count_per_prompt": 1,
+   "prompts": [
+    "zh",
+    "en"
+   ],
    "prompts_reported_separately": [
     "zh",
     "en"
@@ -136,9 +141,12 @@
    "score_rule": "内层：C_eval Macro-F1（每组合 3 轮均值）→ 选 (lr_head, tau*, best_epoch)；外层：val_ids=None 定轮训练，零外层标签"
   },
   "augment": {
-   "impl": "stage1_v2.augment",
-   "space": "exp021_verbatim_normalized",
+   "impl": "exp022_pixel_augment.pixel_augment",
+   "space": "pixel_float01_before_normalize",
+   "post_normalize_clamp": false,
    "train_only": true,
+   "version": "exp022_pixel_v1",
+   "legacy_reference_only": "stage1_v2.augment（仅在分布审计中只读对照）",
    "forbid": [
     "flip",
     "rotate",
@@ -146,6 +154,31 @@
     "cutmix",
     "mixup"
    ]
+  }
+ },
+ "smoke_lock": {
+  "seed": 42,
+  "outer_fold": "X",
+  "max_epochs": 1,
+  "clip_limit_n": 4,
+  "root_name": "runs_smoke",
+  "arms": {
+   "frozen_linear@dinov2_standard": {
+    "max_epochs": 1
+   },
+   "frozen_linear@exp_001c": {
+    "max_epochs": 1
+   },
+   "lora_ce@exp_001c": {
+    "max_epochs": 1
+   },
+   "lora_bs@exp_001c": {
+    "max_epochs": 1,
+    "tau": 1.0
+   },
+   "clip_zeroshot@hf_openai_clip": {
+    "inference": true
+   }
   }
  },
  "smoke": {

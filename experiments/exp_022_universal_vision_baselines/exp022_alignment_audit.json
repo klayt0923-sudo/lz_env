@@ -1,6 +1,7 @@
 {
   "meta": {
-    "arch": "exp022_alignment_audit_v1",
+    "arch": "exp022_alignment_audit_v2",
+    "spec": "EXP022_UNIVERSAL_BASELINES_SPEC_v1.2.md",
     "before": {
       "runs": 698,
       "hours": 12.12,
@@ -11,7 +12,13 @@
       "hours": 12.84,
       "reason": "路径 1/2 改为可训练 nn.Linear(768,118)+CE（2 个 lr 组合），并采用 linear-head 单次耗时 0.35 min"
     },
-    "change_note": "698→554 runs 与 12.12→12.84 h 均由「路径 1/2 从闭式 Ridge 改为可训练 Linear Head」引起：网格 4→2 个组合，单次耗时 0.05→0.35 min"
+    "v1_2_fixes": [
+      "Frozen+Linear 术语矛盾清除",
+      "CLIP 记 2 次推理（zh/en 各 1）→ 553/12.92 错账消除",
+      "第二批按同一公式重算 32.01 h",
+      "新增 Option B E3-SupCon 独立预算 11.17 h",
+      "字符串包含检查 → 真实 Markdown 表格解析"
+    ]
   },
   "per_path": {
     "frozen_linear@dinov2_standard": {
@@ -190,42 +197,211 @@
       "max_epochs": 0
     }
   ],
+  "budget_tables": {
+    "batch1": {
+      "sums": {
+        "inner": 504,
+        "outer": 48,
+        "inference": 2,
+        "total": 554,
+        "hours": 12.836
+      },
+      "total_row": {
+        "inner": 504,
+        "outer": 48,
+        "inference": 2,
+        "total": 554,
+        "hours": 12.84
+      },
+      "rows": [
+        {
+          "arm_key": "frozen_linear@dinov2_standard",
+          "inner": 72,
+          "outer": 12,
+          "inference": 0,
+          "total": 84,
+          "per_min": 0.35,
+          "hours": 0.49,
+          "row_sum_ok": true,
+          "hours_formula_ok": true,
+          "expect_hours": 0.49,
+          "config_counts": {
+            "inner": 72,
+            "outer": 12,
+            "inference": 0
+          }
+        },
+        {
+          "arm_key": "frozen_linear@exp_001c",
+          "inner": 72,
+          "outer": 12,
+          "inference": 0,
+          "total": 84,
+          "per_min": 0.35,
+          "hours": 0.49,
+          "row_sum_ok": true,
+          "hours_formula_ok": true,
+          "expect_hours": 0.49,
+          "config_counts": {
+            "inner": 72,
+            "outer": 12,
+            "inference": 0
+          }
+        },
+        {
+          "arm_key": "lora_ce@exp_001c",
+          "inner": 72,
+          "outer": 12,
+          "inference": 0,
+          "total": 84,
+          "per_min": 1.79,
+          "hours": 2.506,
+          "row_sum_ok": true,
+          "hours_formula_ok": true,
+          "expect_hours": 2.506,
+          "config_counts": {
+            "inner": 72,
+            "outer": 12,
+            "inference": 0
+          }
+        },
+        {
+          "arm_key": "lora_bs@exp_001c",
+          "inner": 288,
+          "outer": 12,
+          "inference": 0,
+          "total": 300,
+          "per_min": 1.79,
+          "hours": 8.95,
+          "row_sum_ok": true,
+          "hours_formula_ok": true,
+          "expect_hours": 8.95,
+          "config_counts": {
+            "inner": 288,
+            "outer": 12,
+            "inference": 0
+          }
+        },
+        {
+          "arm_key": "clip_zeroshot@hf_openai_clip",
+          "inner": 0,
+          "outer": 0,
+          "inference": 2,
+          "total": 2,
+          "per_min": 12.0,
+          "hours": 0.4,
+          "row_sum_ok": true,
+          "hours_formula_ok": true,
+          "expect_hours": 0.4,
+          "config_counts": {
+            "inner": 0,
+            "outer": 0,
+            "inference": 2
+          }
+        }
+      ],
+      "checks": {
+        "row_sum::frozen_linear@dinov2_standard": true,
+        "hours_formula::frozen_linear@dinov2_standard": true,
+        "config_counts::frozen_linear@dinov2_standard": true,
+        "row_sum::frozen_linear@exp_001c": true,
+        "hours_formula::frozen_linear@exp_001c": true,
+        "config_counts::frozen_linear@exp_001c": true,
+        "row_sum::lora_ce@exp_001c": true,
+        "hours_formula::lora_ce@exp_001c": true,
+        "config_counts::lora_ce@exp_001c": true,
+        "row_sum::lora_bs@exp_001c": true,
+        "hours_formula::lora_bs@exp_001c": true,
+        "config_counts::lora_bs@exp_001c": true,
+        "row_sum::clip_zeroshot@hf_openai_clip": true,
+        "hours_formula::clip_zeroshot@hf_openai_clip": true,
+        "config_counts::clip_zeroshot@hf_openai_clip": true,
+        "total_row_matches_column_sums": true,
+        "total_hours_matches_row_sums": true
+      }
+    },
+    "optionb_e3supcon": {
+      "sums": {
+        "inner": 288,
+        "outer": 12,
+        "inference": 0,
+        "total": 300,
+        "hours": 11.17
+      },
+      "total_row": {
+        "inner": 288,
+        "outer": 12,
+        "inference": 0,
+        "total": 300,
+        "hours": 11.17
+      },
+      "rows": [
+        {
+          "arm_key": "e3_supcon_matched",
+          "inner": 288,
+          "outer": 12,
+          "inference": 0,
+          "total": 300,
+          "per_min": 2.233,
+          "hours": 11.17,
+          "row_sum_ok": true,
+          "hours_formula_ok": true,
+          "expect_hours": 11.165
+        }
+      ],
+      "checks": {
+        "row_sum::e3_supcon_matched": true,
+        "hours_formula::e3_supcon_matched": true,
+        "total_row_matches_column_sums": true,
+        "total_hours_matches_row_sums": true
+      }
+    }
+  },
   "checks": {
     "runs_config_eq_dryrun": true,
     "budget_config_eq_dryrun": true,
     "no_null_in_dryrun": true,
-    "no_stale_698_runs": true,
     "smoke_matrix_separate": true,
     "batch2_disabled": true,
     "bs_tau_reuse_forbidden": true,
-    "spec_has_same_runs": true,
-    "spec_has_same_hours": true,
     "per_path_sum_eq_total": true,
+    "table_batch1_all_rows_ok": true,
+    "table_batch1_sums_504_48_2_554": true,
+    "table_batch1_total_row_12_84": true,
+    "table_batch1_equals_config": true,
+    "no_553_or_12_92": true,
+    "no_ridge_arm_in_batch1": true,
+    "table_optionb_all_rows_ok": true,
+    "table_optionb_totals_300_11_17": true,
+    "optionb_not_mixed_into_batch1": true,
+    "spec_declares_exp021_frozen": true,
+    "spec_declares_no_mixing": true,
+    "spec_has_grand_total": true,
     "patience3_max8_in_config": true,
     "early_stop_monitor_is_c_eval": true,
     "spec_declares_patience3": true,
-    "spec_declares_augment_whitelist": true,
     "augment_only_in_pixel_training_forward": true,
+    "pixel_augment_no_post_normalize_clamp": true,
     "augment_train_path_passes_gen": true,
     "eval_and_infer_path_have_no_gen": true,
     "early_stop_applied_in_both_trainers": true,
     "outer_has_no_validation_branch": true,
+    "linear_head_full_recipe": true,
+    "seed_before_model_init_in_stage_run": true,
+    "smoke_isolation_wired": true,
+    "smoke_never_calls_frozen_buckets": true,
+    "smoke_clip_from_train_query": true,
+    "smoke_lock_wired": true,
+    "clip_device_wired": true,
+    "weight_binding_per_init": true,
+    "resource_telemetry_wired": true,
     "nested_inner_split_wired": true,
     "nested_inner_3_sources_per_fold": true,
     "inner_runs_three_rounds_each": true,
     "outer_from_inner_selection_fail_closed": true,
     "outer_fixed_rounds_eight_epochs": true,
-    "selection_reads_jsonl_only": true
-  },
-  "arithmetic": {
-    "sum_inner": 504,
-    "sum_outer": 48,
-    "sum_inference": 2,
-    "total": 554,
-    "expected_total": 554,
-    "per_arm_hours_formula_verified": true,
-    "spec_has_no_stale_144_648": true,
-    "assertions": "total==554 ∧ inner==504 ∧ outer==48 ∧ inf==2 ∧ 逐臂 hours==runs*per_min/60"
+    "selection_reads_jsonl_only": true,
+    "clip_two_inference_runs": true
   },
   "wiring_3_9": {
     "inner_groups": 168,
@@ -238,7 +414,9 @@
       "forward_features_train": "backbone, positions, dev: str='cpu', gen=None",
       "extract_features_aug": "backbone, positions, dev: str='cpu', gen=None",
       "extract_features_eval": "backbone, positions, dev: str='cpu'",
-      "predict_positions": "backbone, heads, positions, labels, dev: str='cpu', batch: int=64"
+      "predict_positions": "backbone, heads, positions, labels, dev: str='cpu', batch: int=64",
+      "clip_zeroshot": "prompt_lang: str, limit_n: int | None=None, device: str='cpu', positions=None",
+      "weight_binding": "manifest: dict, init: str"
     },
     "early_stop": {
       "patience": 3,
@@ -255,9 +433,12 @@
       "score_rule": "内层：C_eval Macro-F1（每组合 3 轮均值）→ 选 (lr_head, tau*, best_epoch)；外层：val_ids=None 定轮训练，零外层标签"
     },
     "augment": {
-      "impl": "stage1_v2.augment",
-      "space": "exp021_verbatim_normalized",
+      "impl": "exp022_pixel_augment.pixel_augment",
+      "space": "pixel_float01_before_normalize",
+      "post_normalize_clamp": false,
       "train_only": true,
+      "version": "exp022_pixel_v1",
+      "legacy_reference_only": "stage1_v2.augment（仅在分布审计中只读对照）",
       "forbid": [
         "flip",
         "rotate",
@@ -266,7 +447,55 @@
         "mixup"
       ]
     },
-    "outer_fixed_rounds_all_8ep": true
+    "seed_before_backbone": true,
+    "smoke_lock": {
+      "seed": 42,
+      "outer_fold": "X",
+      "max_epochs": 1,
+      "clip_limit_n": 4,
+      "root_name": "runs_smoke",
+      "arms": {
+        "frozen_linear@dinov2_standard": {
+          "max_epochs": 1
+        },
+        "frozen_linear@exp_001c": {
+          "max_epochs": 1
+        },
+        "lora_ce@exp_001c": {
+          "max_epochs": 1
+        },
+        "lora_bs@exp_001c": {
+          "max_epochs": 1,
+          "tau": 1.0
+        },
+        "clip_zeroshot@hf_openai_clip": {
+          "inference": true
+        }
+      }
+    }
+  },
+  "arithmetic": {
+    "sum_inner": 504,
+    "sum_outer": 48,
+    "sum_inference": 2,
+    "total": 554,
+    "expected_total": 554,
+    "spec_table_batch1_sums": {
+      "inner": 504,
+      "outer": 48,
+      "inference": 2,
+      "total": 554,
+      "hours": 12.836
+    },
+    "spec_table_optionb_sums": {
+      "inner": 288,
+      "outer": 12,
+      "inference": 0,
+      "total": 300,
+      "hours": 11.17
+    },
+    "per_arm_hours_formula_verified": true,
+    "assertions": "total==554 ∧ inner==504 ∧ outer==48 ∧ inf==2 ∧ SPEC §3.3 逐行 inner+outer+inf==total ∧ 逐行 hours==runs*per_min/60 ∧ 列加总==504/48/2/554 ∧ 合计 12.84 h ∧ §3.6 Option B ==300 runs/11.17 h"
   },
   "verdict": "PASS"
 }

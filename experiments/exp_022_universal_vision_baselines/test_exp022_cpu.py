@@ -114,9 +114,12 @@ def main() -> int:
     rec("clip_prompts_all_distinct", len(set(zh)) == 118 and len(set(en)) == 118)
     rec("clip_reported_separately",
         cfg["protocol"]["clip"]["prompts_reported_separately"] == ["zh", "en"])
-    rec("clip_single_transformers_run",
-        cfg["protocol"]["clip"]["run_count"] == 1
-        and cfg["protocol"]["clip"]["implementation"] == "transformers")
+    rec("clip_two_inference_runs_zh_en",
+        cfg["protocol"]["clip"]["n_inference_runs"] == 2
+        and cfg["protocol"]["clip"]["run_count_per_prompt"] == 1
+        and cfg["protocol"]["clip"]["implementation"] == "transformers"
+        and len([r for r in cfg["runs"] if r["stage"] == "inference"]) == 2,
+        {"clip_protocol": cfg["protocol"]["clip"]})
     rec("clip_no_byte_piece_field",
         "n_utf8_byte_piece_tokens" not in json.dumps(pr)
         and "n_byte_fallback_tokens" not in json.dumps(pr))
@@ -324,7 +327,8 @@ def main() -> int:
         g1.report())
     rec("augment_policy_train_only",
         R.AUGMENT_POLICY["train_only"] is True
-        and R.AUGMENT_POLICY["impl"] == "stage1_v2.augment"
+        and R.AUGMENT_POLICY["impl"] == "exp022_pixel_augment.pixel_augment"
+        and R.AUGMENT_POLICY["post_normalize_clamp"] is False
         and cfg_proto["augment"]["train_only"] is True
         and {"flip", "rotate", "elastic", "cutmix"} <= set(R.AUGMENT_POLICY["forbid"]),
         cfg_proto["augment"])
@@ -354,6 +358,233 @@ def main() -> int:
     rec("ten_tuple_key_complete_and_stable",
         len(k1) == 10 and k1 == k2 and len(set(k1)) == 10,
         {"len": len(k1), "order_key_stable": k1 == k2})
+
+    # ================= P0/P1 整改项（纯逻辑，无模型无数据）=================
+    import hashlib as _hl
+    import shutil as _sh2
+
+    # ---- P0-3 Smoke 参数硬锁 ----
+    def _smoke_runs(seed=42, fold="X", me=1, tau=1.0, n=6):
+        out = [{"arm": "frozen_linear", "init": "dinov2_standard", "seed": seed,
+                "stage": "smoke", "outer_fold": fold, "inner_round": 0,
+                "hyperparams": {"lr_head": 5e-4}, "max_epochs": me},
+               {"arm": "frozen_linear", "init": "exp_001c", "seed": seed, "stage": "smoke",
+                "outer_fold": fold, "inner_round": 0, "hyperparams": {"lr_head": 5e-4},
+                "max_epochs": me},
+               {"arm": "lora_ce", "init": "exp_001c", "seed": seed, "stage": "smoke",
+                "outer_fold": fold, "inner_round": 0, "hyperparams": {"lr_head": 5e-4},
+                "max_epochs": me},
+               {"arm": "lora_bs", "init": "exp_001c", "seed": seed, "stage": "smoke",
+                "outer_fold": fold, "inner_round": 0,
+                "hyperparams": {"lr_head": 5e-4, "tau": tau}, "max_epochs": me}]
+        for pr in ("zh", "en"):
+            out.append({"arm": "clip_zeroshot", "init": "hf_openai_clip", "seed": -1,
+                        "stage": "smoke", "outer_fold": "-", "inner_round": -1,
+                        "hyperparams": {"prompt": pr}, "max_epochs": 0})
+        return out[:n]
+
+    base_opt = {"max_epochs": 0, "clip_limit_n": None}
+    lock = R.assert_smoke_lock({"smoke": {}}, dict(base_opt), _smoke_runs())
+    rec("smoke_lock_accepts_frozen_matrix", lock["locked"] and lock["n_runs"] == 6,
+        {"n_runs": lock["n_runs"], "seed": lock["seed"], "fold": lock["outer_fold"]})
+    neg_cases = {
+        "max_epochs_override": ({"max_epochs": 3}, _smoke_runs()),
+        "clip_limit_override": ({"clip_limit_n": 8}, _smoke_runs()),
+        "sandbox_root_override": ({"sandbox_root": "/tmp/x"}, _smoke_runs()),
+        "limit_override": ({"limit": 3}, _smoke_runs()),
+        "seed_override": ({}, _smoke_runs(seed=43)),
+        "fold_override": ({}, _smoke_runs(fold="G")),
+        "tau_override": ({}, _smoke_runs(tau=0.0)),
+        "missing_run": ({}, _smoke_runs(n=5)),
+    }
+    neg_ok = {}
+    for tag, (ov, runs_) in neg_cases.items():
+        try:
+            R.assert_smoke_lock({"smoke": {}}, dict(base_opt, **ov), runs_)
+            neg_ok[tag] = False
+        except R.SmokeLockError:
+            neg_ok[tag] = True
+    rec("smoke_lock_rejects_all_overrides", all(neg_ok.values()), neg_ok)
+
+    # ---- P0-3 stage_run 在加载数据前就拒绝（seeded 配置）----
+    bad_cfg = HERE / "_ut_bad_smoke.json"
+    bad_cfg.write_text(json.dumps({"meta": {"arch": "ut"}, "smoke_runs": _smoke_runs(seed=43),
+                                   "runs": []}, ensure_ascii=False), encoding="utf-8")
+    try:
+        R.stage_run(str(bad_cfg), "smoke", 0, only_stage="smoke",
+                    opts={"max_epochs": 0, "clip_limit_n": None})
+        early_reject = False
+    except R.SmokeLockError as e:
+        early_reject = "seed 锁定" in str(e)
+    finally:
+        bad_cfg.unlink(missing_ok=True)
+    rec("stage_run_rejects_seed_override_before_loading", early_reject)
+
+    # ---- P1-3 遥测契约（fake cuda，零真实 CUDA）----
+    class _FakeCuda:
+        def __init__(self):
+            self.log = []
+
+        def synchronize(self):
+            self.log.append("sync")
+
+        def reset_peak_memory_stats(self):
+            self.log.append("reset")
+
+        def max_memory_allocated(self):
+            self.log.append("alloc")
+            return 4096
+
+        def max_memory_reserved(self):
+            self.log.append("reserved")
+            return 8192
+
+        def gpu_name(self):
+            self.log.append("name")
+            return "FakeGPU"
+
+    fc = _FakeCuda()
+    with R.ResourceTelemetry("cuda:0", cuda_api=fc) as tel:
+        pass
+    trep = tel.report()
+    rec("telemetry_contract_order_and_fields",
+        fc.log == ["sync", "reset", "sync", "alloc", "reserved", "name"]
+        and trep["max_memory_allocated_bytes"] == 4096
+        and trep["max_memory_reserved_bytes"] == 8192
+        and trep["gpu_name"] == "FakeGPU" and trep["actual_device"] == "cuda:0",
+        {"calls": fc.log, "report": {k: trep[k] for k in
+                                     ("actual_device", "gpu_name", "max_memory_allocated_bytes",
+                                      "max_memory_reserved_bytes")}})
+    cpu_tel = R.ResourceTelemetry("cpu")
+    with cpu_tel:
+        pass
+    crep = cpu_tel.report()
+    rec("telemetry_cpu_zero_cuda",
+        crep["actual_device"] == "cpu" and crep["gpu_name"] is None
+        and crep["max_memory_allocated_bytes"] == 0 and crep["cuda_call_order"] == [],
+        {k: crep[k] for k in ("actual_device", "gpu_name", "max_memory_allocated_bytes")})
+
+    # ---- P0-5 方案 B：像素空间增强数值 ----
+    import exp022_pixel_augment as PA
+    g = torch.Generator().manual_seed(7)
+    u8 = torch.randint(0, 256, (3, 224, 224), dtype=torch.uint8)
+    x01 = PA.u8_to_pixels(u8)
+    xa = PA.pixel_augment(x01, g)
+    xn = PA.normalize(xa)
+    rec("pixel_augment_stays_in_0_1_and_normalize_extremes",
+        float(x01.min()) >= 0 and float(x01.max()) <= 1
+        and float(xa.min()) >= 0 and float(xa.max()) <= 1
+        and float(xn.min()) < -0.5 and float(xn.max()) > 1.2,
+        {"raw": [round(float(x01.min()), 3), round(float(x01.max()), 3)],
+         "augmented": [round(float(xa.min()), 3), round(float(xa.max()), 3)],
+         "normalized": [round(float(xn.min()), 3), round(float(xn.max()), 3)],
+         "neg_frac": round(float((xn < 0).float().mean()), 4)})
+    rec("pixel_augment_no_legacy_call_in_prod_module",
+        "S1.augment(" not in PA.to_model_input.__code__.co_consts.__str__()
+        and PA.AUG_SPEC["post_normalize_clamp"] is False,
+        {"post_normalize_clamp": PA.AUG_SPEC["post_normalize_clamp"]})
+
+    # ---- P1-2 权重绑定：按初始化取各自真实 SHA256（合成清单，免哈希 1.35GB 实权重）----
+    _utw = HERE / "_ut_weights"
+    _utw.mkdir(exist_ok=True)
+    (_utw / "std.pth").write_bytes(b"std-weights")
+    (_utw / "c1.pt").write_bytes(b"exp001c-weights")
+    man_syn = {"dinov2_standard_nonregister": {"path": str(_utw / "std.pth"),
+                                               "sha256": _hl.sha256(b"std-weights").hexdigest()},
+               "exp_001c": {"path": str(_utw / "c1.pt"),
+                            "sha256": _hl.sha256(b"exp001c-weights").hexdigest()}}
+    R._WEIGHT_CACHE.clear()
+    w_std = R.weight_binding(man_syn, "dinov2_standard")
+    w_c1 = R.weight_binding(man_syn, "exp_001c")
+    man_real = json.loads((HERE / "exp022_weights_manifest.json").read_text(encoding="utf-8"))
+    rec("weight_binding_per_init",
+        w_std["weight_name"] == "dinov2_standard_nonregister"
+        and w_c1["weight_name"] == "exp_001c"
+        and w_std["weight_sha256"] == man_syn["dinov2_standard_nonregister"]["sha256"]
+        and w_c1["weight_sha256"] == man_syn["exp_001c"]["sha256"]
+        and w_std["weight_sha256"] != w_c1["weight_sha256"]
+        and man_real["dinov2_standard_nonregister"]["sha256"].startswith("0b8b82f8")
+        and man_real["exp_001c"]["sha256"].startswith("bdd0f1e7"),
+        {"synthetic_std": w_std["weight_sha256"][:12],
+         "synthetic_exp_001c": w_c1["weight_sha256"][:12],
+         "real_manifest_std": man_real["dinov2_standard_nonregister"]["sha256"][:16],
+         "real_manifest_exp_001c": man_real["exp_001c"]["sha256"][:16]})
+    try:
+        R.weight_binding(man_syn, "unknown_init")
+        unk = False
+    except R.WeightIntegrityError:
+        unk = True
+    _sh2.rmtree(_utw, ignore_errors=True)
+    rec("weight_binding_rejects_unknown_init", unk and not _utw.exists())
+
+    # ---- P1-2 CLIP 全文件 SHA256 fail-closed（临时快照）----
+    snap = HERE / "_ut_clip_snap"
+    if snap.exists():
+        _sh2.rmtree(snap)
+    snap.mkdir()
+    files = {}
+    for fn, body in (("pytorch_model.bin", b"weights"), ("tokenizer.json", b"tok"),
+                     ("vocab.json", b"vocab"), ("merges.txt", b"merges")):
+        (snap / fn).write_bytes(body)
+        files[fn] = {"sha256": _hl.sha256(body).hexdigest()}
+    fake_man = {"hf_openai_clip": {"local_path": str(snap), "files": files,
+                                   "revision": "deadbeef", "tokenizer_type": "byte-level BPE"}}
+    R._CLIP_CACHE.clear()
+    ok_rep = R.verify_clip_bundle(fake_man)
+    rec("clip_bundle_verifies_all_files",
+        ok_rep["n_files"] == 4 and len(ok_rep["weight_sha256"]) == 64
+        and set(ok_rep["key_files"]) == {"pytorch_model.bin", "tokenizer.json",
+                                         "vocab.json", "merges.txt"},
+        {"n_files": ok_rep["n_files"], "bundle": ok_rep["weight_sha256"][:16]})
+    (snap / "vocab.json").write_bytes(b"TAMPERED")
+    R._CLIP_CACHE.clear()
+    try:
+        R.verify_clip_bundle(fake_man)
+        tamper_blocked = False
+    except R.WeightIntegrityError:
+        tamper_blocked = True
+    (snap / "merges.txt").unlink()
+    R._CLIP_CACHE.clear()
+    try:
+        R.verify_clip_bundle(fake_man)
+        missing_blocked = False
+    except R.WeightIntegrityError:
+        missing_blocked = True
+    _sh2.rmtree(snap, ignore_errors=True)
+    R._CLIP_CACHE.clear()
+    rec("clip_bundle_fail_closed_on_tamper_and_missing",
+        tamper_blocked and missing_blocked,
+        {"tamper_blocked": tamper_blocked, "missing_blocked": missing_blocked})
+
+    # ---- P1-4 表格解析：坏算术必须被判定为 FAIL ----
+    import exp022_alignment_audit as AUD
+    good = ("<!-- TABLE:batch1_budget -->\n"
+            "| # | 臂 | 内层 runs | 外层 runs | 推理 runs | 合计 runs | 单次(min) | 小时 |\n"
+            "|---|---|---|---|---|---:|---:|---:|\n"
+            "| 1 | `frozen_linear@dinov2_standard` | 72 | 12 | 0 | 84 | 0.35 | 0.49 |\n"
+            "| — | **第一批合计** | **72** | **12** | **0** | **84** | — | **0.49** |\n")
+    bad = good.replace("| 84 | 0.35 |", "| 85 | 0.35 |")          # 行内加总被破坏
+    t_good = AUD.parse_budget_table(good, "<!-- TABLE:batch1_budget -->")
+    t_bad = AUD.parse_budget_table(bad, "<!-- TABLE:batch1_budget -->")
+    a_good = AUD.audit_table(t_good, lambda k, r: 0.35, None)
+    a_bad = AUD.audit_table(t_bad, lambda k, r: 0.35, None)
+    rec("budget_table_parser_detects_bad_arithmetic",
+        a_good["verdict"] == "PASS" and a_bad["verdict"] == "FAIL"
+        and t_good["rows"][0]["arm_key"] == "frozen_linear@dinov2_standard",
+        {"good": a_good["verdict"], "bad": a_bad["verdict"],
+         "bad_row_sum_ok": a_bad["checks"]["row_sum::frozen_linear@dinov2_standard"]})
+
+    # ---- P1-1 Frozen 配方与 LoRA 同口径（静态）----
+    runner_src = (HERE / "exp022_runner.py").read_text(encoding="utf-8")
+    seg = runner_src[runner_src.find("def train_linear_head("):]
+    seg = seg[:seg.find("\ndef ")]
+    rec("linear_head_full_recipe_static",
+        all(t in seg for t in ("AdamW", "0.05 * total_steps", "cosine", "clip_grad_norm_",
+                               "EarlyStopper(")),
+        {"has_warmup": "0.05 * total_steps" in seg,
+         "has_cosine": "cosine" in seg,
+         "has_clip": "clip_grad_norm_" in seg,
+         "has_early_stop": "EarlyStopper(" in seg})
 
     import stage1_v2 as S1   # 全量 590 张/折 support 取自 EXP020 冻结划分
     _split = S1.reconstruct_splits(S1.load_split_raw())

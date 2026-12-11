@@ -1,7 +1,7 @@
 {
   "meta": {
     "arch": "exp022_batch1_dryrun_v2",
-    "at": "2026-12-11 15:22:53",
+    "at": "2026-12-11 16:20:45",
     "gpu_calls": 0,
     "cuda_visible_devices": "",
     "gpu_bytes_before": 0,
@@ -92,9 +92,29 @@
     "augment_train_only": true,
     "nested_inner_wired": true,
     "selection_fail_closed": true,
-    "clip_single_run": true,
+    "clip_two_inference_runs": true,
+    "pixel_space_augment": true,
+    "smoke_lock_declared": true,
     "smoke_matrix_separate": true,
-    "zero_gpu_calls": true
+    "zero_gpu_calls": true,
+    "counts_504_48_2": true
+  },
+  "counts": {
+    "inner": 504,
+    "outer": 48,
+    "inference": 2,
+    "total": 554,
+    "by_arm_stage": {
+      "clip_zeroshot@hf_openai_clip|inference": 2,
+      "frozen_linear@dinov2_standard|inner": 72,
+      "frozen_linear@dinov2_standard|outer": 12,
+      "frozen_linear@exp_001c|inner": 72,
+      "frozen_linear@exp_001c|outer": 12,
+      "lora_bs@exp_001c|inner": 288,
+      "lora_bs@exp_001c|outer": 12,
+      "lora_ce@exp_001c|inner": 72,
+      "lora_ce@exp_001c|outer": 12
+    }
   },
   "verdict": "PASS"
 }

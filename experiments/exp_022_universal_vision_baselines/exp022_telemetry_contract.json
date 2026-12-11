@@ -1,0 +1,127 @@
+{
+  "meta": {
+    "arch": "exp022_telemetry_contract_v1",
+    "CUDA_VISIBLE_DEVICES": "",
+    "note": "fake cuda_api 注入；本测试不导入/不调用真实 torch.cuda 运行路径",
+    "gpu_allocated_bytes": 0
+  },
+  "cuda_call_order_contract": {
+    "PASS": true,
+    "detail": {
+      "expected": [
+        "synchronize",
+        "reset_peak_memory_stats",
+        "synchronize",
+        "max_memory_allocated",
+        "max_memory_reserved",
+        "gpu_name"
+      ],
+      "actual": [
+        "synchronize",
+        "reset_peak_memory_stats",
+        "synchronize",
+        "max_memory_allocated",
+        "max_memory_reserved",
+        "gpu_name"
+      ]
+    }
+  },
+  "cuda_report_fields_complete": {
+    "PASS": true,
+    "detail": {
+      "actual_device": "cuda:0",
+      "gpu_name": "FakeGPU-A100",
+      "elapsed_sec": 0.01,
+      "max_memory_allocated_bytes": 1048576,
+      "max_memory_reserved_bytes": 2097152,
+      "cuda_call_order": [
+        "synchronize",
+        "reset_peak_memory_stats",
+        "synchronize",
+        "max_memory_allocated",
+        "max_memory_reserved",
+        "gpu_name"
+      ],
+      "cuda_synchronized": true,
+      "peak_memory_source": "torch.cuda.max_memory_*"
+    }
+  },
+  "cuda_reset_peak_between_synchronizes": {
+    "PASS": true,
+    "detail": {
+      "order": [
+        "synchronize",
+        "reset_peak_memory_stats",
+        "synchronize",
+        "max_memory_allocated",
+        "max_memory_reserved",
+        "gpu_name"
+      ]
+    }
+  },
+  "exception_path_still_records_and_synchronizes": {
+    "PASS": true,
+    "detail": {
+      "calls": [
+        "synchronize",
+        "reset_peak_memory_stats",
+        "synchronize",
+        "max_memory_allocated",
+        "max_memory_reserved",
+        "gpu_name"
+      ],
+      "fake_log": [
+        "synchronize",
+        "reset_peak_memory_stats",
+        "synchronize",
+        "max_memory_allocated",
+        "max_memory_reserved",
+        "gpu_name"
+      ],
+      "elapsed": 0.0
+    }
+  },
+  "cpu_no_cuda_calls_and_zero_fields": {
+    "PASS": true,
+    "detail": {
+      "actual_device": "cpu",
+      "gpu_name": null,
+      "elapsed_sec": 0.005,
+      "max_memory_allocated_bytes": 0,
+      "max_memory_reserved_bytes": 0,
+      "cuda_call_order": [],
+      "cuda_synchronized": false,
+      "peak_memory_source": "cpu_no_cuda"
+    }
+  },
+  "stage_run_wraps_every_run_with_telemetry": {
+    "PASS": true,
+    "detail": {
+      "with_block": true,
+      "record_field": true,
+      "uses_idempotent_stop": true
+    }
+  },
+  "real_cuda_adapter_uses_required_apis": {
+    "PASS": true,
+    "detail": {
+      "note": "真实适配器 _RealCuda 只在 device 为 cuda* 时构造（本轮纯 CPU 不触发）"
+    }
+  },
+  "report_is_json_serializable": {
+    "PASS": true,
+    "detail": {
+      "sample": {
+        "actual_device": "cpu",
+        "gpu_name": null,
+        "elapsed_sec": 0.0,
+        "max_memory_allocated_bytes": 0,
+        "max_memory_reserved_bytes": 0,
+        "cuda_call_order": [],
+        "cuda_synchronized": false,
+        "peak_memory_source": "cpu_no_cuda"
+      }
+    }
+  },
+  "verdict": "PASS"
+}

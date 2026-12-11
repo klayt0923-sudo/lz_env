@@ -17,19 +17,19 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
   [PASS] patch_mean_shape -> {"shape": [2, 768]}
   [PASS] patch_mean_not_unit_norm -> {"mean_l2_norm": 27.4311, "note": "若被二次 L2 norm 则≈1.0"}
 [4] LoRA + CE  bs=2 前向 + 1 步反传
-  [PASS] lora_ce_grad_finite_and_partial_nonzero -> {"n_grad_tensors": 4, "per_tensor_abs_sum": [0.0, 167.11508179, 0.0, 183.10766602], "loss": 4.581385, "note": "第一步 down(A) 梯度为 0 属 B=0 初始化的数学必然"}
-  [PASS] lora_ce_grad_after_one_step_all_nonzero -> {"per_tensor_abs_sum": [38.3525276184, 167.2789916992, 80.0914382935, 180.885269165]}
+  [PASS] lora_ce_grad_finite_and_partial_nonzero -> {"n_grad_tensors": 4, "per_tensor_abs_sum": [0.0, 151.0716095, 0.0, 106.6399231], "loss": 4.754139, "note": "第一步 down(A) 梯度为 0 属 B=0 初始化的数学必然"}
+  [PASS] lora_ce_grad_after_one_step_all_nonzero -> {"per_tensor_abs_sum": [34.328704834, 152.7740936279, 40.4903488159, 107.1937561035]}
   [PASS] lora_ce_frozen_no_grad -> {"n_frozen_grads": 0}
 [5] LoRA + BS  bs=2 前向 + 1 步反传
-  [PASS] lora_bs_grad_finite_and_partial_nonzero -> {"n_grad_tensors": 4, "per_tensor_abs_sum": [33.6314697266, 155.5889892578, 70.2664794922, 166.8262176514], "loss_bs": 1.923498}
-  [PASS] bs_differs_from_ce -> {"ce": 4.581385, "bs_tau1": 1.923498}
+  [PASS] lora_bs_grad_finite_and_partial_nonzero -> {"n_grad_tensors": 4, "per_tensor_abs_sum": [30.8796138763, 141.6822814941, 36.300239563, 99.8404693604], "loss_bs": 2.335242}
+  [PASS] bs_differs_from_ce -> {"ce": 4.754139, "bs_tau1": 2.335242}
 [6] 标准 DINOv2 / exp_001c  Frozen + Linear(768,118)+CE
-  [PASS] frozen_linear_dinov2_standard -> {"loss": 4.018255, "head_params": 90742}
-  [PASS] frozen_linear_exp_001c -> {"loss": 5.730924, "head_params": 90742}
+  [PASS] frozen_linear_dinov2_standard -> {"loss": 5.396906, "head_params": 90742}
+  [PASS] frozen_linear_exp_001c -> {"loss": 4.874516, "head_params": 90742}
 [7] transformers CLIP 双塔：中/英 Prompt 独立前向
   [PASS] clip_zh_valid -> {"shape": [8, 118], "finite": true, "argmax": [54, 46, 49, 49], "top1_margin_mean": 0.001255}
   [PASS] clip_en_valid -> {"shape": [8, 118], "finite": true, "argmax": [7, 76, 107, 107], "top1_margin_mean": 0.001484}
   [PASS] clip_zh_en_independent -> {"zh_argmax": [54, 46, 49, 49], "en_argmax": [7, 76, 107, 107]}
   [PASS] clip_real_class_ids
 
-16 checks | VERDICT=PASS | gpu_bytes=0 | 21.1s
+16 checks | VERDICT=PASS | gpu_bytes=0 | 20.8s

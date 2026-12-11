@@ -1,0 +1,10 @@
+  [PASS] cuda_call_order_contract -> {"expected": ["synchronize", "reset_peak_memory_stats", "synchronize", "max_memory_allocated", "max_memory_reserved", "gpu_name"], "actual": ["synchronize", "reset_peak_memory_stats", "synchronize", "max_memory_allocated", "max_memory_reserved", "gpu_name"]}
+  [PASS] cuda_report_fields_complete -> {"actual_device": "cuda:0", "gpu_name": "FakeGPU-A100", "elapsed_sec": 0.01, "max_memory_allocated_bytes": 1048576, "max_memory_reserved_bytes": 2097152, "cuda_call_order": ["synchronize", "reset_peak_memory_stats", "synchronize", "max_memory_allocated", "max_memory_reserved", "gpu_name"], "cuda_synchronized": true, "p
+  [PASS] cuda_reset_peak_between_synchronizes -> {"order": ["synchronize", "reset_peak_memory_stats", "synchronize", "max_memory_allocated", "max_memory_reserved", "gpu_name"]}
+  [PASS] exception_path_still_records_and_synchronizes -> {"calls": ["synchronize", "reset_peak_memory_stats", "synchronize", "max_memory_allocated", "max_memory_reserved", "gpu_name"], "fake_log": ["synchronize", "reset_peak_memory_stats", "synchronize", "max_memory_allocated", "max_memory_reserved", "gpu_name"], "elapsed": 0.0}
+  [PASS] cpu_no_cuda_calls_and_zero_fields -> {"actual_device": "cpu", "gpu_name": null, "elapsed_sec": 0.005, "max_memory_allocated_bytes": 0, "max_memory_reserved_bytes": 0, "cuda_call_order": [], "cuda_synchronized": false, "peak_memory_source": "cpu_no_cuda"}
+  [PASS] stage_run_wraps_every_run_with_telemetry -> {"with_block": true, "record_field": true, "uses_idempotent_stop": true}
+  [PASS] real_cuda_adapter_uses_required_apis -> {"note": "真实适配器 _RealCuda 只在 device 为 cuda* 时构造（本轮纯 CPU 不触发）"}
+  [PASS] report_is_json_serializable -> {"sample": {"actual_device": "cpu", "gpu_name": null, "elapsed_sec": 0.0, "max_memory_allocated_bytes": 0, "max_memory_reserved_bytes": 0, "cuda_call_order": [], "cuda_synchronized": false, "peak_memory_source": "cpu_no_cuda"}}
+
+8/8 PASS | VERDICT=PASS | gpu_bytes=0

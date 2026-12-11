@@ -1,0 +1,163 @@
+{
+  "meta": {
+    "arch": "exp022_cli_reproducibility_v1",
+    "CUDA_VISIBLE_DEVICES": "",
+    "micro_slice": {
+      "n_train": 8,
+      "n_val": 4,
+      "bs": 2
+    },
+    "gpu_allocated_bytes": 0
+  },
+  "tmp_dir_outside_batch1": {
+    "PASS": true,
+    "detail": {
+      "tmp": "/home/lhdx/r08/exp022/_repro_tmp"
+    }
+  },
+  "smoke_run1_cli_exit_zero": {
+    "PASS": true,
+    "detail": {
+      "returncode": 0,
+      "seconds": 38.1
+    }
+  },
+  "smoke_run1_artifacts_captured": {
+    "PASS": true,
+    "detail": {
+      "dest": "/home/lhdx/r08/exp022/_repro_tmp/run1",
+      "ckpt": [
+        "smoke_frozen_linear_dinov2_standard_s42_X_r0_645580e1.pt",
+        "smoke_frozen_linear_exp_001c_s42_X_r0_645580e1.pt",
+        "smoke_lora_bs_exp_001c_s42_X_r0_fc961f68.pt",
+        "smoke_lora_ce_exp_001c_s42_X_r0_645580e1.pt"
+      ],
+      "records": 6
+    }
+  },
+  "smoke_run2_cli_exit_zero": {
+    "PASS": true,
+    "detail": {
+      "returncode": 0,
+      "seconds": 38.8
+    }
+  },
+  "smoke_run2_artifacts_captured": {
+    "PASS": true,
+    "detail": {
+      "dest": "/home/lhdx/r08/exp022/_repro_tmp/run2",
+      "ckpt": [
+        "smoke_frozen_linear_dinov2_standard_s42_X_r0_645580e1.pt",
+        "smoke_frozen_linear_exp_001c_s42_X_r0_645580e1.pt",
+        "smoke_lora_bs_exp_001c_s42_X_r0_fc961f68.pt",
+        "smoke_lora_ce_exp_001c_s42_X_r0_645580e1.pt"
+      ],
+      "records": 6
+    }
+  },
+  "two_independent_cli_runs_bitwise_identical_weights": {
+    "PASS": true,
+    "detail": {
+      "n_common_ckpt": 4,
+      "max_abs_diff": 0.0,
+      "per_ckpt": {
+        "smoke_frozen_linear_dinov2_standard_s42_X_r0_645580e1.pt": {
+          "n_tensors": 2,
+          "max_abs_diff": 0.0,
+          "meta_equal": true
+        },
+        "smoke_frozen_linear_exp_001c_s42_X_r0_645580e1.pt": {
+          "n_tensors": 2,
+          "max_abs_diff": 0.0,
+          "meta_equal": true
+        },
+        "smoke_lora_bs_exp_001c_s42_X_r0_fc961f68.pt": {
+          "n_tensors": 6,
+          "max_abs_diff": 0.0,
+          "meta_equal": true
+        },
+        "smoke_lora_ce_exp_001c_s42_X_r0_645580e1.pt": {
+          "n_tensors": 6,
+          "max_abs_diff": 0.0,
+          "meta_equal": true
+        }
+      },
+      "only_in_a": []
+    }
+  },
+  "two_independent_cli_runs_identical_grad_and_loss": {
+    "PASS": true,
+    "detail": {
+      "n_common_runs": 6,
+      "max_abs_diff": 0.0,
+      "sample": {
+        "clip_zeroshot@hf_openai_clip#en|s-1|r-1": {
+          "fields": {},
+          "score_equal": true
+        },
+        "clip_zeroshot@hf_openai_clip#zh|s-1|r-1": {
+          "fields": {},
+          "score_equal": true
+        }
+      }
+    }
+  },
+  "seedcontrol_seed42_cli_exit_zero": {
+    "PASS": true,
+    "detail": {
+      "returncode": 0,
+      "seconds": 18.1
+    }
+  },
+  "seedcontrol_seed43_cli_exit_zero": {
+    "PASS": true,
+    "detail": {
+      "returncode": 0,
+      "seconds": 18.0
+    }
+  },
+  "different_seed_changes_initial_weights": {
+    "PASS": true,
+    "detail": {
+      "a": "inner_lora_ce_exp_001c_s42_X_r0_077449cf.pt",
+      "b": "inner_lora_ce_exp_001c_s43_X_r0_077449cf.pt",
+      "n_tensors": 6,
+      "max_abs_diff": 0.074364244938,
+      "per_tensor": {
+        "lora.blocks.11.attn.proj.lora_A.weight": 0.07301473617553711,
+        "lora.blocks.11.attn.proj.lora_B.weight": 0.005957496352493763,
+        "lora.blocks.11.attn.qkv.lora_A.weight": 0.07257814705371857,
+        "lora.blocks.11.attn.qkv.lora_B.weight": 0.005999665707349777,
+        "heads.cls.bias": 0.06331340968608856,
+        "heads.cls.weight": 0.07436424493789673
+      },
+      "note": "seed 42 vs 43 的 LoRA 初始化必须不同（否则 set_global_seed 未生效）"
+    }
+  },
+  "records_declare_seed_before_model_init": {
+    "PASS": true,
+    "detail": {
+      "n": 6,
+      "flag": {
+        "frozen_linear": true,
+        "lora_ce": true,
+        "lora_bs": true,
+        "clip_zeroshot": true
+      }
+    }
+  },
+  "static_seed_call_precedes_backbone_build": {
+    "PASS": true,
+    "detail": {
+      "seed_call_char": 41653,
+      "build_backbone_char": 75497
+    }
+  },
+  "tmp_dir_removed": {
+    "PASS": true,
+    "detail": {
+      "tmp": "/home/lhdx/r08/exp022/_repro_tmp"
+    }
+  },
+  "verdict": "PASS"
+}
