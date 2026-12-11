@@ -1,0 +1,130 @@
+{
+ "layer1_entry_loading": {
+  "layer": "entry_loading",
+  "sentinel": -999999,
+  "outer_x_query_positions": 2728,
+  "outer_x_image_ids": 2728,
+  "labels_stripped_qy": 2728,
+  "labels_stripped_y_img": 2728,
+  "source": "stage1_v2.load_split_raw()（只读）→ 就地哨兵化副本"
+ },
+ "layer2_split_rebuild": {
+  "layer": "split_rebuild",
+  "fold": "X",
+  "inner_val_sources": [
+   "G",
+   "H",
+   "L"
+  ],
+  "n_inner": 3,
+  "outer_train_n": 5957,
+  "outer_test_n": 2728,
+  "outer_hash": "37627173490f838f9aa74380c9d8807d65822e600415570fc7cafe436c0b2eaa",
+  "train_x_test_pos_overlap": 0,
+  "sentinel_in_inner_train_or_val_labels": false,
+  "full_reconstruct_splits_called": false,
+  "frozen_buckets_called": false
+ },
+ "layer3_train_val_batches": {
+  "source": "每条 record 的 outer_guard（逐 batch 计数）",
+  "forbidden_positions_n": 2728,
+  "guard_tag": "smoke/*/X",
+  "n_runs": 6,
+  "guards": {
+   "frozen_linear@dinov2_standard": {
+    "tag": "smoke/smoke/X",
+    "forbidden_n": 2728,
+    "checked_batches": 3,
+    "violations": 0,
+    "forbidden_sha256": "0e6383b0c1791e13845c29312546b525fc32adaa85e6c4685199a51eecbd2b4b"
+   },
+   "frozen_linear@exp_001c": {
+    "tag": "smoke/smoke/X",
+    "forbidden_n": 2728,
+    "checked_batches": 3,
+    "violations": 0,
+    "forbidden_sha256": "0e6383b0c1791e13845c29312546b525fc32adaa85e6c4685199a51eecbd2b4b"
+   },
+   "lora_ce@exp_001c": {
+    "tag": "smoke/smoke/X",
+    "forbidden_n": 2728,
+    "checked_batches": 112,
+    "violations": 0,
+    "forbidden_sha256": "0e6383b0c1791e13845c29312546b525fc32adaa85e6c4685199a51eecbd2b4b"
+   },
+   "lora_bs@exp_001c": {
+    "tag": "smoke/smoke/X",
+    "forbidden_n": 2728,
+    "checked_batches": 112,
+    "violations": 0,
+    "forbidden_sha256": "0e6383b0c1791e13845c29312546b525fc32adaa85e6c4685199a51eecbd2b4b"
+   },
+   "clip_zeroshot@hf_openai_clip": {}
+  },
+  "all_violations_zero": true,
+  "sentinel_absent_from_curve_labels": true
+ },
+ "layer4_clip_sampling": {
+  "layer": "clip_sampling",
+  "positions": [
+   2729,
+   2730,
+   2731,
+   2732
+  ],
+  "is_subset_of_outer_x_train_query": true,
+  "disjoint_from_outer_x_test": true,
+  "n": 4,
+  "limit": 4
+ },
+ "verdict": "PASS",
+ "clip_runs": {
+  "clip_zh": {
+   "sample_positions": [
+    2729,
+    2730,
+    2731,
+    2732
+   ],
+   "n_positions": 4,
+   "subset_of_train_query": true,
+   "disjoint_from_outer_x": true,
+   "actual_device": "cuda:0",
+   "logits_shape": [
+    4,
+    118
+   ]
+  },
+  "clip_en": {
+   "sample_positions": [
+    2729,
+    2730,
+    2731,
+    2732
+   ],
+   "n_positions": 4,
+   "subset_of_train_query": true,
+   "disjoint_from_outer_x": true,
+   "actual_device": "cuda:0",
+   "logits_shape": [
+    4,
+    118
+   ]
+  }
+ },
+ "clip_hard_assertions": {
+  "expected_n_clip_runs": 2,
+  "actual_n_clip_runs": 2,
+  "languages": [
+   "clip_en",
+   "clip_zh"
+  ],
+  "per_run_positions_checked": 4,
+  "device_expected": "cuda:0",
+  "devices_observed": {
+   "clip_zh": "cuda:0",
+   "clip_en": "cuda:0"
+  },
+  "subset_and_disjoint_all_true": true
+ }
+}

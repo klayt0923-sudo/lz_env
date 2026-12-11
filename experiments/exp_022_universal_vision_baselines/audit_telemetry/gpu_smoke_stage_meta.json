@@ -9,7 +9,7 @@
   "gpu_allocated_bytes": 0,
   "gpu_name": "NVIDIA GeForce RTX 3090",
   "vram_total_mb": 24125.7,
-  "vram_free_mb": 23801.4
+  "vram_free_mb": 23800.8
  },
  "config": "/home/lhdx/r08/exp022/exp022_batch1_config.json",
  "n_runs_selected": 6,

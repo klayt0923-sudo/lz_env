@@ -1,9 +1,9 @@
-=== GPU MEMORY GATE (pre-run, 2026-12-11 18:03:04 CST) ===
-0, NVIDIA GeForce RTX 3090, 24576 MiB, 61 MiB, 24066 MiB, 0 %   -> gate(<=2048 MiB) PASS
-1, NVIDIA GeForce RTX 3090, 24576 MiB, 15 MiB, 24112 MiB, 0 %   -> 未使用（CUDA_VISIBLE_DEVICES=0）
+=== GPU MEMORY GATE (pre-run 2026-12-11 21:37:53 CST) ===
+0, RTX 3090, 24576 MiB, 61 MiB, 24065 MiB, 0%   -> gate(<=2048 MiB) PASS
+1, RTX 3090, 24576 MiB, 15 MiB, 24112 MiB, 0%   -> 未使用（CUDA_VISIBLE_DEVICES=0）
 
-=== nvidia-smi (post-run, 2026-12-11 18:07:30 CST) ===
-Fri Dec 11 18:07:30 2026       
+=== nvidia-smi (post-run 2026-12-11 21:41:33 CST) ===
+Fri Dec 11 21:41:33 2026       
 +-----------------------------------------------------------------------------------------+
 | NVIDIA-SMI 595.112.07             Driver Version: 595.112.07     CUDA Version: 13.2     |
 +-----------------------------------------+------------------------+----------------------+
@@ -12,11 +12,11 @@ Fri Dec 11 18:07:30 2026
 |                                         |                        |               MIG M. |
 |=========================================+========================+======================|
 |   0  NVIDIA GeForce RTX 3090        Off |   00000000:AF:00.0 Off |                  N/A |
-| 46%   46C    P8             23W /  350W |      61MiB /  24576MiB |      0%      Default |
+| 54%   49C    P8             22W /  350W |      61MiB /  24576MiB |      0%      Default |
 |                                         |                        |                  N/A |
 +-----------------------------------------+------------------------+----------------------+
 |   1  NVIDIA GeForce RTX 3090        Off |   00000000:D8:00.0 Off |                  N/A |
-| 36%   46C    P8             22W /  350W |      15MiB /  24576MiB |      0%      Default |
+| 37%   47C    P8             18W /  350W |      15MiB /  24576MiB |      0%      Default |
 |                                         |                        |                  N/A |
 +-----------------------------------------+------------------------+----------------------+
 
@@ -30,5 +30,9 @@ Fri Dec 11 18:07:30 2026
 |    1   N/A  N/A            1874      G   /usr/lib/xorg/Xorg                        4MiB |
 +-----------------------------------------------------------------------------------------+
 
-=== PEAK OBSERVED DURING SMOKE ===
-torch.cuda.max_memory_allocated 最大 879102976 B = 838.4 MiB（limit 22528 MiB，余量 96.3%）
+=== 峰值显存（torch 遥测，逐 run）===
+frozen_linear@dinov2_standard  max_alloc 622.1 MiB / reserved 842.0 MiB
+frozen_linear@exp_001c        max_alloc 630.8 MiB / reserved 842.0 MiB
+lora_ce@exp_001c              max_alloc 838.4 MiB / reserved 1040.0 MiB
+lora_bs@exp_001c (tau=1.0)    max_alloc 838.4 MiB / reserved 1040.0 MiB
+上限 22528 MiB => 全部 <= 22 GB (PASS)

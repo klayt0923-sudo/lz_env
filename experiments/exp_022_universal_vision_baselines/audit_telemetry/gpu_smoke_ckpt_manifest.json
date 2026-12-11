@@ -1,8 +1,11 @@
 {
  "meta": {
-  "arch": "exp022_gpu_smoke_ckpt_manifest_v1",
-  "note": "权重仅留存远端磁盘，**不入 Git**；此处仅记录路径/大小/磁盘重算 SHA256",
-  "n_ckpt": 3
+  "arch": "exp022_gpu_smoke_ckpt_manifest_v2",
+  "commit": "1a446b40f15429bb46c30e9801eb7bd9f36e43cd",
+  "note": "权重仅留远端磁盘，**不入 Git**；此处仅记录路径/大小/磁盘重算 SHA256",
+  "n_ckpt": 4,
+  "device": "cuda:0",
+  "precision": "fp32"
  },
  "checkpoints": [
   {
@@ -16,9 +19,14 @@
    "sha256": "71457f8304ac875a34e262c2f31e6c18fd6681940d39ec95837c0297be2c94b6"
   },
   {
+   "path": "/home/lhdx/r08/exp022/runs_smoke/ckpt/smoke_lora_bs_exp_001c_s42_X_r0_fc961f68.pt",
+   "bytes": 515090,
+   "sha256": "1d641d09795505e63932f08d4d24c7c312c90939a00ac447da4e9684066c8a8f"
+  },
+  {
    "path": "/home/lhdx/r08/exp022/runs_smoke/ckpt/smoke_lora_ce_exp_001c_s42_X_r0_645580e1.pt",
    "bytes": 515090,
-   "sha256": "9d2c2e03d2204869265427d4cf1751aae17dacf8503f41fcbee0ec44df936515"
+   "sha256": "e798e9a41a37025faecb5cd29fa175b07e978cdafd0fec27eb9955bbce4d0a7c"
   }
  ]
 }

@@ -1,0 +1,403 @@
+{
+ "meta": {
+  "arch": "exp022_gpu_smoke_evidence_v2",
+  "commit": "1a446b40f15429bb46c30e9801eb7bd9f36e43cd",
+  "command": "CUDA_VISIBLE_DEVICES=0 python exp022_runner.py --stage smoke --device cuda:0",
+  "env": {
+   "CUDA_VISIBLE_DEVICES": "0",
+   "OMP_NUM_THREADS": "4",
+   "precision": "fp32"
+  },
+  "rc": 0,
+  "wall_secs": 133,
+  "n_runs": 6,
+  "gpu_name": "NVIDIA GeForce RTX 3090",
+  "vram_mib": 24576,
+  "limit_mib": 22528,
+  "all_runs_within_limit": true
+ },
+ "runs": [
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "stage": "smoke",
+   "prompt_lang": null,
+   "device": "cuda:0",
+   "actual_device": "cuda:0",
+   "gpu_name": "NVIDIA GeForce RTX 3090",
+   "elapsed_sec": 27.566,
+   "max_memory_allocated_mib": 622.1,
+   "max_memory_reserved_mib": 842.0,
+   "score_c_eval_macro_f1": 0.133645,
+   "curve": [
+    {
+     "epoch": 1,
+     "loss": 3.69217,
+     "score": 0.133645,
+     "lr": 0.0,
+     "c_eval": {
+      "n": 2426,
+      "top1": 0.173124,
+      "macro_f1": 0.132503,
+      "n_classes_evaluated": 117,
+      "macro_f1_subset": 0.133645,
+      "n_classes_subset": 116,
+      "top1_subset": 0.173625
+     }
+    }
+   ],
+   "n_train": 3548,
+   "n_val": 2426,
+   "bs": 32,
+   "ckpt": {
+    "path": "/home/lhdx/r08/exp022/runs_smoke/ckpt/smoke_frozen_linear_dinov2_standard_s42_X_r0_645580e1.pt",
+    "sha256": "2a92bc0f0209f51c6b8a742e39870ec65716c1f49266ff16dbab932527708d61",
+    "bytes": 366444
+   },
+   "inner_val": "G",
+   "val_source": "inner:G",
+   "lora_diag": null,
+   "logits_shape": null,
+   "pred_index": null,
+   "pred_real_ids_head": null,
+   "sample_positions": null,
+   "clip_files_n": null,
+   "clip_key_files": null,
+   "weight_sha256": "0b8b82f85de91b424aded121c7e1dcc2b7bc6d0adeea651bf73a13307fad8c73",
+   "weight_name": "dinov2_standard_nonregister",
+   "outer_guard": {
+    "tag": "smoke/smoke/X",
+    "forbidden_n": 2728,
+    "checked_batches": 3,
+    "violations": 0,
+    "forbidden_sha256": "0e6383b0c1791e13845c29312546b525fc32adaa85e6c4685199a51eecbd2b4b"
+   },
+   "augment": true,
+   "augment_impl": "exp022_pixel_augment.pixel_augment",
+   "is_cpu_ci_micro": false
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "stage": "smoke",
+   "prompt_lang": null,
+   "device": "cuda:0",
+   "actual_device": "cuda:0",
+   "gpu_name": "NVIDIA GeForce RTX 3090",
+   "elapsed_sec": 24.518,
+   "max_memory_allocated_mib": 630.8,
+   "max_memory_reserved_mib": 842.0,
+   "score_c_eval_macro_f1": 0.48179,
+   "curve": [
+    {
+     "epoch": 1,
+     "loss": 2.995317,
+     "score": 0.48179,
+     "lr": 0.0,
+     "c_eval": {
+      "n": 2426,
+      "top1": 0.549464,
+      "macro_f1": 0.473624,
+      "n_classes_evaluated": 118,
+      "macro_f1_subset": 0.48179,
+      "n_classes_subset": 116,
+      "top1_subset": 0.551054
+     }
+    }
+   ],
+   "n_train": 3548,
+   "n_val": 2426,
+   "bs": 32,
+   "ckpt": {
+    "path": "/home/lhdx/r08/exp022/runs_smoke/ckpt/smoke_frozen_linear_exp_001c_s42_X_r0_645580e1.pt",
+    "sha256": "71457f8304ac875a34e262c2f31e6c18fd6681940d39ec95837c0297be2c94b6",
+    "bytes": 366274
+   },
+   "inner_val": "G",
+   "val_source": "inner:G",
+   "lora_diag": null,
+   "logits_shape": null,
+   "pred_index": null,
+   "pred_real_ids_head": null,
+   "sample_positions": null,
+   "clip_files_n": null,
+   "clip_key_files": null,
+   "weight_sha256": "bdd0f1e723a5f477fa448c5c4b33b93eec7e3c6f7b7d300d07805d7576f79c5d",
+   "weight_name": "exp_001c",
+   "outer_guard": {
+    "tag": "smoke/smoke/X",
+    "forbidden_n": 2728,
+    "checked_batches": 3,
+    "violations": 0,
+    "forbidden_sha256": "0e6383b0c1791e13845c29312546b525fc32adaa85e6c4685199a51eecbd2b4b"
+   },
+   "augment": true,
+   "augment_impl": "exp022_pixel_augment.pixel_augment",
+   "is_cpu_ci_micro": false
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "stage": "smoke",
+   "prompt_lang": null,
+   "device": "cuda:0",
+   "actual_device": "cuda:0",
+   "gpu_name": "NVIDIA GeForce RTX 3090",
+   "elapsed_sec": 33.602,
+   "max_memory_allocated_mib": 838.4,
+   "max_memory_reserved_mib": 1040.0,
+   "score_c_eval_macro_f1": 0.556788,
+   "curve": [
+    {
+     "epoch": 1,
+     "loss": 2.352551,
+     "score": 0.556788,
+     "c_eval": {
+      "n": 2426,
+      "top1": 0.643034,
+      "macro_f1": 0.54735,
+      "n_classes_evaluated": 118,
+      "macro_f1_subset": 0.556788,
+      "n_classes_subset": 116,
+      "top1_subset": 0.644895
+     }
+    }
+   ],
+   "n_train": 3548,
+   "n_val": 2426,
+   "bs": 32,
+   "ckpt": {
+    "path": "/home/lhdx/r08/exp022/runs_smoke/ckpt/smoke_lora_ce_exp_001c_s42_X_r0_645580e1.pt",
+    "sha256": "e798e9a41a37025faecb5cd29fa175b07e978cdafd0fec27eb9955bbce4d0a7c",
+    "bytes": 515090
+   },
+   "inner_val": "G",
+   "val_source": "inner:G",
+   "lora_diag": {
+    "n_lora_tensors": 4,
+    "grad_norm_mean_per_tensor": {
+     "base_model.model.backbone.blocks.11.attn.qkv.lora_A.default.weight": 0.510472,
+     "base_model.model.backbone.blocks.11.attn.qkv.lora_B.default.weight": 2.124808,
+     "base_model.model.backbone.blocks.11.attn.proj.lora_A.default.weight": 0.44097,
+     "base_model.model.backbone.blocks.11.attn.proj.lora_B.default.weight": 1.681088
+    },
+    "param_delta_norm": {
+     "base_model.model.backbone.blocks.11.attn.qkv.lora_A.default.weight": 1.00217474,
+     "base_model.model.backbone.blocks.11.attn.qkv.lora_B.default.weight": 1.18579459,
+     "base_model.model.backbone.blocks.11.attn.proj.lora_A.default.weight": 0.87346166,
+     "base_model.model.backbone.blocks.11.attn.proj.lora_B.default.weight": 0.61002982
+    },
+    "all_tensors_updated": true,
+    "frozen_with_grad": 0,
+    "tau": 0.0,
+    "lr_head": 0.0005,
+    "augment": true,
+    "augment_impl": "exp022_pixel_augment.pixel_augment",
+    "n_train_batches_per_epoch": 111
+   },
+   "logits_shape": null,
+   "pred_index": null,
+   "pred_real_ids_head": null,
+   "sample_positions": null,
+   "clip_files_n": null,
+   "clip_key_files": null,
+   "weight_sha256": "bdd0f1e723a5f477fa448c5c4b33b93eec7e3c6f7b7d300d07805d7576f79c5d",
+   "weight_name": "exp_001c",
+   "outer_guard": {
+    "tag": "smoke/smoke/X",
+    "forbidden_n": 2728,
+    "checked_batches": 112,
+    "violations": 0,
+    "forbidden_sha256": "0e6383b0c1791e13845c29312546b525fc32adaa85e6c4685199a51eecbd2b4b"
+   },
+   "augment": true,
+   "augment_impl": "exp022_pixel_augment.pixel_augment",
+   "is_cpu_ci_micro": false
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "stage": "smoke",
+   "prompt_lang": null,
+   "device": "cuda:0",
+   "actual_device": "cuda:0",
+   "gpu_name": "NVIDIA GeForce RTX 3090",
+   "elapsed_sec": 35.652,
+   "max_memory_allocated_mib": 838.4,
+   "max_memory_reserved_mib": 1040.0,
+   "score_c_eval_macro_f1": 0.579047,
+   "curve": [
+    {
+     "epoch": 1,
+     "loss": 2.308536,
+     "score": 0.579047,
+     "c_eval": {
+      "n": 2426,
+      "top1": 0.669002,
+      "macro_f1": 0.569233,
+      "n_classes_evaluated": 118,
+      "macro_f1_subset": 0.579047,
+      "n_classes_subset": 116,
+      "top1_subset": 0.670938
+     }
+    }
+   ],
+   "n_train": 3548,
+   "n_val": 2426,
+   "bs": 32,
+   "ckpt": {
+    "path": "/home/lhdx/r08/exp022/runs_smoke/ckpt/smoke_lora_bs_exp_001c_s42_X_r0_fc961f68.pt",
+    "sha256": "1d641d09795505e63932f08d4d24c7c312c90939a00ac447da4e9684066c8a8f",
+    "bytes": 515090
+   },
+   "inner_val": "G",
+   "val_source": "inner:G",
+   "lora_diag": {
+    "n_lora_tensors": 4,
+    "grad_norm_mean_per_tensor": {
+     "base_model.model.backbone.blocks.11.attn.qkv.lora_A.default.weight": 0.529402,
+     "base_model.model.backbone.blocks.11.attn.qkv.lora_B.default.weight": 2.073604,
+     "base_model.model.backbone.blocks.11.attn.proj.lora_A.default.weight": 0.474352,
+     "base_model.model.backbone.blocks.11.attn.proj.lora_B.default.weight": 1.673627
+    },
+    "param_delta_norm": {
+     "base_model.model.backbone.blocks.11.attn.qkv.lora_A.default.weight": 1.00847232,
+     "base_model.model.backbone.blocks.11.attn.qkv.lora_B.default.weight": 1.21210611,
+     "base_model.model.backbone.blocks.11.attn.proj.lora_A.default.weight": 0.9112938,
+     "base_model.model.backbone.blocks.11.attn.proj.lora_B.default.weight": 0.66481304
+    },
+    "all_tensors_updated": true,
+    "frozen_with_grad": 0,
+    "tau": 1.0,
+    "lr_head": 0.0005,
+    "augment": true,
+    "augment_impl": "exp022_pixel_augment.pixel_augment",
+    "n_train_batches_per_epoch": 111
+   },
+   "logits_shape": null,
+   "pred_index": null,
+   "pred_real_ids_head": null,
+   "sample_positions": null,
+   "clip_files_n": null,
+   "clip_key_files": null,
+   "weight_sha256": "bdd0f1e723a5f477fa448c5c4b33b93eec7e3c6f7b7d300d07805d7576f79c5d",
+   "weight_name": "exp_001c",
+   "outer_guard": {
+    "tag": "smoke/smoke/X",
+    "forbidden_n": 2728,
+    "checked_batches": 112,
+    "violations": 0,
+    "forbidden_sha256": "0e6383b0c1791e13845c29312546b525fc32adaa85e6c4685199a51eecbd2b4b"
+   },
+   "augment": true,
+   "augment_impl": "exp022_pixel_augment.pixel_augment",
+   "is_cpu_ci_micro": false
+  },
+  {
+   "arm": "clip_zeroshot",
+   "init": "hf_openai_clip",
+   "stage": "smoke",
+   "prompt_lang": "zh",
+   "device": "cuda:0",
+   "actual_device": "cuda:0",
+   "gpu_name": "NVIDIA GeForce RTX 3090",
+   "elapsed_sec": 0.925,
+   "max_memory_allocated_mib": 657.3,
+   "max_memory_reserved_mib": 1088.0,
+   "score_c_eval_macro_f1": null,
+   "curve": null,
+   "n_train": null,
+   "n_val": null,
+   "bs": null,
+   "ckpt": null,
+   "inner_val": null,
+   "val_source": null,
+   "lora_diag": null,
+   "logits_shape": [
+    4,
+    118
+   ],
+   "pred_index": null,
+   "pred_real_ids_head": [
+    83,
+    3,
+    83,
+    2
+   ],
+   "sample_positions": [
+    2729,
+    2730,
+    2731,
+    2732
+   ],
+   "clip_files_n": 11,
+   "clip_key_files": {
+    "pytorch_model.bin": "ec89c7b09c749a60aae3c9cd910516f24b58214a7df060b48962d14c469cfbf0",
+    "tokenizer.json": "a83e0809aa4c3af7208b2df632a7a69668c6d48775b3c3fe4e1b1199d1f8b8f4",
+    "vocab.json": "3f0c4f7d2086b61b38487075278ea9ed04edb53a03cbb045b86c27190fa8fb69",
+    "merges.txt": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a",
+    "config.json": "eaf1c9089a8553c913d27ea66407f8bfc2be9989c80c9f331ddb3d63d4c5e8ad",
+    "preprocessor_config.json": "910e70b3956ac9879ebc90b22fb3bc8a75b6a0677814500101a4c072bd7857bd"
+   },
+   "weight_sha256": "a0378cb999e6d37daabd20d29329e13063008954ff685b2944856cafcc04d11f",
+   "weight_name": "hf_openai_clip",
+   "outer_guard": null,
+   "augment": false,
+   "augment_impl": null,
+   "is_cpu_ci_micro": false
+  },
+  {
+   "arm": "clip_zeroshot",
+   "init": "hf_openai_clip",
+   "stage": "smoke",
+   "prompt_lang": "en",
+   "device": "cuda:0",
+   "actual_device": "cuda:0",
+   "gpu_name": "NVIDIA GeForce RTX 3090",
+   "elapsed_sec": 0.755,
+   "max_memory_allocated_mib": 631.4,
+   "max_memory_reserved_mib": 1088.0,
+   "score_c_eval_macro_f1": null,
+   "curve": null,
+   "n_train": null,
+   "n_val": null,
+   "bs": null,
+   "ckpt": null,
+   "inner_val": null,
+   "val_source": null,
+   "lora_diag": null,
+   "logits_shape": [
+    4,
+    118
+   ],
+   "pred_index": null,
+   "pred_real_ids_head": [
+    158,
+    248,
+    118,
+    207
+   ],
+   "sample_positions": [
+    2729,
+    2730,
+    2731,
+    2732
+   ],
+   "clip_files_n": 11,
+   "clip_key_files": {
+    "pytorch_model.bin": "ec89c7b09c749a60aae3c9cd910516f24b58214a7df060b48962d14c469cfbf0",
+    "tokenizer.json": "a83e0809aa4c3af7208b2df632a7a69668c6d48775b3c3fe4e1b1199d1f8b8f4",
+    "vocab.json": "3f0c4f7d2086b61b38487075278ea9ed04edb53a03cbb045b86c27190fa8fb69",
+    "merges.txt": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a",
+    "config.json": "eaf1c9089a8553c913d27ea66407f8bfc2be9989c80c9f331ddb3d63d4c5e8ad",
+    "preprocessor_config.json": "910e70b3956ac9879ebc90b22fb3bc8a75b6a0677814500101a4c072bd7857bd"
+   },
+   "weight_sha256": "a0378cb999e6d37daabd20d29329e13063008954ff685b2944856cafcc04d11f",
+   "weight_name": "hf_openai_clip",
+   "outer_guard": null,
+   "augment": false,
+   "augment_impl": null,
+   "is_cpu_ci_micro": false
+  }
+ ]
+}
