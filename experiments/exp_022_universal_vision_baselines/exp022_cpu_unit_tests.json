@@ -124,6 +124,13 @@
   "resume_ignores_non_ok": {
     "PASS": true
   },
+  "ut_smoke_sandbox_isolated_from_production": {
+    "PASS": true,
+    "detail": {
+      "ut_sandbox": "/home/lhdx/r08/exp022/_ut_tmp/smoke",
+      "prod_smoke": "/home/lhdx/r08/exp022/runs_smoke"
+    }
+  },
   "sha256_match_passes": {
     "PASS": true
   },
@@ -484,6 +491,57 @@
       "good": "PASS",
       "bad": "FAIL",
       "bad_row_sum_ok": false
+    }
+  },
+  "bsm_tensor_prior_works_without_numpy": {
+    "PASS": true,
+    "detail": {
+      "max_abs_diff_vs_list": 0.0,
+      "shape": [
+        2,
+        4
+      ]
+    }
+  },
+  "bsm_list_and_ndarray_prior_equivalent": {
+    "PASS": true,
+    "detail": {
+      "max_abs_diff": 0.0
+    }
+  },
+  "bsm_tensor_and_list_paths_bitwise_equal": {
+    "PASS": true,
+    "detail": {
+      "bitwise_equal": true
+    }
+  },
+  "bsm_cuda_like_tensor_bypasses_numpy": {
+    "PASS": true,
+    "detail": {
+      "numpy_path_raises_like_cuda": true,
+      "max_abs_diff_vs_list": 0.0
+    }
+  },
+  "bsm_dtype_follows_logits": {
+    "PASS": true,
+    "detail": {
+      "float32_logits": "torch.float32",
+      "float64_logits": "torch.float64"
+    }
+  },
+  "bsm_matches_closed_form_and_tau0_identity": {
+    "PASS": true,
+    "detail": {
+      "max_abs_diff_vs_closed_form": 0.0,
+      "tau0_identity": true
+    }
+  },
+  "bsm_source_has_no_numpy_in_tensor_path": {
+    "PASS": true,
+    "detail": {
+      "has_is_tensor_branch": true,
+      "has_detach_to": true,
+      "numpy_in_tensor_path": false
     }
   },
   "linear_head_full_recipe_static": {

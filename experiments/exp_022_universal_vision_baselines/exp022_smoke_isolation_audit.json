@@ -10,11 +10,11 @@
     "expected_device_arg": null,
     "expected_device_resolved": "cpu",
     "sha256_before": {
-      "runs.jsonl": "28f1237f0eb34098a36af6de53ebf6f1b4a6a6bbe2191f01aadd5bffadac4273",
+      "runs.jsonl": "2fa241ac32e66b97e08529f12095874449516ea643f68793a49186f92ccc5d8b",
       "isolation_audit.json": "c576bebfd3df655e6d31a0e162c3beb19fcfdc727634fb9bb5b7c787b956f85a"
     },
     "sha256_after": {
-      "runs.jsonl": "28f1237f0eb34098a36af6de53ebf6f1b4a6a6bbe2191f01aadd5bffadac4273",
+      "runs.jsonl": "2fa241ac32e66b97e08529f12095874449516ea643f68793a49186f92ccc5d8b",
       "isolation_audit.json": "c576bebfd3df655e6d31a0e162c3beb19fcfdc727634fb9bb5b7c787b956f85a"
     },
     "n_outer_x_test_positions": 2728,
@@ -298,11 +298,11 @@
     "PASS": true,
     "detail": {
       "before": {
-        "runs.jsonl": "28f1237f0eb34098a36af6de53ebf6f1b4a6a6bbe2191f01aadd5bffadac4273",
+        "runs.jsonl": "2fa241ac32e66b97e08529f12095874449516ea643f68793a49186f92ccc5d8b",
         "isolation_audit.json": "c576bebfd3df655e6d31a0e162c3beb19fcfdc727634fb9bb5b7c787b956f85a"
       },
       "after": {
-        "runs.jsonl": "28f1237f0eb34098a36af6de53ebf6f1b4a6a6bbe2191f01aadd5bffadac4273",
+        "runs.jsonl": "2fa241ac32e66b97e08529f12095874449516ea643f68793a49186f92ccc5d8b",
         "isolation_audit.json": "c576bebfd3df655e6d31a0e162c3beb19fcfdc727634fb9bb5b7c787b956f85a"
       },
       "runs_jsonl_unchanged": true,

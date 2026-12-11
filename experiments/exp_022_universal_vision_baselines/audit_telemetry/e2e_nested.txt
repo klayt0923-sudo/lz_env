@@ -5,15 +5,15 @@
 [backbone] 使用本地仓库缓存：/home/lhdx/data/LZ/torch_home/hub/facebookresearch_dinov2_main
 [backbone] registers=0（非 registers 变体），patch tokens 期望 256
 [model] exp_001c 权重载入完成 epoch=14 sha256=bdd0f1e723a5f477
-[batch1/inner] lora_bs@exp_001c seed=42 fold=X r0 {'lr_head': 0.001, 'tau': 0.5} -> score=1.0 ep=1/1 (12.3s, cpu, peak=0B)
+[batch1/inner] lora_bs@exp_001c seed=42 fold=X r0 {'lr_head': 0.001, 'tau': 0.5} -> score=1.0 ep=1/1 (12.4s, cpu, peak=0B)
 [batch1/inner] lora_bs@exp_001c seed=42 fold=X r1 {'lr_head': 0.001, 'tau': 0.5} -> score=1.0 ep=1/1 (4.0s, cpu, peak=0B)
-[batch1/inner] lora_bs@exp_001c seed=42 fold=X r2 {'lr_head': 0.001, 'tau': 0.5} -> score=1.0 ep=1/1 (3.9s, cpu, peak=0B)
+[batch1/inner] lora_bs@exp_001c seed=42 fold=X r2 {'lr_head': 0.001, 'tau': 0.5} -> score=1.0 ep=1/1 (3.8s, cpu, peak=0B)
 [batch1/inner] lora_bs@exp_001c seed=42 fold=X r0 {'lr_head': 0.001, 'tau': 1.0} -> score=1.0 ep=1/1 (3.9s, cpu, peak=0B)
 [batch1/inner] lora_bs@exp_001c seed=42 fold=X r1 {'lr_head': 0.001, 'tau': 1.0} -> score=1.0 ep=1/1 (3.8s, cpu, peak=0B)
-[batch1/inner] lora_bs@exp_001c seed=42 fold=X r2 {'lr_head': 0.001, 'tau': 1.0} -> score=1.0 ep=1/1 (3.8s, cpu, peak=0B)
+[batch1/inner] lora_bs@exp_001c seed=42 fold=X r2 {'lr_head': 0.001, 'tau': 1.0} -> score=1.0 ep=1/1 (3.9s, cpu, peak=0B)
 [batch1] 完成 6 条 | JSONL=/home/lhdx/r08/exp022/_e2e_tmp/nested/runs.jsonl | device=cpu gpu_bytes=0
 
-  [PASS] inner_cli_exit_zero -> {"returncode": 0, "seconds": 37.3}
+  [PASS] inner_cli_exit_zero -> {"returncode": 0, "seconds": 37.4}
   [PASS] inner_six_records -> {"n": 6}
   [PASS] inner_ten_tuple_key_complete -> {"n": 6, "sample_keys": ["C_eval_n", "C_train_n", "C_untrainable_val", "arch", "arm", "augment", "augment_impl", "backbone_info", "best_epoch", "bs", "buckets_source", "c_eval_n"]}
   [PASS] inner_three_val_sources -> {"0": "G", "1": "H", "2": "L"}
@@ -26,18 +26,18 @@
 [backbone] 使用本地仓库缓存：/home/lhdx/data/LZ/torch_home/hub/facebookresearch_dinov2_main
 [backbone] registers=0（非 registers 变体），patch tokens 期望 256
 [model] exp_001c 权重载入完成 epoch=14 sha256=bdd0f1e723a5f477
-[batch1/outer] lora_bs@exp_001c seed=42 fold=X r-1 {'from_inner_selection': True} -> score=None ep=1/1 (12.3s, cpu, peak=0B)
+[batch1/outer] lora_bs@exp_001c seed=42 fold=X r-1 {'from_inner_selection': True} -> score=None ep=1/1 (12.8s, cpu, peak=0B)
 [batch1] 完成 1 条 | JSONL=/home/lhdx/r08/exp022/_e2e_tmp/nested/runs.jsonl | device=cpu gpu_bytes=0
 
-  [PASS] outer_cli_exit_zero -> {"returncode": 0, "seconds": 17.9}
+  [PASS] outer_cli_exit_zero -> {"returncode": 0, "seconds": 18.4}
   [PASS] outer_single_record -> {"n": 1}
   [PASS] outer_params_from_inner_jsonl -> {"tau_star": 0.5, "lr_head": 0.001, "best_epoch": 1, "jsonl_sha256_matches": true}
   [PASS] outer_actually_used_selected_params -> {"resolved": {"from_inner_selection": true, "lr_head": 0.001, "best_epoch": 1, "tau": 0.5}, "lora_diag": {"tau": 0.5, "lr_head": 0.001, "augment": true}}
   [PASS] outer_no_validation_zero_label_access -> {"n_val": null, "val_source": "none(outer_train_no_validation)", "guard": {"tag": "batch1/outer/X", "forbidden_n": 2728, "checked_batches": 4, "violations": 0, "forbidden_sha256": "0e6383b0c1791e13845c29312546b525fc32adaa85e6c4685199a51eecbd2b4b"}, "epochs_run": 1}
   [PASS] all_runs_bound_to_exp001c_weights -> {"n": 7, "sha": ["bdd0f1e723a5f477"]}
   [PASS] seed_applied_before_model_init_flag -> {}
-  [PASS] resource_telemetry_and_pixel_augment_recorded -> {"resource_sample": {"actual_device": "cpu", "gpu_name": null, "elapsed_sec": 12.34, "max_memory_allocated_bytes": 0, "max_memory_reserved_bytes": 0, "cuda_call_order": [], "cuda_synchronized": false, "peak_memory_source": "cpu_no_cuda"}, "augment_impl": ["exp022_pixel_augment.pixel_augment"]}
-  [PASS] outer_ckpt_on_disk_sha256 -> {"path": "/home/lhdx/r08/exp022/_e2e_tmp/nested/ckpt/outer_lora_bs_exp_001c_s42_X_r-1_ae74397f.pt", "bytes": 515996, "sha256": "35ced21f721640ff0ddbadbd07723db78ccdcc845ff742e3106df587a9c7eb50"}
+  [PASS] resource_telemetry_and_pixel_augment_recorded -> {"resource_sample": {"actual_device": "cpu", "gpu_name": null, "elapsed_sec": 12.392, "max_memory_allocated_bytes": 0, "max_memory_reserved_bytes": 0, "cuda_call_order": [], "cuda_synchronized": false, "peak_memory_source": "cpu_no_cuda"}, "augment_impl": ["exp022_pixel_augment.pixel_augment"]}
+  [PASS] outer_ckpt_on_disk_sha256 -> {"path": "/home/lhdx/r08/exp022/_e2e_tmp/nested/ckpt/outer_lora_bs_exp_001c_s42_X_r-1_ae74397f.pt", "bytes": 515996, "sha256": "52a88eaaa7da34c59343d5ef091e308dc1e4e598e6c5f31f1b93ca520e77593a"}
   [PASS] outer_inference_reloaded_from_disk_ckpt -> {"loaded_from_ckpt": "/home/lhdx/r08/exp022/_e2e_tmp/nested/ckpt/outer_lora_bs_exp_001c_s42_X_r-1_ae74397f.pt", "ckpt_best_epoch": 1, "ckpt_config_hyperparams": {"from_inner_selection": true, "lr_head": 0.001, "best_epoch": 1, "tau": 0.5}}
   [PASS] outer_text_preds_exported -> {"path": "/home/lhdx/r08/exp022/_e2e_tmp/nested/preds/lora_bs_exp_001c_s42_X_preds.tsv", "n_rows": 4, "header": "position\timage_id\timage_path\tpred_class_id\ttrue_class_id\tcorrect", "sha256": "09dde39bd323eb2352f8b32118cf5c7f141cc17339898551f394b368f97656b1"}
   [PASS] outer_metrics_after_training -> {"n": 4, "top1": 1.0, "macro_f1": 1.0, "macro_f1_subset": null}
@@ -45,15 +45,15 @@
 
 --- STDERR ---
 Traceback (most recent call last):
-  File "/home/lhdx/r08/exp022/exp022_runner.py", line 2170, in <module>
+  File "/home/lhdx/r08/exp022/exp022_runner.py", line 2172, in <module>
     raise SystemExit(main())
-  File "/home/lhdx/r08/exp022/exp022_runner.py", line 2157, in main
+  File "/home/lhdx/r08/exp022/exp022_runner.py", line 2159, in main
     return stage_run(a.config, "batch1", a.limit, only_stage=a.stage, opts=opts)
-  File "/home/lhdx/r08/exp022/exp022_runner.py", line 1890, in stage_run
+  File "/home/lhdx/r08/exp022/exp022_runner.py", line 1892, in stage_run
     sel = resolve_outer_selection(dirs["jsonl"], rec)          # ★ fail-closed
-  File "/home/lhdx/r08/exp022/exp022_runner.py", line 1407, in resolve_outer_selection
+  File "/home/lhdx/r08/exp022/exp022_runner.py", line 1409, in resolve_outer_selection
     sel = select_inner_params(load_records(p), rec["arm"], int(rec["seed"]),
-  File "/home/lhdx/r08/exp022/exp022_runner.py", line 1339, in select_inner_params
+  File "/home/lhdx/r08/exp022/exp022_runner.py", line 1341, in select_inner_params
     raise InnerSelectionError(
 __main__.InnerSelectionError: 内层记录缺失：arm=lora_bs init=exp_001c seed=42 outer_fold=X （外层必须由内层 JSONL 选参，严禁回退默认 lr/tau）
 
@@ -63,15 +63,15 @@ __main__.InnerSelectionError: 内层记录缺失：arm=lora_bs init=exp_001c see
 
 --- STDERR ---
 Traceback (most recent call last):
-  File "/home/lhdx/r08/exp022/exp022_runner.py", line 2170, in <module>
+  File "/home/lhdx/r08/exp022/exp022_runner.py", line 2172, in <module>
     raise SystemExit(main())
-  File "/home/lhdx/r08/exp022/exp022_runner.py", line 2157, in main
+  File "/home/lhdx/r08/exp022/exp022_runner.py", line 2159, in main
     return stage_run(a.config, "batch1", a.limit, only_stage=a.stage, opts=opts)
-  File "/home/lhdx/r08/exp022/exp022_runner.py", line 1890, in stage_run
+  File "/home/lhdx/r08/exp022/exp022_runner.py", line 1892, in stage_run
     sel = resolve_outer_selection(dirs["jsonl"], rec)          # ★ fail-closed
-  File "/home/lhdx/r08/exp022/exp022_runner.py", line 1407, in resolve_outer_selection
+  File "/home/lhdx/r08/exp022/exp022_runner.py", line 1409, in resolve_outer_selection
     sel = select_inner_params(load_records(p), rec["arm"], int(rec["seed"]),
-  File "/home/lhdx/r08/exp022/exp022_runner.py", line 1352, in select_inner_params
+  File "/home/lhdx/r08/exp022/exp022_runner.py", line 1354, in select_inner_params
     raise InnerSelectionError(
 __main__.InnerSelectionError: 内层记录不完整：lora_bs@exp_001c s42 fold=X hyper={"lr_head": 0.001, "tau": 1.0} rounds=[0, 2]（需要 3 轮）
 
@@ -81,13 +81,13 @@ __main__.InnerSelectionError: 内层记录不完整：lora_bs@exp_001c s42 fold=
 [backbone] 使用本地仓库缓存：/home/lhdx/data/LZ/torch_home/hub/facebookresearch_dinov2_main
 [backbone] registers=0（非 registers 变体），patch tokens 期望 256
 [model] exp_001c 权重载入完成 epoch=14 sha256=bdd0f1e723a5f477
-[batch1/inner] frozen_linear@exp_001c seed=42 fold=X r1 {'lr_head': 1e-06} -> score=0.0 ep=1/2 (12.9s, cpu, peak=0B)
+[batch1/inner] frozen_linear@exp_001c seed=42 fold=X r1 {'lr_head': 1e-06} -> score=0.0 ep=1/2 (12.7s, cpu, peak=0B)
 [batch1] 完成 1 条 | JSONL=/home/lhdx/r08/exp022/_e2e_tmp/early/runs.jsonl | device=cpu gpu_bytes=0
 
-  [PASS] early_stop_wired_and_replayable -> {"seconds": 18.4, "scores": [0.0, 0.0], "best_epoch": 1, "epochs_run": 2, "triggered": true, "patience": 1, "n_trace": 2, "replay": {"best_epoch": 1, "stop_epoch": 2, "triggered": true}, "monitor": "inner_C_eval_macro_f1", "augment": true, "restored_best": true, "best_score": 0.0}
+  [PASS] early_stop_wired_and_replayable -> {"seconds": 18.2, "scores": [0.0, 0.0], "best_epoch": 1, "epochs_run": 2, "triggered": true, "patience": 1, "n_trace": 2, "replay": {"best_epoch": 1, "stop_epoch": 2, "triggered": true}, "monitor": "inner_C_eval_macro_f1", "augment": true, "restored_best": true, "best_score": 0.0}
   [PASS] early_stop_best_weights_saved -> {"path": "/home/lhdx/r08/exp022/_e2e_tmp/early/ckpt/inner_frozen_linear_exp_001c_s42_X_r1_168f5a84.pt", "ckpt_best_epoch": 1, "record_best_epoch": 1, "ckpt_monitor": "inner_C_eval_macro_f1"}
   [PASS] tmp_sandbox_removed -> {"tmp": "/home/lhdx/r08/exp022/_e2e_tmp"}
   [PASS] runs_batch1_untouched -> {"before_n": 0, "after_n": 0, "diff": []}
   [PASS] gpu_bytes_zero -> {"device_report": {"device": "cpu", "cuda_available": false, "cuda_visible_devices": "", "gpu_allocated_bytes": 0}}
 
-33/33 PASS | VERDICT=PASS | gpu_bytes=0 | 85.6s
+33/33 PASS | VERDICT=PASS | gpu_bytes=0 | 85.9s

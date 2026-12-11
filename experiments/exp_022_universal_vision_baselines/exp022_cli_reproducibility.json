@@ -19,7 +19,7 @@
     "PASS": true,
     "detail": {
       "returncode": 0,
-      "seconds": 38.2
+      "seconds": 38.7
     }
   },
   "smoke_run1_artifacts_captured": {
@@ -39,7 +39,7 @@
     "PASS": true,
     "detail": {
       "returncode": 0,
-      "seconds": 38.5
+      "seconds": 38.4
     }
   },
   "smoke_run2_artifacts_captured": {
@@ -106,14 +106,14 @@
     "PASS": true,
     "detail": {
       "returncode": 0,
-      "seconds": 18.1
+      "seconds": 18.0
     }
   },
   "seedcontrol_seed43_cli_exit_zero": {
     "PASS": true,
     "detail": {
       "returncode": 0,
-      "seconds": 18.2
+      "seconds": 17.9
     }
   },
   "different_seed_changes_initial_weights": {
@@ -149,8 +149,8 @@
   "static_seed_call_precedes_backbone_build": {
     "PASS": true,
     "detail": {
-      "seed_call_char": 42219,
-      "build_backbone_char": 79434
+      "seed_call_char": 42290,
+      "build_backbone_char": 79505
     }
   },
   "production_runs_smoke_untouched_by_ci": {

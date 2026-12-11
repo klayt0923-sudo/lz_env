@@ -22,7 +22,7 @@
       "cuda_visible_devices": "",
       "gpu_allocated_bytes": 0
     },
-    "elapsed_sec": 85.6
+    "elapsed_sec": 85.9
   },
   "cuda_visible_devices_empty": {
     "PASS": true,
@@ -47,7 +47,7 @@
     "PASS": true,
     "detail": {
       "returncode": 0,
-      "seconds": 37.3
+      "seconds": 37.4
     }
   },
   "inner_six_records": {
@@ -212,7 +212,7 @@
     "PASS": true,
     "detail": {
       "returncode": 0,
-      "seconds": 17.9
+      "seconds": 18.4
     }
   },
   "outer_single_record": {
@@ -280,7 +280,7 @@
       "resource_sample": {
         "actual_device": "cpu",
         "gpu_name": null,
-        "elapsed_sec": 12.34,
+        "elapsed_sec": 12.392,
         "max_memory_allocated_bytes": 0,
         "max_memory_reserved_bytes": 0,
         "cuda_call_order": [],
@@ -297,7 +297,7 @@
     "detail": {
       "path": "/home/lhdx/r08/exp022/_e2e_tmp/nested/ckpt/outer_lora_bs_exp_001c_s42_X_r-1_ae74397f.pt",
       "bytes": 515996,
-      "sha256": "35ced21f721640ff0ddbadbd07723db78ccdcc845ff742e3106df587a9c7eb50"
+      "sha256": "52a88eaaa7da34c59343d5ef091e308dc1e4e598e6c5f31f1b93ca520e77593a"
     }
   },
   "outer_inference_reloaded_from_disk_ckpt": {
@@ -374,7 +374,7 @@
   "early_stop_wired_and_replayable": {
     "PASS": true,
     "detail": {
-      "seconds": 18.4,
+      "seconds": 18.2,
       "scores": [
         0.0,
         0.0

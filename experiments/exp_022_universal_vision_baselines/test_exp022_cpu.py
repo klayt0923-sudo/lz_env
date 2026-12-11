@@ -124,9 +124,12 @@ def main() -> int:
         "n_utf8_byte_piece_tokens" not in json.dumps(pr)
         and "n_byte_fallback_tokens" not in json.dumps(pr))
 
-    ds, db = R.run_dirs("smoke"), R.run_dirs("batch1")
+    # 注意：生产 runs_smoke/ 可能存放真实 GPU 现场，测试一律写独立沙箱
+    _ut_smoke_root = HERE / "_ut_tmp" / "smoke"
+    ds, db = R.run_dirs("smoke", root=_ut_smoke_root), R.run_dirs("batch1")
     rec("smoke_and_batch1_dirs_distinct",
-        ds["jsonl"] != db["jsonl"] and ds["root"] != db["root"])
+        ds["jsonl"] != db["jsonl"] and ds["root"] != db["root"]
+        and ds["root"].resolve() != R.run_dirs("smoke")["root"].resolve())
     js = ds["jsonl"]
     if js.exists():
         js.unlink()
@@ -144,6 +147,12 @@ def main() -> int:
     R.append_jsonl(js, dict(base_rec, status="fail"))
     rec("resume_ignores_non_ok", len(R.load_done(js)) == 1)
     js.unlink()
+    import shutil as _sh_ut
+    _sh_ut.rmtree(HERE / "_ut_tmp", ignore_errors=True)
+    rec("ut_smoke_sandbox_isolated_from_production",
+        not (HERE / "_ut_tmp").exists()
+        and str(_ut_smoke_root.resolve()) != str(R.run_dirs("smoke")["root"].resolve()),
+        {"ut_sandbox": str(_ut_smoke_root), "prod_smoke": str(R.run_dirs("smoke")["root"])})
 
     tf = HERE / "_ut_hash.bin"
     tf.write_bytes(b"exp022")
@@ -654,6 +663,70 @@ def main() -> int:
         and t_good["rows"][0]["arm_key"] == "frozen_linear@dinov2_standard",
         {"good": a_good["verdict"], "bad": a_bad["verdict"],
          "bad_row_sum_ok": a_bad["checks"]["row_sum::frozen_linear@dinov2_standard"]})
+
+    # ================= bsm_logits 设备修复（GPU Smoke 现场 bug）7 项专项单测 =================
+    _prior_list = [0.0, 1.0986123, 2.3025851, 0.6931472]
+    _logits = torch.tensor([[0.5, -0.2, 1.1, 0.3], [0.1, 0.4, -0.7, 0.9]], dtype=torch.float32)
+    _prior_t = torch.tensor(_prior_list, dtype=torch.float64)
+
+    # ① CPU 张量先验不再走 numpy（原 bug 的触发形态）
+    out_t = R.bsm_logits(_logits, _prior_t, 1.5)
+    out_l = R.bsm_logits(_logits, _prior_list, 1.5)
+    rec("bsm_tensor_prior_works_without_numpy",
+        torch.allclose(out_t, out_l, atol=1e-6) and tuple(out_t.shape) == tuple(_logits.shape),
+        {"max_abs_diff_vs_list": float((out_t - out_l).abs().max()),
+         "shape": list(out_t.shape)})
+    # ② list 与 ndarray 先验等价
+    out_np = R.bsm_logits(_logits, np.asarray(_prior_list, dtype=np.float64), 1.5)
+    rec("bsm_list_and_ndarray_prior_equivalent",
+        torch.equal(out_np, out_l),
+        {"max_abs_diff": float((out_np - out_l).abs().max())})
+    # ③ tensor 路径与 list 路径逐位等价（同一数值来源）
+    rec("bsm_tensor_and_list_paths_bitwise_equal",
+        torch.equal(out_t, out_l), {"bitwise_equal": bool(torch.equal(out_t, out_l))})
+    # ④ 模拟 CUDA 张量（__array__ 抛 TypeError）必须被 is_tensor 分支救下
+    class _NumpyHostileTensor(torch.Tensor):
+        def __array__(self, *a, **k):
+            raise TypeError("can't convert cuda:0 device type tensor to numpy.")
+    try:
+        hostile = torch.Tensor._make_subclass(_NumpyHostileTensor,
+                                              torch.tensor(_prior_list, dtype=torch.float32))
+        hostile_raises = False
+        try:
+            np.asarray(hostile)
+        except TypeError:
+            hostile_raises = True
+        out_h = R.bsm_logits(_logits, hostile, 1.5)
+        rec("bsm_cuda_like_tensor_bypasses_numpy",
+            torch.is_tensor(hostile) and hostile_raises
+            and torch.allclose(out_h, out_l, atol=1e-6),
+            {"numpy_path_raises_like_cuda": hostile_raises,
+             "max_abs_diff_vs_list": float((out_h - out_l).abs().max())})
+    except Exception as e:                                        # noqa: BLE001
+        rec("bsm_cuda_like_tensor_bypasses_numpy", False, f"{type(e).__name__}: {e}")
+    # ⑤ 结果 dtype 恒随 logits（float64 先验不得把 logits 抬成 float64）
+    lg64 = _logits.double()
+    rec("bsm_dtype_follows_logits",
+        R.bsm_logits(_logits, _prior_t, 1.5).dtype == torch.float32
+        and R.bsm_logits(lg64, _prior_list, 1.5).dtype == torch.float64,
+        {"float32_logits": str(R.bsm_logits(_logits, _prior_t, 1.5).dtype),
+         "float64_logits": str(R.bsm_logits(lg64, _prior_list, 1.5).dtype)})
+    # ⑥ 与闭式定义逐元素一致：logits + tau·prior；tau=0 为恒等
+    ref = _logits + 1.5 * torch.tensor(_prior_list, dtype=torch.float32)
+    rec("bsm_matches_closed_form_and_tau0_identity",
+        torch.allclose(out_t, ref, atol=1e-6)
+        and torch.equal(R.bsm_logits(_logits, _prior_list, 0.0), _logits),
+        {"max_abs_diff_vs_closed_form": float((out_t - ref).abs().max()),
+         "tau0_identity": bool(torch.equal(R.bsm_logits(_logits, _prior_list, 0.0), _logits))})
+    # ⑦ 源码级回归护栏：tensor 路径不得再出现 np.asarray，且必须 detach().to(...)
+    import inspect as _insp
+    _bsm_src = _insp.getsource(R.bsm_logits)
+    rec("bsm_source_has_no_numpy_in_tensor_path",
+        "torch.is_tensor(prior_log)" in _bsm_src and ".detach().to(" in _bsm_src
+        and "np.asarray(prior_log" not in _bsm_src,
+        {"has_is_tensor_branch": "torch.is_tensor(prior_log)" in _bsm_src,
+         "has_detach_to": ".detach().to(" in _bsm_src,
+         "numpy_in_tensor_path": "np.asarray(prior_log" in _bsm_src})
 
     # ---- P1-1 Frozen 配方与 LoRA 同口径（静态）----
     runner_src = (HERE / "exp022_runner.py").read_text(encoding="utf-8")

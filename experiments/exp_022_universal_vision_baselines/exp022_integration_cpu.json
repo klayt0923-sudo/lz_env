@@ -4,7 +4,7 @@
     "cuda_available": false,
     "device": "cpu",
     "arch": "exp022_integration_cpu_v1",
-    "elapsed_sec": 20.8,
+    "elapsed_sec": 21.0,
     "gpu_allocated_bytes": 0
   },
   "weights_verified": {
@@ -49,11 +49,11 @@
       "n_grad_tensors": 4,
       "per_tensor_abs_sum": [
         0.0,
-        212.8821106,
+        211.88439941,
         0.0,
-        143.52822876
+        121.83692169
       ],
-      "loss": 5.341842,
+      "loss": 4.779,
       "note": "第一步 down(A) 梯度为 0 属 B=0 初始化的数学必然"
     }
   },
@@ -61,10 +61,10 @@
     "PASS": true,
     "detail": {
       "per_tensor_abs_sum": [
-        53.2822113037,
-        217.4861755371,
-        58.1176719666,
-        144.0244140625
+        50.667678833,
+        210.3504333496,
+        49.9850845337,
+        122.2186203003
       ]
     }
   },
@@ -79,32 +79,32 @@
     "detail": {
       "n_grad_tensors": 4,
       "per_tensor_abs_sum": [
-        50.1304473877,
-        212.187789917,
-        54.7705802917,
-        139.6400146484
+        44.9750061035,
+        191.77684021,
+        44.1640548706,
+        110.0893173218
       ],
-      "loss_bs": 2.69553
+      "loss_bs": 2.212532
     }
   },
   "bs_differs_from_ce": {
     "PASS": true,
     "detail": {
-      "ce": 5.341842,
-      "bs_tau1": 2.69553
+      "ce": 4.779,
+      "bs_tau1": 2.212532
     }
   },
   "frozen_linear_dinov2_standard": {
     "PASS": true,
     "detail": {
-      "loss": 4.92222,
+      "loss": 5.656438,
       "head_params": 90742
     }
   },
   "frozen_linear_exp_001c": {
     "PASS": true,
     "detail": {
-      "loss": 5.102497,
+      "loss": 5.59353,
       "head_params": 90742
     }
   },

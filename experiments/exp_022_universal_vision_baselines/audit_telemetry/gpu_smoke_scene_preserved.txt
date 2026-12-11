@@ -1,0 +1,25 @@
+=== GPU Smoke 失败现场（commit 63df76f）在本次 CPU 回归前后是否逐位不变 ===
+日期: 2026-12-11 18:35:16 CST
+
+--- 套件前 SHA256 ---
+3bf24cba2e2546e80a3dc3a6cc787dfdbadcee553f15a6ec1e5346e79a565548  runs_smoke/runs.jsonl
+c6a8a0484ec5bb16db9490853e42f79624e453c41229eb37dfc7a9c10c697c09  runs_smoke/stage_meta.json
+2a92bc0f0209f51c6b8a742e39870ec65716c1f49266ff16dbab932527708d61  runs_smoke/ckpt/smoke_frozen_linear_dinov2_standard_s42_X_r0_645580e1.pt
+71457f8304ac875a34e262c2f31e6c18fd6681940d39ec95837c0297be2c94b6  runs_smoke/ckpt/smoke_frozen_linear_exp_001c_s42_X_r0_645580e1.pt
+9d2c2e03d2204869265427d4cf1751aae17dacf8503f41fcbee0ec44df936515  runs_smoke/ckpt/smoke_lora_ce_exp_001c_s42_X_r0_645580e1.pt
+
+--- 套件后 SHA256（仅 GPU 现场 5 个文件） ---
+3bf24cba2e2546e80a3dc3a6cc787dfdbadcee553f15a6ec1e5346e79a565548  runs_smoke/runs.jsonl
+c6a8a0484ec5bb16db9490853e42f79624e453c41229eb37dfc7a9c10c697c09  runs_smoke/stage_meta.json
+2a92bc0f0209f51c6b8a742e39870ec65716c1f49266ff16dbab932527708d61  runs_smoke/ckpt/smoke_frozen_linear_dinov2_standard_s42_X_r0_645580e1.pt
+71457f8304ac875a34e262c2f31e6c18fd6681940d39ec95837c0297be2c94b6  runs_smoke/ckpt/smoke_frozen_linear_exp_001c_s42_X_r0_645580e1.pt
+9d2c2e03d2204869265427d4cf1751aae17dacf8503f41fcbee0ec44df936515  runs_smoke/ckpt/smoke_lora_ce_exp_001c_s42_X_r0_645580e1.pt
+
+--- 结论 ---
+runs.jsonl / stage_meta.json / 3 个真实 GPU ckpt 的 SHA256 前后完全一致 => 失败现场 100% 保留（未删除、未覆盖）
+本轮回归新增的 3 个 _it_*.pt 来自既有 exp022_integration_prod.py（CPU 集成测试的固定产物），
+不覆盖也不替代任何 GPU 现场文件；后续按 GPT 指令 mv runs_smoke runs_smoke_failed_63df76f 时会一并归档。
+
+--- runs_batch1 与封存目录 ---
+runs_batch1 文件数: 0
+EXP020/EXP021 写入: 0（本轮只执行 EXP022 下脚本）

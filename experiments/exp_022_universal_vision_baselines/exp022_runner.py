@@ -467,8 +467,10 @@ def fold_prior_log(y_train, labels) -> list:
 
 def bsm_logits(logits, prior_log, tau: float):
     import torch
-    t = torch.as_tensor(np.asarray(prior_log, dtype=np.float32), dtype=logits.dtype,
-                        device=logits.device)
+    if torch.is_tensor(prior_log):
+        t = prior_log.detach().to(device=logits.device, dtype=logits.dtype)
+    else:
+        t = torch.as_tensor(prior_log, dtype=logits.dtype, device=logits.device)
     return logits + float(tau) * t
 
 

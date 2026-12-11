@@ -11,7 +11,7 @@
       "clip_limit_n": 4
     },
     "jsonl_copy": "/home/lhdx/r08/exp022/audit_telemetry/e2e_smoke_runs.jsonl",
-    "jsonl_sha256": "28f1237f0eb34098a36af6de53ebf6f1b4a6a6bbe2191f01aadd5bffadac4273",
+    "jsonl_sha256": "2fa241ac32e66b97e08529f12095874449516ea643f68793a49186f92ccc5d8b",
     "ci_sandbox": "/home/lhdx/r08/exp022/_e2e_tmp/smoke_ci",
     "production_smoke_root": "/home/lhdx/r08/exp022/runs_smoke",
     "device_report": {
@@ -21,7 +21,7 @@
       "gpu_allocated_bytes": 0
     },
     "gpu_allocated_bytes": 0,
-    "elapsed_sec": 40.6
+    "elapsed_sec": 39.6
   },
   "cuda_visible_devices_empty": {
     "PASS": true,
@@ -356,8 +356,8 @@
   "production_runs_smoke_untouched": {
     "PASS": true,
     "detail": {
-      "before_n": 5,
-      "after_n": 5,
+      "before_n": 8,
+      "after_n": 8,
       "diff": []
     }
   },
@@ -500,7 +500,7 @@
       "frozen_linear": {
         "actual_device": "cpu",
         "gpu_name": null,
-        "elapsed_sec": 3.779,
+        "elapsed_sec": 3.426,
         "max_memory_allocated_bytes": 0,
         "max_memory_reserved_bytes": 0,
         "cuda_call_order": [],
