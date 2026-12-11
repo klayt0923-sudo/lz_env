@@ -34,8 +34,7 @@ def _find(cands):
 
 SPLIT_NPZ = _find([E20 / "cache_local" / "stage1_v2_split.npz",
                    E20 / "cache" / "stage1_v2_split.npz"])
-SUPPORT_PROV = _find([HERE.parent / "exp_021_matched_factorial" / "h_support_provenance.json",
-                      Path("/home/lhdx/r08/exp021/h_support_provenance.json")])
+
 res: dict = {}
 
 
@@ -197,18 +196,17 @@ def main() -> int:
     rec("sealed_paths_blocked", caught == len(sealed),
         {"blocked": caught, "total": len(sealed)})
 
-    prov = json.loads(SUPPORT_PROV.read_text(encoding="utf-8"))
+    import stage1_v2 as S1   # 全量 590 张/折 support 取自 EXP020 冻结划分
+    _split = S1.reconstruct_splits(S1.load_split_raw())
     split = json.loads((E20 / "stage1_v2_split_ids.json").read_text(encoding="utf-8"))
     sd = np.load(SPLIT_NPZ, allow_pickle=True)
     qry = np.asarray(sd["qry"], dtype=np.int64)
     qgrp = np.asarray(sd["qgrp"])
     support_report, all_zero = {}, True
-    for fold, blk in prov["by_fold"].items():
-        sup_ids = []
-        for c in blk["classes"].values():
-            sup_ids.extend(int(i) for i in c["support_image_ids"])
-        sup_img = set(sup_ids)
-        sup_grp = {str(g) for c in blk["classes"].values() for g in c["group_ids"]}
+    for fold in ("X", "G", "H", "L"):
+        sup = np.asarray(_split["outer"][fold]["sup_ids"], dtype=np.int64)
+        sup_img = set(sup.tolist())
+        sup_grp = {str(g) for g in np.asarray(S1.load_split_raw()["grp_img"])[sup]}
         tr = np.asarray(split["outer"][fold]["train"], dtype=np.int64)
         te = np.asarray(split["outer"][fold]["outer"], dtype=np.int64)
         ent = {"n_support_images": len(sup_img),
@@ -221,11 +219,11 @@ def main() -> int:
                                     "support_x_outer_image_ids", "support_x_outer_group_ids"))
         all_zero &= ent["all_four_zero"]
         support_report[fold] = ent
-    rec("support_isolation_four_folds", all_zero, support_report)
+    rec("support_isolation_four_folds_590", all_zero, support_report)
     # 逐折检查：该折的 support 不得出现在**该折**的训练/先验统计中（跨折汇总无意义）
     per_fold_prior = {}
-    for fold, blk in prov["by_fold"].items():
-        sup_f = {int(i) for c in blk["classes"].values() for i in c["support_image_ids"]}
+    for fold in ("X", "G", "H", "L"):
+        sup_f = {int(i) for i in np.asarray(_split["outer"][fold]["sup_ids"]).tolist()}
         tr_f = {int(qry[int(i)]) for i in split["outer"][fold]["train"]}
         per_fold_prior[fold] = {"n_support": len(sup_f),
                                 "n_overlap_with_own_fold_train": len(sup_f & tr_f)}

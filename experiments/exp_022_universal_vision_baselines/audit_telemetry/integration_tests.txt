@@ -1,0 +1,35 @@
+[1] verify_weights fail-closed
+  [PASS] weights_verified -> {"exp_001c": "bdd0f1e723a5f477", "dinov2_standard_nonregister": "0b8b82f85de91b42"}
+/home/lhdx/data/LZ/torch_home/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:51: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/home/lhdx/data/LZ/torch_home/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:33: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/home/lhdx/data/LZ/torch_home/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:40: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+[2] exp_001c + LoRA r=8 构建与挂载断言
+[backbone] 使用本地仓库缓存：/home/lhdx/data/LZ/torch_home/hub/facebookresearch_dinov2_main
+[backbone] registers=0（非 registers 变体），patch tokens 期望 256
+[model] exp_001c 权重载入完成 epoch=14 sha256=bdd0f1e723a5f477
+The installed version of bitsandbytes was compiled without GPU support. 8-bit optimizers, 8-bit multiplication, and GPU quantization are unavailable.
+  [PASS] lora_mount -> {"n_trainable_tensors": 4, "lora_trainable_params": 36864}
+  [PASS] frozen_layer_count -> {"n_frozen": 177}
+[3] patch-mean 维度 + 无二次 norm
+  [PASS] patch_mean_shape -> {"shape": [2, 768]}
+  [PASS] patch_mean_not_unit_norm -> {"mean_l2_norm": 27.4311, "note": "若被二次 L2 norm 则≈1.0"}
+[4] LoRA + CE  bs=2 前向 + 1 步反传
+  [PASS] lora_ce_grad_finite_and_partial_nonzero -> {"n_grad_tensors": 4, "per_tensor_abs_sum": [0.0, 160.06192017, 0.0, 125.47353363], "loss": 4.81179, "note": "第一步 down(A) 梯度为 0 属 B=0 初始化的数学必然"}
+  [PASS] lora_ce_grad_after_one_step_all_nonzero -> {"per_tensor_abs_sum": [31.940202713, 159.9381561279, 55.3140602112, 124.7611083984]}
+  [PASS] lora_ce_frozen_no_grad -> {"n_frozen_grads": 0}
+[5] LoRA + BS  bs=2 前向 + 1 步反传
+  [PASS] lora_bs_grad_finite_and_partial_nonzero -> {"n_grad_tensors": 4, "per_tensor_abs_sum": [27.7111263275, 144.4937744141, 48.0206604004, 111.1913833618], "loss_bs": 2.077857}
+  [PASS] bs_differs_from_ce -> {"ce": 4.81179, "bs_tau1": 2.077857}
+[6] 标准 DINOv2 / exp_001c  Frozen + Linear(768,118)+CE
+  [PASS] frozen_linear_dinov2_standard -> {"loss": 5.122291, "head_params": 90742}
+  [PASS] frozen_linear_exp_001c -> {"loss": 4.848802, "head_params": 90742}
+[7] transformers CLIP 双塔：中/英 Prompt 独立前向
+  [PASS] clip_zh_valid -> {"shape": [8, 118], "finite": true, "argmax": [54, 46, 49, 49], "top1_margin_mean": 0.001255}
+  [PASS] clip_en_valid -> {"shape": [8, 118], "finite": true, "argmax": [7, 76, 107, 107], "top1_margin_mean": 0.001484}
+  [PASS] clip_zh_en_independent -> {"zh_argmax": [54, 46, 49, 49], "en_argmax": [7, 76, 107, 107]}
+  [PASS] clip_real_class_ids
+
+16 checks | VERDICT=PASS | gpu_bytes=0 | 17.7s

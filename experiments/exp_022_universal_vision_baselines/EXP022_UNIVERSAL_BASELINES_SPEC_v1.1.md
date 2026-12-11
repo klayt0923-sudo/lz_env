@@ -21,13 +21,13 @@
 
 | # | 臂 | 初始化 A：标准非-register DINOv2-B/14 | 初始化 B：`exp_001c`（简牍域监督预适配） |
 |---|---|---|---|
-| 1 | **Frozen + Linear** | `dinov2_vitb14_pretrain.pth` + 闭式 Ridge | `exp_001c` 权重 + 闭式 Ridge |
+| 1 | **Frozen + Linear** | `dinov2_vitb14_pretrain.pth` + 可训练 Linear Head（CE） | `exp_001c` 权重 + 可训练 Linear Head（CE） |
 | 2 | **LoRA + CE**（r=8） | 标准权重 + Last-Block LoRA | `exp_001c` + Last-Block LoRA |
 | 3 | **LoRA + BS**（r=8，τ 独立搜索） | 标准权重 + LoRA + `L_BS^(τ)` | `exp_001c` + LoRA + `L_BS^(τ)` |
 | 4 | **DINOv2 Full FT** | *（第二批单列）* | **域内初始化全量微调上界** |
 
 > **实现口径（本轮对齐）**：路径 1/2 的 `Frozen + Linear` = **冻结 Patch-Mean + 可训练 118 类 Linear Head（CE）**，
-> 与 `E0` 同口径，**不是闭式 Ridge**。闭式 Ridge 已降级为显式命名的诊断臂 `frozen_ridge_diag`，
+> 与 `E0` 同口径，**不是可训练 Linear Head（CE）**。可训练 Linear Head（CE） 已降级为显式命名的诊断臂 `frozen_ridge_diag`，
 > **不在第一批矩阵内**，杜绝「名为 Linear 实为 Ridge」的口径混淆。
 >
 > **术语红线**：若只跑 `exp_001c` 初始化的 Full FT，**必须命名为「域内初始化全量微调上界」**，
@@ -63,7 +63,7 @@
 1. **严禁 `LoRA + BS` 复用 CE 的 `τ=0` 训练记录** —— 每个 BS 组合**独立完整训练**。
 2. 单次训练时间按 **EXP021 实测校准**：8-epoch 双流 run 平均 **1.79 min**（432 runs / 12.9 h）；
    全量微调类按体量与反传成本放大：`Full FT ×2.0`、`ConvNeXt-B ×2.0`、`Swin-B ×2.2`、`CLIP SFT ×2.0`。
-3. `Frozen + Linear` 用**闭式 Ridge**（与 C1 同实现），~0.05 min/run，不算 GPU 训练。
+3. `Frozen + Linear` 为**可训练 Linear Head + CE**（非可训练 Linear Head（CE）），单次 0.35 min；可训练 Linear Head（CE） 仅作显式诊断臂 `frozen_ridge_diag`，**不在 Batch 1 矩阵内**。
 
 ### 3.2 内层候选枚举（候选组合数）
 

@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import random
 import math
 import os
 import re
@@ -17,6 +18,8 @@ import sys
 import time
 from collections import Counter
 from pathlib import Path
+
+import numpy as np
 
 EXP022 = Path(__file__).resolve().parent
 E20 = EXP022.parent / "exp_020_cross_carrier_repr"
@@ -69,6 +72,16 @@ def guard_write(path_like) -> Path:
                            f"{[str(r.resolve()) for r in WRITE_ROOTS]}")
 
 
+def set_global_seed(seed: int) -> None:
+    """统一设置 python / numpy / torch / cuda 的种子；**必须在模型与 LoRA 初始化之前调用**。"""
+    import torch as _t
+    random.seed(int(seed))
+    np.random.seed(int(seed))
+    _t.manual_seed(int(seed))
+    if _t.cuda.is_available():
+        _t.cuda.manual_seed_all(int(seed))
+
+
 def sha256_file(p: Path) -> str:
     h = hashlib.sha256()
     with Path(p).open("rb") as f:
@@ -97,6 +110,40 @@ def verify_weights(manifest: dict, keys) -> dict:
             raise WeightIntegrityError(f"{k}: SHA256 失配 期望 {exp[:16]}… 实得 {got[:16]}…")
         out[k] = {"path": str(p), "sha256": got, "match": True}
     return out
+
+
+def resolve_device(dev: str) -> str:
+    """显式设备解析：指定 cuda* 但不可用 → **直接 FAIL**，严禁静默回退 CPU。"""
+    import torch as _t
+    if dev.startswith("cuda"):
+        if not _t.cuda.is_available():
+            raise RuntimeError(f"指定了 {dev} 但 CUDA 不可用：拒绝静默回退 CPU")
+        return dev
+    if dev != "cpu":
+        raise ValueError(f"不支持的 device：{dev}")
+    return "cpu"
+
+
+def device_report(dev: str) -> dict:
+    import torch as _t
+    rep = {"device": dev, "cuda_available": bool(_t.cuda.is_available())}
+    if dev.startswith("cuda"):
+        free, total = _t.cuda.mem_get_info()
+        rep.update({"gpu_name": _t.cuda.get_device_name(0),
+                    "vram_total_mb": round(total / 2 ** 20, 1),
+                    "vram_free_mb": round(free / 2 ** 20, 1),
+                    "allocated_bytes": int(_t.cuda.memory_allocated())})
+    return rep
+
+
+def save_ckpt(path: Path, payload: dict) -> dict:
+    """真实落盘 checkpoint 并立即计算 SHA256（含配置/初始化/最优 epoch）。"""
+    import torch as _t
+    guard_write(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    _t.save(payload, path)
+    return {"path": str(path), "sha256": sha256_file(path),
+            "bytes": path.stat().st_size}
 
 
 def run_dirs(mode: str) -> dict:
@@ -233,7 +280,10 @@ def smoke_runs() -> list:
                             "outer_fold": "-", "inner_round": -1,
                             "hyperparams": {"prompt": pr}, "max_epochs": 0})
             continue
+        # Smoke 边界：LoRA+BS 固定非零 tau，确保实测 BS 分支而非 tau=0 等价 CE
         combo = {k: vs[0] for k, vs in spec["hyper"].items()}
+        if arm == "lora_bs":
+            combo["tau"] = 1.0
         out.append({"arm": arm, "init": init, "seed": SMOKE["seed"], "stage": "smoke",
                     "outer_fold": SMOKE["outer_fold"], "inner_round": 0,
                     "hyperparams": combo, "max_epochs": SMOKE["max_epochs"]})
@@ -391,7 +441,17 @@ def _load_dinov2_std(model, path: Path) -> dict:
         else:
             miss.append(k)
     model.load_state_dict(mapped, strict=False)
-    return {"loaded": len(mapped), "n_missing": len(miss), "sample_missing": miss[:5]}
+    core = [k for k in tgt if any(k.startswith(f"backbone.{p}") for p in
+                                  ("patch_embed", "cls_token", "pos_embed", "blocks.",
+                                   "norm."))]
+    hit_core = [k for k in core if k in mapped]
+    coverage = len(hit_core) / max(len(core), 1)
+    rep = {"loaded": len(mapped), "n_core": len(core), "n_core_hit": len(hit_core),
+           "core_coverage": round(coverage, 6), "n_missing": len(miss),
+           "sample_missing": miss[:5]}
+    # 白名单：仅分类头允许缺失；核心 backbone 必须 100% 命中
+    assert coverage == 1.0, f"标准 DINOv2 核心参数覆盖率 {coverage:.4f} != 1.0：{rep}"
+    return rep
 
 
 def build_backbone(init: str, lora_r, dev: str = "cpu"):
@@ -422,23 +482,31 @@ def assert_lora_mount(model) -> dict:
                                              if p.requires_grad))}
 
 
-def extract_features(backbone, positions, dev: str = "cpu"):
-    """严格 `o["patches"].mean(1)`：不做二次 LayerNorm、不做二次 L2 norm。"""
-    import numpy as np
+def _patches_mean(backbone, positions, dev: str):
+    """`o["patches"].mean(1)`，不做二次 LayerNorm / 二次 L2 norm。"""
     import torch
     import stage1_v2 as S1
     arr = np.load(S1.IMG_CACHE, mmap_mode="r")
+    u8 = torch.from_numpy(np.stack([np.asarray(arr[int(p)], dtype=np.uint8) for p in positions]))
+    x = S1.to_input(u8, dev)
+    o = backbone(x, return_patches=True)
+    patches = o["patches"] if isinstance(o, dict) else o
+    return patches.mean(1).float()
+
+
+def extract_features_eval(backbone, positions, dev: str = "cpu"):
+    """**推理用**：带 `no_grad()`，仅用于冻结特征与评测。"""
+    import torch
     out = []
     with torch.no_grad():
         for s in range(0, len(positions), 32):
-            chunk = positions[s:s + 32]
-            u8 = torch.from_numpy(np.stack([np.asarray(arr[int(p)], dtype=np.uint8)
-                                            for p in chunk]))
-            x = S1.to_input(u8, dev)
-            o = backbone(x, return_patches=True)
-            patches = o["patches"] if isinstance(o, dict) else o
-            out.append(patches.mean(1).float().cpu())
+            out.append(_patches_mean(backbone, positions[s:s + 32], dev).cpu())
     return torch.cat(out, 0)
+
+
+def forward_features_train(backbone, positions, dev: str = "cpu"):
+    """**训练用**：**严禁 no_grad**，保留计算图，使 LoRA 参数能拿到梯度。"""
+    return _patches_mean(backbone, positions, dev)
 
 
 def ridge_fit_predict(F_tr, y_idx, F_te, alpha: float):
@@ -455,15 +523,27 @@ def train_lora(cfg, backbone, heads, tr_pos, va_pos, labels, buckets, sd) -> dic
     import torch
     import torch.nn.functional as F
     import stage1_v2 as S1
-    bs = 32
+    bs = int(cfg.get("bs", 32))
     lr = float(cfg["hyperparams"].get("lr_head", 1e-3))
     tau = float(cfg["hyperparams"].get("tau", 0.0))
     use_bs = cfg["arm"] == "lora_bs"
+    dev = cfg.get("device", "cpu")
+    set_global_seed(int(cfg["seed"]))
     prior = fold_prior_log([int(sd["qy"][i]) for i in tr_pos], labels) if use_bs else None
-    params = [p for p in list(backbone.parameters()) + list(heads.parameters())
-              if p.requires_grad]
+    if use_bs and prior is not None:
+        prior = torch.tensor(prior, dtype=torch.float32, device=dev)
+    lora_params = [p for p in backbone.parameters() if p.requires_grad]
+    head_params = [p for p in heads.parameters() if p.requires_grad]
+    params = lora_params + head_params
     opt = torch.optim.AdamW(params, lr=lr, weight_decay=0.01)
-    gen = torch.Generator().manual_seed(int(cfg["seed"]))
+    total_steps = max(1, int(cfg["max_epochs"]) * math.ceil(len(tr_pos) / bs))
+    warm = max(1, int(round(0.05 * total_steps)))
+    sched = torch.optim.lr_scheduler.LambdaLR(
+        opt, lambda st: (st + 1) / warm if st < warm else
+        0.5 * (1 + math.cos(math.pi * (st - warm) / max(1, total_steps - warm))))
+    before = {n: p.detach().clone() for n, p in backbone.named_parameters() if p.requires_grad}
+    grad_norms: dict[str, list[float]] = {}
+    gen = torch.Generator(device="cpu").manual_seed(int(cfg["seed"]))
     curve = []
     for ep in range(1, int(cfg["max_epochs"]) + 1):
         backbone.train()
@@ -472,26 +552,48 @@ def train_lora(cfg, backbone, heads, tr_pos, va_pos, labels, buckets, sd) -> dic
         tot, nb = 0.0, 0
         for s in range(0, len(perm), bs):
             pos = [int(tr_pos[i]) for i in perm[s:s + bs]]
-            f = extract_features(backbone, np.asarray(pos))
+            f = forward_features_train(backbone, np.asarray(pos), dev)   # 保留计算图
             logits = heads(f)[0].float()
-            yi = torch.as_tensor(pos_to_index([int(sd["qy"][p]) for p in pos], labels))
+            yi = torch.as_tensor(pos_to_index([int(sd["qy"][p]) for p in pos], labels),
+                                 device=f.device)
             loss = F.cross_entropy(bsm_logits(logits, prior, tau) if use_bs else logits, yi)
             opt.zero_grad(set_to_none=True)
             loss.backward()
+            for n, p in backbone.named_parameters():
+                if p.requires_grad and p.grad is not None:
+                    grad_norms.setdefault(n, []).append(float(p.grad.detach().norm()))
+            torch.nn.utils.clip_grad_norm_(params, 1.0)
             opt.step()
+            sched.step()
             tot += float(loss.detach())
             nb += 1
         score = None
         if va_pos is not None and len(va_pos):
             backbone.eval()
-            fv = extract_features(backbone, np.asarray(va_pos))
+            fv = extract_features_eval(backbone, np.asarray(va_pos), dev)
             pv = heads(fv)[0].float().argmax(1).numpy()
             mb = S1.metrics_block(np.asarray(to_real_ids(pv, labels)), sd["qy"][va_pos],
                                   labels, buckets)
             score = mb["macro_f1"]
         curve.append({"epoch": ep, "loss": round(tot / max(nb, 1), 6), "score": score})
+    delta = {n: float((p.detach() - before[n]).norm())
+             for n, p in backbone.named_parameters() if p.requires_grad}
+    frozen_grads = [n for n, p in backbone.named_parameters()
+                    if (not p.requires_grad) and p.grad is not None]
+    diag = {
+        "n_lora_tensors": len(delta),
+        "grad_norm_mean_per_tensor": {k: round(float(np.mean(v)), 6)
+                                      for k, v in grad_norms.items()},
+        "param_delta_norm": {k: round(v, 8) for k, v in delta.items()},
+        "all_tensors_updated": all(v > 0 for v in delta.values()),
+        "frozen_with_grad": len(frozen_grads),
+        "tau": tau, "lr_head": lr,
+    }
+    assert diag["all_tensors_updated"], f"LoRA 权重未全部更新：{delta}"
+    assert diag["frozen_with_grad"] == 0, f"冻结层出现梯度：{frozen_grads}"
     return {"curve": curve,
-            "best_score": max([c["score"] for c in curve if c["score"] is not None] or [0.0])}
+            "best_score": max([c["score"] for c in curve if c["score"] is not None] or [0.0]),
+            "lora_diag": diag}
 
 
 def train_linear_head(F_tr, y_idx, F_va, va_pos, cfg, sd, labels, buckets) -> dict:
@@ -530,24 +632,27 @@ def train_linear_head(F_tr, y_idx, F_va, va_pos, cfg, sd, labels, buckets) -> di
     return {"curve": curve, "best_score": best, "top1": best_top1}
 
 
-def clip_zeroshot(prompt_lang: str) -> dict:
+def clip_zeroshot(prompt_lang: str, limit_n: int | None = None) -> dict:
     """transformers CLIP 零样本（视觉塔+文本塔同源），118 类 × 指定语言 prompt，1 次推理。"""
     import numpy as np
     import torch
     import stage1_v2 as S1
     from transformers import CLIPModel, CLIPTokenizerFast
+    from PIL import Image
+    from transformers import CLIPImageProcessor
     snap = json.loads((EXP022 / "clip_pull_meta.json").read_text(encoding="utf-8"))["local_path"]
     pr = json.loads((EXP022 / "exp022_clip_prompts.json").read_text(encoding="utf-8"))
     key = "prompt_zh" if prompt_lang == "zh" else "prompt_en"
     classes = pr["classes"]
     labels = np.asarray([int(c["class_id"]) for c in classes])
+    ip = CLIPImageProcessor.from_pretrained(snap, local_files_only=True)   # CLIP 专属预处理
     model = CLIPModel.from_pretrained(snap, local_files_only=True).eval()
     tok = CLIPTokenizerFast.from_pretrained(snap, local_files_only=True)
     _sp = E20 / "cache_local" / "stage1_v2_split.npz"
     if not _sp.exists():
         _sp = E20 / "cache" / "stage1_v2_split.npz"
     sd = np.load(_sp, allow_pickle=True)
-    n = len(sd["qy"])
+    n = len(sd["qy"]) if limit_n is None else min(int(limit_n), len(sd["qy"]))
     arr = np.load(S1.IMG_CACHE, mmap_mode="r")
     preds = []
     with torch.no_grad():
@@ -556,8 +661,9 @@ def clip_zeroshot(prompt_lang: str) -> dict:
         tf = tf / tf.norm(dim=-1, keepdim=True)
         for s in range(0, n, 128):
             idx = list(range(s, min(s + 128, n)))
-            u8 = torch.from_numpy(np.stack([np.asarray(arr[i], dtype=np.uint8) for i in idx]))
-            x = S1.to_input(u8, "cpu")                   # 与全项目同一预处理
+            imgs = [Image.fromarray(np.asarray(arr[i], dtype=np.uint8)).convert("RGB")
+                    for i in idx]
+            x = ip(images=imgs, return_tensors="pt")["pixel_values"]   # CLIP 专属 RGB/Resize/Crop/Norm
             ii = model.get_image_features(pixel_values=x)
             ii = ii / ii.norm(dim=-1, keepdim=True)
             preds.extend((ii @ tf.T).argmax(1).tolist())
@@ -566,7 +672,8 @@ def clip_zeroshot(prompt_lang: str) -> dict:
             "pred_real_ids": [int(labels[p]) for p in preds]}
 
 
-def stage_run(config_path: str, mode: str, limit: int = 0) -> int:
+def stage_run(config_path: str, mode: str, limit: int = 0,
+              only_stage: str | None = None) -> int:
     import numpy as np
     import stage1_v2 as S1
     cfg_all = json.loads(Path(config_path).read_text(encoding="utf-8"))
@@ -574,6 +681,9 @@ def stage_run(config_path: str, mode: str, limit: int = 0) -> int:
     wver = verify_weights(man, keys=("exp_001c", "dinov2_standard_nonregister"))
     wsha = wver["exp_001c"]["sha256"]
     runs = cfg_all["smoke_runs"] if mode == "smoke" else cfg_all["runs"]
+    if only_stage:
+        runs = [r for r in runs if r["stage"] == only_stage or
+                (only_stage == "inference" and r["stage"] == "inference")]
     if limit:
         runs = runs[:limit]
     dirs = run_dirs(mode)
@@ -620,9 +730,20 @@ def stage_run(config_path: str, mode: str, limit: int = 0) -> int:
                                       labels, buckets)
                 rec.update({"status": "ok", "score": mb["macro_f1"], "top1": mb["top1"]})
             else:
-                res = train_lora(cfg, model, heads, tr, va if mode == "smoke" else None,
-                                 labels, buckets, sd)
-                rec.update({"status": "ok", "score": res["best_score"], "curve": res["curve"]})
+                # Smoke **绝不**访问外层测试标签：一律 va=None，不计算任何外层指标
+                res = train_lora(cfg, model, heads, tr, None, labels, buckets, sd)
+                ck = save_ckpt(dirs["ckpt"] / f"{cfg['arm']}_{cfg['init']}_s{cfg['seed']}"
+                                              f"_{cfg['outer_fold']}.pt",
+                               {"lora": {n: p.detach().cpu() for n, p in
+                                         model.named_parameters() if p.requires_grad},
+                                "heads": {k: v.detach().cpu() for k, v in
+                                          heads.state_dict().items()},
+                                "config": cfg, "init": cfg["init"],
+                                "best_epoch": res["curve"][-1]["epoch"],
+                                "split_version": SPLIT_VERSION})
+                rec.update({"status": "ok", "score": res["best_score"],
+                            "curve": res["curve"], "lora_diag": res.get("lora_diag"),
+                            "ckpt": ck})
             del model
         rec["seconds"] = round(time.time() - t0, 1)
         append_jsonl(dirs["jsonl"], rec)
@@ -649,7 +770,16 @@ def main() -> int:
     if a.security_selftest:
         return stage_security_selftest()
     if a.stage:
-        return stage_run(a.config, "smoke" if a.stage == "smoke" else "batch1", a.limit)
+        allowed = {"smoke", "inner", "outer", "zeroshot", "eval"}
+        if a.stage not in allowed:
+            raise SystemExit(f"未开放阶段：{a.stage}")
+        if a.stage == "smoke":
+            return stage_run(a.config, "smoke", a.limit, only_stage="smoke")
+        if a.stage in ("inner", "outer"):
+            return stage_run(a.config, "batch1", a.limit, only_stage=a.stage)
+        if a.stage == "zeroshot":
+            return stage_run(a.config, "batch1", a.limit, only_stage="inference")
+        raise SystemExit("eval 阶段需在 outer 完成后单独放行")
     ap.print_help()
     return 0
 

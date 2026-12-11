@@ -1,0 +1,10 @@
+{
+ "sibling_prefix_blocked": true,
+ "symlink_escape_blocked": true,
+ "legit_write_allowed": true,
+ "weight_missing_file_blocked": true,
+ "weight_missing_hash_blocked": true,
+ "weight_bad_hash_blocked": true,
+ "weight_valid_passes": true,
+ "verdict": "PASS"
+}
