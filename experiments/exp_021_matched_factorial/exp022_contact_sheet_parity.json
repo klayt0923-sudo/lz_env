@@ -1,0 +1,298 @@
+{
+  "meta": {
+    "arch": "exp022_contact_sheet_parity_v1",
+    "sheet_path_outside_repo": "/tmp/exp021_confusion_contact_sheet.png",
+    "injected_into_git": false,
+    "shared_selection_function": "exp021_case_export._pick3（拼图与 CSV 共用）",
+    "note": "PNG 保存在仓库外；本审计只比对 image_id 序列，不入库任何图像"
+  },
+  "per_row": {
+    "row1_子/巳": {
+      "csv_first3_image_ids": [
+        "4",
+        "8",
+        "16"
+      ],
+      "visual_review_log_image_ids": [
+        "4",
+        "8",
+        "16"
+      ],
+      "match": true,
+      "fold": [
+        "X",
+        "X",
+        "X"
+      ],
+      "zero_flags": [
+        "False",
+        "False",
+        "False"
+      ]
+    },
+    "row2_七/甲": {
+      "csv_first3_image_ids": [
+        "8921",
+        "8924",
+        "8933"
+      ],
+      "visual_review_log_image_ids": [
+        "8921",
+        "8924",
+        "8933"
+      ],
+      "match": true,
+      "fold": [
+        "X",
+        "X",
+        "X"
+      ],
+      "zero_flags": [
+        "False",
+        "False",
+        "False"
+      ]
+    },
+    "row3_見/視": {
+      "csv_first3_image_ids": [
+        "3607",
+        "3684",
+        "3605"
+      ],
+      "visual_review_log_image_ids": [
+        "3607",
+        "3684",
+        "3605"
+      ],
+      "match": true,
+      "fold": [
+        "G",
+        "G",
+        "L"
+      ],
+      "zero_flags": [
+        "False",
+        "False",
+        "False"
+      ]
+    },
+    "row4_寅/廣": {
+      "csv_first3_image_ids": [
+        "9314",
+        "9315",
+        "9317"
+      ],
+      "visual_review_log_image_ids": [
+        "9314",
+        "9315",
+        "9317"
+      ],
+      "match": true,
+      "fold": [
+        "H",
+        "H",
+        "H"
+      ],
+      "zero_flags": [
+        "True",
+        "True",
+        "True"
+      ]
+    },
+    "row5_同/用": {
+      "csv_first3_image_ids": [
+        "5475",
+        "5480",
+        "5485"
+      ],
+      "visual_review_log_image_ids": [
+        "5475",
+        "5480",
+        "5485"
+      ],
+      "match": true,
+      "fold": [
+        "X",
+        "X",
+        "X"
+      ],
+      "zero_flags": [
+        "False",
+        "False",
+        "False"
+      ]
+    },
+    "row6_寅/矢": {
+      "csv_first3_image_ids": [
+        "7888",
+        "7892",
+        "7903"
+      ],
+      "visual_review_log_image_ids": [
+        "7888",
+        "7892",
+        "7903"
+      ],
+      "match": true,
+      "fold": [
+        "X",
+        "X",
+        "X"
+      ],
+      "zero_flags": [
+        "False",
+        "False",
+        "False"
+      ]
+    },
+    "row7_新/死": {
+      "csv_first3_image_ids": [
+        "2777",
+        "2719",
+        "2737"
+      ],
+      "visual_review_log_image_ids": [
+        "2777",
+        "2719",
+        "2737"
+      ],
+      "match": true,
+      "fold": [
+        "G",
+        "H",
+        "H"
+      ],
+      "zero_flags": [
+        "False",
+        "False",
+        "False"
+      ]
+    },
+    "row8_矢/至": {
+      "csv_first3_image_ids": [
+        "7347",
+        "7348",
+        "7353"
+      ],
+      "visual_review_log_image_ids": [
+        "7347",
+        "7348",
+        "7353"
+      ],
+      "match": true,
+      "fold": [
+        "H",
+        "H",
+        "H"
+      ],
+      "zero_flags": [
+        "False",
+        "False",
+        "False"
+      ]
+    },
+    "row9_受/解": {
+      "csv_first3_image_ids": [
+        "9284",
+        "9286",
+        "9287"
+      ],
+      "visual_review_log_image_ids": [
+        "9284",
+        "9286",
+        "9287"
+      ],
+      "match": true,
+      "fold": [
+        "H",
+        "H",
+        "H"
+      ],
+      "zero_flags": [
+        "True",
+        "True",
+        "True"
+      ]
+    },
+    "row10_同/自": {
+      "csv_first3_image_ids": [
+        "658",
+        "676",
+        "684"
+      ],
+      "visual_review_log_image_ids": [
+        "658",
+        "676",
+        "684"
+      ],
+      "match": true,
+      "fold": [
+        "H",
+        "H",
+        "H"
+      ],
+      "zero_flags": [
+        "False",
+        "False",
+        "False"
+      ]
+    },
+    "row11_斤/河": {
+      "csv_first3_image_ids": [
+        "9341",
+        "9343",
+        "9344"
+      ],
+      "visual_review_log_image_ids": [
+        "9341",
+        "9343",
+        "9344"
+      ],
+      "match": true,
+      "fold": [
+        "H",
+        "H",
+        "H"
+      ],
+      "zero_flags": [
+        "True",
+        "True",
+        "True"
+      ]
+    },
+    "row12_叩/如": {
+      "csv_first3_image_ids": [
+        "8202",
+        "8203",
+        "8208"
+      ],
+      "visual_review_log_image_ids": [
+        "8202",
+        "8203",
+        "8208"
+      ],
+      "match": true,
+      "fold": [
+        "H",
+        "H",
+        "H"
+      ],
+      "zero_flags": [
+        "False",
+        "False",
+        "False"
+      ]
+    }
+  },
+  "n_rows": 12,
+  "n_tiles": 36,
+  "mismatched_rows": [],
+  "row4_is_H_fold_guang_to_yin": true,
+  "checks": {
+    "all_rows_match": true,
+    "row4_zero_query_H": true,
+    "n_tiles_36": true,
+    "png_not_in_git": true
+  },
+  "verdict": "PASS"
+}

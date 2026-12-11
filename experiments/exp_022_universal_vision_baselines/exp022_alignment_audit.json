@@ -1,0 +1,206 @@
+{
+  "meta": {
+    "arch": "exp022_alignment_audit_v1",
+    "before": {
+      "runs": 698,
+      "hours": 12.12,
+      "reason": "路径 1/2 原为闭式 Ridge（4 个 α 组合）"
+    },
+    "after": {
+      "runs": 554,
+      "hours": 12.84,
+      "reason": "路径 1/2 改为可训练 nn.Linear(768,118)+CE（2 个 lr 组合），并采用 linear-head 单次耗时 0.35 min"
+    },
+    "change_note": "698→554 runs 与 12.12→12.84 h 均由「路径 1/2 从闭式 Ridge 改为可训练 Linear Head」引起：网格 4→2 个组合，单次耗时 0.05→0.35 min"
+  },
+  "per_path": {
+    "frozen_linear@dinov2_standard": {
+      "inner_runs": 72,
+      "outer_runs": 12,
+      "inference_runs": 0,
+      "total": 84,
+      "hyper_grid": {
+        "lr_head": [
+          0.0005,
+          0.001
+        ]
+      },
+      "per_run_minutes": 0.35,
+      "hours": 0.49
+    },
+    "frozen_linear@exp_001c": {
+      "inner_runs": 72,
+      "outer_runs": 12,
+      "inference_runs": 0,
+      "total": 84,
+      "hyper_grid": {
+        "lr_head": [
+          0.0005,
+          0.001
+        ]
+      },
+      "per_run_minutes": 0.35,
+      "hours": 0.49
+    },
+    "lora_ce@exp_001c": {
+      "inner_runs": 72,
+      "outer_runs": 12,
+      "inference_runs": 0,
+      "total": 84,
+      "hyper_grid": {
+        "lr_head": [
+          0.0005,
+          0.001
+        ]
+      },
+      "per_run_minutes": 1.79,
+      "hours": 2.506
+    },
+    "lora_bs@exp_001c": {
+      "inner_runs": 288,
+      "outer_runs": 12,
+      "inference_runs": 0,
+      "total": 300,
+      "hyper_grid": {
+        "lr_head": [
+          0.0005,
+          0.001
+        ],
+        "tau": [
+          0.0,
+          0.5,
+          1.0,
+          1.5
+        ]
+      },
+      "per_run_minutes": 1.79,
+      "hours": 8.95
+    },
+    "clip_zeroshot@hf_openai_clip": {
+      "inner_runs": 0,
+      "outer_runs": 0,
+      "inference_runs": 2,
+      "total": 2,
+      "hyper_grid": {
+        "prompt": [
+          "zh",
+          "en"
+        ]
+      },
+      "per_run_minutes": 12.0,
+      "hours": 0.4
+    }
+  },
+  "budget": {
+    "per_arm_hours": {
+      "frozen_linear@dinov2_standard": 0.49,
+      "frozen_linear@exp_001c": 0.49,
+      "lora_ce@exp_001c": 2.506,
+      "lora_bs@exp_001c": 8.95,
+      "clip_zeroshot@hf_openai_clip": 0.4
+    },
+    "total_hours": 12.84,
+    "n_runs": 554,
+    "formula": "Σ_runs (per_run_minutes/60)；per-run 取自 EXP021 实测校准"
+  },
+  "budget_smoke": {
+    "per_arm_hours": {
+      "frozen_linear@dinov2_standard": 0.006,
+      "frozen_linear@exp_001c": 0.006,
+      "lora_ce@exp_001c": 0.03,
+      "lora_bs@exp_001c": 0.03,
+      "clip_zeroshot@hf_openai_clip": 0.4
+    },
+    "total_hours": 0.47,
+    "n_runs": 6,
+    "formula": "Σ_runs (per_run_minutes/60)；per-run 取自 EXP021 实测校准"
+  },
+  "smoke_runs": [
+    {
+      "arm": "frozen_linear",
+      "init": "dinov2_standard",
+      "seed": 42,
+      "stage": "smoke",
+      "outer_fold": "X",
+      "inner_round": 0,
+      "hyperparams": {
+        "lr_head": 0.0005
+      },
+      "max_epochs": 1
+    },
+    {
+      "arm": "frozen_linear",
+      "init": "exp_001c",
+      "seed": 42,
+      "stage": "smoke",
+      "outer_fold": "X",
+      "inner_round": 0,
+      "hyperparams": {
+        "lr_head": 0.0005
+      },
+      "max_epochs": 1
+    },
+    {
+      "arm": "lora_ce",
+      "init": "exp_001c",
+      "seed": 42,
+      "stage": "smoke",
+      "outer_fold": "X",
+      "inner_round": 0,
+      "hyperparams": {
+        "lr_head": 0.0005
+      },
+      "max_epochs": 1
+    },
+    {
+      "arm": "lora_bs",
+      "init": "exp_001c",
+      "seed": 42,
+      "stage": "smoke",
+      "outer_fold": "X",
+      "inner_round": 0,
+      "hyperparams": {
+        "lr_head": 0.0005,
+        "tau": 0.0
+      },
+      "max_epochs": 1
+    },
+    {
+      "arm": "clip_zeroshot",
+      "init": "hf_openai_clip",
+      "seed": -1,
+      "stage": "smoke",
+      "outer_fold": "-",
+      "inner_round": -1,
+      "hyperparams": {
+        "prompt": "zh"
+      },
+      "max_epochs": 0
+    },
+    {
+      "arm": "clip_zeroshot",
+      "init": "hf_openai_clip",
+      "seed": -1,
+      "stage": "smoke",
+      "outer_fold": "-",
+      "inner_round": -1,
+      "hyperparams": {
+        "prompt": "en"
+      },
+      "max_epochs": 0
+    }
+  ],
+  "checks": {
+    "runs_config_eq_dryrun": true,
+    "budget_config_eq_dryrun": true,
+    "no_null_in_dryrun": true,
+    "no_stale_698_runs": true,
+    "smoke_matrix_separate": true,
+    "batch2_disabled": true,
+    "bs_tau_reuse_forbidden": true,
+    "spec_has_same_runs": true,
+    "spec_has_same_hours": true,
+    "per_path_sum_eq_total": true
+  },
+  "verdict": "PASS"
+}

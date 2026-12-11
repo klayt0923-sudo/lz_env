@@ -101,6 +101,16 @@ def main() -> int:
                     seq.append(int(i))
         return sorted(seq, key=lambda i: (not _zero_flag(i, t), i))
 
+    def _pick3(up):
+        """**唯一共用选择函数**：返回该无序对在拼图中展示的 3 个错判索引。
+        拼图与 `visual_review_log.csv` 必须都通过它取得样本，杜绝两处顺序不一致。"""
+        idx = []
+        for (t, p_) in _dirs_zero_first(up[0], up[1]):
+            for i in _ordered(t, p_):
+                if i not in idx:
+                    idx.append(int(i))
+        return idx[:3]
+
     cache = np.load(CACHE, mmap_mode="r")
     rows = []
     for up in pair_list:
@@ -172,12 +182,7 @@ def main() -> int:
     for r, up in enumerate(pair_list[:SHEET_PAIRS]):
         y0 = 40 + r * (TILE + PAD)
         # 错判样本（该无序对下取最多 3 个错误索引；**折级零样本优先**）
-        err_idx = []
-        for (t, p) in [(up[0], up[1]), (up[1], up[0])]:
-            for i in _ordered(t, p):
-                if i not in err_idx:
-                    err_idx.append(int(i))
-        err_idx = err_idx[:3]
+        err_idx = _pick3(up)
         t_id, p_id = up[0], up[1]
         refs_t = [i for i in cls_pool[t_id] if i not in err_idx][:2]
         refs_p = [i for i in cls_pool[p_id] if i not in err_idx][:2]

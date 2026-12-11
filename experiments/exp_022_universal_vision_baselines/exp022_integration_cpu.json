@@ -1,0 +1,166 @@
+{
+  "meta": {
+    "CUDA_VISIBLE_DEVICES": "",
+    "cuda_available": false,
+    "device": "cpu",
+    "arch": "exp022_integration_cpu_v1",
+    "elapsed_sec": 17.7,
+    "gpu_allocated_bytes": 0
+  },
+  "weights_verified": {
+    "PASS": true,
+    "detail": {
+      "exp_001c": "bdd0f1e723a5f477",
+      "dinov2_standard_nonregister": "0b8b82f85de91b42"
+    }
+  },
+  "lora_mount": {
+    "PASS": true,
+    "detail": {
+      "n_trainable_tensors": 4,
+      "lora_trainable_params": 36864
+    }
+  },
+  "frozen_layer_count": {
+    "PASS": true,
+    "detail": {
+      "n_frozen": 177
+    }
+  },
+  "patch_mean_shape": {
+    "PASS": true,
+    "detail": {
+      "shape": [
+        2,
+        768
+      ]
+    }
+  },
+  "patch_mean_not_unit_norm": {
+    "PASS": true,
+    "detail": {
+      "mean_l2_norm": 27.4311,
+      "note": "若被二次 L2 norm 则≈1.0"
+    }
+  },
+  "lora_ce_grad_finite_and_partial_nonzero": {
+    "PASS": true,
+    "detail": {
+      "n_grad_tensors": 4,
+      "per_tensor_abs_sum": [
+        0.0,
+        160.06192017,
+        0.0,
+        125.47353363
+      ],
+      "loss": 4.81179,
+      "note": "第一步 down(A) 梯度为 0 属 B=0 初始化的数学必然"
+    }
+  },
+  "lora_ce_grad_after_one_step_all_nonzero": {
+    "PASS": true,
+    "detail": {
+      "per_tensor_abs_sum": [
+        31.940202713,
+        159.9381561279,
+        55.3140602112,
+        124.7611083984
+      ]
+    }
+  },
+  "lora_ce_frozen_no_grad": {
+    "PASS": true,
+    "detail": {
+      "n_frozen_grads": 0
+    }
+  },
+  "lora_bs_grad_finite_and_partial_nonzero": {
+    "PASS": true,
+    "detail": {
+      "n_grad_tensors": 4,
+      "per_tensor_abs_sum": [
+        27.7111263275,
+        144.4937744141,
+        48.0206604004,
+        111.1913833618
+      ],
+      "loss_bs": 2.077857
+    }
+  },
+  "bs_differs_from_ce": {
+    "PASS": true,
+    "detail": {
+      "ce": 4.81179,
+      "bs_tau1": 2.077857
+    }
+  },
+  "frozen_linear_dinov2_standard": {
+    "PASS": true,
+    "detail": {
+      "loss": 5.122291,
+      "head_params": 90742
+    }
+  },
+  "frozen_linear_exp_001c": {
+    "PASS": true,
+    "detail": {
+      "loss": 4.848802,
+      "head_params": 90742
+    }
+  },
+  "clip_zh_valid": {
+    "PASS": true,
+    "detail": {
+      "shape": [
+        8,
+        118
+      ],
+      "finite": true,
+      "argmax": [
+        54,
+        46,
+        49,
+        49
+      ],
+      "top1_margin_mean": 0.001255
+    }
+  },
+  "clip_en_valid": {
+    "PASS": true,
+    "detail": {
+      "shape": [
+        8,
+        118
+      ],
+      "finite": true,
+      "argmax": [
+        7,
+        76,
+        107,
+        107
+      ],
+      "top1_margin_mean": 0.001484
+    }
+  },
+  "clip_zh_en_independent": {
+    "PASS": true,
+    "detail": {
+      "zh_argmax": [
+        54,
+        46,
+        49,
+        49
+      ],
+      "en_argmax": [
+        7,
+        76,
+        107,
+        107
+      ]
+    }
+  },
+  "clip_real_class_ids": {
+    "PASS": true
+  },
+  "verdict": "PASS"
+}
