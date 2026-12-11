@@ -32,20 +32,42 @@ EXP021 用 **2×3 因子设计**把两件事彻底拆开：主损失（CE vs Bal
 
 ---
 
-## 3. `optimizer-step-matched` 与 `compute-matched` 的精确定义
+### 2.1 网格冻结声明（终审再确认）
 
-| 口径 | 定义 | 本实验如何满足 |
+**不扩展** `τ ∈ {2.0, 3.0}`，**不增加** Epoch 搜索范围。`τ*` 在 **5/9** 个 (臂,种子) 上命中上界 1.5，该事实如实披露但不据此扩网格。
+
+## 3. 计算量对齐的**准确**表述（本轮更正）
+
+> **正式口径（GPT 规定原文）**：
+> *"Same batch-generation protocol and maximum training budget, with nested arm-specific early stopping and outer training schedules."*
+
+| 我们做了什么 | 我们**没有**主张什么 |
+|---|---|
+| 同一 `(seed, split)` 下**只生成一次** Stream A/B 批次序列，六臂共用（`batch_id_hash` 一致） | ❌ 不主张「实际总 FLOPs 与优化步数完全相等」 |
+| 六臂共享 batch size（每流 32）、最大 epoch 预算（8）、LoRA r=8、学习率、优化器、wd、增强白名单 | ❌ 不主张「严格 compute-matched」 |
+| 三种辅助目标消费同一份 Stream B 样本（数据预算对齐） | ❌ 不主张「单步 FLOPs 恒等」 |
+
+**为什么不能说「严格 compute-matched」**（本轮如实更正）：
+1. **内层早停逐臂不同**——六臂的 `best_epoch` 由各自的 `C_eval` 独立选出（patience=3），实际训练 epoch 数不同，故实际优化步数不同；
+2. **外层 Epoch 逐臂不同**——外层用的是各臂内层选出的 `epochs[k]`，六臂不一致；
+3. **`CE(B)` 与对比损失路由不同头部**——`CE(B)` 走 cls 头，`L_CC(B)/L_SupCon(B)` 走 metric 头，且 `Heads.forward()` 被调用两次，故单步 FLOPs 并不严格相等（量级相近但非恒等）；
+4. **`batch_id_hash` 只证明「计划批次序列」对齐**——即同一 `(seed, split)` 下六臂读到的图像序列与批次划分相同，不证明实际执行的步数相同；
+5. **门控 2 的 40 条审计记录不等于 72 次外层独立证明**——其中 36 条为内层 (3 种子 × 12 轮)，4 条为外层 seed 42 的 4 折；seed 43/44 的外层未单独留哈希存证。
+
+### 方法定位（终审口径）
+
+| 项 | 定位 | 允许的表述 |
 |---|---|---|
-| **optimizer-step-matched** | 六臂在**每个 step 更新相同的参数集合、相同的次数**，batch 序列逐 step 相同 | 对每个 `(seed, split)` **只生成一次** Stream A/B 索引序列并计算 `batch_id_hash`；六臂共用同一份 `epochs_seq`（结构性保证，非事后比对） |
-| **compute-matched** | 每 step 的**前向/反向 FLOPs 相同** | Stream A 恒 `bs=32`、Stream B 恒 `bs=32`；三种辅助目标都在**同一份 Stream B 特征**上计算（`CE(B)` 用 cls 头、`L_CC/L_SupCon` 用 metric 头，头本身恒挂载）。故六臂 FLOPs 逐 step 相等 |
+| `E3-noContrast` | **Balanced Softmax 的核心简化方案** | 作为「只加 BS、不加对比项」的最小改动模型推荐 |
+| `E3-SupCon` | **最高性能候选** | 作为性能上限候选报告，不宣称已确认的机制 |
+| `L_CC` | **从默认模型移除，仅保留负向消融** | 只作为「不采用」的反例 |
+| `SupCon`（+0.699 pp） | **方向性增益** | 只能说「方向一致、量级 +0.7 pp」，**不得宣称确认性显著** |
+| `Balanced Softmax`（+1.297 pp） | **最稳定的观察性主效应** | 属**主要因子对比**，须与 SPEC 预登记的 6 项 Holm 机制比较**分开报告** |
 
-> **本设计的强性质**：因为 `CE(B)`、`L_CC(B)`、`L_SupCon(B)` 消费的是**同一批 Stream B 样本的同一份特征**，
-> 所以「多加一个辅助目标」**不增加任何数据或算力**——六臂之间唯一的差异是**损失公式**。
-> 因此本因子实验的对比是**严格 step-matched 且 compute-matched**，不存在「谁多吃数据/多算」的混淆。
+> **严禁**把 Balanced Softmax 的主效应包装成「Holm 校正后的结论」——它不在预登记的 6 项 Holm 族内。
+> 正确表述：「BS 主效应在 3/3 种子上 CI 下界 > 0（观察性主效应）；预登记的 6 项机制比较经 Holm 校正后 0/6 显著（确认性检验）。」
 
-**安全算力复用**：`L_BS^(τ=0)(A) ≡ CE(A)`（前向与**梯度**均在单测中断言 < 1e-6），故 `E3-noContrast / E3 / E3-SupCon` 的 `τ=0` 候选点**直接复用** `E1-DualCE / E2 / E2-SupCon` 的内层结果（每 BS 臂仅额外跑 `τ ∈ {0.5, 1.0, 1.5}`）。
-
----
+> 因此本实验的准确定位是：**批次生成协议与最大训练预算相同，差异来自逐臂嵌套早停与外层训练日程**。
 
 ## 4. 嵌套协议（3 种子各自独立）
 

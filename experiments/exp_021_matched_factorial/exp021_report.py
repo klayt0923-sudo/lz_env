@@ -33,10 +33,28 @@ MECH = [("E3-noContrast", "E3"), ("E3-SupCon", "E3-noContrast"), ("E3-SupCon", "
         ("E2", "E1-DualCE"), ("E2-SupCon", "E1-DualCE"), ("E2-SupCon", "E2")]
 
 
+PRED_JSON = E21 / "exp021_predictions.json"
+
+
+class _View:
+    """让纯文本回退结果也能像 npz 一样被 `x.files` / `x[k]` 访问。"""
+
+    def __init__(self, d: dict) -> None:
+        self._d = d
+        self.files = list(d.keys())
+
+    def __getitem__(self, k):
+        return self._d[k]
+
+    def __contains__(self, k) -> bool:
+        return k in self._d
+
+
 def load() -> dict:
     ref = json.loads((E20 / "exp019_reference.json").read_text(encoding="utf-8"))
     split = json.loads((E20 / "stage1_v2_split_ids.json").read_text(encoding="utf-8"))
     prep = json.loads((E20 / "stage1_v2_prep.json").read_text(encoding="utf-8"))
+    blob = json.loads(PRED_JSON.read_text(encoding="utf-8")) if PRED_JSON.exists() else {}
     y = np.asarray(ref["y"], dtype=np.int64)
     d = dict(ref=ref, split=split, prep=prep, y=y,
              qsrc=np.asarray(ref["qsrc"]), fold=np.asarray(ref["fold"]),
@@ -48,6 +66,10 @@ def load() -> dict:
         p = E21 / f"exp021_outer_seed{s}_preds.npz"
         if p.exists():
             d["outer"][s] = np.load(p, allow_pickle=True)
+        elif blob.get("arms", {}).get(s):
+            # 纯文本回退：移走全部 .npz 后仍可完整重算
+            d["outer"][s] = _View({a: np.asarray(v, dtype=np.int64)
+                                   for a, v in blob["arms"][s].items()})
         q = E21 / f"exp021_selection_seed{s}.json"
         if q.exists():
             d["sel"][s] = json.loads(q.read_text(encoding="utf-8"))
@@ -153,12 +175,17 @@ def main() -> int:
         "B2": {k: metrics_block(b2, y, labels, buckets)[k]
                for k in ("top1", "macro_f1", "weighted_f1", "tail_f1")},
         "note": "全部参照与 6 臂均在**同一 9,331 题**上评测；差异只在监督/判决协议"
-                "（B0=5-shot 原型、B2=Train_Query Ridge + 候选池内 argmax）"}
+                "（B0=5-shot 原型、B2=Train_Query Ridge + 候选池内 argmax）",
+        "interpretation": "对 B0/B2 的比较是**开发阶段描述性定位**，非选择校正后的确认性检验"}
 
     # ---------- 9 项预登记比较 + Holm ----------
     qgrp = D["qgrp"]
     best_bs = max(BS_ARMS, key=lambda a: table[a]["macro_f1"]["mean"])
     out["best_bs_arm"] = best_bs
+    out["best_bs_arm_note"] = (
+        "`best_bs_arm` 是**在开发阶段依据外层 pooled Macro-F1 选出**的最高性能候选，"
+        "因此其后对 B0/B2 的比较属于**开发阶段描述性结果**，"
+        "未经「选择校正」（selection-adjusted）的确认性检验，不得表述为预登记确认性结论。")
     boot, pvals = {}, {}
     for s in have:
         boot[s] = {}

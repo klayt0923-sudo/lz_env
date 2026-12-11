@@ -282,9 +282,9 @@ def render_md(out: dict) -> str:
             b = blk[pair]
             any_row = True
             A(f"| {s} | {b['top1']['delta_pp']:+.3f} | [{b['top1']['ci95_pp'][0]:+.3f}, {b['top1']['ci95_pp'][1]:+.3f}] "
-              f"| {b['top1']['p_two_sided']:.4f} | {b['macro_f1']['delta_pp']:+.3f} "
+              f"| {b['top1']['p_display']} | {b['macro_f1']['delta_pp']:+.3f} "
               f"| [{b['macro_f1']['ci95_pp'][0]:+.3f}, {b['macro_f1']['ci95_pp'][1]:+.3f}] "
-              f"| {b['macro_f1']['p_two_sided']:.4f} |")
+              f"| {b['macro_f1']['p_display']} |")
         if not any_row:
             A("| — | — | — | — | — | — | — |")
         A("")
@@ -557,9 +557,10 @@ def main() -> int:
                     "macro_arm": mb_a["macro_f1"], "macro_B0": mb_b["macro_f1"],
                     "d_macro_pp": round((mb_a["macro_f1"] - mb_b["macro_f1"]) * 100, 3),
                     "ci95_macro_pp": bp["macro_f1"]["ci95_pp"],
-                    "p_macro": bp["macro_f1"]["p_two_sided"],
+                    "p_macro": bp["macro_f1"]["p_add_one"],
+                "p_macro_display": bp["macro_f1"]["p_display"],
                     "tail_f1_arm": mb_a["tail_f1"], "tail_f1_B0": mb_b["tail_f1"]}
-                pv[src] = bp["macro_f1"]["p_two_sided"]
+                pv[src] = bp["macro_f1"]["p_add_one"]
             holm_out[key] = holm(pv)
 
     # ---- 分桶（vs B0，逐种子） ----

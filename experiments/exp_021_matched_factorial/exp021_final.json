@@ -445,9 +445,11 @@
    "weighted_f1": 0.856625,
    "tail_f1": 0.769864
   },
-  "note": "全部参照与 6 臂均在**同一 9,331 题**上评测；差异只在监督/判决协议（B0=5-shot 原型、B2=Train_Query Ridge + 候选池内 argmax）"
+  "note": "全部参照与 6 臂均在**同一 9,331 题**上评测；差异只在监督/判决协议（B0=5-shot 原型、B2=Train_Query Ridge + 候选池内 argmax）",
+  "interpretation": "对 B0/B2 的比较是**开发阶段描述性定位**，非选择校正后的确认性检验"
  },
  "best_bs_arm": "E3-SupCon",
+ "best_bs_arm_note": "`best_bs_arm` 是**在开发阶段依据外层 pooled Macro-F1 选出**的最高性能候选，因此其后对 B0/B2 的比较属于**开发阶段描述性结果**，未经「选择校正」（selection-adjusted）的确认性检验，不得表述为预登记确认性结论。",
  "holm_mechanism_family": {
   "E3-SupCon_vs_E3-noContrast": {
    "p_raw": 0.1122,
