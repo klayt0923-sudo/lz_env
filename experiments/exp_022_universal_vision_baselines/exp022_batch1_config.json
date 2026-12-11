@@ -1,7 +1,7 @@
 {
  "meta": {
   "arch": "exp022_batch1_config_v2",
-  "generated": "2026-12-11 14:40:22",
+  "generated": "2026-12-11 15:22:51",
   "split_version": "exp020_frozen_source_loco_v1"
  },
  "arms": {
@@ -108,6 +108,9 @@
   ],
   "inner_rounds": 3,
   "max_epochs": 8,
+  "patience": 3,
+  "min_delta": 0.001,
+  "early_stop_monitor": "inner_C_eval_macro_f1",
   "bs": 32,
   "lora_r": 8,
   "tau_grid": [
@@ -124,13 +127,34 @@
     "zh",
     "en"
    ]
+  },
+  "nested": {
+   "inner_split": "reconstruct_splits()['inner']",
+   "inner_val_per_outer_fold": 3,
+   "selection_source": "frozen_inner_jsonl_only",
+   "selection_fail_closed": true,
+   "score_rule": "内层：C_eval Macro-F1（每组合 3 轮均值）→ 选 (lr_head, tau*, best_epoch)；外层：val_ids=None 定轮训练，零外层标签"
+  },
+  "augment": {
+   "impl": "stage1_v2.augment",
+   "space": "exp021_verbatim_normalized",
+   "train_only": true,
+   "forbid": [
+    "flip",
+    "rotate",
+    "elastic",
+    "cutmix",
+    "mixup"
+   ]
   }
  },
  "smoke": {
   "seed": 42,
   "outer_fold": "X",
   "one_config_per_path": true,
-  "max_epochs": 1
+  "max_epochs": 1,
+  "val_source": "inner",
+  "inner_round": 0
  },
  "n_runs": 554,
  "n_smoke_runs": 6,

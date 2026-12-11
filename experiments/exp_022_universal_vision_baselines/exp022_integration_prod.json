@@ -1,0 +1,162 @@
+{
+  "meta": {
+    "CUDA_VISIBLE_DEVICES": "",
+    "device": "cpu",
+    "arch": "exp022_integration_prod_v1",
+    "resolve_device": "cpu",
+    "gpu_allocated_bytes": 0
+  },
+  "cuda_unavailable_must_fail": {
+    "PASS": true,
+    "detail": "正确 FAIL，无静默回退"
+  },
+  "verify_weights": {
+    "PASS": true,
+    "detail": {
+      "exp_001c": "bdd0f1e723a5f477",
+      "dinov2_standard_nonregister": "0b8b82f85de91b42"
+    }
+  },
+  "nested_inner_available": {
+    "PASS": true,
+    "detail": {
+      "n_inner": 12
+    }
+  },
+  "dinov2_core_coverage_100pct": {
+    "PASS": true,
+    "detail": {
+      "loaded": 175,
+      "n_core": 174,
+      "n_core_hit": 174,
+      "core_coverage": 1.0,
+      "n_missing": 0,
+      "sample_missing": []
+    }
+  },
+  "train_linear_head_prod": {
+    "PASS": true,
+    "detail": {
+      "best_score": 1.0,
+      "curve": [
+        {
+          "epoch": 1,
+          "loss": 3.982363,
+          "score": 1.0,
+          "c_eval": {
+            "n": 8,
+            "top1": 1.0,
+            "macro_f1": 1.0,
+            "n_classes_evaluated": 1
+          }
+        }
+      ]
+    }
+  },
+  "linear_ckpt_saved_with_sha256": {
+    "PASS": true,
+    "detail": {
+      "path": "/home/lhdx/r08/exp022/runs_smoke/ckpt/_it_linear.pt",
+      "sha256": "edcb13dd577a290f7978618316e1d4b29ec764370340768e94ded33fac061cc6",
+      "bytes": 1068
+    }
+  },
+  "lora_ce_prod_diag": {
+    "PASS": true,
+    "detail": {
+      "n_lora_tensors": 4,
+      "grad_norm_mean": {
+        "base_model.model.backbone.blocks.11.attn.qkv.lora_A.default.weight": 1.925321,
+        "base_model.model.backbone.blocks.11.attn.qkv.lora_B.default.weight": 3.150102,
+        "base_model.model.backbone.blocks.11.attn.proj.lora_A.default.weight": 2.920966,
+        "base_model.model.backbone.blocks.11.attn.proj.lora_B.default.weight": 3.520585
+      },
+      "param_delta_norm": {
+        "base_model.model.backbone.blocks.11.attn.qkv.lora_A.default.weight": 0.10190363,
+        "base_model.model.backbone.blocks.11.attn.qkv.lora_B.default.weight": 0.31896973,
+        "base_model.model.backbone.blocks.11.attn.proj.lora_A.default.weight": 0.10517674,
+        "base_model.model.backbone.blocks.11.attn.proj.lora_B.default.weight": 0.20045337
+      },
+      "frozen_with_grad": 0,
+      "tau": 0.0,
+      "loss": 2.2673
+    }
+  },
+  "lora_ce_ckpt_sha256": {
+    "PASS": true,
+    "detail": {
+      "sha": "357513cb303db67b",
+      "bytes": 149936
+    }
+  },
+  "lora_bs_prod_diag": {
+    "PASS": true,
+    "detail": {
+      "n_lora_tensors": 4,
+      "grad_norm_mean": {
+        "base_model.model.backbone.blocks.11.attn.qkv.lora_A.default.weight": 1.473161,
+        "base_model.model.backbone.blocks.11.attn.qkv.lora_B.default.weight": 2.417396,
+        "base_model.model.backbone.blocks.11.attn.proj.lora_A.default.weight": 1.888401,
+        "base_model.model.backbone.blocks.11.attn.proj.lora_B.default.weight": 2.320527
+      },
+      "param_delta_norm": {
+        "base_model.model.backbone.blocks.11.attn.qkv.lora_A.default.weight": 0.10367434,
+        "base_model.model.backbone.blocks.11.attn.qkv.lora_B.default.weight": 0.31761158,
+        "base_model.model.backbone.blocks.11.attn.proj.lora_A.default.weight": 0.10472933,
+        "base_model.model.backbone.blocks.11.attn.proj.lora_B.default.weight": 0.19114986
+      },
+      "frozen_with_grad": 0,
+      "tau": 1.0,
+      "loss": 1.274653
+    }
+  },
+  "lora_bs_ckpt_sha256": {
+    "PASS": true,
+    "detail": {
+      "sha": "034304dbed96ba2c",
+      "bytes": 149936
+    }
+  },
+  "clip_zh_prod": {
+    "PASS": true,
+    "detail": {
+      "n": 4,
+      "n_classes": 118,
+      "sample_pred": [
+        97,
+        83,
+        83,
+        3
+      ]
+    }
+  },
+  "clip_en_prod": {
+    "PASS": true,
+    "detail": {
+      "n": 4,
+      "n_classes": 118,
+      "sample_pred": [
+        10,
+        144,
+        144,
+        207
+      ]
+    }
+  },
+  "smoke_bs_uses_nonzero_tau": {
+    "PASS": true,
+    "detail": [
+      {
+        "lr_head": 0.0005,
+        "tau": 1.0
+      }
+    ]
+  },
+  "smoke_max_one_epoch": {
+    "PASS": true
+  },
+  "smoke_single_fold": {
+    "PASS": true
+  },
+  "verdict": "PASS"
+}

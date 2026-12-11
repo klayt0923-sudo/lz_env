@@ -196,6 +196,165 @@ def main() -> int:
     rec("sealed_paths_blocked", caught == len(sealed),
         {"blocked": caught, "total": len(sealed)})
 
+    # ================= ③ 嵌套调度 / 早停 / 增强（纯逻辑，无模型无数据）=================
+    cfg_proto = json.loads((HERE / "exp022_batch1_config.json")
+                           .read_text(encoding="utf-8"))["protocol"]
+    rec("early_stop_spec_patience3_max8",
+        R.EARLY_STOP["patience"] == 3 and R.EARLY_STOP["max_epochs"] == 8
+        and R.EARLY_STOP["min_delta"] == 1e-3
+        and cfg_proto["patience"] == 3 and cfg_proto["max_epochs"] == 8,
+        {"EARLY_STOP": R.EARLY_STOP, "config": {k: cfg_proto[k] for k in
+                                                ("patience", "max_epochs", "min_delta",
+                                                 "early_stop_monitor")}})
+    es = R.EarlyStopper(3, 1e-3)
+    trig = [es.step(i, s) for i, s in enumerate([0.5, 0.4, 0.3, 0.2], 1)]
+    rec("early_stop_triggers_after_patience",
+        trig == [False, False, False, True] and es.report()["best_epoch"] == 1
+        and es.report()["best_score"] == 0.5,
+        {"triggers": trig, "report": {k: es.report()[k] for k in
+                                      ("best_epoch", "best_score", "triggered")}})
+    es_tie = R.EarlyStopper(3, 1e-3)
+    tie = [es_tie.step(i, 0.5) for i in range(1, 5)]
+    rec("early_stop_ties_are_not_improvement",
+        tie == [False, False, False, True] and es_tie.best_epoch == 1,
+        {"triggers": tie, "best_epoch": es_tie.best_epoch})
+    rep = R.replay_early_stop([0.1, 0.9, 0.2, 0.3, 0.4], 3, 1e-3)
+    rec("early_stop_replayable_from_scores",
+        rep["best_epoch"] == 2 and rep["stop_epoch"] == 5 and rep["triggered"] is True,
+        {k: rep[k] for k in ("best_epoch", "stop_epoch", "triggered")})
+    es0 = R.EarlyStopper(0, 1e-3)
+    no_trig = [es0.step(i, 0.1) for i in range(1, 6)]
+    rec("early_stop_disabled_for_outer_fixed_rounds",
+        any(no_trig) is False and es0.report()["triggered"] is False
+        and es0.report()["best_epoch"] == 1,
+        {"triggers": no_trig, "best_epoch": es0.report()["best_epoch"]})
+
+    def _split(inject_bad: str | None = None):
+        sp = {"inner": [], "outer": {}}
+        for fold in R.SOURCES:
+            dev = [s for s in R.SOURCES if s != fold]
+            for i, s in enumerate(dev):
+                sp["inner"].append({"outer": fold, "inner_val": s,
+                                    "train_ids": [1, 2], "val_ids": [3],
+                                    "C_train": [1, 2], "C_eval": [1]})
+            sp["outer"][fold] = {"train_ids": [1], "outer_ids": [9]}
+        if inject_bad == "drop":
+            sp["inner"].pop(0)
+        elif inject_bad == "swap":
+            sp["inner"][0]["inner_val"], sp["inner"][1]["inner_val"] = (
+                sp["inner"][1]["inner_val"], sp["inner"][0]["inner_val"])
+        return sp
+
+    idx = R.inner_index(_split())
+    rec("inner_split_12_entries_indexed", len(idx) == 12
+        and idx[("X", 0)]["inner_val"] == "G" and idx[("L", 2)]["inner_val"] == "H",
+        {"n": len(idx), "X": [idx[("X", i)]["inner_val"] for i in range(3)],
+         "L": [idx[("L", i)]["inner_val"] for i in range(3)]})
+    bad_ok = {}
+    for tag in ("drop", "swap"):
+        try:
+            R.inner_index(_split(tag))
+            bad_ok[tag] = False
+        except R.InnerSelectionError:
+            bad_ok[tag] = True
+    rec("inner_split_bad_cases_rejected", all(bad_ok.values()), bad_ok)
+    try:
+        R.inner_entry(_split(), idx, "X", 3)
+        entry_raises = False
+    except R.InnerSelectionError:
+        entry_raises = True
+    rec("inner_entry_out_of_range_rejected", entry_raises)
+
+    def _mk(arm, tau, rnd, src, score, ep=1, curve=None, lr=1e-3):
+        return {"arch": R.ARCH_TAG, "status": "ok", "stage": "inner", "arm": arm,
+                "init": "exp_001c", "seed": 42, "outer_fold": "X", "inner_round": rnd,
+                "inner_val": src, "hyperparams": ({"lr_head": lr, "tau": tau} if tau is not None
+                                                  else {"lr_head": lr}),
+                "score": score, "best_epoch": ep, "n_train": 8, "n_val": 4, "n_C_eval": 5,
+                "curve": curve or [{"epoch": 1, "score": score}]}
+
+    dev3 = ["G", "H", "L"]
+    bs_recs = [_mk("lora_bs", 0.5, i, s, 0.30 + 0.01 * i) for i, s in enumerate(dev3)]
+    bs_recs += [_mk("lora_bs", 1.0, i, s, 0.40 + 0.01 * i) for i, s in enumerate(dev3)]
+    ce_recs = [_mk("lora_ce", None, i, s, 0.99) for i, s in enumerate(dev3)]
+    sel_bs = R.select_inner_params(bs_recs + ce_recs, "lora_bs", 42, "exp_001c", "X")
+    rec("bs_tau_selected_within_own_arm",
+        sel_bs["tau_star"] == 1.0 and sel_bs["source"] == "inner_jsonl"
+        and sel_bs["n_records"] == 6 and sel_bs["bs_tau_reuse_forbidden"] is True
+        and "0.99" not in json.dumps(sel_bs["tau_selection"]["tau_means"]),
+        {"tau_star": sel_bs["tau_star"], "tau_means": sel_bs["tau_selection"]["tau_means"],
+         "n_records": sel_bs["n_records"]})
+    sel_ce = R.select_inner_params(ce_recs, "lora_ce", 42, "exp_001c", "X")
+    rec("ce_arm_selects_lr_without_tau",
+        sel_ce["tau_star"] is None and abs(sel_ce["lr_head"] - 1e-3) < 1e-12
+        and sel_ce["best_epoch"] == 1,
+        {"tau_star": sel_ce["tau_star"], "lr_head": sel_ce["lr_head"]})
+    curve_recs = []
+    for i, s in enumerate(dev3):
+        curve_recs.append(_mk("lora_bs", 1.0, i, s, 0.2,
+                              curve=[{"epoch": 1, "score": 0.2},
+                                     {"epoch": 2, "score": 0.6},
+                                     {"epoch": 3, "score": 0.4}]))
+    sel_ep = R.select_inner_params(curve_recs, "lora_bs", 42, "exp_001c", "X")
+    rec("best_epoch_from_mean_curve", sel_ep["best_epoch"] == 2
+        and sel_ep["epoch_means"]["2"] > sel_ep["epoch_means"]["3"],
+        {"best_epoch": sel_ep["best_epoch"], "epoch_means": sel_ep["epoch_means"]})
+    fail = {}
+    for tag, recs_, seed_ in (("missing", [], 42), ("incomplete", bs_recs[:5], 42),
+                              ("wrong_seed", bs_recs, 43), ("partial_round", bs_recs[:2], 42)):
+        try:
+            R.select_inner_params(recs_, "lora_bs", seed=seed_, init="exp_001c",
+                                  outer_fold="X")
+            fail[tag] = False
+        except R.InnerSelectionError as e:
+            fail[tag] = ("缺失" in str(e)) if tag in ("missing", "wrong_seed") else \
+                        ("不完整" in str(e))
+    rec("selection_fail_closed_all_cases", all(fail.values()), fail)
+
+    g1 = R.OuterLabelGuard([10, 11, 12], "ut")
+    g1.check([1, 2, 3])
+    blocked = False
+    try:
+        g1.check([1, 10])
+    except R.OuterLabelAccessError:
+        blocked = True
+    rec("outer_guard_blocks_and_counts",
+        blocked and g1.report()["violations"] == 1 and g1.report()["checked_batches"] == 2
+        and g1.report()["forbidden_n"] == 3,
+        g1.report())
+    rec("augment_policy_train_only",
+        R.AUGMENT_POLICY["train_only"] is True
+        and R.AUGMENT_POLICY["impl"] == "stage1_v2.augment"
+        and cfg_proto["augment"]["train_only"] is True
+        and {"flip", "rotate", "elastic", "cutmix"} <= set(R.AUGMENT_POLICY["forbid"]),
+        cfg_proto["augment"])
+
+    sb_path = HERE / "_ut_sandbox"
+    sb_res = {}
+    try:
+        R.run_dirs("smoke", root=HERE / "runs_batch1" / "_nested")
+        sb_res["blocked"] = False
+    except AssertionError:
+        sb_res["blocked"] = True
+    d_sb = R.run_dirs("smoke", root=sb_path)
+    ok_sb = d_sb["root"].resolve() == sb_path.resolve() and d_sb["jsonl"] != R.run_dirs(
+        "batch1")["jsonl"]
+    import shutil as _sh
+    _sh.rmtree(sb_path, ignore_errors=True)
+    rec("sandbox_guard_smoke_out_of_batch1", sb_res.get("blocked") is True and ok_sb,
+        {"blocked_inside_batch1": sb_res.get("blocked"), "sandbox_ok": ok_sb,
+         "cleaned": not sb_path.exists()})
+
+    key_rec = {"stage": "inner", "arm": "lora_bs", "init": "exp_001c", "seed": 42,
+               "outer_fold": "X", "inner_round": 1,
+               "hyperparams": {"lr_head": 1e-3, "tau": 0.5}, "max_epochs": 8,
+               "weight_sha256": "a" * 64, "split_version": R.SPLIT_VERSION}
+    k1 = R.resume_key(key_rec)
+    k2 = R.resume_key(dict(key_rec, hyperparams={"tau": 0.5, "lr_head": 1e-3}))
+    rec("ten_tuple_key_complete_and_stable",
+        len(k1) == 10 and k1 == k2 and len(set(k1)) == 10,
+        {"len": len(k1), "order_key_stable": k1 == k2})
+
     import stage1_v2 as S1   # 全量 590 张/折 support 取自 EXP020 冻结划分
     _split = S1.reconstruct_splits(S1.load_split_raw())
     split = json.loads((E20 / "stage1_v2_split_ids.json").read_text(encoding="utf-8"))

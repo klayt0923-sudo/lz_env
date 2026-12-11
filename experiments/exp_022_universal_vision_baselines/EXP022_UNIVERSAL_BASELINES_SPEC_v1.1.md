@@ -56,6 +56,37 @@
 
 ---
 
+## 2.1 实现对齐（v1.1 补齐项 ③⑨，逐条可审计）
+
+> 本节只记录**实现如何落地 §2 协议**，不改动任何协议数值（554 runs / 12.84 h / max 8 epoch / patience=3 全部不变）。
+> 每条对应 `exp022_runner.py` 的生产函数与 `exp022_alignment_audit.py` 的静态断言。
+
+| 协议要素 | 生产实现 | 审计断言 |
+|---|---|---|
+| 内层 3 轮 C+（`split["inner"]`） | `inner_index()` 硬校验每 outer fold 恰好 3 个 `inner_val` 来源（顺序 = 其余来源序，共 12 组），`inner_entry()` 供调度取值；`train_ids` / `val_ids` / `C_train` / `C_eval` 全部来自冻结划分 | `nested_inner_split_wired` / `inner_runs_three_rounds_each`（168 组 × 3 轮 = 504） |
+| 内层判据 = `C_eval` Macro-F1 | 每轮在 `val_ids` 上用 `metrics_block(..., subset=C_eval)` 取 `macro_f1_subset`，逐轮曲线 + `best_epoch` 落 JSONL | `early_stop_monitor_is_c_eval` / 单测 `inner_c_eval_macro_f1_recorded` |
+| 断点恢复 | 十元组键 `(stage, arm, init, seed, outer_fold, inner_round, hyperparams, max_epochs, weight_sha256, split_version)`，超参按 `sort_keys` 稳定序列化 | 单测 `ten_tuple_key_complete_and_stable` |
+| 内层选参 | `select_inner_params()` 仅读 JSONL：每组合**必须** 3 轮齐全 → 组合均值 → `LoRA+BS` 的 `tau*` 先由**本臂自己**的记录 `select_bs_tau()` 选出，再在同 `tau*` 内选 `lr_head`；`best_epoch` 取所选组合 3 轮**逐轮均值**的 argmax | `selection_reads_jsonl_only` / 单测 `bs_tau_selected_within_own_arm`、`best_epoch_from_mean_curve` |
+| 外层强约束（Fail-Closed） | `resolve_outer_selection()` 只读内层 JSONL；文件缺失、记录缺失、某组合缺轮、`inner_val` 来源不全、混入其它臂 → 抛 `InnerSelectionError` **立即终止**，**绝不回退** `tau=0` / `lr=1e-3` | `outer_from_inner_selection_fail_closed` / E2E 负向断言（删空 + 删一轮） |
+| 外层零窥探 | 外层 `val_ids=None`、`epochs=best_epoch`（定轮）+ `OuterLabelGuard` 逐 batch 断言位置不与 `outer_ids` 相交；训练**结束后**才用磁盘 checkpoint 重建模型推理并导出纯文本预测 | `outer_has_no_validation_branch` / E2E `zero_outer_label_access` |
+| 早停 + 最优权重回滚 | `EarlyStopper(patience=3, min_delta=1e-3)` 监控内层 `C_eval` Macro-F1；最优 epoch 权重快照并在训练结束**回滚/落盘**（`best_epoch` 写入 checkpoint）；`val_ids=None` 时按选定轮数干净跑满、不触发早停 | `early_stop_applied_in_both_trainers` / 单测 `early_stop_triggers_after_patience`、`early_stop_replayable_from_scores` |
+| 数据增强（白名单） | `_patches_mean(..., gen)` 在全流程**唯一**调用点 `stage1_v2.augment`（与 EXP020/021 **原样同协议**）；`forward_features_train` / `extract_features_aug` 传 `gen`，`extract_features_eval` / `predict_positions` / 外层推理**永不传** `gen` | `augment_only_in_pixel_training_forward` / `eval_and_infer_path_have_no_gen` |
+| Frozen + Linear 的增强 | 主干冻结但**逐 epoch 以增强重抽训练特征**（`extract_features_aug`），验证特征恒为 eval 模式；与 E0「同增强、同 bs、同 lr 调度」口径一致 | E2E `frozen_linear_augment_train_only` |
+
+**两条实现说明（供审阅，非静默改动）**
+
+1. **`S1.augment` 沿用原样**：该实现作用在**已归一化**张量上并 `clamp(0,1)`（亮度/对比度抖动 + 轻微高斯噪声，无翻转/旋转/弹性/CutMix）。
+   它来自 EXP020/021 的既定口径，本 SPEC 为「同协议对照」**原样复用**；若改为像素空间增强，必须同时重跑 EXP021 对照臂，否则跨实验比较失真。
+2. **单次预算不变**：Frozen + Linear 仍按 0.35 min/run 计（8 次冻结前向远低于该预算）；LoRA 仍按 1.79 min/run。
+   故 §3 的 554 runs / 12.84 h 逐位不变，`exp022_alignment_audit.py` 亦硬断言分项加总 = 504/48/2。
+
+**测试纪律（纯 CPU）**：`test_exp022_cpu.py`（含新增 16 项 ③⑨ 纯逻辑断言）、
+`exp022_integration_cpu.py`、`exp022_integration_prod.py`、`exp022_e2e_smoke_cpu.py`（生产主入口五路径）、
+`exp022_e2e_nested_cpu.py`（`inner → select → outer` + 负向 fail-closed）全部在
+`CUDA_VISIBLE_DEVICES=""` / `OMP_NUM_THREADS=4` / `timeout 300` 下运行，日志落 `audit_telemetry/`。
+
+---
+
 ## 3. 精确 GPU 预算（**废除旧 `17.7 h`**）
 
 ### 3.1 关键修正

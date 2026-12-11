@@ -1,9 +1,9 @@
 {
   "meta": {
     "arch": "exp022_batch1_dryrun_v2",
-    "at": "2026-12-11 13:32:02",
+    "at": "2026-12-11 15:22:53",
     "gpu_calls": 0,
-    "cuda_visible_devices": "<unset>",
+    "cuda_visible_devices": "",
     "gpu_bytes_before": 0,
     "gpu_bytes_after": 0
   },
@@ -88,6 +88,10 @@
     "image_overlap_zero": true,
     "batch2_disabled": true,
     "bs_tau_reuse_forbidden": true,
+    "patience3_max8": true,
+    "augment_train_only": true,
+    "nested_inner_wired": true,
+    "selection_fail_closed": true,
     "clip_single_run": true,
     "smoke_matrix_separate": true,
     "zero_gpu_calls": true

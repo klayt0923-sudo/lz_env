@@ -161,7 +161,7 @@
       "inner_round": 0,
       "hyperparams": {
         "lr_head": 0.0005,
-        "tau": 0.0
+        "tau": 1.0
       },
       "max_epochs": 1
     },
@@ -200,7 +200,22 @@
     "bs_tau_reuse_forbidden": true,
     "spec_has_same_runs": true,
     "spec_has_same_hours": true,
-    "per_path_sum_eq_total": true
+    "per_path_sum_eq_total": true,
+    "patience3_max8_in_config": true,
+    "early_stop_monitor_is_c_eval": true,
+    "spec_declares_patience3": true,
+    "spec_declares_augment_whitelist": true,
+    "augment_only_in_pixel_training_forward": true,
+    "augment_train_path_passes_gen": true,
+    "eval_and_infer_path_have_no_gen": true,
+    "early_stop_applied_in_both_trainers": true,
+    "outer_has_no_validation_branch": true,
+    "nested_inner_split_wired": true,
+    "nested_inner_3_sources_per_fold": true,
+    "inner_runs_three_rounds_each": true,
+    "outer_from_inner_selection_fail_closed": true,
+    "outer_fixed_rounds_eight_epochs": true,
+    "selection_reads_jsonl_only": true
   },
   "arithmetic": {
     "sum_inner": 504,
@@ -211,6 +226,47 @@
     "per_arm_hours_formula_verified": true,
     "spec_has_no_stale_144_648": true,
     "assertions": "total==554 ∧ inner==504 ∧ outer==48 ∧ inf==2 ∧ 逐臂 hours==runs*per_min/60"
+  },
+  "wiring_3_9": {
+    "inner_groups": 168,
+    "inner_runs_checked": 504,
+    "all_groups_have_rounds_0_1_2": true,
+    "augment_call_sites": [
+      "_patches_mean"
+    ],
+    "signatures": {
+      "forward_features_train": "backbone, positions, dev: str='cpu', gen=None",
+      "extract_features_aug": "backbone, positions, dev: str='cpu', gen=None",
+      "extract_features_eval": "backbone, positions, dev: str='cpu'",
+      "predict_positions": "backbone, heads, positions, labels, dev: str='cpu', batch: int=64"
+    },
+    "early_stop": {
+      "patience": 3,
+      "max_epochs": 8,
+      "min_delta": 0.001,
+      "monitor": "inner_C_eval_macro_f1",
+      "best_weight_rollback": true
+    },
+    "nested": {
+      "inner_split": "reconstruct_splits()['inner']",
+      "inner_val_per_outer_fold": 3,
+      "selection_source": "frozen_inner_jsonl_only",
+      "selection_fail_closed": true,
+      "score_rule": "内层：C_eval Macro-F1（每组合 3 轮均值）→ 选 (lr_head, tau*, best_epoch)；外层：val_ids=None 定轮训练，零外层标签"
+    },
+    "augment": {
+      "impl": "stage1_v2.augment",
+      "space": "exp021_verbatim_normalized",
+      "train_only": true,
+      "forbid": [
+        "flip",
+        "rotate",
+        "elastic",
+        "cutmix",
+        "mixup"
+      ]
+    },
+    "outer_fixed_rounds_all_8ep": true
   },
   "verdict": "PASS"
 }

@@ -137,11 +137,181 @@
       "total": 5
     }
   },
-  "support_isolation_four_folds": {
+  "early_stop_spec_patience3_max8": {
+    "PASS": true,
+    "detail": {
+      "EARLY_STOP": {
+        "patience": 3,
+        "max_epochs": 8,
+        "min_delta": 0.001,
+        "monitor": "inner_C_eval_macro_f1"
+      },
+      "config": {
+        "patience": 3,
+        "max_epochs": 8,
+        "min_delta": 0.001,
+        "early_stop_monitor": "inner_C_eval_macro_f1"
+      }
+    }
+  },
+  "early_stop_triggers_after_patience": {
+    "PASS": true,
+    "detail": {
+      "triggers": [
+        false,
+        false,
+        false,
+        true
+      ],
+      "report": {
+        "best_epoch": 1,
+        "best_score": 0.5,
+        "triggered": true
+      }
+    }
+  },
+  "early_stop_ties_are_not_improvement": {
+    "PASS": true,
+    "detail": {
+      "triggers": [
+        false,
+        false,
+        false,
+        true
+      ],
+      "best_epoch": 1
+    }
+  },
+  "early_stop_replayable_from_scores": {
+    "PASS": true,
+    "detail": {
+      "best_epoch": 2,
+      "stop_epoch": 5,
+      "triggered": true
+    }
+  },
+  "early_stop_disabled_for_outer_fixed_rounds": {
+    "PASS": true,
+    "detail": {
+      "triggers": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "best_epoch": 1
+    }
+  },
+  "inner_split_12_entries_indexed": {
+    "PASS": true,
+    "detail": {
+      "n": 12,
+      "X": [
+        "G",
+        "H",
+        "L"
+      ],
+      "L": [
+        "X",
+        "G",
+        "H"
+      ]
+    }
+  },
+  "inner_split_bad_cases_rejected": {
+    "PASS": true,
+    "detail": {
+      "drop": true,
+      "swap": true
+    }
+  },
+  "inner_entry_out_of_range_rejected": {
+    "PASS": true
+  },
+  "bs_tau_selected_within_own_arm": {
+    "PASS": true,
+    "detail": {
+      "tau_star": 1.0,
+      "tau_means": {
+        "0.5": 0.31,
+        "1.0": 0.41
+      },
+      "n_records": 6
+    }
+  },
+  "ce_arm_selects_lr_without_tau": {
+    "PASS": true,
+    "detail": {
+      "tau_star": null,
+      "lr_head": 0.001
+    }
+  },
+  "best_epoch_from_mean_curve": {
+    "PASS": true,
+    "detail": {
+      "best_epoch": 2,
+      "epoch_means": {
+        "1": 0.2,
+        "2": 0.6,
+        "3": 0.4
+      }
+    }
+  },
+  "selection_fail_closed_all_cases": {
+    "PASS": true,
+    "detail": {
+      "missing": true,
+      "incomplete": true,
+      "wrong_seed": true,
+      "partial_round": true
+    }
+  },
+  "outer_guard_blocks_and_counts": {
+    "PASS": true,
+    "detail": {
+      "tag": "ut",
+      "forbidden_n": 3,
+      "checked_batches": 2,
+      "violations": 1,
+      "forbidden_sha256": "8d57a091abd8df3c96686b655b7a795b2eaa9f364f19126677b9cb1daef4f213"
+    }
+  },
+  "augment_policy_train_only": {
+    "PASS": true,
+    "detail": {
+      "impl": "stage1_v2.augment",
+      "space": "exp021_verbatim_normalized",
+      "train_only": true,
+      "forbid": [
+        "flip",
+        "rotate",
+        "elastic",
+        "cutmix",
+        "mixup"
+      ]
+    }
+  },
+  "sandbox_guard_smoke_out_of_batch1": {
+    "PASS": true,
+    "detail": {
+      "blocked_inside_batch1": true,
+      "sandbox_ok": true,
+      "cleaned": true
+    }
+  },
+  "ten_tuple_key_complete_and_stable": {
+    "PASS": true,
+    "detail": {
+      "len": 10,
+      "order_key_stable": true
+    }
+  },
+  "support_isolation_four_folds_590": {
     "PASS": true,
     "detail": {
       "X": {
-        "n_support_images": 30,
+        "n_support_images": 590,
         "support_x_train_image_ids": 0,
         "support_x_train_group_ids": 0,
         "support_x_outer_image_ids": 0,
@@ -149,7 +319,7 @@
         "all_four_zero": true
       },
       "G": {
-        "n_support_images": 30,
+        "n_support_images": 590,
         "support_x_train_image_ids": 0,
         "support_x_train_group_ids": 0,
         "support_x_outer_image_ids": 0,
@@ -157,7 +327,7 @@
         "all_four_zero": true
       },
       "H": {
-        "n_support_images": 30,
+        "n_support_images": 590,
         "support_x_train_image_ids": 0,
         "support_x_train_group_ids": 0,
         "support_x_outer_image_ids": 0,
@@ -165,7 +335,7 @@
         "all_four_zero": true
       },
       "L": {
-        "n_support_images": 30,
+        "n_support_images": 590,
         "support_x_train_image_ids": 0,
         "support_x_train_group_ids": 0,
         "support_x_outer_image_ids": 0,
@@ -178,19 +348,19 @@
     "PASS": true,
     "detail": {
       "X": {
-        "n_support": 30,
+        "n_support": 590,
         "n_overlap_with_own_fold_train": 0
       },
       "G": {
-        "n_support": 30,
+        "n_support": 590,
         "n_overlap_with_own_fold_train": 0
       },
       "H": {
-        "n_support": 30,
+        "n_support": 590,
         "n_overlap_with_own_fold_train": 0
       },
       "L": {
-        "n_support": 30,
+        "n_support": 590,
         "n_overlap_with_own_fold_train": 0
       }
     }

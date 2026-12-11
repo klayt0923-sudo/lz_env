@@ -1,0 +1,256 @@
+"""EXP022 ⑫-1 · 生产 `stage_run(mode="smoke")` 五路径端到端纯 CPU 测试。
+
+**纪律**：本脚本**不重写任何训练逻辑**，只通过 `subprocess` 调用生产主入口
+`exp022_runner.py --stage smoke`，再用 JSONL / checkpoint 落盘物做断言。
+微型切片：`n_train=8 / n_val=4 / bs=2 / max_epochs=1 / CLIP limit_n=4`（1–2 分钟跑完）。
+
+断言（对应任务 ⑫.1 ①②③④⑤）：
+1. 4 个 LoRA 张量梯度范数 > 0 且**参数更新前后 delta_norm > 0**，冻结层梯度恒 0；
+2. Smoke 全程**零外层 X 测试标签访问**（`OuterLabelGuard` 逐 batch 计数，violations=0，
+   且验证集来自 `split["inner"]`）；
+3. Checkpoint 真实落盘（独立 smoke 目录）并输出 SHA256（本脚本**重新从磁盘实算**校验）；
+4. CLIP 明确记录 logits 形状 `(4, 118)` 与映射后的真实类别 ID，zh / en 独立；
+5. `runs_smoke/` 与 `runs_batch1/` 物理隔离，且 `runs_batch1/` 在全过程**零写入**。
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import exp022_runner as R                                        # noqa: E402
+
+OUT = HERE / "exp022_e2e_smoke.json"
+TELEMETRY = HERE / "audit_telemetry"
+N_TRAIN, N_VAL, BS, MAX_EP, CLIP_N = 8, 4, 2, 1, 4
+res: dict = {"meta": {"arch": "exp022_e2e_smoke_v1", "device": "cpu",
+                      "CUDA_VISIBLE_DEVICES": os.environ.get("CUDA_VISIBLE_DEVICES", "<unset>"),
+                      "micro_slice": {"n_train": N_TRAIN, "n_val": N_VAL, "bs": BS,
+                                      "max_epochs": MAX_EP, "clip_limit_n": CLIP_N}}}
+
+
+def rec(k, ok, detail=None):
+    res[k] = {"PASS": bool(ok) if ok is not None else None,
+              **({"detail": detail} if detail is not None else {})}
+    print(f"  [{'PASS' if ok else 'FAIL'}] {k} -> "
+          f"{json.dumps(detail, ensure_ascii=False)[:300]}", flush=True)
+
+
+def snapshot(root: Path) -> dict:
+    if not root.exists():
+        return {}
+    return {str(p.relative_to(root)): p.stat().st_size
+            for p in sorted(root.rglob("*")) if p.is_file()}
+
+
+def main() -> int:
+    t0 = time.time()
+    # ---------- 0. 环境硬断言：纯 CPU ----------
+    cvd = os.environ.get("CUDA_VISIBLE_DEVICES", "<unset>")
+    rec("cuda_visible_devices_empty", cvd == "", {"CUDA_VISIBLE_DEVICES": cvd})
+    import torch
+    rec("torch_cuda_unavailable", torch.cuda.is_available() is False,
+        {"cuda_available": torch.cuda.is_available(), "torch": torch.__version__})
+
+    dirs_smoke, dirs_b1 = R.run_dirs("smoke"), R.run_dirs("batch1")
+    rec("smoke_batch1_physically_separate",
+        dirs_smoke["root"] != dirs_b1["root"]
+        and dirs_smoke["root"].resolve() != dirs_b1["root"].resolve()
+        and not dirs_smoke["root"].resolve().is_relative_to(dirs_b1["root"].resolve()),
+        {"smoke_root": str(dirs_smoke["root"]), "batch1_root": str(dirs_b1["root"])})
+
+    b1_before = snapshot(dirs_b1["root"])
+    # 清掉上一次 smoke 的 JSONL（保证本次真实重跑，不靠 resume 跳过）
+    if dirs_smoke["jsonl"].exists():
+        dirs_smoke["jsonl"].unlink()
+
+    # ---------- 1. 生产主入口：--stage smoke ----------
+    cmd = [sys.executable, str(HERE / "exp022_runner.py"), "--stage", "smoke",
+           "--device", "cpu", "--n-train", str(N_TRAIN), "--n-val", str(N_VAL),
+           "--bs", str(BS), "--max-epochs", str(MAX_EP), "--clip-limit-n", str(CLIP_N)]
+    print(f"[cmd] {' '.join(cmd)}", flush=True)
+    env = dict(os.environ, CUDA_VISIBLE_DEVICES="", OMP_NUM_THREADS="4")
+    try:
+        proc = subprocess.run(cmd, cwd=str(HERE), env=env, capture_output=True,
+                              text=True, timeout=280)
+        tail = (proc.stdout or "")[-1600:] + (proc.stderr or "")[-1200:]
+        print(tail, flush=True)
+        rec("production_cli_exit_zero", proc.returncode == 0,
+            {"returncode": proc.returncode, "tail": tail[-600:]})
+    except subprocess.TimeoutExpired:
+        rec("production_cli_exit_zero", False, "TIMEOUT > 280s")
+        proc = None
+
+    # ---------- 2. JSONL 与落盘物 ----------
+    jsonl = dirs_smoke["jsonl"]
+    recs = R.load_records(jsonl) if jsonl.exists() else []
+    if jsonl.exists():
+        guard = TELEMETRY / "e2e_smoke_runs.jsonl"
+        guard.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(jsonl, guard)
+        res["meta"]["jsonl_copy"] = str(guard)
+        res["meta"]["jsonl_sha256"] = R.sha256_file(guard)
+    rec("six_runs_recorded", len(recs) == 6, {"n": len(recs),
+                                              "arms": [r["arm"] for r in recs]})
+    arms = {r["arm"] for r in recs}
+    rec("five_paths_present",
+        arms == {"frozen_linear", "lora_ce", "lora_bs", "clip_zeroshot"}
+        and len([r for r in recs if r["arm"] == "frozen_linear"]) == 2,
+        {"arms": sorted(arms),
+         "inits": sorted(f"{r['arm']}@{r['init']}" for r in recs)})
+    keys = {R.resume_key(r) for r in recs if r.get("status") == "ok"}
+    rec("resume_keys_distinct", len(keys) == len(recs) and len(recs) == 6, {"n_keys": len(keys)})
+    rec("all_status_ok", all(r.get("status") == "ok" for r in recs),
+        {r["arm"]: r.get("status") for r in recs})
+
+    # ① LoRA 4 张量梯度 + delta_norm + 冻结层零梯度
+    for arm in ("lora_ce", "lora_bs"):
+        rr = [r for r in recs if r["arm"] == arm]
+        d = (rr[0].get("lora_diag") or {}) if rr else {}
+        gn, dn = d.get("grad_norm_mean_per_tensor") or {}, d.get("param_delta_norm") or {}
+        rec(f"{arm}_four_grad_norms_positive",
+            d.get("n_lora_tensors") == 4 and len(gn) == 4 and all(v > 0 for v in gn.values()),
+            {"n_lora_tensors": d.get("n_lora_tensors"),
+             "grad_norm_mean": {k.split("blocks.11.")[-1]: v for k, v in gn.items()}})
+        rec(f"{arm}_param_delta_norm_positive",
+            len(dn) == 4 and all(v > 0 for v in dn.values()),
+            {"param_delta_norm": {k.split("blocks.11.")[-1]: v for k, v in dn.items()}})
+        rec(f"{arm}_frozen_layers_zero_grad", d.get("frozen_with_grad") == 0,
+            {"frozen_with_grad": d.get("frozen_with_grad")})
+        rec(f"{arm}_tau_and_augment_recorded",
+            d.get("augment") is True and (arm != "lora_bs" or float(d.get("tau", 0)) == 1.0),
+            {"tau": d.get("tau"), "augment": d.get("augment"),
+             "augment_impl": d.get("augment_impl")})
+    # 冻结路径：增强特征训练 + 早停记录
+    lin = [r for r in recs if r["arm"] == "frozen_linear"]
+    rec("frozen_linear_augment_train_only",
+        all(r.get("augment") is True and r.get("augment_impl") == "stage1_v2.augment"
+            for r in lin),
+        [{"init": r["init"], "augment": r.get("augment"),
+          "monitor": r.get("monitor"), "best_epoch": r.get("best_epoch"),
+          "epochs_run": r.get("epochs_run")} for r in lin])
+
+    # ② 零外层标签访问
+    guards = [(r["arm"], r.get("outer_guard") or {}) for r in recs
+              if r["arm"] != "clip_zeroshot"]
+    rec("zero_outer_label_access",
+        all(g.get("violations") == 0 and g.get("checked_batches", 0) > 0
+            and g.get("forbidden_n", 0) > 0 for _, g in guards),
+        {a: {k: g.get(k) for k in ("forbidden_n", "checked_batches", "violations")}
+         for a, g in guards})
+    rec("smoke_validation_from_inner_split",
+        all(str(r.get("val_source", "")).startswith("inner:") for r in recs
+            if r["arm"] != "clip_zeroshot"),
+        {r["arm"]: r.get("val_source") for r in recs if r["arm"] != "clip_zeroshot"})
+
+    # ③ checkpoint 真实落盘 + 磁盘实算 SHA256
+    ck_report = {}
+    ok_ck = True
+    for r in recs:
+        if r["arm"] == "clip_zeroshot":
+            continue
+        ck = r.get("ckpt") or {}
+        p = Path(ck.get("path", ""))
+        ok = bool(p.exists()) and p.stat().st_size > 0 and len(str(ck.get("sha256"))) == 64
+        disk = R.sha256_file(p) if p.exists() else None
+        ok = ok and disk == ck.get("sha256") and ck.get("bytes") == p.stat().st_size
+        ok_ck &= ok
+        ck_report[f"{r['arm']}@{r['init']}"] = {"path": str(p), "bytes": ck.get("bytes"),
+                                                "sha256": ck.get("sha256"),
+                                                "disk_sha256_matches": disk == ck.get("sha256"),
+                                                "best_epoch": ck.get("config", {}).get("best_epoch")
+                                                if isinstance(ck, dict) else None}
+    # 用 torch 真实读回 checkpoint，确认内含最优 epoch 权重
+    import torch
+    first = next((r for r in recs if r["arm"] == "lora_bs"), None)
+    payload = (torch.load(first["ckpt"]["path"], map_location="cpu", weights_only=False)
+               if first and (first.get("ckpt") or {}).get("path") else {})
+    rec("checkpoint_saved_on_disk_with_sha256", ok_ck, ck_report)
+    rec("checkpoint_contains_best_epoch_weights",
+        bool(payload.get("lora")) and bool(payload.get("heads"))
+        and first is not None and payload.get("best_epoch") == first.get("best_epoch")
+        and payload.get("split_version") == R.SPLIT_VERSION,
+        {"keys_lora": len(payload.get("lora", {})), "keys_heads": len(payload.get("heads", {})),
+         "best_epoch": payload.get("best_epoch"), "split_version": payload.get("split_version")})
+
+    # ④ CLIP logits 形状 + 真实类别 ID + zh/en 独立
+    clips = {r["prompt_lang"]: r for r in recs if r["arm"] == "clip_zeroshot"}
+    pr_obj = json.loads((HERE / "exp022_clip_prompts.json").read_text(encoding="utf-8"))
+    labels = {int(c["class_id"]) for c in pr_obj["classes"]}
+    preds = {}
+    for lang in ("zh", "en"):
+        r = clips.get(lang) or {}
+        pj = dirs_smoke["preds"] / f"clip_{lang}.json"
+        obj = json.loads(pj.read_text(encoding="utf-8")) if pj.exists() else {}
+        preds[lang] = obj
+        ok = (r.get("logits_shape") == [CLIP_N, 118]
+              and obj.get("logits_shape") == [CLIP_N, 118]
+              and len(obj.get("pred_real_ids", [])) == CLIP_N
+              and set(obj.get("pred_real_ids", [])) <= labels
+              and len(obj.get("pred_index", [])) == CLIP_N)
+        rec(f"clip_{lang}_logits_shape_and_real_ids", ok,
+            {"logits_shape": obj.get("logits_shape"), "impl": obj.get("impl"),
+             "n_classes": obj.get("n_classes"), "pred_real_ids": obj.get("pred_real_ids"),
+             "pred_index": obj.get("pred_index")})
+    rec("clip_zh_en_independent",
+        preds.get("zh", {}).get("pred_index") != preds.get("en", {}).get("pred_index")
+        or preds.get("zh", {}).get("pred_real_ids") != preds.get("en", {}).get("pred_real_ids"),
+        {"zh": preds.get("zh", {}).get("pred_real_ids"),
+         "en": preds.get("en", {}).get("pred_real_ids")})
+
+    # ⑤ 物理隔离：runs_batch1 零写入
+    b1_after = snapshot(dirs_b1["root"])
+    rec("runs_batch1_untouched", b1_before == b1_after,
+        {"before_n": len(b1_before), "after_n": len(b1_after),
+         "diff": sorted(set(b1_after) ^ set(b1_before))[:5]})
+    rec("jsonl_written_under_smoke_root",
+        str(jsonl).startswith(str(dirs_smoke["root"])) and "runs_batch1" not in str(jsonl))
+
+    # 内层 3 来源接线 + device 报告（stage_meta 由生产 stage_run 落盘）
+    meta_path = dirs_smoke["root"] / "stage_meta.json"
+    smeta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
+    rounds = smeta.get("inner_rounds") or {}
+    rec("inner_split_12_entries_wired",
+        len(rounds) == 12 and all(rounds.get(f"{f}/{i}") == s
+                                  for f in R.SOURCES
+                                  for i, s in enumerate([x for x in R.SOURCES if x != f])),
+        {"n": len(rounds), "X": {k: v for k, v in rounds.items() if k.startswith("X/")}})
+    rec("stage_meta_gpu_bytes_zero",
+        int((smeta.get("device_report") or {}).get("gpu_allocated_bytes", -1)) == 0
+        and (smeta.get("device_report") or {}).get("device") == "cpu",
+        {"device_report": smeta.get("device_report")})
+
+    res["meta"]["device_report"] = R.device_report("cpu")
+    res["meta"]["gpu_allocated_bytes"] = int(torch.cuda.memory_allocated()) \
+        if torch.cuda.is_available() else 0
+    res["meta"]["elapsed_sec"] = round(time.time() - t0, 1)
+    rec("gpu_bytes_zero", int(res["meta"]["gpu_allocated_bytes"]) == 0,
+        {"CUDA_VISIBLE_DEVICES": cvd, "device_report": res["meta"]["device_report"]})
+
+    # 清理工作区 JSONL，仅保留 audit_telemetry 里的副本（工作树保持干净）
+    if jsonl.exists():
+        jsonl.unlink()
+    ok = all(v["PASS"] for v in res.values()
+             if isinstance(v, dict) and "PASS" in v and v["PASS"] is not None)
+    res["verdict"] = "PASS" if ok and res["meta"]["gpu_allocated_bytes"] == 0 else "FAIL"
+    OUT.write_text(json.dumps(res, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    n = sum(1 for v in res.values() if isinstance(v, dict) and "PASS" in v)
+    nok = sum(1 for v in res.values() if isinstance(v, dict) and v.get("PASS"))
+    print(f"\n{nok}/{n} PASS | VERDICT={res['verdict']} | "
+          f"gpu_bytes={res['meta']['gpu_allocated_bytes']} | {res['meta']['elapsed_sec']}s")
+    for k, v in res.items():
+        if isinstance(v, dict) and v.get("PASS") is False:
+            print("  FAIL:", k, v.get("detail"))
+    return 0 if res["verdict"] == "PASS" else 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

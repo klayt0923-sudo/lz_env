@@ -1,10 +1,120 @@
-Traceback (most recent call last):
-  File "/home/lhdx/r08/exp022/exp022_alignment_audit.py", line 108, in <module>
-    raise SystemExit(main())
-  File "/home/lhdx/r08/exp022/exp022_alignment_audit.py", line 30, in main
-    spec = SPEC.read_text(encoding="utf-8")
-  File "/home/lhdx/miniconda3/envs/lz_env/lib/python3.10/pathlib.py", line 1134, in read_text
-    with self.open(mode='r', encoding=encoding, errors=errors) as f:
-  File "/home/lhdx/miniconda3/envs/lz_env/lib/python3.10/pathlib.py", line 1119, in open
-    return self._accessor.open(self, mode, buffering, encoding, errors,
-FileNotFoundError: [Errno 2] No such file or directory: '/home/lhdx/r08/exp022/EXP022_UNIVERSAL_BASELINES_SPEC_v1.1.md'
+{
+ "per_path": {
+  "frozen_linear@dinov2_standard": {
+   "inner_runs": 72,
+   "outer_runs": 12,
+   "inference_runs": 0,
+   "total": 84,
+   "hyper_grid": {
+    "lr_head": [
+     0.0005,
+     0.001
+    ]
+   },
+   "per_run_minutes": 0.35,
+   "hours": 0.49
+  },
+  "frozen_linear@exp_001c": {
+   "inner_runs": 72,
+   "outer_runs": 12,
+   "inference_runs": 0,
+   "total": 84,
+   "hyper_grid": {
+    "lr_head": [
+     0.0005,
+     0.001
+    ]
+   },
+   "per_run_minutes": 0.35,
+   "hours": 0.49
+  },
+  "lora_ce@exp_001c": {
+   "inner_runs": 72,
+   "outer_runs": 12,
+   "inference_runs": 0,
+   "total": 84,
+   "hyper_grid": {
+    "lr_head": [
+     0.0005,
+     0.001
+    ]
+   },
+   "per_run_minutes": 1.79,
+   "hours": 2.506
+  },
+  "lora_bs@exp_001c": {
+   "inner_runs": 288,
+   "outer_runs": 12,
+   "inference_runs": 0,
+   "total": 300,
+   "hyper_grid": {
+    "lr_head": [
+     0.0005,
+     0.001
+    ],
+    "tau": [
+     0.0,
+     0.5,
+     1.0,
+     1.5
+    ]
+   },
+   "per_run_minutes": 1.79,
+   "hours": 8.95
+  },
+  "clip_zeroshot@hf_openai_clip": {
+   "inner_runs": 0,
+   "outer_runs": 0,
+   "inference_runs": 2,
+   "total": 2,
+   "hyper_grid": {
+    "prompt": [
+     "zh",
+     "en"
+    ]
+   },
+   "per_run_minutes": 12.0,
+   "hours": 0.4
+  }
+ },
+ "budget": {
+  "per_arm_hours": {
+   "frozen_linear@dinov2_standard": 0.49,
+   "frozen_linear@exp_001c": 0.49,
+   "lora_ce@exp_001c": 2.506,
+   "lora_bs@exp_001c": 8.95,
+   "clip_zeroshot@hf_openai_clip": 0.4
+  },
+  "total_hours": 12.84,
+  "n_runs": 554,
+  "formula": "Σ_runs (per_run_minutes/60)；per-run 取自 EXP021 实测校准"
+ },
+ "checks": {
+  "runs_config_eq_dryrun": true,
+  "budget_config_eq_dryrun": true,
+  "no_null_in_dryrun": true,
+  "no_stale_698_runs": true,
+  "smoke_matrix_separate": true,
+  "batch2_disabled": true,
+  "bs_tau_reuse_forbidden": true,
+  "spec_has_same_runs": true,
+  "spec_has_same_hours": true,
+  "per_path_sum_eq_total": true,
+  "patience3_max8_in_config": true,
+  "early_stop_monitor_is_c_eval": true,
+  "spec_declares_patience3": true,
+  "spec_declares_augment_whitelist": true,
+  "augment_only_in_pixel_training_forward": true,
+  "augment_train_path_passes_gen": true,
+  "eval_and_infer_path_have_no_gen": true,
+  "early_stop_applied_in_both_trainers": true,
+  "outer_has_no_validation_branch": true,
+  "nested_inner_split_wired": true,
+  "nested_inner_3_sources_per_fold": true,
+  "inner_runs_three_rounds_each": true,
+  "outer_from_inner_selection_fail_closed": true,
+  "outer_fixed_rounds_eight_epochs": true,
+  "selection_reads_jsonl_only": true
+ },
+ "verdict": "PASS"
+}

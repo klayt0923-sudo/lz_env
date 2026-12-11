@@ -1,0 +1,371 @@
+{
+  "meta": {
+    "arch": "exp022_e2e_smoke_v1",
+    "device": "cpu",
+    "CUDA_VISIBLE_DEVICES": "",
+    "micro_slice": {
+      "n_train": 8,
+      "n_val": 4,
+      "bs": 2,
+      "max_epochs": 1,
+      "clip_limit_n": 4
+    },
+    "jsonl_copy": "/home/lhdx/r08/exp022/audit_telemetry/e2e_smoke_runs.jsonl",
+    "jsonl_sha256": "003f186fed2248c3f159468baaec44a60e084567b1897cdc8367c0db32159d4a",
+    "device_report": {
+      "device": "cpu",
+      "cuda_available": false,
+      "cuda_visible_devices": "",
+      "gpu_allocated_bytes": 0
+    },
+    "gpu_allocated_bytes": 0,
+    "elapsed_sec": 36.4
+  },
+  "cuda_visible_devices_empty": {
+    "PASS": true,
+    "detail": {
+      "CUDA_VISIBLE_DEVICES": ""
+    }
+  },
+  "torch_cuda_unavailable": {
+    "PASS": true,
+    "detail": {
+      "cuda_available": false,
+      "torch": "2.5.1+cu121"
+    }
+  },
+  "smoke_batch1_physically_separate": {
+    "PASS": true,
+    "detail": {
+      "smoke_root": "/home/lhdx/r08/exp022/runs_smoke",
+      "batch1_root": "/home/lhdx/r08/exp022/runs_batch1"
+    }
+  },
+  "production_cli_exit_zero": {
+    "PASS": true,
+    "detail": {
+      "returncode": 0,
+      "tail": "LU)\n  warnings.warn(\"xFormers is not available (SwiGLU)\")\n/home/lhdx/data/LZ/torch_home/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:33: UserWarning: xFormers is not available (Attention)\n  warnings.warn(\"xFormers is not available (Attention)\")\n/home/lhdx/data/LZ/torch_home/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:40: UserWarning: xFormers is not available (Block)\n  warnings.warn(\"xFormers is not available (Block)\")\nThe installed version of bitsandbytes was compiled without GPU support. 8-bit optimizers, 8-bit multiplication, and GPU quantization are unavailable.\n"
+    }
+  },
+  "six_runs_recorded": {
+    "PASS": true,
+    "detail": {
+      "n": 6,
+      "arms": [
+        "frozen_linear",
+        "frozen_linear",
+        "lora_ce",
+        "lora_bs",
+        "clip_zeroshot",
+        "clip_zeroshot"
+      ]
+    }
+  },
+  "five_paths_present": {
+    "PASS": true,
+    "detail": {
+      "arms": [
+        "clip_zeroshot",
+        "frozen_linear",
+        "lora_bs",
+        "lora_ce"
+      ],
+      "inits": [
+        "clip_zeroshot@hf_openai_clip",
+        "clip_zeroshot@hf_openai_clip",
+        "frozen_linear@dinov2_standard",
+        "frozen_linear@exp_001c",
+        "lora_bs@exp_001c",
+        "lora_ce@exp_001c"
+      ]
+    }
+  },
+  "resume_keys_distinct": {
+    "PASS": true,
+    "detail": {
+      "n_keys": 6
+    }
+  },
+  "all_status_ok": {
+    "PASS": true,
+    "detail": {
+      "frozen_linear": "ok",
+      "lora_ce": "ok",
+      "lora_bs": "ok",
+      "clip_zeroshot": "ok"
+    }
+  },
+  "lora_ce_four_grad_norms_positive": {
+    "PASS": true,
+    "detail": {
+      "n_lora_tensors": 4,
+      "grad_norm_mean": {
+        "attn.qkv.lora_A.default.weight": 1.534559,
+        "attn.qkv.lora_B.default.weight": 3.884624,
+        "attn.proj.lora_A.default.weight": 2.089386,
+        "attn.proj.lora_B.default.weight": 3.88022
+      }
+    }
+  },
+  "lora_ce_param_delta_norm_positive": {
+    "PASS": true,
+    "detail": {
+      "param_delta_norm": {
+        "attn.qkv.lora_A.default.weight": 0.05321325,
+        "attn.qkv.lora_B.default.weight": 0.16156632,
+        "attn.proj.lora_A.default.weight": 0.05428664,
+        "attn.proj.lora_B.default.weight": 0.09992415
+      }
+    }
+  },
+  "lora_ce_frozen_layers_zero_grad": {
+    "PASS": true,
+    "detail": {
+      "frozen_with_grad": 0
+    }
+  },
+  "lora_ce_tau_and_augment_recorded": {
+    "PASS": true,
+    "detail": {
+      "tau": 0.0,
+      "augment": true,
+      "augment_impl": "stage1_v2.augment"
+    }
+  },
+  "lora_bs_four_grad_norms_positive": {
+    "PASS": true,
+    "detail": {
+      "n_lora_tensors": 4,
+      "grad_norm_mean": {
+        "attn.qkv.lora_A.default.weight": 1.080945,
+        "attn.qkv.lora_B.default.weight": 2.276803,
+        "attn.proj.lora_A.default.weight": 1.516532,
+        "attn.proj.lora_B.default.weight": 2.998657
+      }
+    }
+  },
+  "lora_bs_param_delta_norm_positive": {
+    "PASS": true,
+    "detail": {
+      "param_delta_norm": {
+        "attn.qkv.lora_A.default.weight": 0.05291962,
+        "attn.qkv.lora_B.default.weight": 0.15622084,
+        "attn.proj.lora_A.default.weight": 0.05325831,
+        "attn.proj.lora_B.default.weight": 0.09718315
+      }
+    }
+  },
+  "lora_bs_frozen_layers_zero_grad": {
+    "PASS": true,
+    "detail": {
+      "frozen_with_grad": 0
+    }
+  },
+  "lora_bs_tau_and_augment_recorded": {
+    "PASS": true,
+    "detail": {
+      "tau": 1.0,
+      "augment": true,
+      "augment_impl": "stage1_v2.augment"
+    }
+  },
+  "frozen_linear_augment_train_only": {
+    "PASS": true,
+    "detail": [
+      {
+        "init": "dinov2_standard",
+        "augment": true,
+        "monitor": "inner_C_eval_macro_f1",
+        "best_epoch": 1,
+        "epochs_run": 1
+      },
+      {
+        "init": "exp_001c",
+        "augment": true,
+        "monitor": "inner_C_eval_macro_f1",
+        "best_epoch": 1,
+        "epochs_run": 1
+      }
+    ]
+  },
+  "zero_outer_label_access": {
+    "PASS": true,
+    "detail": {
+      "frozen_linear": {
+        "forbidden_n": 2728,
+        "checked_batches": 3,
+        "violations": 0
+      },
+      "lora_ce": {
+        "forbidden_n": 2728,
+        "checked_batches": 5,
+        "violations": 0
+      },
+      "lora_bs": {
+        "forbidden_n": 2728,
+        "checked_batches": 5,
+        "violations": 0
+      }
+    }
+  },
+  "smoke_validation_from_inner_split": {
+    "PASS": true,
+    "detail": {
+      "frozen_linear": "inner:G",
+      "lora_ce": "inner:G",
+      "lora_bs": "inner:G"
+    }
+  },
+  "checkpoint_saved_on_disk_with_sha256": {
+    "PASS": true,
+    "detail": {
+      "frozen_linear@dinov2_standard": {
+        "path": "/home/lhdx/r08/exp022/runs_smoke/ckpt/smoke_frozen_linear_dinov2_standard_s42_X_r0_645580e1.pt",
+        "bytes": 365868,
+        "sha256": "076fbf46a1df90b1b22bd399504b1972579cdb2a59adaa0d7cc0d6bb876994f6",
+        "disk_sha256_matches": true,
+        "best_epoch": null
+      },
+      "frozen_linear@exp_001c": {
+        "path": "/home/lhdx/r08/exp022/runs_smoke/ckpt/smoke_frozen_linear_exp_001c_s42_X_r0_645580e1.pt",
+        "bytes": 365762,
+        "sha256": "e5365993c6e3f31f2c3a4663b6e81713cbd29a83f1175f3f78ae7952d2e40091",
+        "disk_sha256_matches": true,
+        "best_epoch": null
+      },
+      "lora_ce@exp_001c": {
+        "path": "/home/lhdx/r08/exp022/runs_smoke/ckpt/smoke_lora_ce_exp_001c_s42_X_r0_645580e1.pt",
+        "bytes": 514578,
+        "sha256": "2f0ba8633213290c82b60152a35c7287cb4c33d86cd0fef4dd720683c0b44fa1",
+        "disk_sha256_matches": true,
+        "best_epoch": null
+      },
+      "lora_bs@exp_001c": {
+        "path": "/home/lhdx/r08/exp022/runs_smoke/ckpt/smoke_lora_bs_exp_001c_s42_X_r0_fc961f68.pt",
+        "bytes": 514578,
+        "sha256": "413d9056d62ad77564363ab879e3e8aa6b9b1dc93d7b649fea22b0a5a15763f6",
+        "disk_sha256_matches": true,
+        "best_epoch": null
+      }
+    }
+  },
+  "checkpoint_contains_best_epoch_weights": {
+    "PASS": true,
+    "detail": {
+      "keys_lora": 4,
+      "keys_heads": 2,
+      "best_epoch": 1,
+      "split_version": "exp020_frozen_source_loco_v1"
+    }
+  },
+  "clip_zh_logits_shape_and_real_ids": {
+    "PASS": true,
+    "detail": {
+      "logits_shape": [
+        4,
+        118
+      ],
+      "impl": "transformers",
+      "n_classes": 118,
+      "pred_real_ids": [
+        97,
+        83,
+        83,
+        3
+      ],
+      "pred_index": [
+        54,
+        46,
+        46,
+        3
+      ]
+    }
+  },
+  "clip_en_logits_shape_and_real_ids": {
+    "PASS": true,
+    "detail": {
+      "logits_shape": [
+        4,
+        118
+      ],
+      "impl": "transformers",
+      "n_classes": 118,
+      "pred_real_ids": [
+        10,
+        144,
+        144,
+        207
+      ],
+      "pred_index": [
+        7,
+        76,
+        76,
+        107
+      ]
+    }
+  },
+  "clip_zh_en_independent": {
+    "PASS": true,
+    "detail": {
+      "zh": [
+        97,
+        83,
+        83,
+        3
+      ],
+      "en": [
+        10,
+        144,
+        144,
+        207
+      ]
+    }
+  },
+  "runs_batch1_untouched": {
+    "PASS": true,
+    "detail": {
+      "before_n": 0,
+      "after_n": 0,
+      "diff": []
+    }
+  },
+  "jsonl_written_under_smoke_root": {
+    "PASS": true
+  },
+  "inner_split_12_entries_wired": {
+    "PASS": true,
+    "detail": {
+      "n": 12,
+      "X": {
+        "X/0": "G",
+        "X/1": "H",
+        "X/2": "L"
+      }
+    }
+  },
+  "stage_meta_gpu_bytes_zero": {
+    "PASS": true,
+    "detail": {
+      "device_report": {
+        "device": "cpu",
+        "cuda_available": false,
+        "cuda_visible_devices": "",
+        "gpu_allocated_bytes": 0
+      }
+    }
+  },
+  "gpu_bytes_zero": {
+    "PASS": true,
+    "detail": {
+      "CUDA_VISIBLE_DEVICES": "",
+      "device_report": {
+        "device": "cpu",
+        "cuda_available": false,
+        "cuda_visible_devices": "",
+        "gpu_allocated_bytes": 0
+      }
+    }
+  },
+  "verdict": "PASS"
+}
