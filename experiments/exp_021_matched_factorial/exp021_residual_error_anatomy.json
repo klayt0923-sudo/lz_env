@@ -1,0 +1,1010 @@
+{
+  "meta": {
+    "n": 9331,
+    "arms": [
+      "E3-SupCon",
+      "E3-noContrast"
+    ],
+    "seeds": [
+      "42",
+      "43",
+      "44"
+    ],
+    "strata": [
+      {
+        "name": "L0_n0",
+        "range": [
+          0,
+          0
+        ]
+      },
+      {
+        "name": "L1_n1_2",
+        "range": [
+          1,
+          2
+        ]
+      },
+      {
+        "name": "L2_n3_9",
+        "range": [
+          3,
+          9
+        ]
+      },
+      {
+        "name": "L3_n10_plus",
+        "range": [
+          10,
+          1000000000
+        ]
+      }
+    ],
+    "tail30_n": 30,
+    "zero_query_classes": [
+      107,
+      126,
+      209
+    ]
+  },
+  "overall_errors": {
+    "E3-SupCon": {
+      "mean_errors": 1062.33,
+      "error_rate": 0.11385
+    },
+    "E3-noContrast": {
+      "mean_errors": 1125.33,
+      "error_rate": 0.120602
+    }
+  },
+  "error_split": {
+    "E3-SupCon": {
+      "n_zero_query_samples": 83,
+      "errors_on_zero_query_classes": 64.0,
+      "errors_on_trainable_classes": 998.33,
+      "share_from_zero_query": 0.0602
+    },
+    "E3-noContrast": {
+      "n_zero_query_samples": 83,
+      "errors_on_zero_query_classes": 64.0,
+      "errors_on_trainable_classes": 1061.33,
+      "share_from_zero_query": 0.0569
+    }
+  },
+  "trainable_residual": {
+    "E3-SupCon": {
+      "n_errors_trainable_mean": 998.33,
+      "by_bucket": {
+        "head": {
+          "n": 447.33,
+          "share": 0.4481
+        },
+        "medium": {
+          "n": 369.33,
+          "share": 0.37
+        },
+        "tail": {
+          "n": 181.67,
+          "share": 0.182
+        }
+      },
+      "by_source": {
+        "X": {
+          "n": 360.67,
+          "share": 0.3613
+        },
+        "G": {
+          "n": 174.0,
+          "share": 0.1743
+        },
+        "H": {
+          "n": 339.33,
+          "share": 0.3399
+        },
+        "L": {
+          "n": 124.33,
+          "share": 0.1245
+        }
+      },
+      "by_stratum": {
+        "L0_n0": {
+          "n": 0.0,
+          "share": 0.0
+        },
+        "L1_n1_2": {
+          "n": 15.33,
+          "share": 0.0154
+        },
+        "L2_n3_9": {
+          "n": 24.33,
+          "share": 0.0244
+        },
+        "L3_n10_plus": {
+          "n": 958.67,
+          "share": 0.9603
+        }
+      }
+    },
+    "E3-noContrast": {
+      "n_errors_trainable_mean": 1061.33,
+      "by_bucket": {
+        "head": {
+          "n": 441.0,
+          "share": 0.4155
+        },
+        "medium": {
+          "n": 411.33,
+          "share": 0.3876
+        },
+        "tail": {
+          "n": 209.0,
+          "share": 0.1969
+        }
+      },
+      "by_source": {
+        "X": {
+          "n": 382.67,
+          "share": 0.3606
+        },
+        "G": {
+          "n": 173.0,
+          "share": 0.163
+        },
+        "H": {
+          "n": 371.33,
+          "share": 0.3499
+        },
+        "L": {
+          "n": 134.33,
+          "share": 0.1266
+        }
+      },
+      "by_stratum": {
+        "L0_n0": {
+          "n": 0.0,
+          "share": 0.0
+        },
+        "L1_n1_2": {
+          "n": 20.67,
+          "share": 0.0195
+        },
+        "L2_n3_9": {
+          "n": 47.33,
+          "share": 0.0446
+        },
+        "L3_n10_plus": {
+          "n": 993.33,
+          "share": 0.9359
+        }
+      }
+    }
+  },
+  "top20_confusion_pairs_supcon": {
+    "pairs": [
+      {
+        "pair": [
+          87,
+          102
+        ],
+        "chars": [
+          "子",
+          "巳"
+        ],
+        "error_count_mean": 86.67,
+        "share_of_trainable_residual": 0.0868,
+        "directed_top": 87
+      },
+      {
+        "pair": [
+          1,
+          167
+        ],
+        "chars": [
+          "七",
+          "甲"
+        ],
+        "error_count_mean": 39.67,
+        "share_of_trainable_residual": 0.0397,
+        "directed_top": 167
+      },
+      {
+        "pair": [
+          207,
+          208
+        ],
+        "chars": [
+          "見",
+          "視"
+        ],
+        "error_count_mean": 29.33,
+        "share_of_trainable_residual": 0.0294,
+        "directed_top": 208
+      },
+      {
+        "pair": [
+          66,
+          165
+        ],
+        "chars": [
+          "同",
+          "用"
+        ],
+        "error_count_mean": 17.67,
+        "share_of_trainable_residual": 0.0177,
+        "directed_top": 165
+      },
+      {
+        "pair": [
+          94,
+          178
+        ],
+        "chars": [
+          "寅",
+          "矢"
+        ],
+        "error_count_mean": 17.67,
+        "share_of_trainable_residual": 0.0177,
+        "directed_top": 178
+      },
+      {
+        "pair": [
+          127,
+          150
+        ],
+        "chars": [
+          "新",
+          "死"
+        ],
+        "error_count_mean": 16.67,
+        "share_of_trainable_residual": 0.0167,
+        "directed_top": 127
+      },
+      {
+        "pair": [
+          178,
+          196
+        ],
+        "chars": [
+          "矢",
+          "至"
+        ],
+        "error_count_mean": 15.0,
+        "share_of_trainable_residual": 0.015,
+        "directed_top": 178
+      },
+      {
+        "pair": [
+          66,
+          195
+        ],
+        "chars": [
+          "同",
+          "自"
+        ],
+        "error_count_mean": 12.67,
+        "share_of_trainable_residual": 0.0127,
+        "directed_top": 195
+      },
+      {
+        "pair": [
+          61,
+          85
+        ],
+        "chars": [
+          "叩",
+          "如"
+        ],
+        "error_count_mean": 11.33,
+        "share_of_trainable_residual": 0.0114,
+        "directed_top": 61
+      },
+      {
+        "pair": [
+          60,
+          159
+        ],
+        "chars": [
+          "受",
+          "爰"
+        ],
+        "error_count_mean": 11.0,
+        "share_of_trainable_residual": 0.011,
+        "directed_top": 60
+      },
+      {
+        "pair": [
+          2,
+          74
+        ],
+        "chars": [
+          "三",
+          "四"
+        ],
+        "error_count_mean": 11.0,
+        "share_of_trainable_residual": 0.011,
+        "directed_top": 74
+      },
+      {
+        "pair": [
+          58,
+          154
+        ],
+        "chars": [
+          "及",
+          "河"
+        ],
+        "error_count_mean": 11.0,
+        "share_of_trainable_residual": 0.011,
+        "directed_top": 58
+      },
+      {
+        "pair": [
+          139,
+          144
+        ],
+        "chars": [
+          "木",
+          "橐"
+        ],
+        "error_count_mean": 11.0,
+        "share_of_trainable_residual": 0.011,
+        "directed_top": 144
+      },
+      {
+        "pair": [
+          2,
+          3
+        ],
+        "chars": [
+          "三",
+          "上"
+        ],
+        "error_count_mean": 10.33,
+        "share_of_trainable_residual": 0.0104,
+        "directed_top": 2
+      },
+      {
+        "pair": [
+          44,
+          48
+        ],
+        "chars": [
+          "十",
+          "午"
+        ],
+        "error_count_mean": 10.33,
+        "share_of_trainable_residual": 0.0104,
+        "directed_top": 44
+      },
+      {
+        "pair": [
+          54,
+          61
+        ],
+        "chars": [
+          "即",
+          "叩"
+        ],
+        "error_count_mean": 9.67,
+        "share_of_trainable_residual": 0.0097,
+        "directed_top": 54
+      },
+      {
+        "pair": [
+          90,
+          92
+        ],
+        "chars": [
+          "守",
+          "官"
+        ],
+        "error_count_mean": 9.67,
+        "share_of_trainable_residual": 0.0097,
+        "directed_top": 90
+      },
+      {
+        "pair": [
+          116,
+          117
+        ],
+        "chars": [
+          "戊",
+          "戌"
+        ],
+        "error_count_mean": 9.0,
+        "share_of_trainable_residual": 0.009,
+        "directed_top": 117
+      },
+      {
+        "pair": [
+          87,
+          161
+        ],
+        "chars": [
+          "子",
+          "牛"
+        ],
+        "error_count_mean": 8.0,
+        "share_of_trainable_residual": 0.008,
+        "directed_top": 87
+      },
+      {
+        "pair": [
+          34,
+          36
+        ],
+        "chars": [
+          "入",
+          "六"
+        ],
+        "error_count_mean": 7.67,
+        "share_of_trainable_residual": 0.0077,
+        "directed_top": 36
+      }
+    ],
+    "sum_of_top20": 355.35,
+    "top20_share_of_trainable_residual": 0.3559,
+    "top20_share_of_all_residual": 0.3345,
+    "directed_top10": [
+      {
+        "pair": [
+          87,
+          102
+        ],
+        "chars": [
+          "子",
+          "巳"
+        ],
+        "n": 52.33
+      },
+      {
+        "pair": [
+          102,
+          87
+        ],
+        "chars": [
+          "巳",
+          "子"
+        ],
+        "n": 34.33
+      },
+      {
+        "pair": [
+          167,
+          1
+        ],
+        "chars": [
+          "甲",
+          "七"
+        ],
+        "n": 32.67
+      },
+      {
+        "pair": [
+          208,
+          207
+        ],
+        "chars": [
+          "視",
+          "見"
+        ],
+        "n": 18.33
+      },
+      {
+        "pair": [
+          127,
+          150
+        ],
+        "chars": [
+          "新",
+          "死"
+        ],
+        "n": 15.0
+      },
+      {
+        "pair": [
+          178,
+          196
+        ],
+        "chars": [
+          "矢",
+          "至"
+        ],
+        "n": 13.0
+      },
+      {
+        "pair": [
+          195,
+          66
+        ],
+        "chars": [
+          "自",
+          "同"
+        ],
+        "n": 12.67
+      },
+      {
+        "pair": [
+          207,
+          208
+        ],
+        "chars": [
+          "見",
+          "視"
+        ],
+        "n": 11.0
+      },
+      {
+        "pair": [
+          144,
+          139
+        ],
+        "chars": [
+          "橐",
+          "木"
+        ],
+        "n": 11.0
+      },
+      {
+        "pair": [
+          165,
+          66
+        ],
+        "chars": [
+          "用",
+          "同"
+        ],
+        "n": 10.33
+      }
+    ]
+  },
+  "precision_recall": {
+    "E3-SupCon": {
+      "overall": {
+        "macro_precision": 0.874876,
+        "macro_recall": 0.870786,
+        "macro_f1": 0.864138,
+        "micro_precision": 0.88615,
+        "micro_recall": 0.88615
+      },
+      "tail30": {
+        "macro_precision": 0.798191,
+        "macro_recall": 0.772992,
+        "macro_f1": 0.757424,
+        "micro_precision": 0.88615,
+        "micro_recall": 0.88615
+      },
+      "tail27": {
+        "macro_precision": 0.793405,
+        "macro_recall": 0.833479,
+        "macro_f1": 0.801668,
+        "micro_precision": 0.88615,
+        "micro_recall": 0.88615
+      },
+      "by_stratum": {
+        "L0_n0": {
+          "n_samples": 64,
+          "tail_macro_precision": 0.0,
+          "tail_macro_recall": 0.0,
+          "all_macro_precision": 0.0,
+          "all_macro_recall": 0.0,
+          "all_top1": 0.0
+        },
+        "L1_n1_2": {
+          "n_samples": 73,
+          "tail_macro_precision": 0.8,
+          "tail_macro_recall": 0.602152,
+          "all_macro_precision": 0.436027,
+          "all_macro_recall": 0.330204,
+          "all_top1": 0.789954
+        },
+        "L2_n3_9": {
+          "n_samples": 224,
+          "tail_macro_precision": 0.849866,
+          "tail_macro_recall": 0.821754,
+          "all_macro_precision": 0.495157,
+          "all_macro_recall": 0.465744,
+          "all_top1": 0.891369
+        },
+        "L3_n10_plus": {
+          "n_samples": 8970,
+          "tail_macro_precision": 0.731287,
+          "tail_macro_recall": 0.807529,
+          "all_macro_precision": 0.862775,
+          "all_macro_recall": 0.878784,
+          "all_top1": 0.893125
+        }
+      }
+    },
+    "E3-noContrast": {
+      "overall": {
+        "macro_precision": 0.876523,
+        "macro_recall": 0.857397,
+        "macro_f1": 0.857149,
+        "micro_precision": 0.879398,
+        "micro_recall": 0.879398
+      },
+      "tail30": {
+        "macro_precision": 0.835814,
+        "macro_recall": 0.740689,
+        "macro_f1": 0.757742,
+        "micro_precision": 0.879398,
+        "micro_recall": 0.879398
+      },
+      "tail27": {
+        "macro_precision": 0.830138,
+        "macro_recall": 0.797587,
+        "macro_f1": 0.801628,
+        "micro_precision": 0.879398,
+        "micro_recall": 0.879398
+      },
+      "by_stratum": {
+        "L0_n0": {
+          "n_samples": 64,
+          "tail_macro_precision": 0.0,
+          "tail_macro_recall": 0.0,
+          "all_macro_precision": 0.0,
+          "all_macro_recall": 0.0,
+          "all_top1": 0.0
+        },
+        "L1_n1_2": {
+          "n_samples": 73,
+          "tail_macro_precision": 0.8,
+          "tail_macro_recall": 0.546452,
+          "all_macro_precision": 0.4,
+          "all_macro_recall": 0.273226,
+          "all_top1": 0.716895
+        },
+        "L2_n3_9": {
+          "n_samples": 224,
+          "tail_macro_precision": 0.823554,
+          "tail_macro_recall": 0.695862,
+          "all_macro_precision": 0.390355,
+          "all_macro_recall": 0.322333,
+          "all_top1": 0.78869
+        },
+        "L3_n10_plus": {
+          "n_samples": 8970,
+          "tail_macro_precision": 0.782912,
+          "tail_macro_recall": 0.797235,
+          "all_macro_precision": 0.869685,
+          "all_macro_recall": 0.871409,
+          "all_top1": 0.88926
+        }
+      }
+    }
+  },
+  "net_rescue_damage_vs_noContrast": {
+    "n_rescued_mean": 205.0,
+    "n_damaged_mean": 142.0,
+    "net_mean": 63.0,
+    "rescued_cls_top10": [
+      {
+        "class_id": 137,
+        "char": "有",
+        "n": 14.0
+      },
+      {
+        "class_id": 1,
+        "char": "七",
+        "n": 11.67
+      },
+      {
+        "class_id": 87,
+        "char": "子",
+        "n": 9.67
+      },
+      {
+        "class_id": 77,
+        "char": "在",
+        "n": 7.67
+      },
+      {
+        "class_id": 154,
+        "char": "河",
+        "n": 6.67
+      },
+      {
+        "class_id": 168,
+        "char": "申",
+        "n": 6.0
+      },
+      {
+        "class_id": 18,
+        "char": "亥",
+        "n": 4.67
+      },
+      {
+        "class_id": 90,
+        "char": "守",
+        "n": 4.67
+      },
+      {
+        "class_id": 75,
+        "char": "因",
+        "n": 4.67
+      },
+      {
+        "class_id": 20,
+        "char": "人",
+        "n": 4.33
+      }
+    ],
+    "damaged_cls_top10": [
+      {
+        "class_id": 87,
+        "char": "子",
+        "n": 14.67
+      },
+      {
+        "class_id": 167,
+        "char": "甲",
+        "n": 11.33
+      },
+      {
+        "class_id": 58,
+        "char": "及",
+        "n": 6.33
+      },
+      {
+        "class_id": 154,
+        "char": "河",
+        "n": 4.33
+      },
+      {
+        "class_id": 168,
+        "char": "申",
+        "n": 4.33
+      },
+      {
+        "class_id": 159,
+        "char": "爰",
+        "n": 4.0
+      },
+      {
+        "class_id": 94,
+        "char": "寅",
+        "n": 4.0
+      },
+      {
+        "class_id": 108,
+        "char": "延",
+        "n": 3.67
+      },
+      {
+        "class_id": 237,
+        "char": "酉",
+        "n": 3.33
+      },
+      {
+        "class_id": 26,
+        "char": "何",
+        "n": 3.0
+      }
+    ],
+    "rescued_pairs_top10": [
+      {
+        "pair": [
+          1,
+          167
+        ],
+        "chars": [
+          "七",
+          "甲"
+        ],
+        "n": 11.67
+      },
+      {
+        "pair": [
+          137,
+          161
+        ],
+        "chars": [
+          "有",
+          "牛"
+        ],
+        "n": 9.0
+      },
+      {
+        "pair": [
+          87,
+          102
+        ],
+        "chars": [
+          "子",
+          "巳"
+        ],
+        "n": 4.33
+      },
+      {
+        "pair": [
+          90,
+          92
+        ],
+        "chars": [
+          "守",
+          "官"
+        ],
+        "n": 4.0
+      },
+      {
+        "pair": [
+          77,
+          148
+        ],
+        "chars": [
+          "在",
+          "武"
+        ],
+        "n": 3.33
+      },
+      {
+        "pair": [
+          113,
+          108
+        ],
+        "chars": [
+          "律",
+          "延"
+        ],
+        "n": 3.33
+      },
+      {
+        "pair": [
+          137,
+          87
+        ],
+        "chars": [
+          "有",
+          "子"
+        ],
+        "n": 3.0
+      },
+      {
+        "pair": [
+          168,
+          11
+        ],
+        "chars": [
+          "申",
+          "九"
+        ],
+        "n": 2.67
+      },
+      {
+        "pair": [
+          178,
+          94
+        ],
+        "chars": [
+          "矢",
+          "寅"
+        ],
+        "n": 2.33
+      },
+      {
+        "pair": [
+          77,
+          69
+        ],
+        "chars": [
+          "在",
+          "君"
+        ],
+        "n": 2.33
+      }
+    ],
+    "damaged_pairs_top10": [
+      {
+        "pair": [
+          167,
+          1
+        ],
+        "chars": [
+          "甲",
+          "七"
+        ],
+        "n": 11.33
+      },
+      {
+        "pair": [
+          58,
+          154
+        ],
+        "chars": [
+          "及",
+          "河"
+        ],
+        "n": 3.33
+      },
+      {
+        "pair": [
+          87,
+          102
+        ],
+        "chars": [
+          "子",
+          "巳"
+        ],
+        "n": 3.0
+      },
+      {
+        "pair": [
+          87,
+          200
+        ],
+        "chars": [
+          "子",
+          "良"
+        ],
+        "n": 2.67
+      },
+      {
+        "pair": [
+          94,
+          178
+        ],
+        "chars": [
+          "寅",
+          "矢"
+        ],
+        "n": 2.67
+      },
+      {
+        "pair": [
+          87,
+          161
+        ],
+        "chars": [
+          "子",
+          "牛"
+        ],
+        "n": 2.33
+      },
+      {
+        "pair": [
+          40,
+          142
+        ],
+        "chars": [
+          "利",
+          "枚"
+        ],
+        "n": 2.0
+      },
+      {
+        "pair": [
+          248,
+          160
+        ],
+        "chars": [
+          "馬",
+          "爲"
+        ],
+        "n": 1.67
+      },
+      {
+        "pair": [
+          144,
+          139
+        ],
+        "chars": [
+          "橐",
+          "木"
+        ],
+        "n": 1.67
+      },
+      {
+        "pair": [
+          173,
+          85
+        ],
+        "chars": [
+          "皆",
+          "如"
+        ],
+        "n": 1.67
+      }
+    ]
+  }
+}
