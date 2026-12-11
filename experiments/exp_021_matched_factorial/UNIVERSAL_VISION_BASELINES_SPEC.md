@@ -28,8 +28,8 @@
 | 4 | **DINOv2 Full FT** | `exp_001c` | 全部参数 | CE | 是（lr/轮数） |
 | 5 | **ConvNeXt-B** | `timm/convnext_base.fb_in22k_ft_in1k`（ImageNet-22k→1k 通用） | 全部参数 | CE | 是（lr/轮数） |
 | 6 | **Swin-B** | `timm/swin_base_patch4_window7_224.ms_in22k_ft_in1k`（ImageNet-22k） | 全部参数 | CE | 是（lr/轮数） |
-| 7a | **CLIP ViT-B/16 · Zero-Shot** | `timm/vit_base_patch16_clip_224.openai` | **0 参数（不训练）** | 文本-图像相似度 | 否 |
-| 7b | **CLIP ViT-B/16 · Supervised FT** | 同上 | 全部参数 + Linear Head | CE | 是（lr/轮数） |
+| 7a | **CLIP ViT-B/16 · Zero-Shot** | 需**文本塔 + 分词器**（离线缺失，见 §4.4 备选①/②） | **0 参数（不训练）** | 文本-图像相似度 | 否 |
+| 7b | **CLIP ViT-B/16 · Supervised FT** | `timm/vit_base_patch16_clip_224.openai`（**视觉塔已离线可用**） | 全部参数 + Linear Head | CE | 是（lr/轮数） |
 
 > **7a 与 7b 必须分两行报告**：前者是零训练参数的零样本迁移，后者是全量微调，二者的监督预算完全不同。
 > **7a 的文本侧**：对 118 个甲骨字，同时评估两种 prompt——
@@ -86,11 +86,18 @@
 | DINOv2（标准通用） | 同上 `dinov2_vitb14_pretrain.pth` | ✅ |
 | **ConvNeXt-B** | `models--timm--convnext_base.fb_in22k_ft_in1k` | ✅ **已缓存** |
 | **Swin-B** | `models--timm--swin_base_patch4_window7_224.ms_in22k_ft_in1k` | ✅ **已缓存** |
-| **CLIP ViT-B/16** | `models--timm--vit_base_patch16_clip_224.openai` | ✅ **已缓存**（无需 open_clip） |
+| **CLIP ViT-B/16（视觉塔）** | `models--timm--vit_base_patch16_clip_224.openai` | ✅ **已缓存**，但**仅视觉塔**（598.6 MB，`timm` 加载为 `VisionTransformer`，无 `text_*` 属性） |
+| **CLIP ViT-B/16（文本塔 + 分词器）** | `openai/clip-vit-base-patch16` | ❌ **未缓存**，且 `huggingface.co` 不可达 → 文本 Prompt 零样本**离线不可用** |
+| （备选双塔）SigLIP2-base | `models--google--siglip2-base-patch16-224` | ⚠️ **双塔权重已缓存**（1.5 GB，`SiglipModel` 可离线加载、含 `text_model`），但**分词器文件缺失**（快照内仅 `config.json` + `model.safetensors`），且 `sentencepiece` 未安装 → 仍无法做文本零样本 |
 | （备选）SigLIP2-base | `models--google--siglip2-base-patch16-224` | ✅ 已缓存（非本 SPEC 要求，可作补充） |
 
-**网络状态**：`huggingface.co` **不可达**（TimeoutError），`download.pytorch.org` / `openaipublic.azureedge.net` 可达。
-→ **结论：7 组基线全部可离线运行，不需要联网下载**。这是本 SPEC 能立刻立项的前提。
+**网络状态**（逐一实测）：`huggingface.co` **不可达**；`download.pytorch.org` / `openaipublic.azureedge.net` 可达；
+**`pypi.org` / `files.pythonhosted.org` / `mirrors.aliyun.com` / `hf-mirror.com` 均可达**（仅官方 HF 域名被阻断）。
+`sentencepiece` **未安装**。
+
+→ **结论**：**6 组基线（视觉侧）全部可纯离线运行**；
+**唯一缺口是 CLIP Zero-Shot 的文本塔与分词器**，而该缺口**可在 2–5 分钟内经镜像一次性补齐**（见 §4.4），
+不影响其余基线的立项与开卡。
 
 ### 4.3 卡时预估（GPU0 单卡 RTX 3090 24 GB）
 
@@ -110,6 +117,34 @@
 > 若时间不足，优先保证 **1 / 2 / 3 / 7a** 四组（覆盖「冻结 vs LoRA」「通用 vs 域内」「零样本 vs 有监督」三个关键对照），
 > 其余作为第二批。
 
+### 4.4 CLIP 文本塔的依赖缺口与两条合规备选（必读）
+
+**问题**：`timm` 的 `vit_base_patch16_clip_224.openai` **只含视觉编码器**（已实测 `type = VisionTransformer`、
+无任何 `text_*` 属性、`num_features = 768`）。它可以支撑「CLIP SFT」与「视觉原型零训练评测」，
+但**无法运行基于中/英文文本 Prompt 的标准 CLIP Zero-Shot**。
+
+**实测结论**：
+
+| 项 | 状态 |
+|---|---|
+| `timm` CLIP 视觉塔 | ✅ 可用（离线） |
+| `openai/clip-vit-base-patch16` 文本塔 + 分词器 | ❌ 未缓存，HF 官方域名不可达 |
+| SigLIP2-base 双塔权重 | ⚠️ 已缓存且可离线加载，但**分词器文件缺失** |
+| `sentencepiece` | ❌ 未安装（`AutoTokenizer` 直接抛 `ValueError`） |
+| `pypi.org` / `hf-mirror.com` | ✅ **可达** |
+
+**两条合规备选（请 GPT 裁定其一）**：
+
+| 备选 | 做法 | 代价 | 影响面 |
+|---|---|---|---|
+| **① 一次性补塔**（推荐） | `pip install sentencepiece`（pypi 可达）+ 设 `HF_ENDPOINT=https://hf-mirror.com` 拉取 `openai/clip-vit-base-patch16` 的 **text tower + tokenizer** | 约 2–5 分钟，一次性、可复现、不影响任何既有结果 | 保留标准 CLIP Zero-Shot 语义；需在 SPEC 记录镜像来源与权重 SHA256 |
+| **② 改定义为视觉零微调参照** | 把该行改为 **`CLIP Vision Frozen 5-shot Prototype / Linear Probe`**，并在报告中声明「文本 Zero-Shot 因离线无文本塔、且古文字汉字 prompt 的分词与语料适配受限而暂缺」 | 0 依赖 | 失去「文本-图像对齐」这一维度，但仍是合法的零微调视觉参照 |
+
+> **无论选哪条，都必须声明古文字 Prompt 的固有局限**：CLIP/SigLIP 的文本塔主要在自然图像+英文语料上训练，
+> 甲骨文单字（如「子」「巳」）在文本侧几乎没有对应语义，中文 prompt 极可能被切为大量 `<unk>`。
+> 因此**文本零样本在古文字上本身就预期偏低**，该行应定位为「下限参照」而非「强基线」。
+> 若选 ①，建议同时跑「汉字 prompt」与「英文/拼音描述 prompt」两版，如实报告分词退化情况。
+
 ---
 
 ## 5. 预登记终点与判定规则
@@ -126,6 +161,7 @@
 ## 6. 待 GPT 裁定的事项
 
 1. 目录命名：`experiments/exp_022_universal_vision_baselines/` 还是并入 `exp_021_matched_factorial/`？
-2. 是否接受「CLIP 用 `timm` 实现、不引入 `open_clip`」这一依赖决策？
+2. **CLIP 文本塔走哪条备选**（§4.4）：① 经 `hf-mirror.com` 一次性补塔（2–5 min）保留标准 Zero-Shot，还是 ② 改定义为 `CLIP Vision Frozen 5-shot Prototype` 并声明文本 Zero-Shot 暂缺？
+   （视觉侧不引入 `open_clip` 这一点已无争议——`timm` 已足够。）
 3. 17.7 h 是否需要分批（第一批 4 组 ≈ 3.7 h，第二批 4 组 ≈ 14 h）？
 4. 是否需要 `exp_001c` **vs** 标准 DINOv2 的双初始化对照（会使基线数从 8 行增加到 10 行，卡时 +约 3.2 h）？
