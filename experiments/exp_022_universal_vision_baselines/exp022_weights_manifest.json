@@ -1,0 +1,143 @@
+{
+  "meta": {
+    "arch": "exp022_weights_manifest_v1",
+    "note": "全部 SHA256 由本机实算；DINOv2 两项须架构严格一致且无 register"
+  },
+  "exp_001c": {
+    "path": "/home/lhdx/data/LZ/repo/checkpoints/exp_001c/A0_80_full_s42/best_val_macro_f1.pt",
+    "exists": true,
+    "bytes": 1045490655,
+    "sha256": "bdd0f1e723a5f477fa448c5c4b33b93eec7e3c6f7b7d300d07805d7576f79c5d",
+    "expected_sha256": "bdd0f1e723a5f477fa448c5c4b33b93eec7e3c6f7b7d300d07805d7576f79c5d",
+    "nature": "Jiandu_Core_254（37,182 张 train_backbone）**监督式域内预适配**；与目标 118 类存在 118/118 字符重叠、图像 SHA256 交集为 0",
+    "sha256_verified": true
+  },
+  "dinov2_standard_nonregister": {
+    "path": "/home/lhdx/data/LZ/torch_home/hub/checkpoints/dinov2_vitb14_pretrain.pth",
+    "exists": true,
+    "bytes": 346378731,
+    "sha256": "0b8b82f85de91b424aded121c7e1dcc2b7bc6d0adeea651bf73a13307fad8c73",
+    "variant": "dinov2_vitb14（无 registers，patch14，224/518）",
+    "note": "与 exp_001c 同一架构、不同权重来源（ImageNet/LVD-142M 自监督 vs 简牍域监督）"
+  },
+  "convnext_b": {
+    "found": true,
+    "revision": "67758fcbcf9f007ec7630bf8636b74a8f24e52a0",
+    "files": {
+      "model.safetensors": {
+        "bytes": 354400320,
+        "sha256": "4853efc8d5dd3ed9b0f888a9c601d7556373599f944f9ac79af8b8ec81aa7381"
+      }
+    }
+  },
+  "swin_b": {
+    "found": true,
+    "revision": "a6a1eb2321b4f556fa0fa243fb777d47679f13c9",
+    "files": {
+      "model.safetensors": {
+        "bytes": 352685652,
+        "sha256": "c5d8c5ec47726ea2f4fd2b60954972ffe9d765f2c166812ffc2b1d61eef02cb8"
+      }
+    }
+  },
+  "timm_clip_vision": {
+    "found": true,
+    "revision": "977e3dd0ec55ab8da155f2fbeb6b5f54948b6e3d",
+    "files": {
+      "pytorch_model.bin": {
+        "bytes": 598594981,
+        "sha256": "53b401837e5baa82115d3b6db60c6fff43cfd1a6412e48ed0193d54a69d2f993"
+      }
+    },
+    "role": "**仅视觉塔**；不得用于任何文本 prompt 路径"
+  },
+  "hf_openai_clip": {
+    "repo": "openai/clip-vit-base-patch16",
+    "endpoint": "https://hf-mirror.com",
+    "revision": "57c216476eefef5ab752ec549e440a49ae4ae5f3",
+    "local_path": "/home/lhdx/.cache/huggingface/hub/models--openai--clip-vit-base-patch16/snapshots/57c216476eefef5ab752ec549e440a49ae4ae5f3",
+    "n_files": 11,
+    "files": {
+      ".gitattributes": {
+        "bytes": 1175,
+        "sha256": "fa057bb09b78fe6d33af5a01440be5e8c881cd8055de35ee5588ea759cf57bfc"
+      },
+      "README.md": {
+        "bytes": 7928,
+        "sha256": "7c3e9381bb204935093ea878541bfa84c9773ab924f0ea93a4f398c78660e197"
+      },
+      "config.json": {
+        "bytes": 4104,
+        "sha256": "eaf1c9089a8553c913d27ea66407f8bfc2be9989c80c9f331ddb3d63d4c5e8ad"
+      },
+      "flax_model.msgpack": {
+        "bytes": 598496700,
+        "sha256": "eb01703b5ecb458909b5dadbbadd929f7096782dda1f879273bbd38a2c14fc66"
+      },
+      "merges.txt": {
+        "bytes": 524619,
+        "sha256": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a"
+      },
+      "preprocessor_config.json": {
+        "bytes": 316,
+        "sha256": "910e70b3956ac9879ebc90b22fb3bc8a75b6a0677814500101a4c072bd7857bd"
+      },
+      "pytorch_model.bin": {
+        "bytes": 598641023,
+        "sha256": "ec89c7b09c749a60aae3c9cd910516f24b58214a7df060b48962d14c469cfbf0"
+      },
+      "special_tokens_map.json": {
+        "bytes": 389,
+        "sha256": "f8c0d6c39aee3f8431078ef6646567b0aba7f2246e9c54b8b99d55c22b707cbf"
+      },
+      "tokenizer.json": {
+        "bytes": 2224003,
+        "sha256": "a83e0809aa4c3af7208b2df632a7a69668c6d48775b3c3fe4e1b1199d1f8b8f4"
+      },
+      "tokenizer_config.json": {
+        "bytes": 905,
+        "sha256": "3f74b6a4d97fee70b3b96921a687fc5e3f2fb583f5f81e7c178c0c22281beade"
+      },
+      "vocab.json": {
+        "bytes": 961143,
+        "sha256": "3f0c4f7d2086b61b38487075278ea9ed04edb53a03cbb045b86c27190fa8fb69"
+      }
+    },
+    "has_text_tower": true,
+    "tokenizer_type": "byte-level BPE（无需 sentencepiece）",
+    "sentencepiece_installed": false
+  },
+  "dinov2_arch_consistency": {
+    "exp_001c": {
+      "tag": "exp_001c",
+      "loaded": true,
+      "n_blocks": 12,
+      "patch_embed_shape": [
+        768,
+        3,
+        14,
+        14
+      ],
+      "has_register_or_storage_token_keys": false,
+      "n_tensors": 179,
+      "embed_dim": 768
+    },
+    "standard": {
+      "tag": "dinov2_standard",
+      "loaded": true,
+      "n_blocks": 12,
+      "patch_embed_shape": [
+        768,
+        3,
+        14,
+        14
+      ],
+      "has_register_or_storage_token_keys": false,
+      "n_tensors": 175,
+      "embed_dim": 768
+    },
+    "same_architecture": true,
+    "both_without_register_tokens": true,
+    "target_patch_tokens": 256
+  }
+}

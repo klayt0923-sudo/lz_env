@@ -1,0 +1,101 @@
+{
+  "n_images": 32,
+  "revision": "57c216476eefef5ab752ec549e440a49ae4ae5f3",
+  "impl": {
+    "pre_projection_768d": {
+      "cos_mean": 0.87343603,
+      "cos_min": 0.7696721,
+      "max_abs_diff": 0.13413794,
+      "max_abs_diff_un_normalized": 3.63533974,
+      "l2_dist_mean": 0.49759695
+    },
+    "post_projection_512d": {
+      "cos_mean": 0.93116093,
+      "cos_min": 0.84749794,
+      "max_abs_diff": 0.1794014,
+      "max_abs_diff_un_normalized": 3.3696847,
+      "l2_dist_mean": 0.3653388
+    }
+  },
+  "preprocess": {
+    "timm_data_config": {
+      "input_size": [
+        3,
+        224,
+        224
+      ],
+      "interpolation": "bicubic",
+      "mean": [
+        0.48145466,
+        0.4578275,
+        0.40821073
+      ],
+      "std": [
+        0.26862954,
+        0.26130258,
+        0.27577711
+      ],
+      "crop_pct": 0.9,
+      "crop_mode": "center"
+    },
+    "hf_processor": {
+      "size": {
+        "shortest_edge": 224
+      },
+      "mean": [
+        0.48145466,
+        0.4578275,
+        0.40821073
+      ],
+      "std": [
+        0.26862954,
+        0.26130258,
+        0.27577711
+      ],
+      "resample": 3,
+      "rescale_factor": 0.00392156862745098
+    }
+  },
+  "impl_shared_preprocess": {
+    "pre_projection_768d_shared_preproc": {
+      "cos_mean": 0.89978766,
+      "cos_min": 0.82399166,
+      "max_abs_diff": 0.11042753
+    }
+  },
+  "text_tower": {
+    "works": true,
+    "dim": 512
+  },
+  "root_cause": {
+    "own_preprocess_cos": 0.87343603,
+    "shared_preprocess_cos": 0.89978766,
+    "conclusion": "共享预处理后仍不一致（cos=0.899788），差异来自实现本身"
+  },
+  "verdict": "DIFF_IN_IMPL",
+  "note": "timm 与 transformers 使用各自标准预处理；若投影前已高度一致，说明权重与架构对齐，剩余差异来自插值/归一化细节",
+  "same_input_diagnostic": {
+    "n_inputs": 8,
+    "pre_projection_768d": {
+      "cos_mean": 0.94935155,
+      "cos_min": 0.94425964,
+      "max_abs_diff": 0.06613113
+    },
+    "post_projection_512d": {
+      "cos_mean": 0.97495306,
+      "cos_min": 0.97152656,
+      "max_abs_diff": 0.04102596
+    },
+    "weight_identity": {
+      "patch_embed": "IDENTICAL",
+      "class_token": "IDENTICAL",
+      "pre_ln": "IDENTICAL",
+      "post_ln": "IDENTICAL",
+      "block0_ln1": "IDENTICAL",
+      "block0_mlp_fc1": "IDENTICAL"
+    },
+    "verdict": "SAME_WEIGHTS_BUT_NOT_NUMERICALLY_EQUIVALENT",
+    "operational_rule": "**EXP022 的 CLIP 全链路统一使用 transformers 实现**（视觉塔 + 文本塔同源），严禁把 timm 视觉特征与 transformers 文本嵌入混用；timm CLIP 仅作独立旁证，不参与正式对比。"
+  },
+  "verdict_final": "SAME_WEIGHTS_BUT_NOT_NUMERICALLY_EQUIVALENT"
+}

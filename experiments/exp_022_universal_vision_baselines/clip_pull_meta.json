@@ -1,0 +1,56 @@
+{
+  "repo": "openai/clip-vit-base-patch16",
+  "endpoint": "https://hf-mirror.com",
+  "t0": "2026-12-11 11:33:09",
+  "status": "DOWNLOADED",
+  "local_path": "/home/lhdx/.cache/huggingface/hub/models--openai--clip-vit-base-patch16/snapshots/57c216476eefef5ab752ec549e440a49ae4ae5f3",
+  "files": {
+    ".gitattributes": {
+      "bytes": 1175,
+      "sha256": "fa057bb09b78fe6d33af5a01440be5e8c881cd8055de35ee5588ea759cf57bfc"
+    },
+    "README.md": {
+      "bytes": 7928,
+      "sha256": "7c3e9381bb204935093ea878541bfa84c9773ab924f0ea93a4f398c78660e197"
+    },
+    "config.json": {
+      "bytes": 4104,
+      "sha256": "eaf1c9089a8553c913d27ea66407f8bfc2be9989c80c9f331ddb3d63d4c5e8ad"
+    },
+    "flax_model.msgpack": {
+      "bytes": 598496700,
+      "sha256": "eb01703b5ecb458909b5dadbbadd929f7096782dda1f879273bbd38a2c14fc66"
+    },
+    "merges.txt": {
+      "bytes": 524619,
+      "sha256": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a"
+    },
+    "preprocessor_config.json": {
+      "bytes": 316,
+      "sha256": "910e70b3956ac9879ebc90b22fb3bc8a75b6a0677814500101a4c072bd7857bd"
+    },
+    "pytorch_model.bin": {
+      "bytes": 598641023,
+      "sha256": "ec89c7b09c749a60aae3c9cd910516f24b58214a7df060b48962d14c469cfbf0"
+    },
+    "special_tokens_map.json": {
+      "bytes": 389,
+      "sha256": "f8c0d6c39aee3f8431078ef6646567b0aba7f2246e9c54b8b99d55c22b707cbf"
+    },
+    "tokenizer.json": {
+      "bytes": 2224003,
+      "sha256": "a83e0809aa4c3af7208b2df632a7a69668c6d48775b3c3fe4e1b1199d1f8b8f4"
+    },
+    "tokenizer_config.json": {
+      "bytes": 905,
+      "sha256": "3f74b6a4d97fee70b3b96921a687fc5e3f2fb583f5f81e7c178c0c22281beade"
+    },
+    "vocab.json": {
+      "bytes": 961143,
+      "sha256": "3f0c4f7d2086b61b38487075278ea9ed04edb53a03cbb045b86c27190fa8fb69"
+    }
+  },
+  "revision": "57c216476eefef5ab752ec549e440a49ae4ae5f3",
+  "elapsed_sec": 4.4,
+  "sentencepiece_installed": false
+}

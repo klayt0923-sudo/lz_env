@@ -1,0 +1,37 @@
+﻿row_in_contact_sheet,tile_index_in_row,class_pair,image_id,true_char,pred_char,outer_fold,n_train_true_this_fold,n_train_pred_this_fold,true_class_zero_in_this_fold,pred_class_zero_in_this_fold,visual_separability,rationale,reviewer,sharpness_lapvar,ink_ratio_lt128,contrast_std
+1,1,子/巳,8,子,巳,X,212,88,False,False,hard_or_inseparable_homograph,同一十字/线条构型，仅比例与笔画粗细不同，拓片层面难以区分,internal_team_review (non-paleography-expert),711.23,0.2181,101.54
+1,2,子/巳,16,子,巳,X,212,88,False,False,hard_or_inseparable_homograph,同一十字/线条构型，仅比例与笔画粗细不同，拓片层面难以区分,internal_team_review (non-paleography-expert),556.42,0.2675,108.97
+1,3,子/巳,18,子,巳,X,212,88,False,False,hard_or_inseparable_homograph,同一十字/线条构型，仅比例与笔画粗细不同，拓片层面难以区分,internal_team_review (non-paleography-expert),592.32,0.2932,112.7
+2,1,七/甲,8930,七,甲,H,12,22,False,False,hard_or_inseparable_homograph,同一十字/线条构型，仅比例与笔画粗细不同，拓片层面难以区分,internal_team_review (non-paleography-expert),792.33,0.1336,85.83
+2,2,七/甲,8941,七,甲,H,12,22,False,False,hard_or_inseparable_homograph,同一十字/线条构型，仅比例与笔画粗细不同，拓片层面难以区分,internal_team_review (non-paleography-expert),961.73,0.1315,84.58
+2,3,七/甲,8942,七,甲,H,12,22,False,False,hard_or_inseparable_homograph,同一十字/线条构型，仅比例与笔画粗细不同，拓片层面难以区分,internal_team_review (non-paleography-expert),806.35,0.1403,86.97
+3,1,見/視,3607,見,視,G,69,52,False,False,hard_or_inseparable_homograph,同为「目 + 跪人」构型；字形骨架高度相似,internal_team_review (non-paleography-expert),90.83,0.1928,92.06
+3,2,見/視,3684,見,視,G,69,52,False,False,hard_or_inseparable_homograph,同为「目 + 跪人」构型；字形骨架高度相似,internal_team_review (non-paleography-expert),181.27,0.1967,94.87
+3,3,見/視,3605,見,視,L,81,55,False,False,hard_or_inseparable_homograph_with_local_blur,同为「目 + 跪人」构型；本样本存在明显灰糊发虚（with_local_blur）,internal_team_review (non-paleography-expert),9.23,0.2423,70.17
+4,1,寅/廣,7925,寅,廣,G,39,20,False,False,visually_distinct_zero_train_gap,字形视觉差异显著（非形近混淆）；该折 true 类训练查询数 = 39（零训练样本协议缺口）,internal_team_review (non-paleography-expert),74.2,0.1865,87.62
+4,2,寅/廣,7927,寅,廣,G,39,20,False,False,visually_distinct_zero_train_gap,字形视觉差异显著（非形近混淆）；该折 true 类训练查询数 = 39（零训练样本协议缺口）,internal_team_review (non-paleography-expert),105.66,0.2713,103.95
+4,3,寅/廣,7894,寅,廣,G,39,20,False,False,visually_distinct_zero_train_gap,字形视觉差异显著（非形近混淆）；该折 true 类训练查询数 = 39（零训练样本协议缺口）,internal_team_review (non-paleography-expert),71.34,0.3047,104.15
+5,1,同/用,5475,同,用,X,45,93,False,False,visually_separable_local_stroke,输入为干净高对比度黑白线描骨架、无底纹噪声；存在可见局部笔画/部件差异,internal_team_review (non-paleography-expert),529.58,0.2036,97.45
+5,2,同/用,5480,同,用,X,45,93,False,False,visually_separable_local_stroke,输入为干净高对比度黑白线描骨架、无底纹噪声；存在可见局部笔画/部件差异,internal_team_review (non-paleography-expert),415.24,0.2414,105.44
+5,3,同/用,5485,同,用,X,45,93,False,False,visually_separable_local_stroke,输入为干净高对比度黑白线描骨架、无底纹噪声；存在可见局部笔画/部件差异,internal_team_review (non-paleography-expert),471.05,0.2694,109.06
+6,1,寅/矢,7888,寅,矢,X,32,44,False,False,visually_separable_local_stroke,输入为干净高对比度黑白线描骨架、无底纹噪声；存在可见局部笔画/部件差异,internal_team_review (non-paleography-expert),508.16,0.333,116.36
+6,2,寅/矢,7929,寅,矢,X,32,44,False,False,visually_separable_local_stroke,输入为干净高对比度黑白线描骨架、无底纹噪声；存在可见局部笔画/部件差异,internal_team_review (non-paleography-expert),417.26,0.2032,98.18
+6,3,寅/矢,7882,寅,矢,G,39,49,False,False,visually_separable_local_stroke,输入为干净高对比度黑白线描骨架、无底纹噪声；存在可见局部笔画/部件差异,internal_team_review (non-paleography-expert),55.68,0.251,97.94
+7,1,新/死,2719,新,死,H,52,23,False,False,visually_separable_local_stroke,输入为干净高对比度黑白线描骨架、无底纹噪声；存在可见局部笔画/部件差异,internal_team_review (non-paleography-expert),3213.38,0.2536,108.54
+7,2,新/死,2737,新,死,H,52,23,False,False,visually_separable_local_stroke,输入为干净高对比度黑白线描骨架、无底纹噪声；存在可见局部笔画/部件差异,internal_team_review (non-paleography-expert),3510.36,0.318,116.27
+7,3,新/死,2739,新,死,H,52,23,False,False,visually_separable_local_stroke,输入为干净高对比度黑白线描骨架、无底纹噪声；存在可见局部笔画/部件差异,internal_team_review (non-paleography-expert),3660.9,0.224,104.01
+8,1,矢/至,7353,矢,至,H,14,64,False,False,visually_separable_local_stroke,输入为干净高对比度黑白线描骨架、无底纹噪声；存在可见局部笔画/部件差异,internal_team_review (non-paleography-expert),1896.57,0.2355,106.12
+8,2,矢/至,7365,矢,至,H,14,64,False,False,visually_separable_local_stroke,输入为干净高对比度黑白线描骨架、无底纹噪声；存在可见局部笔画/部件差异,internal_team_review (non-paleography-expert),2368.93,0.2797,112.3
+8,3,矢/至,7379,矢,至,H,14,64,False,False,visually_separable_local_stroke,输入为干净高对比度黑白线描骨架、无底纹噪声；存在可见局部笔画/部件差异,internal_team_review (non-paleography-expert),2250.59,0.1883,97.99
+9,1,受/解,9290,解,受,H,0,112,True,False,visually_distinct_zero_train_gap,字形视觉差异显著（非形近混淆）；该折 true 类训练查询数 = 0（零训练样本协议缺口）,internal_team_review (non-paleography-expert),4622.84,0.2606,109.48
+9,2,受/解,9292,解,受,H,0,112,True,False,visually_distinct_zero_train_gap,字形视觉差异显著（非形近混淆）；该折 true 类训练查询数 = 0（零训练样本协议缺口）,internal_team_review (non-paleography-expert),4319.14,0.3087,115.22
+9,3,受/解,9298,解,受,H,0,112,True,False,visually_distinct_zero_train_gap,字形视觉差异显著（非形近混淆）；该折 true 类训练查询数 = 0（零训练样本协议缺口）,internal_team_review (non-paleography-expert),3905.14,0.3357,117.92
+10,1,同/自,658,自,同,H,110,36,False,False,visually_separable_local_stroke,输入为干净高对比度黑白线描骨架、无底纹噪声；存在可见局部笔画/部件差异,internal_team_review (non-paleography-expert),2276.24,0.1652,92.72
+10,2,同/自,676,自,同,H,110,36,False,False,visually_separable_local_stroke,输入为干净高对比度黑白线描骨架、无底纹噪声；存在可见局部笔画/部件差异,internal_team_review (non-paleography-expert),2341.18,0.2116,102.0
+10,3,同/自,684,自,同,H,110,36,False,False,visually_separable_local_stroke,输入为干净高对比度黑白线描骨架、无底纹噪声；存在可见局部笔画/部件差异,internal_team_review (non-paleography-expert),2173.19,0.1907,98.03
+11,1,斤/河,9343,斤,河,H,0,151,True,False,visually_distinct_zero_train_gap,字形视觉差异显著（非形近混淆）；该折 true 类训练查询数 = 0（零训练样本协议缺口）,internal_team_review (non-paleography-expert),1694.78,0.1933,98.86
+11,2,斤/河,9346,斤,河,H,0,151,True,False,visually_distinct_zero_train_gap,字形视觉差异显著（非形近混淆）；该折 true 类训练查询数 = 0（零训练样本协议缺口）,internal_team_review (non-paleography-expert),1761.82,0.1417,87.23
+11,3,斤/河,9347,斤,河,H,0,151,True,False,visually_distinct_zero_train_gap,字形视觉差异显著（非形近混淆）；该折 true 类训练查询数 = 0（零训练样本协议缺口）,internal_team_review (non-paleography-expert),1470.02,0.1661,92.9
+12,1,叩/如,8202,叩,如,H,21,8,False,False,visually_separable_local_stroke,输入为干净高对比度黑白线描骨架、无底纹噪声；存在可见局部笔画/部件差异,internal_team_review (non-paleography-expert),3004.58,0.2115,102.59
+12,2,叩/如,8203,叩,如,H,21,8,False,False,visually_separable_local_stroke,输入为干净高对比度黑白线描骨架、无底纹噪声；存在可见局部笔画/部件差异,internal_team_review (non-paleography-expert),3098.27,0.2247,104.39
+12,3,叩/如,8208,叩,如,H,21,8,False,False,visually_separable_local_stroke,输入为干净高对比度黑白线描骨架、无底纹噪声；存在可见局部笔画/部件差异,internal_team_review (non-paleography-expert),2826.31,0.2319,105.43

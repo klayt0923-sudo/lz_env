@@ -19,15 +19,20 @@ CSV = E21 / "representative_cases.csv"
 JS = E21 / "error_analysis.json"
 
 
-def stats(vals) -> dict:
+def stats(vals, pct: bool = False) -> dict:
     a = np.asarray([v for v in vals if v is not None], dtype=float)
     if a.size == 0:
         return {}
-    return {"n": int(a.size), "mean": round(float(a.mean()), 3),
-            "std": round(float(a.std(ddof=1)), 3) if a.size > 1 else None,
-            "median": round(float(np.median(a)), 3),
-            "p10": round(float(np.percentile(a, 10)), 3),
-            "p90": round(float(np.percentile(a, 90)), 3)}
+    d = {"n": int(a.size), "mean": round(float(a.mean()), 3),
+         "std": round(float(a.std(ddof=1)), 3) if a.size > 1 else None,
+         "median": round(float(np.median(a)), 3),
+         "p10": round(float(np.percentile(a, 10)), 3),
+         "p90": round(float(np.percentile(a, 90)), 3)}
+    if pct:
+        d["p25"] = round(float(np.percentile(a, 25)), 3)
+        d["p50"] = d["median"]
+        d["p75"] = round(float(np.percentile(a, 75)), 3)
+    return d
 
 
 def main() -> int:
@@ -35,6 +40,84 @@ def main() -> int:
     out = {"n_rows": len(rows),
            "n_undirected_pairs": len({r["pair_undirected"] for r in rows}),
            "by_seed_hit": {}, "by_pair": {}, "quality_vs_stability": {}}
+    # P0-2：seed-level 记录数（984）vs 唯一图像数（437）必须分开统计
+    def _uniq(rows_):
+        seen, keep = set(), []
+        for r in rows_:
+            key = (r["image_id"], r["true_id"], r["pred_id"])
+            if key not in seen:
+                seen.add(key)
+                keep.append(r)
+        return keep
+
+    uniq_all = _uniq(rows)
+    out["n_unique_images"] = len(uniq_all)
+    out["n_seed_level_records"] = len(rows)
+    out["by_seed_hit_unique_images"] = {}
+    for hits in (1, 2, 3):
+        sub = _uniq([r for r in rows if int(r["n_seeds_wrong_same_pair"]) == hits])
+        out["by_seed_hit_unique_images"][f"hits_{hits}"] = {"n_images": len(sub),
+                                                           "n_records": len(
+            [r for r in rows if int(r["n_seeds_wrong_same_pair"]) == hits])}
+    out["unique_image_quality"] = {
+        "n": len(uniq_all),
+        "contrast_std": stats([float(r["contrast_std"]) for r in uniq_all], pct=True),
+        "ink_ratio": stats([float(r["ink_ratio_lt128"]) for r in uniq_all], pct=True),
+        "sharpness": stats([float(r["sharpness_lapvar"]) for r in uniq_all], pct=True),
+        "orig_pixels": stats([int(r["orig_width"]) * int(r["orig_height"]) for r in uniq_all
+                              if int(r["orig_width"]) > 0], pct=True),
+        "note": "以上为**去重后的唯一图像**口径（同一图像在多种子上重复记错只算一次）",
+    }
+    out["unique_image_quality_by_hits"] = {}
+    for hits in (1, 2, 3):
+        sub = _uniq([r for r in rows if int(r["n_seeds_wrong_same_pair"]) == hits])
+        if not sub:
+            continue
+        out["unique_image_quality_by_hits"][f"hits_{hits}"] = {
+            "n_images": len(sub),
+            "sharpness": stats([float(r["sharpness_lapvar"]) for r in sub], pct=True),
+            "contrast_std": stats([float(r["contrast_std"]) for r in sub], pct=True),
+            "ink_ratio": stats([float(r["ink_ratio_lt128"]) for r in sub], pct=True),
+        }
+    # P0-2：seed-level 记录数（984）vs 唯一图像数（437）必须分开统计
+    def _uniq(rows_):
+        seen, keep = set(), []
+        for r in rows_:
+            key = (r["image_id"], r["true_id"], r["pred_id"])
+            if key not in seen:
+                seen.add(key)
+                keep.append(r)
+        return keep
+
+    uniq_all = _uniq(rows)
+    out["n_unique_images"] = len(uniq_all)
+    out["n_seed_level_records"] = len(rows)
+    out["by_seed_hit_unique_images"] = {}
+    for hits in (1, 2, 3):
+        sub = _uniq([r for r in rows if int(r["n_seeds_wrong_same_pair"]) == hits])
+        out["by_seed_hit_unique_images"][f"hits_{hits}"] = {"n_images": len(sub),
+                                                           "n_records": len(
+            [r for r in rows if int(r["n_seeds_wrong_same_pair"]) == hits])}
+    out["unique_image_quality"] = {
+        "n": len(uniq_all),
+        "contrast_std": stats([float(r["contrast_std"]) for r in uniq_all], pct=True),
+        "ink_ratio": stats([float(r["ink_ratio_lt128"]) for r in uniq_all], pct=True),
+        "sharpness": stats([float(r["sharpness_lapvar"]) for r in uniq_all], pct=True),
+        "orig_pixels": stats([int(r["orig_width"]) * int(r["orig_height"]) for r in uniq_all
+                              if int(r["orig_width"]) > 0], pct=True),
+        "note": "以上为**去重后的唯一图像**口径（同一图像在多种子上重复记错只算一次）",
+    }
+    out["unique_image_quality_by_hits"] = {}
+    for hits in (1, 2, 3):
+        sub = _uniq([r for r in rows if int(r["n_seeds_wrong_same_pair"]) == hits])
+        if not sub:
+            continue
+        out["unique_image_quality_by_hits"][f"hits_{hits}"] = {
+            "n_images": len(sub),
+            "sharpness": stats([float(r["sharpness_lapvar"]) for r in sub], pct=True),
+            "contrast_std": stats([float(r["contrast_std"]) for r in sub], pct=True),
+            "ink_ratio": stats([float(r["ink_ratio_lt128"]) for r in sub], pct=True),
+        }
     for hits in (1, 2, 3):
         sub = [r for r in rows if int(r["n_seeds_wrong_same_pair"]) == hits]
         if not sub:

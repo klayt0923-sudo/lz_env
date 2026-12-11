@@ -1,0 +1,895 @@
+{
+  "meta": {
+    "n_classes": 118,
+    "zh_template": "甲骨文汉字「{char}」",
+    "en_template": "an oracle bone script character '{char}' (pinyin: {pinyin})",
+    "pinyin_source": "unavailable_offline__char_itself_used_as_specific_content",
+    "en_prompts_all_distinct": true,
+    "zh_prompts_all_distinct": true
+  },
+  "classes": [
+    {
+      "class_id": 0,
+      "char": "一",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「一」",
+      "prompt_en": "an oracle bone script character '一'"
+    },
+    {
+      "class_id": 1,
+      "char": "七",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「七」",
+      "prompt_en": "an oracle bone script character '七'"
+    },
+    {
+      "class_id": 2,
+      "char": "三",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「三」",
+      "prompt_en": "an oracle bone script character '三'"
+    },
+    {
+      "class_id": 3,
+      "char": "上",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「上」",
+      "prompt_en": "an oracle bone script character '上'"
+    },
+    {
+      "class_id": 4,
+      "char": "下",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「下」",
+      "prompt_en": "an oracle bone script character '下'"
+    },
+    {
+      "class_id": 6,
+      "char": "中",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「中」",
+      "prompt_en": "an oracle bone script character '中'"
+    },
+    {
+      "class_id": 9,
+      "char": "之",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「之」",
+      "prompt_en": "an oracle bone script character '之'"
+    },
+    {
+      "class_id": 10,
+      "char": "乙",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「乙」",
+      "prompt_en": "an oracle bone script character '乙'"
+    },
+    {
+      "class_id": 11,
+      "char": "九",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「九」",
+      "prompt_en": "an oracle bone script character '九'"
+    },
+    {
+      "class_id": 14,
+      "char": "五",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「五」",
+      "prompt_en": "an oracle bone script character '五'"
+    },
+    {
+      "class_id": 15,
+      "char": "井",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「井」",
+      "prompt_en": "an oracle bone script character '井'"
+    },
+    {
+      "class_id": 17,
+      "char": "亡",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「亡」",
+      "prompt_en": "an oracle bone script character '亡'"
+    },
+    {
+      "class_id": 18,
+      "char": "亥",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「亥」",
+      "prompt_en": "an oracle bone script character '亥'"
+    },
+    {
+      "class_id": 20,
+      "char": "人",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「人」",
+      "prompt_en": "an oracle bone script character '人'"
+    },
+    {
+      "class_id": 21,
+      "char": "今",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「今」",
+      "prompt_en": "an oracle bone script character '今'"
+    },
+    {
+      "class_id": 22,
+      "char": "令",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「令」",
+      "prompt_en": "an oracle bone script character '令'"
+    },
+    {
+      "class_id": 26,
+      "char": "何",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「何」",
+      "prompt_en": "an oracle bone script character '何'"
+    },
+    {
+      "class_id": 29,
+      "char": "來",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「來」",
+      "prompt_en": "an oracle bone script character '來'"
+    },
+    {
+      "class_id": 32,
+      "char": "元",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「元」",
+      "prompt_en": "an oracle bone script character '元'"
+    },
+    {
+      "class_id": 33,
+      "char": "光",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「光」",
+      "prompt_en": "an oracle bone script character '光'"
+    },
+    {
+      "class_id": 34,
+      "char": "入",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「入」",
+      "prompt_en": "an oracle bone script character '入'"
+    },
+    {
+      "class_id": 36,
+      "char": "六",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「六」",
+      "prompt_en": "an oracle bone script character '六'"
+    },
+    {
+      "class_id": 38,
+      "char": "具",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「具」",
+      "prompt_en": "an oracle bone script character '具'"
+    },
+    {
+      "class_id": 40,
+      "char": "利",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「利」",
+      "prompt_en": "an oracle bone script character '利'"
+    },
+    {
+      "class_id": 42,
+      "char": "勞",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「勞」",
+      "prompt_en": "an oracle bone script character '勞'"
+    },
+    {
+      "class_id": 44,
+      "char": "十",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「十」",
+      "prompt_en": "an oracle bone script character '十'"
+    },
+    {
+      "class_id": 45,
+      "char": "千",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「千」",
+      "prompt_en": "an oracle bone script character '千'"
+    },
+    {
+      "class_id": 47,
+      "char": "升",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「升」",
+      "prompt_en": "an oracle bone script character '升'"
+    },
+    {
+      "class_id": 48,
+      "char": "午",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「午」",
+      "prompt_en": "an oracle bone script character '午'"
+    },
+    {
+      "class_id": 51,
+      "char": "南",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「南」",
+      "prompt_en": "an oracle bone script character '南'"
+    },
+    {
+      "class_id": 52,
+      "char": "卯",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「卯」",
+      "prompt_en": "an oracle bone script character '卯'"
+    },
+    {
+      "class_id": 54,
+      "char": "即",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「即」",
+      "prompt_en": "an oracle bone script character '即'"
+    },
+    {
+      "class_id": 56,
+      "char": "去",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「去」",
+      "prompt_en": "an oracle bone script character '去'"
+    },
+    {
+      "class_id": 58,
+      "char": "及",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「及」",
+      "prompt_en": "an oracle bone script character '及'"
+    },
+    {
+      "class_id": 59,
+      "char": "取",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「取」",
+      "prompt_en": "an oracle bone script character '取'"
+    },
+    {
+      "class_id": 60,
+      "char": "受",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「受」",
+      "prompt_en": "an oracle bone script character '受'"
+    },
+    {
+      "class_id": 61,
+      "char": "叩",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「叩」",
+      "prompt_en": "an oracle bone script character '叩'"
+    },
+    {
+      "class_id": 62,
+      "char": "可",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「可」",
+      "prompt_en": "an oracle bone script character '可'"
+    },
+    {
+      "class_id": 65,
+      "char": "司",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「司」",
+      "prompt_en": "an oracle bone script character '司'"
+    },
+    {
+      "class_id": 66,
+      "char": "同",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「同」",
+      "prompt_en": "an oracle bone script character '同'"
+    },
+    {
+      "class_id": 67,
+      "char": "名",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「名」",
+      "prompt_en": "an oracle bone script character '名'"
+    },
+    {
+      "class_id": 69,
+      "char": "君",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「君」",
+      "prompt_en": "an oracle bone script character '君'"
+    },
+    {
+      "class_id": 74,
+      "char": "四",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「四」",
+      "prompt_en": "an oracle bone script character '四'"
+    },
+    {
+      "class_id": 75,
+      "char": "因",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「因」",
+      "prompt_en": "an oracle bone script character '因'"
+    },
+    {
+      "class_id": 77,
+      "char": "在",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「在」",
+      "prompt_en": "an oracle bone script character '在'"
+    },
+    {
+      "class_id": 81,
+      "char": "壬",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「壬」",
+      "prompt_en": "an oracle bone script character '壬'"
+    },
+    {
+      "class_id": 83,
+      "char": "天",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「天」",
+      "prompt_en": "an oracle bone script character '天'"
+    },
+    {
+      "class_id": 85,
+      "char": "如",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「如」",
+      "prompt_en": "an oracle bone script character '如'"
+    },
+    {
+      "class_id": 87,
+      "char": "子",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「子」",
+      "prompt_en": "an oracle bone script character '子'"
+    },
+    {
+      "class_id": 88,
+      "char": "孫",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「孫」",
+      "prompt_en": "an oracle bone script character '孫'"
+    },
+    {
+      "class_id": 89,
+      "char": "它",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「它」",
+      "prompt_en": "an oracle bone script character '它'"
+    },
+    {
+      "class_id": 90,
+      "char": "守",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「守」",
+      "prompt_en": "an oracle bone script character '守'"
+    },
+    {
+      "class_id": 92,
+      "char": "官",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「官」",
+      "prompt_en": "an oracle bone script character '官'"
+    },
+    {
+      "class_id": 94,
+      "char": "寅",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「寅」",
+      "prompt_en": "an oracle bone script character '寅'"
+    },
+    {
+      "class_id": 97,
+      "char": "尊",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「尊」",
+      "prompt_en": "an oracle bone script character '尊'"
+    },
+    {
+      "class_id": 98,
+      "char": "少",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「少」",
+      "prompt_en": "an oracle bone script character '少'"
+    },
+    {
+      "class_id": 100,
+      "char": "己",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「己」",
+      "prompt_en": "an oracle bone script character '己'"
+    },
+    {
+      "class_id": 102,
+      "char": "巳",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「巳」",
+      "prompt_en": "an oracle bone script character '巳'"
+    },
+    {
+      "class_id": 104,
+      "char": "年",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「年」",
+      "prompt_en": "an oracle bone script character '年'"
+    },
+    {
+      "class_id": 107,
+      "char": "廣",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「廣」",
+      "prompt_en": "an oracle bone script character '廣'"
+    },
+    {
+      "class_id": 108,
+      "char": "延",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「延」",
+      "prompt_en": "an oracle bone script character '延'"
+    },
+    {
+      "class_id": 110,
+      "char": "廿",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「廿」",
+      "prompt_en": "an oracle bone script character '廿'"
+    },
+    {
+      "class_id": 113,
+      "char": "律",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「律」",
+      "prompt_en": "an oracle bone script character '律'"
+    },
+    {
+      "class_id": 116,
+      "char": "戊",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「戊」",
+      "prompt_en": "an oracle bone script character '戊'"
+    },
+    {
+      "class_id": 117,
+      "char": "戌",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「戌」",
+      "prompt_en": "an oracle bone script character '戌'"
+    },
+    {
+      "class_id": 118,
+      "char": "戍",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「戍」",
+      "prompt_en": "an oracle bone script character '戍'"
+    },
+    {
+      "class_id": 124,
+      "char": "文",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「文」",
+      "prompt_en": "an oracle bone script character '文'"
+    },
+    {
+      "class_id": 126,
+      "char": "斤",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「斤」",
+      "prompt_en": "an oracle bone script character '斤'"
+    },
+    {
+      "class_id": 127,
+      "char": "新",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「新」",
+      "prompt_en": "an oracle bone script character '新'"
+    },
+    {
+      "class_id": 128,
+      "char": "日",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「日」",
+      "prompt_en": "an oracle bone script character '日'"
+    },
+    {
+      "class_id": 132,
+      "char": "曰",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「曰」",
+      "prompt_en": "an oracle bone script character '曰'"
+    },
+    {
+      "class_id": 135,
+      "char": "會",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「會」",
+      "prompt_en": "an oracle bone script character '會'"
+    },
+    {
+      "class_id": 137,
+      "char": "有",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「有」",
+      "prompt_en": "an oracle bone script character '有'"
+    },
+    {
+      "class_id": 139,
+      "char": "木",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「木」",
+      "prompt_en": "an oracle bone script character '木'"
+    },
+    {
+      "class_id": 140,
+      "char": "未",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「未」",
+      "prompt_en": "an oracle bone script character '未'"
+    },
+    {
+      "class_id": 142,
+      "char": "枚",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「枚」",
+      "prompt_en": "an oracle bone script character '枚'"
+    },
+    {
+      "class_id": 144,
+      "char": "橐",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「橐」",
+      "prompt_en": "an oracle bone script character '橐'"
+    },
+    {
+      "class_id": 147,
+      "char": "正",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「正」",
+      "prompt_en": "an oracle bone script character '正'"
+    },
+    {
+      "class_id": 148,
+      "char": "武",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「武」",
+      "prompt_en": "an oracle bone script character '武'"
+    },
+    {
+      "class_id": 150,
+      "char": "死",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「死」",
+      "prompt_en": "an oracle bone script character '死'"
+    },
+    {
+      "class_id": 152,
+      "char": "水",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「水」",
+      "prompt_en": "an oracle bone script character '水'"
+    },
+    {
+      "class_id": 153,
+      "char": "永",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「永」",
+      "prompt_en": "an oracle bone script character '永'"
+    },
+    {
+      "class_id": 154,
+      "char": "河",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「河」",
+      "prompt_en": "an oracle bone script character '河'"
+    },
+    {
+      "class_id": 158,
+      "char": "火",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「火」",
+      "prompt_en": "an oracle bone script character '火'"
+    },
+    {
+      "class_id": 159,
+      "char": "爰",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「爰」",
+      "prompt_en": "an oracle bone script character '爰'"
+    },
+    {
+      "class_id": 160,
+      "char": "爲",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「爲」",
+      "prompt_en": "an oracle bone script character '爲'"
+    },
+    {
+      "class_id": 161,
+      "char": "牛",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「牛」",
+      "prompt_en": "an oracle bone script character '牛'"
+    },
+    {
+      "class_id": 162,
+      "char": "物",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「物」",
+      "prompt_en": "an oracle bone script character '物'"
+    },
+    {
+      "class_id": 164,
+      "char": "王",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「王」",
+      "prompt_en": "an oracle bone script character '王'"
+    },
+    {
+      "class_id": 165,
+      "char": "用",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「用」",
+      "prompt_en": "an oracle bone script character '用'"
+    },
+    {
+      "class_id": 166,
+      "char": "田",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「田」",
+      "prompt_en": "an oracle bone script character '田'"
+    },
+    {
+      "class_id": 167,
+      "char": "甲",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「甲」",
+      "prompt_en": "an oracle bone script character '甲'"
+    },
+    {
+      "class_id": 168,
+      "char": "申",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「申」",
+      "prompt_en": "an oracle bone script character '申'"
+    },
+    {
+      "class_id": 169,
+      "char": "男",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「男」",
+      "prompt_en": "an oracle bone script character '男'"
+    },
+    {
+      "class_id": 172,
+      "char": "癸",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「癸」",
+      "prompt_en": "an oracle bone script character '癸'"
+    },
+    {
+      "class_id": 173,
+      "char": "皆",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「皆」",
+      "prompt_en": "an oracle bone script character '皆'"
+    },
+    {
+      "class_id": 174,
+      "char": "盡",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「盡」",
+      "prompt_en": "an oracle bone script character '盡'"
+    },
+    {
+      "class_id": 175,
+      "char": "直",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「直」",
+      "prompt_en": "an oracle bone script character '直'"
+    },
+    {
+      "class_id": 176,
+      "char": "相",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「相」",
+      "prompt_en": "an oracle bone script character '相'"
+    },
+    {
+      "class_id": 177,
+      "char": "省",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「省」",
+      "prompt_en": "an oracle bone script character '省'"
+    },
+    {
+      "class_id": 178,
+      "char": "矢",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「矢」",
+      "prompt_en": "an oracle bone script character '矢'"
+    },
+    {
+      "class_id": 180,
+      "char": "石",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「石」",
+      "prompt_en": "an oracle bone script character '石'"
+    },
+    {
+      "class_id": 195,
+      "char": "自",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「自」",
+      "prompt_en": "an oracle bone script character '自'"
+    },
+    {
+      "class_id": 196,
+      "char": "至",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「至」",
+      "prompt_en": "an oracle bone script character '至'"
+    },
+    {
+      "class_id": 200,
+      "char": "良",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「良」",
+      "prompt_en": "an oracle bone script character '良'"
+    },
+    {
+      "class_id": 201,
+      "char": "萬",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「萬」",
+      "prompt_en": "an oracle bone script character '萬'"
+    },
+    {
+      "class_id": 205,
+      "char": "行",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「行」",
+      "prompt_en": "an oracle bone script character '行'"
+    },
+    {
+      "class_id": 207,
+      "char": "見",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「見」",
+      "prompt_en": "an oracle bone script character '見'"
+    },
+    {
+      "class_id": 208,
+      "char": "視",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「視」",
+      "prompt_en": "an oracle bone script character '視'"
+    },
+    {
+      "class_id": 209,
+      "char": "解",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「解」",
+      "prompt_en": "an oracle bone script character '解'"
+    },
+    {
+      "class_id": 219,
+      "char": "責",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「責」",
+      "prompt_en": "an oracle bone script character '責'"
+    },
+    {
+      "class_id": 221,
+      "char": "買",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「買」",
+      "prompt_en": "an oracle bone script character '買'"
+    },
+    {
+      "class_id": 227,
+      "char": "辛",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「辛」",
+      "prompt_en": "an oracle bone script character '辛'"
+    },
+    {
+      "class_id": 232,
+      "char": "遣",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「遣」",
+      "prompt_en": "an oracle bone script character '遣'"
+    },
+    {
+      "class_id": 237,
+      "char": "酉",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「酉」",
+      "prompt_en": "an oracle bone script character '酉'"
+    },
+    {
+      "class_id": 240,
+      "char": "門",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「門」",
+      "prompt_en": "an oracle bone script character '門'"
+    },
+    {
+      "class_id": 246,
+      "char": "食",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「食」",
+      "prompt_en": "an oracle bone script character '食'"
+    },
+    {
+      "class_id": 248,
+      "char": "馬",
+      "pinyin": "",
+      "prompt_zh": "甲骨文汉字「馬」",
+      "prompt_en": "an oracle bone script character '馬'"
+    }
+  ],
+  "tokenization": {
+    "zh": {
+      "avg_tokens": 18.483,
+      "max_tokens": 19,
+      "min_tokens": 17,
+      "n_unk_tokens": 0,
+      "n_byte_fallback_tokens": 0,
+      "ctx_len": 77,
+      "n_over_ctx": 0,
+      "unk_token": "<|endoftext|>",
+      "unk_token_id": 49407
+    },
+    "en": {
+      "avg_tokens": 11.483,
+      "max_tokens": 12,
+      "min_tokens": 10,
+      "n_unk_tokens": 0,
+      "n_byte_fallback_tokens": 0,
+      "ctx_len": 77,
+      "n_over_ctx": 0,
+      "unk_token": "<|endoftext|>",
+      "unk_token_id": 49407
+    },
+    "samples": {
+      "zh_sample": [
+        "çĶ",
+        "²",
+        "é",
+        "ª",
+        "¨",
+        "æĸ",
+        "ĩ",
+        "æ",
+        "±",
+        "ī",
+        "åŃ",
+        "Ĺ</w>",
+        "ãĢĮ</w>",
+        "ä¸",
+        "Ģ</w>",
+        "ãĢį</w>"
+      ],
+      "en_sample": [
+        "an</w>",
+        "oracle</w>",
+        "bone</w>",
+        "script</w>",
+        "character</w>",
+        "'</w>",
+        "ä¸",
+        "Ģ</w>",
+        "'</w>"
+      ],
+      "zh_char_is_byte_split": true
+    },
+    "note": "CLIP 的 unk_token 即 <|endoftext|>（同时充当 BOS/EOS），故 n_unk_tokens 已排除末尾 EOS，仅统计夹在中间的未登录"
+  }
+}

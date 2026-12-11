@@ -221,6 +221,7 @@ def main() -> int:
         "undirected_top10_share": round(sum(v for _, v in merged_rank[:10]) / max(tr_err_mean, 1e-9), 4),
         "undirected_top20_share": round(sum(v for _, v in merged_rank[:20]) / max(tr_err_mean, 1e-9), 4),
         "undirected_top30_share": round(sum(v for _, v in merged_rank[:30]) / max(tr_err_mean, 1e-9), 4),
+        "undirected_top20_sum_mean": round(sum(v for _, v in merged_rank[:20]), 3),
         "undirected_top20": [{"pair": list(k), "chars": [names.get(int(k[0]), "?"), names.get(int(k[1]), "?")],
                               "mean": round(v, 3),
                               "share": round(v / max(tr_err_mean, 1e-9), 4)}
@@ -355,12 +356,19 @@ def main() -> int:
         "share_zero_query_classes": round(zero_share, 4),
         "share_glyph_confusion_top20_undirected": round(top20_share, 4),
         "share_glyph_confusion_top20_directional": round(dir20_share, 4),
-        "share_diffuse_other": round(max(0.0, 1 - zero_share - top20_share), 4),
+        # P0-1：分母必须统一到「全部残余」。top20_share 的分母是「可训练残余」，
+        # 先换算成「占全部残余」再与 zero_share（本就以全部残余为分母）相减。
+        "top20_share_of_all_residual": round(top20_share * (1 - zero_share), 4),
+        "share_diffuse_other": round(
+            max(0.0, 1 - zero_share - top20_share * (1 - zero_share)), 4),
+        "top20_abs_errors": round(out["confusion_pairs"]["undirected_top20_sum_mean"], 3),
         "verdict": ("高频残余错题中，稳定笔画拓扑形近混淆（Top-20 **无序**字对）约占可训练残余的 "
                     f"{top20_share * 100:.1f}%；n=0 零训练查询类占全部残余的 {zero_share * 100:.1f}%；"
                     "其余为弥散错误（分散在 Head/Medium 的长尾单例，无稳定混淆对）。"),
-        "route_B_ceiling_pp": round(top20_share * (1 - zero_share) *
-                                    out["error_rate_mean_std"]["mean"] / 9331 * 100, 3)}
+        # P0-1：绝对题数 / 总题数（此前误用 error_rate 均值 0.11385，量纲错误）
+        "route_B_ceiling_pp": round(out["confusion_pairs"]["undirected_top20_sum_mean"] / 9331 * 100, 3),
+        "route_B_ceiling_range_pp_if_only_150_200_separable": [
+            round(150 / 9331 * 100, 3), round(200 / 9331 * 100, 3)],}
 
     (E21 / "error_analysis.json").write_text(
         json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

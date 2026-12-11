@@ -866,6 +866,7 @@
     "undirected_top10_share": 0.2581,
     "undirected_top20_share": 0.3559,
     "undirected_top30_share": 0.417,
+    "undirected_top20_sum_mean": 355.333,
     "undirected_top20": [
       {
         "pair": [
@@ -1725,9 +1726,15 @@
     "share_zero_query_classes": 0.0603,
     "share_glyph_confusion_top20_undirected": 0.3559,
     "share_glyph_confusion_top20_directional": 0.2758,
-    "share_diffuse_other": 0.5838,
+    "top20_share_of_all_residual": 0.3344,
+    "share_diffuse_other": 0.6053,
+    "top20_abs_errors": 355.333,
     "verdict": "高频残余错题中，稳定笔画拓扑形近混淆（Top-20 **无序**字对）约占可训练残余的 35.6%；n=0 零训练查询类占全部残余的 6.0%；其余为弥散错误（分散在 Head/Medium 的长尾单例，无稳定混淆对）。",
-    "route_B_ceiling_pp": 0.0
+    "route_B_ceiling_pp": 3.808,
+    "route_B_ceiling_range_pp_if_only_150_200_separable": [
+      1.608,
+      2.143
+    ]
   },
   "representative_image_quality": {
     "n_rows": 984,
@@ -1999,10 +2006,215 @@
       "rel_ink_ratio_pct": 4.87,
       "rel_contrast_pct": -0.84
     },
+    "n_unique_images": 437,
+    "n_seed_level_records": 984,
+    "by_seed_hit_unique_images": {
+      "hits_1": {
+        "n_images": 111,
+        "n_records": 111
+      },
+      "hits_2": {
+        "n_images": 105,
+        "n_records": 210
+      },
+      "hits_3": {
+        "n_images": 221,
+        "n_records": 663
+      }
+    },
+    "unique_image_quality": {
+      "n": 437,
+      "contrast_std": {
+        "n": 437,
+        "mean": 100.19,
+        "std": 12.96,
+        "median": 102.59,
+        "p10": 81.43,
+        "p90": 114.694,
+        "p25": 94.08,
+        "p50": 102.59,
+        "p75": 108.95
+      },
+      "ink_ratio": {
+        "n": 437,
+        "mean": 0.229,
+        "std": 0.071,
+        "median": 0.224,
+        "p10": 0.153,
+        "p90": 0.309,
+        "p25": 0.186,
+        "p50": 0.224,
+        "p75": 0.263
+      },
+      "sharpness": {
+        "n": 437,
+        "mean": 1576.403,
+        "std": 1243.204,
+        "median": 1475.28,
+        "p10": 97.59,
+        "p90": 3499.318,
+        "p25": 504.09,
+        "p50": 1475.28,
+        "p75": 2378.41
+      },
+      "orig_pixels": {
+        "n": 437,
+        "mean": 32549.602,
+        "std": 17013.834,
+        "median": 34563.0,
+        "p10": 3408.0,
+        "p90": 53372.0,
+        "p25": 22320.0,
+        "p50": 34563.0,
+        "p75": 44022.0
+      },
+      "note": "以上为**去重后的唯一图像**口径（同一图像在多种子上重复记错只算一次）"
+    },
+    "unique_image_quality_by_hits": {
+      "hits_1": {
+        "n_images": 111,
+        "sharpness": {
+          "n": 111,
+          "mean": 1555.373,
+          "std": 1099.341,
+          "median": 1591.96,
+          "p10": 317.25,
+          "p90": 2822.5,
+          "p25": 573.34,
+          "p50": 1591.96,
+          "p75": 2281.84
+        },
+        "contrast_std": {
+          "n": 111,
+          "mean": 100.906,
+          "std": 12.474,
+          "median": 103.06,
+          "p10": 83.14,
+          "p90": 115.32,
+          "p25": 92.935,
+          "p50": 103.06,
+          "p75": 108.835
+        },
+        "ink_ratio": {
+          "n": 111,
+          "mean": 0.226,
+          "std": 0.073,
+          "median": 0.22,
+          "p10": 0.141,
+          "p90": 0.315,
+          "p25": 0.178,
+          "p50": 0.22,
+          "p75": 0.255
+        }
+      },
+      "hits_2": {
+        "n_images": 105,
+        "sharpness": {
+          "n": 105,
+          "mean": 1896.921,
+          "std": 1138.202,
+          "median": 2005.78,
+          "p10": 417.556,
+          "p90": 3066.198,
+          "p25": 1001.68,
+          "p50": 2005.78,
+          "p75": 2466.52
+        },
+        "contrast_std": {
+          "n": 105,
+          "mean": 99.705,
+          "std": 10.929,
+          "median": 100.78,
+          "p10": 86.31,
+          "p90": 110.546,
+          "p25": 94.58,
+          "p50": 100.78,
+          "p75": 106.91
+        },
+        "ink_ratio": {
+          "n": 105,
+          "mean": 0.214,
+          "std": 0.057,
+          "median": 0.209,
+          "p10": 0.157,
+          "p90": 0.273,
+          "p25": 0.176,
+          "p50": 0.209,
+          "p75": 0.245
+        }
+      },
+      "hits_3": {
+        "n_images": 221,
+        "sharpness": {
+          "n": 221,
+          "mean": 1434.683,
+          "std": 1332.999,
+          "median": 796.05,
+          "p10": 65.87,
+          "p90": 3620.24,
+          "p25": 415.24,
+          "p50": 796.05,
+          "p75": 2388.57
+        },
+        "contrast_std": {
+          "n": 221,
+          "mean": 100.061,
+          "std": 14.078,
+          "median": 103.13,
+          "p10": 75.54,
+          "p90": 115.22,
+          "p25": 93.71,
+          "p50": 103.13,
+          "p75": 110.03
+        },
+        "ink_ratio": {
+          "n": 221,
+          "mean": 0.237,
+          "std": 0.074,
+          "median": 0.232,
+          "p10": 0.164,
+          "p90": 0.316,
+          "p25": 0.195,
+          "p50": 0.232,
+          "p75": 0.271
+        }
+      }
+    },
     "blur_implicated": false,
     "verdict": "3 种子稳定混淆（n=663）的拓片清晰度比「仅 1 种子错」（n=111）更低 7.8%（1434.7 vs 1555.4），对比度差异仅 0.8%、墨迹占比差异 4.9%。**该量级的退化不足以解释稳定混淆，主因判定为笔画拓扑形近**。",
     "pair_level_note": "但退化是**对级**而非全局现象：`見/視` 的清晰度均值仅 381.7，远低于总体均值，提示该对存在局部糊损叠加，需人工复核。",
     "zero_query_pair_cases": 139,
     "note": "本统计基于 Top-15 无序对的全部错误样本（984 行）；`hits_k` = 该样本在 k 个种子上被同一方向误判"
+  },
+  "visual_review": {
+    "n_tiles": 36,
+    "reviewer": "internal_team_review (non-paleography-expert)",
+    "disclaimer": "该复核为**团队内部非古文字专家**的目视归类，严禁表述为「已完成独立古文字专家验证」",
+    "counts_by_separability": {
+      "hard_or_inseparable_homograph": 8,
+      "hard_or_inseparable_homograph_with_local_blur": 1,
+      "visually_distinct_zero_train_gap": 9,
+      "visually_separable_local_stroke": 18
+    },
+    "sheet_pairs": [
+      "子/巳",
+      "七/甲",
+      "見/視",
+      "寅/廣",
+      "同/用",
+      "寅/矢",
+      "新/死",
+      "矢/至",
+      "受/解",
+      "同/自",
+      "斤/河",
+      "叩/如"
+    ],
+    "zero_train_gap_rows": [
+      4,
+      9,
+      11
+    ],
+    "log_file": "visual_review_log.csv"
   }
 }

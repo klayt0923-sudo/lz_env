@@ -51,14 +51,13 @@ def main() -> int:
     qry = c3["qry_idx"].astype(np.int64)
     rel = [paths[int(q)] for q in qry]              # 每条 dev 查询的相对路径
 
-    # 每类的「该折训练查询数」最小值（用于 scarce 标注）
-    n_c_min = {}
+    # P0-3：逐折的类训练查询数（不再用四折最小值替代当前折）
+    n_c_fold = {}
     for k in SOURCES:
         tr = np.asarray(split["outer"][k]["train"], dtype=np.int64)
         cnt = Counter(y[tr].tolist())
-        for c in np.unique(y).tolist():
-            c = int(c)
-            n_c_min[c] = min(n_c_min.get(c, 10 ** 9), int(cnt.get(c, 0)))
+        n_c_fold[k] = {int(c): int(cnt.get(int(c), 0)) for c in np.unique(y).tolist()}
+    n_c_min = {c: min(v[c] for v in n_c_fold.values()) for c in n_c_fold[SOURCES[0]]}
 
     preds = {s: np.asarray(blob["arms"][s][ARM], dtype=np.int64) for s in blob["arms"]}
     wr = defaultdict(lambda: defaultdict(list))       # (true,pred) -> {seed: [idx, ...]}
@@ -109,6 +108,11 @@ def main() -> int:
                         "source": str(qsrc[i]), "batch": toks[i], "group_id": str(qgrp[i]),
                         "wrong_in_seeds": s, "n_seeds_wrong_same_pair": int(idx_hits[int(i)]),
                         "n_train_queries_of_true_class_min_over_folds": int(n_c_min.get(int(t), -1)),
+                    "outer_fold": str(qsrc[i]),
+                    "n_train_true_this_fold": int(n_c_fold[str(qsrc[i])].get(int(t), -1)),
+                    "n_train_pred_this_fold": int(n_c_fold[str(qsrc[i])].get(int(p), -1)),
+                    "true_class_zero_in_this_fold": bool(n_c_fold[str(qsrc[i])].get(int(t), 0) == 0),
+                    "pred_class_zero_in_this_fold": bool(n_c_fold[str(qsrc[i])].get(int(p), 0) == 0),
                         "orig_width": w0, "orig_height": h0,
                         "contrast_std": round(float(f.std()), 2),
                         "ink_ratio_lt128": round(ink, 4),
