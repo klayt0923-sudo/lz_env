@@ -79,18 +79,44 @@ def main() -> int:
             break
         pair_list.append(up)
 
+    def _zero_flag(i: int, t: int) -> bool:
+        """该样本的真实类在**它所属外层折**训练集里是否为 0 条（折级精确，非全局类清单）。"""
+        return int(n_c_fold[str(qsrc[int(i)])].get(int(t), 0)) == 0
+
+    def _dirs_zero_first(t0: int, p0: int) -> list[tuple[int, int]]:
+        """先给「该方向存在折级零样本样本」的方向（P0-2：第 4 行必须是 廣→寅 而非 寅→廣）。"""
+        cand = [(t0, p0), (p0, t0)]
+
+        def key(d):
+            seq = [i for s_ in SEEDS for i in wr.get(d, {}).get(s_, [])]
+            return (not any(_zero_flag(i, d[0]) for i in seq), d)
+        return sorted(cand, key=key)
+
+    def _ordered(t: int, p_: int) -> list[int]:
+        """方向 (t -> p_) 下的索引序列：**折级零样本优先**，其余按种子/位置顺序。"""
+        seq: list[int] = []
+        for s in SEEDS:
+            for i in wr.get((t, p_), {}).get(s, []):
+                if int(i) not in seq:
+                    seq.append(int(i))
+        return sorted(seq, key=lambda i: (not _zero_flag(i, t), i))
+
     cache = np.load(CACHE, mmap_mode="r")
     rows = []
     for up in pair_list:
-        for (t, p) in [(up[0], up[1]), (up[1], up[0])]:
+        for (t, p) in _dirs_zero_first(up[0], up[1]):
             dd = wr.get((t, p), {})
             # 每条样本自己的命中种子数（同一 image 在该方向上被几个种子判错）
             idx_hits = defaultdict(int)
             for s in SEEDS:
                 for i in dd.get(s, []):
                     idx_hits[int(i)] += 1
+            _seed_of = defaultdict(list)
             for s in SEEDS:
                 for i in dd.get(s, []):
+                    _seed_of[int(i)].append(s)
+            for i in _ordered(t, p):
+                for s in _seed_of[int(i)]:
                     g = np.asarray(cache[int(i)], dtype=np.uint8)   # 缓存按「位置」索引，不是 image_id
                     f = g.astype(np.float32)
                     ink = float((f < 128).mean())
@@ -145,13 +171,12 @@ def main() -> int:
         cls_pool[int(y[i])].append(i)
     for r, up in enumerate(pair_list[:SHEET_PAIRS]):
         y0 = 40 + r * (TILE + PAD)
-        # 错判样本（该无序对下取最多 3 个错误索引）
+        # 错判样本（该无序对下取最多 3 个错误索引；**折级零样本优先**）
         err_idx = []
         for (t, p) in [(up[0], up[1]), (up[1], up[0])]:
-            for s in SEEDS:
-                for i in wr.get((t, p), {}).get(s, []):
-                        if i not in err_idx:
-                            err_idx.append(int(i))
+            for i in _ordered(t, p):
+                if i not in err_idx:
+                    err_idx.append(int(i))
         err_idx = err_idx[:3]
         t_id, p_id = up[0], up[1]
         refs_t = [i for i in cls_pool[t_id] if i not in err_idx][:2]

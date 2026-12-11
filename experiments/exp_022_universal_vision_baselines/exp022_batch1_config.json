@@ -1,0 +1,10198 @@
+{
+ "meta": {
+  "arch": "exp022_batch1_config_v1",
+  "generated": "2026-12-11 12:22:18",
+  "gpu_forbidden_this_round": true,
+  "note": "第一批 4 条路径；smoke 严格锁定 seed42/单折/每路径 1 配置/≤1 epoch"
+ },
+ "arms": {
+  "frozen_linear": {
+   "kind": "closed_form",
+   "hyper": {
+    "alpha": [
+     0.0001,
+     0.001,
+     0.01,
+     0.1
+    ]
+   }
+  },
+  "lora_ce": {
+   "kind": "train",
+   "hyper": {
+    "lr_head": [
+     0.0005,
+     0.001
+    ]
+   },
+   "lora_r": 8
+  },
+  "lora_bs": {
+   "kind": "train",
+   "hyper": {
+    "lr_head": [
+     0.0005,
+     0.001
+    ],
+    "tau": [
+     0.0,
+     0.5,
+     1.0,
+     1.5
+    ]
+   },
+   "lora_r": 8
+  },
+  "clip_zeroshot": {
+   "kind": "inference",
+   "hyper": {
+    "prompt": [
+     "zh",
+     "en"
+    ]
+   }
+  }
+ },
+ "batch1": [
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard"
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c"
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c"
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c"
+  },
+  {
+   "arm": "clip_zeroshot",
+   "init": "hf_openai_clip"
+  }
+ ],
+ "batch2": {
+  "enabled": false,
+  "arms": [
+   "standard_lora_ce",
+   "standard_lora_bs",
+   "dinov2_fullft",
+   "clip_sft",
+   "convnext_b",
+   "swin_b"
+  ],
+  "policy": "严禁自动续跑；须 GPT 审完第一批后单独批准"
+ },
+ "protocol": {
+  "seeds": [
+   42,
+   43,
+   44
+  ],
+  "sources": [
+   "X",
+   "G",
+   "H",
+   "L"
+  ],
+  "inner_rounds": 3,
+  "max_epochs": 8,
+  "bs": 32,
+  "lora_r": 8,
+  "tau_grid": [
+   0.0,
+   0.5,
+   1.0,
+   1.5
+  ],
+  "bs_tau_reuse_forbidden": true,
+  "clip": {
+   "implementation": "transformers",
+   "run_count": 1,
+   "prompts_reported_separately": [
+    "zh",
+    "en"
+   ]
+  }
+ },
+ "smoke": {
+  "seed": 42,
+  "outer_fold": "X",
+  "one_config_per_path": true,
+  "max_epochs": 1
+ },
+ "budget": {
+  "per_arm_hours": {
+   "frozen_linear@dinov2_standard": 0.13,
+   "frozen_linear@exp_001c": 0.13,
+   "lora_ce@exp_001c": 2.51,
+   "lora_bs@exp_001c": 8.95,
+   "clip_zeroshot@hf_openai_clip": 0.4
+  },
+  "total_hours": 12.12,
+  "n_runs": 698
+ },
+ "n_runs": 698,
+ "runs": [
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "outer",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "outer",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "outer",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 42,
+   "stage": "outer",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "outer",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "outer",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "outer",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 43,
+   "stage": "outer",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "outer",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "outer",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "outer",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "seed": 44,
+   "stage": "outer",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "outer",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "outer",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "outer",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "outer",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "outer",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "outer",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "outer",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "outer",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.0001
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.01
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "alpha": 0.1
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "outer",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "outer",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "outer",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "outer",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "outer",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "outer",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "outer",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "outer",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "outer",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "outer",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "outer",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "outer",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "outer",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "outer",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "outer",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "outer",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 4
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 4
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 4
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 4
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 4
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 4
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 4
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 4
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 4
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 4
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 4
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 4
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 5
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 5
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 5
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 5
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 5
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 5
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 5
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 5
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 5
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 5
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 5
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 5
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 6
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 6
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 6
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 6
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 6
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 6
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 6
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 6
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 6
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 6
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 6
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 6
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 7
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 7
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 7
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 7
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 7
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 7
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 7
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 7
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 7
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 7
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 7
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 7
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "outer",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "outer",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "outer",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 42,
+   "stage": "outer",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 4
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 4
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 4
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 4
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 4
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 4
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 4
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 4
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 4
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 4
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 4
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 4
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 5
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 5
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 5
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 5
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 5
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 5
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 5
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 5
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 5
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 5
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 5
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 5
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 6
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 6
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 6
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 6
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 6
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 6
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 6
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 6
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 6
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 6
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 6
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 6
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 7
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 7
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 7
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 7
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 7
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 7
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 7
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 7
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 7
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 7
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 7
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 7
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "outer",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "outer",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "outer",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 43,
+   "stage": "outer",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 0
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 2
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 3
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 4
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 4
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 4
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 4
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 4
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 4
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 4
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 4
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 4
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 4
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 4
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 4
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 5
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 5
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 5
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 5
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 5
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 5
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 5
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 5
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 5
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 5
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 5
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 0.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 5
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 6
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 6
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 6
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 6
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 6
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 6
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 6
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 6
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 6
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 6
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 6
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "max_epochs": 8,
+   "combo_idx": 6
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 7
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 7
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 7
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 7
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 7
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 7
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 7
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 7
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 7
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 7
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 1,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 7
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "inner",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": 2,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "max_epochs": 8,
+   "combo_idx": 7
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "outer",
+   "outer_fold_idx": 0,
+   "outer_fold": "X",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "outer",
+   "outer_fold_idx": 1,
+   "outer_fold": "G",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "outer",
+   "outer_fold_idx": 2,
+   "outer_fold": "H",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "lora_bs",
+   "init": "exp_001c",
+   "seed": 44,
+   "stage": "outer",
+   "outer_fold_idx": 3,
+   "outer_fold": "L",
+   "inner_round": -1,
+   "hyperparams": {
+    "from_inner_selection": true
+   },
+   "max_epochs": 8,
+   "combo_idx": -1
+  },
+  {
+   "arm": "clip_zeroshot",
+   "init": "hf_openai_clip",
+   "seed": null,
+   "stage": "inference",
+   "outer_fold_idx": -1,
+   "inner_round": -1,
+   "hyperparams": {
+    "prompt": "zh"
+   },
+   "max_epochs": 0
+  },
+  {
+   "arm": "clip_zeroshot",
+   "init": "hf_openai_clip",
+   "seed": null,
+   "stage": "inference",
+   "outer_fold_idx": -1,
+   "inner_round": -1,
+   "hyperparams": {
+    "prompt": "en"
+   },
+   "max_epochs": 0
+  }
+ ]
+}

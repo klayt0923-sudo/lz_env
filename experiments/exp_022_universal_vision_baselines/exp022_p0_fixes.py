@@ -30,7 +30,7 @@ NEW = '''        # P0-1：分母必须统一到「全部残余」。top20_share 
         "top20_share_of_all_residual": round(top20_share * (1 - zero_share), 4),
         "share_diffuse_other": round(
             max(0.0, 1 - zero_share - top20_share * (1 - zero_share)), 4),
-        "top20_abs_errors": round(out["confusion_pairs"]["top20_sum_mean"], 3),'''
+        "top20_abs_errors": round(out["confusion_pairs"]["undirected_top20_sum_mean"], 3),'''
 if OLD in s:
     s = s.replace(OLD, NEW)
     print("[P0-1a] applied")
@@ -40,7 +40,7 @@ else:
 OLD2 = '''        "route_B_ceiling_pp": round(top20_share * (1 - zero_share) *
                                     out["error_rate_mean_std"]["mean"] / 9331 * 100, 3)'''
 NEW2 = '''        # P0-1：绝对题数 / 总题数（此前误用 error_rate 均值 0.11385，量纲错误）
-        "route_B_ceiling_pp": round(out["confusion_pairs"]["top20_sum_mean"] / 9331 * 100, 3),
+        "route_B_ceiling_pp": round(out["confusion_pairs"]["undirected_top20_sum_mean"] / 9331 * 100, 3),
         "route_B_ceiling_range_pp_if_only_150_200_separable": [
             round(150 / 9331 * 100, 3), round(200 / 9331 * 100, 3)],'''
 if OLD2 in s:

@@ -1,0 +1,176 @@
+{
+  "arch_no_register_tokens": {
+    "PASS": true,
+    "detail": {
+      "exp_001c": false,
+      "standard": false
+    }
+  },
+  "arch_same_structure": {
+    "PASS": true,
+    "detail": {
+      "blocks": 12,
+      "patch_embed": [
+        768,
+        3,
+        14,
+        14
+      ]
+    }
+  },
+  "arch_patch_tokens_256": {
+    "PASS": true,
+    "detail": 196
+  },
+  "lora_zero_init_equivariant": {
+    "PASS": true,
+    "detail": {
+      "max_abs_diff": 0.0
+    }
+  },
+  "frozen_params_zero_grad": {
+    "PASS": true,
+    "detail": {
+      "n_frozen": 2
+    }
+  },
+  "trainable_has_grad": {
+    "PASS": true
+  },
+  "bs_prior_fold_local": {
+    "PASS": true,
+    "detail": {
+      "prior_log": [
+        0.0,
+        0.0,
+        0.0,
+        0.693147,
+        0.0
+      ],
+      "expect": [
+        0.0,
+        0.0,
+        0.0,
+        0.693147,
+        0.0
+      ]
+    }
+  },
+  "bs_tau0_equals_ce": {
+    "PASS": true,
+    "detail": {
+      "ce": 1.60467505,
+      "bs0": 1.60467505
+    }
+  },
+  "bs_tau1_shifts": {
+    "PASS": true,
+    "detail": {
+      "ce": 1.604675054550171,
+      "bs1": 1.354776
+    }
+  },
+  "bs_zero_class_prior_is_zero": {
+    "PASS": true
+  },
+  "bs_selects_from_own_arm_only": {
+    "PASS": true,
+    "detail": {
+      "tau_star": 1.0,
+      "tau_means": {
+        "0.0": 0.8,
+        "0.5": 0.82,
+        "1.0": 0.83
+      },
+      "source": "own_arm_inner_records_only",
+      "n_records": 3
+    }
+  },
+  "bs_does_not_inherit_ce_tau": {
+    "PASS": true
+  },
+  "bs_empty_raises": {
+    "PASS": true
+  },
+  "real_class_id_mapping": {
+    "PASS": true,
+    "detail": {
+      "real": [
+        107,
+        1,
+        38
+      ]
+    }
+  },
+  "index_roundtrip": {
+    "PASS": true
+  },
+  "clip_two_prompt_sets": {
+    "PASS": true
+  },
+  "clip_prompts_reported_separately": {
+    "PASS": true
+  },
+  "clip_single_deterministic_run": {
+    "PASS": true
+  },
+  "resume_reads_only_ok": {
+    "PASS": true,
+    "detail": {
+      "n_done": 2
+    }
+  },
+  "resume_distinguishes_hyperparams": {
+    "PASS": true
+  },
+  "sha256_match_passes": {
+    "PASS": true,
+    "detail": {
+      "w": {
+        "checked": true,
+        "sha256": "10b3fcd2b0e51d5e809d3620563bce85504df9b5960dfcab9588f7f26002e4a7",
+        "match": true
+      }
+    }
+  },
+  "sha256_mismatch_raises": {
+    "PASS": true
+  },
+  "manifest_has_sha256_fields": {
+    "PASS": true
+  },
+  "sealed_paths_blocked": {
+    "PASS": true,
+    "detail": {
+      "blocked": 6,
+      "total": 6
+    }
+  },
+  "normal_paths_allowed": {
+    "PASS": true
+  },
+  "output_guard_blocks_outside": {
+    "PASS": true
+  },
+  "output_guard_allows_exp022": {
+    "PASS": true
+  },
+  "config_lists_batch1_only": {
+    "PASS": true
+  },
+  "runs_enumerated": {
+    "PASS": true,
+    "detail": {
+      "n": 698
+    }
+  },
+  "no_gpu_used": {
+    "PASS": true
+  },
+  "meta": {
+    "arch": "exp022_cpu_unit_tests_v1",
+    "device": "cpu",
+    "gpu_allocated_bytes": 0
+  },
+  "verdict": "PASS"
+}

@@ -53,7 +53,7 @@ def main() -> int:
     model = CLIPModel.from_pretrained(SNAP, local_files_only=True).eval()
 
     def tok_stats(prompts):
-        lens, byte_fallback, unk = [], 0, 0
+        lens, utf8_byte_piece, unk = [], 0, 0
         unk_id = tok.unk_token_id
         for p in prompts:
             ids = tok(p, truncation=False)["input_ids"]
@@ -64,12 +64,12 @@ def main() -> int:
             for t in toks[:-1]:
                 if unk_id is not None and tok.convert_tokens_to_ids(t) == unk_id:
                     unk += 1
-            byte_fallback += sum(1 for t in toks if isinstance(t, str)
+            utf8_byte_piece += sum(1 for t in toks if isinstance(t, str)
                                  and t.startswith("<0x") and t.endswith(">"))
         a = np.asarray(lens)
         return {"avg_tokens": round(float(a.mean()), 3), "max_tokens": int(a.max()),
                 "min_tokens": int(a.min()), "n_unk_tokens": int(unk),
-                "n_byte_fallback_tokens": int(byte_fallback),
+                "n_utf8_byte_piece_tokens": int(utf8_byte_piece),
                 "ctx_len": int(tok.model_max_length),
                 "n_over_ctx": int((a > tok.model_max_length).sum()),
                 "unk_token": tok.unk_token, "unk_token_id": unk_id}
@@ -93,7 +93,11 @@ def main() -> int:
                     for c, ch, z, e in zip(labels, chars, zh, en)],
         "tokenization": {"zh": tok_stats(zh), "en": tok_stats(en),
                          "samples": sample_tokens,
-                         "note": ("CLIP 的 unk_token 即 <|endoftext|>（同时充当 BOS/EOS），"
+                         "utf8_byte_piece_note": (
+            "`n_utf8_byte_piece_tokens` = 由 CLIP **byte-level BPE** 把一个 UTF-8 字节序列"
+            "切成多段子词时产生的片段数（**不是** `<unk>`，也不是 `<0xNN>` 形式的特殊字节 token）。"
+            "汉字的每个 UTF-8 字节会被映射到 BPE 字母表中的一个字符，故一个汉字通常占多段。"),
+        "note": ("CLIP 的 unk_token 即 <|endoftext|>（同时充当 BOS/EOS），"
                                   "故 n_unk_tokens 已排除末尾 EOS，仅统计夹在中间的未登录")},
     }
     (W22 / "exp022_clip_prompts.json").write_text(

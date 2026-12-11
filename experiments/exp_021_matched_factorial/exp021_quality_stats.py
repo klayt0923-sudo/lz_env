@@ -53,9 +53,13 @@ def main() -> int:
     uniq_all = _uniq(rows)
     out["n_unique_images"] = len(uniq_all)
     out["n_seed_level_records"] = len(rows)
+    # 单遍去重缓存：三种命中数各算一次，后续两处直接复用（P0-4 去冗余）
+    _uniq_cache = {h: _uniq([r for r in rows if int(r["n_seeds_wrong_same_pair"]) == h])
+                   for h in (1, 2, 3)}
     out["by_seed_hit_unique_images"] = {}
     for hits in (1, 2, 3):
-        sub = _uniq([r for r in rows if int(r["n_seeds_wrong_same_pair"]) == hits])
+        sub = _uniq_cache.get(hits) or _uniq(
+            [r for r in rows if int(r["n_seeds_wrong_same_pair"]) == hits])
         out["by_seed_hit_unique_images"][f"hits_{hits}"] = {"n_images": len(sub),
                                                            "n_records": len(
             [r for r in rows if int(r["n_seeds_wrong_same_pair"]) == hits])}
@@ -70,7 +74,7 @@ def main() -> int:
     }
     out["unique_image_quality_by_hits"] = {}
     for hits in (1, 2, 3):
-        sub = _uniq([r for r in rows if int(r["n_seeds_wrong_same_pair"]) == hits])
+        sub = _uniq_cache.get(hits) or []
         if not sub:
             continue
         out["unique_image_quality_by_hits"][f"hits_{hits}"] = {
@@ -92,9 +96,13 @@ def main() -> int:
     uniq_all = _uniq(rows)
     out["n_unique_images"] = len(uniq_all)
     out["n_seed_level_records"] = len(rows)
+    # 单遍去重缓存：三种命中数各算一次，后续两处直接复用（P0-4 去冗余）
+    _uniq_cache = {h: _uniq([r for r in rows if int(r["n_seeds_wrong_same_pair"]) == h])
+                   for h in (1, 2, 3)}
     out["by_seed_hit_unique_images"] = {}
     for hits in (1, 2, 3):
-        sub = _uniq([r for r in rows if int(r["n_seeds_wrong_same_pair"]) == hits])
+        sub = _uniq_cache.get(hits) or _uniq(
+            [r for r in rows if int(r["n_seeds_wrong_same_pair"]) == hits])
         out["by_seed_hit_unique_images"][f"hits_{hits}"] = {"n_images": len(sub),
                                                            "n_records": len(
             [r for r in rows if int(r["n_seeds_wrong_same_pair"]) == hits])}
@@ -109,7 +117,7 @@ def main() -> int:
     }
     out["unique_image_quality_by_hits"] = {}
     for hits in (1, 2, 3):
-        sub = _uniq([r for r in rows if int(r["n_seeds_wrong_same_pair"]) == hits])
+        sub = _uniq_cache.get(hits) or []
         if not sub:
             continue
         out["unique_image_quality_by_hits"][f"hits_{hits}"] = {

@@ -92,10 +92,20 @@
       "pre_ln": "IDENTICAL",
       "post_ln": "IDENTICAL",
       "block0_ln1": "IDENTICAL",
-      "block0_mlp_fc1": "IDENTICAL"
+      "block0_mlp_fc1": "IDENTICAL",
+      "claim": "sampled parameter tensors match within tolerance (抽样参数张量在指定数值容差内一致)，**不宣称整个模型全部权重逐位相同**",
+      "tolerance": "max|Δ| < 1e-6 (float32)",
+      "n_sampled_tensors": 6
     },
     "verdict": "SAME_WEIGHTS_BUT_NOT_NUMERICALLY_EQUIVALENT",
     "operational_rule": "**EXP022 的 CLIP 全链路统一使用 transformers 实现**（视觉塔 + 文本塔同源），严禁把 timm 视觉特征与 transformers 文本嵌入混用；timm CLIP 仅作独立旁证，不参与正式对比。"
   },
-  "verdict_final": "SAME_WEIGHTS_BUT_NOT_NUMERICALLY_EQUIVALENT"
+  "verdict_final": "SAME_WEIGHTS_BUT_NOT_NUMERICALLY_EQUIVALENT",
+  "discipline": {
+    "implementation": "EXP022 CLIP 全链路统一采用 `transformers`（视觉塔与文本塔同源）",
+    "forbidden": "严禁把 timm 视觉特征与 transformers 文本嵌入混用",
+    "zero_shot_positioning": "CLIP Zero-Shot 定位为**下限参照**，不包装为强语义基线",
+    "prompt_reporting": "必须**分别报告**「中文 Prompt」与「英文包装 Prompt」两组结果，**严禁依据测试集择优**；两组结果同时进入终报",
+    "run_count": "CLIP Zero-Shot 仅运行 **1 次确定性推理**，不虚构 3 种子"
+  }
 }

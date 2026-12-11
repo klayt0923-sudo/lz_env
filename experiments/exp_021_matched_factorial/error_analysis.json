@@ -75,6 +75,88 @@
     "std": 0.002864,
     "mean_errors": 1062.333333
   },
+  "zero_query_protocol": {
+    "definition": "zero_mask = (strat == 0)：样本真实类别在**其所属外层折**训练集中 0 条查询",
+    "n_zero_query_queries": 64,
+    "n_trainable_queries": 9267,
+    "zero_classes": [
+      107,
+      126,
+      209
+    ],
+    "per_class_fold_availability": {
+      "107": {
+        "char": "廣",
+        "n_train_queries_per_fold": {
+          "X": 22,
+          "G": 20,
+          "H": 0,
+          "L": 18
+        },
+        "n_queries_per_fold": {
+          "X": 0,
+          "G": 2,
+          "H": 21,
+          "L": 4
+        },
+        "zero_folds": [
+          "H"
+        ],
+        "nonzero_folds": [
+          "X",
+          "G",
+          "L"
+        ]
+      },
+      "126": {
+        "char": "斤",
+        "n_train_queries_per_fold": {
+          "X": 19,
+          "G": 18,
+          "H": 0,
+          "L": 20
+        },
+        "n_queries_per_fold": {
+          "X": 2,
+          "G": 3,
+          "H": 21,
+          "L": 1
+        },
+        "zero_folds": [
+          "H"
+        ],
+        "nonzero_folds": [
+          "X",
+          "G",
+          "L"
+        ]
+      },
+      "209": {
+        "char": "解",
+        "n_train_queries_per_fold": {
+          "X": 21,
+          "G": 20,
+          "H": 0,
+          "L": 22
+        },
+        "n_queries_per_fold": {
+          "X": 2,
+          "G": 3,
+          "H": 22,
+          "L": 2
+        },
+        "zero_folds": [
+          "H"
+        ],
+        "nonzero_folds": [
+          "X",
+          "G",
+          "L"
+        ]
+      }
+    },
+    "explanation": "107/126/209 三类**仅在 H 折**训练查询为 0；它们在 X/G/L 折的其余查询仍具备训练样本，故不能用全局类清单近似零样本集合"
+  },
   "strata_per_seed": {
     "42": {
       "L0_n0": {
@@ -203,34 +285,34 @@
         "E3-SupCon": {
           "n": 2728,
           "error_rate": 0.135264,
-          "trainable_error_rate": 0.135463
+          "trainable_error_rate": 0.135264
         },
         "E3-noContrast": {
           "n": 2728,
           "error_rate": 0.144062,
-          "trainable_error_rate": 0.144273
+          "trainable_error_rate": 0.144062
         },
         "B0": {
           "n": 2728,
           "error_rate": 0.153226,
-          "trainable_error_rate": 0.153451
+          "trainable_error_rate": 0.153226
         }
       },
       "G": {
         "E3-SupCon": {
           "n": 2426,
           "error_rate": 0.073784,
-          "trainable_error_rate": 0.074028
+          "trainable_error_rate": 0.073784
         },
         "E3-noContrast": {
           "n": 2426,
           "error_rate": 0.071311,
-          "trainable_error_rate": 0.071547
+          "trainable_error_rate": 0.071311
         },
         "B0": {
           "n": 2426,
           "error_rate": 0.084913,
-          "trainable_error_rate": 0.085194
+          "trainable_error_rate": 0.084913
         }
       },
       "H": {
@@ -254,17 +336,17 @@
         "E3-SupCon": {
           "n": 888,
           "error_rate": 0.13964,
-          "trainable_error_rate": 0.140749
+          "trainable_error_rate": 0.13964
         },
         "E3-noContrast": {
           "n": 888,
           "error_rate": 0.146396,
-          "trainable_error_rate": 0.14756
+          "trainable_error_rate": 0.146396
         },
         "B0": {
           "n": 888,
           "error_rate": 0.199324,
-          "trainable_error_rate": 0.200908
+          "trainable_error_rate": 0.199324
         }
       }
     },
@@ -273,34 +355,34 @@
         "E3-SupCon": {
           "n": 2728,
           "error_rate": 0.127199,
-          "trainable_error_rate": 0.127386
+          "trainable_error_rate": 0.127199
         },
         "E3-noContrast": {
           "n": 2728,
           "error_rate": 0.134897,
-          "trainable_error_rate": 0.135095
+          "trainable_error_rate": 0.134897
         },
         "B0": {
           "n": 2728,
           "error_rate": 0.153226,
-          "trainable_error_rate": 0.153451
+          "trainable_error_rate": 0.153226
         }
       },
       "G": {
         "E3-SupCon": {
           "n": 2426,
           "error_rate": 0.071311,
-          "trainable_error_rate": 0.071547
+          "trainable_error_rate": 0.071311
         },
         "E3-noContrast": {
           "n": 2426,
           "error_rate": 0.070486,
-          "trainable_error_rate": 0.07072
+          "trainable_error_rate": 0.070486
         },
         "B0": {
           "n": 2426,
           "error_rate": 0.084913,
-          "trainable_error_rate": 0.085194
+          "trainable_error_rate": 0.084913
         }
       },
       "H": {
@@ -324,17 +406,17 @@
         "E3-SupCon": {
           "n": 888,
           "error_rate": 0.144144,
-          "trainable_error_rate": 0.145289
+          "trainable_error_rate": 0.144144
         },
         "E3-noContrast": {
           "n": 888,
           "error_rate": 0.165541,
-          "trainable_error_rate": 0.166856
+          "trainable_error_rate": 0.165541
         },
         "B0": {
           "n": 888,
           "error_rate": 0.199324,
-          "trainable_error_rate": 0.200908
+          "trainable_error_rate": 0.199324
         }
       }
     },
@@ -343,34 +425,34 @@
         "E3-SupCon": {
           "n": 2728,
           "error_rate": 0.134164,
-          "trainable_error_rate": 0.134361
+          "trainable_error_rate": 0.134164
         },
         "E3-noContrast": {
           "n": 2728,
           "error_rate": 0.141862,
-          "trainable_error_rate": 0.14207
+          "trainable_error_rate": 0.141862
         },
         "B0": {
           "n": 2728,
           "error_rate": 0.153226,
-          "trainable_error_rate": 0.153451
+          "trainable_error_rate": 0.153226
         }
       },
       "G": {
         "E3-SupCon": {
           "n": 2426,
           "error_rate": 0.070074,
-          "trainable_error_rate": 0.070306
+          "trainable_error_rate": 0.070074
         },
         "E3-noContrast": {
           "n": 2426,
           "error_rate": 0.072135,
-          "trainable_error_rate": 0.072374
+          "trainable_error_rate": 0.072135
         },
         "B0": {
           "n": 2426,
           "error_rate": 0.084913,
-          "trainable_error_rate": 0.085194
+          "trainable_error_rate": 0.084913
         }
       },
       "H": {
@@ -394,17 +476,17 @@
         "E3-SupCon": {
           "n": 888,
           "error_rate": 0.136261,
-          "trainable_error_rate": 0.137344
+          "trainable_error_rate": 0.136261
         },
         "E3-noContrast": {
           "n": 888,
           "error_rate": 0.141892,
-          "trainable_error_rate": 0.143019
+          "trainable_error_rate": 0.141892
         },
         "B0": {
           "n": 888,
           "error_rate": 0.199324,
-          "trainable_error_rate": 0.200908
+          "trainable_error_rate": 0.199324
         }
       }
     }
@@ -1731,10 +1813,11 @@
     "top20_abs_errors": 355.333,
     "verdict": "高频残余错题中，稳定笔画拓扑形近混淆（Top-20 **无序**字对）约占可训练残余的 35.6%；n=0 零训练查询类占全部残余的 6.0%；其余为弥散错误（分散在 Head/Medium 的长尾单例，无稳定混淆对）。",
     "route_B_ceiling_pp": 3.808,
-    "route_B_ceiling_range_pp_if_only_150_200_separable": [
+    "route_B_ceiling_range_pp_EXPLORATORY_UNVERIFIED": [
       1.608,
       2.143
-    ]
+    ],
+    "route_B_ceiling_range_status": "unverified_exploratory_hypothesis"
   },
   "representative_image_quality": {
     "n_rows": 984,
@@ -2215,6 +2298,7 @@
       9,
       11
     ],
+    "label_policy": "零样本标签**完全由折级 `true_class_zero_in_this_fold` 程序化推导**；形近/可分标签由**字对键控表**给出，不使用硬编码行号",
     "log_file": "visual_review_log.csv"
   }
 }
