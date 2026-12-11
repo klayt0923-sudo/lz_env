@@ -175,7 +175,10 @@ def select_bs_tau(records, bs_arm: str) -> dict:
 
 
 ARMS = {
-    "frozen_linear": {"kind": "closed_form", "hyper": {"alpha": [1e-4, 1e-3, 1e-2, 1e-1]}},
+    # 路径 1/2：**Frozen Patch-Mean + 可训练 118 类 Linear Head（CE）**，与 E0 同口径
+    "frozen_linear": {"kind": "train_linear", "hyper": {"lr_head": [5e-4, 1e-3]}},
+    # 显式命名的诊断臂（**不在 batch1**）：闭式 Ridge，避免「名为 Linear 实为 Ridge」
+    "frozen_ridge_diag": {"kind": "closed_form", "hyper": {"alpha": [1e-4, 1e-3, 1e-2, 1e-1]}},
     "lora_ce": {"kind": "train", "hyper": {"lr_head": [5e-4, 1e-3]}, "lora_r": 8},
     "lora_bs": {"kind": "train", "hyper": {"lr_head": [5e-4, 1e-3],
                                            "tau": [0.0, 0.5, 1.0, 1.5]}, "lora_r": 8},
@@ -188,7 +191,8 @@ BATCH2_DISABLED = ["standard_lora_ce", "standard_lora_bs", "dinov2_fullft",
                    "clip_sft", "convnext_b", "swin_b"]
 SEEDS = (42, 43, 44)
 SOURCES = ["X", "G", "H", "L"]
-PER_MIN = {"frozen_linear": 0.05, "lora_ce": 1.79, "lora_bs": 1.79, "clip_zeroshot": 12.0}
+PER_MIN = {"frozen_linear": 0.35, "frozen_ridge_diag": 0.05,
+           "lora_ce": 1.79, "lora_bs": 1.79, "clip_zeroshot": 12.0}
 SMOKE = {"seed": 42, "outer_fold": "X", "one_config_per_path": True, "max_epochs": 1}
 
 
@@ -487,6 +491,42 @@ def train_lora(cfg, backbone, heads, tr_pos, va_pos, labels, buckets, sd) -> dic
             "best_score": max([c["score"] for c in curve if c["score"] is not None] or [0.0])}
 
 
+def train_linear_head(F_tr, y_idx, F_va, va_pos, cfg, sd, labels, buckets) -> dict:
+    """冻结 Patch-Mean + **可训练 118 类 Linear Head**（CE），与 E0 同口径。"""
+    import torch
+    import torch.nn.functional as F
+    import stage1_v2 as S1
+    torch.manual_seed(int(cfg["seed"]))
+    head = torch.nn.Linear(F_tr.shape[1], len(labels))
+    opt = torch.optim.AdamW(head.parameters(),
+                            lr=float(cfg["hyperparams"].get("lr_head", 1e-3)),
+                            weight_decay=0.01)
+    yt = torch.as_tensor(np.asarray(y_idx))
+    curve, best, best_top1 = [], 0.0, 0.0
+    bs = 64
+    for ep in range(1, int(cfg["max_epochs"]) + 1):
+        head.train()
+        perm = torch.randperm(len(yt)).numpy()
+        tot, nb = 0.0, 0
+        for s0 in range(0, len(perm), bs):
+            idx = torch.as_tensor(perm[s0:s0 + bs])
+            loss = F.cross_entropy(head(F_tr[idx].float()), yt[idx])
+            opt.zero_grad(set_to_none=True)
+            loss.backward()
+            opt.step()
+            tot += float(loss.detach())
+            nb += 1
+        head.eval()
+        with torch.no_grad():
+            pv = head(F_va.float()).argmax(1).numpy()
+        mb = S1.metrics_block(np.asarray(to_real_ids(pv, labels)), sd["qy"][va_pos],
+                              labels, buckets)
+        curve.append({"epoch": ep, "loss": round(tot / max(nb, 1), 6), "score": mb["macro_f1"]})
+        if mb["macro_f1"] > best:
+            best, best_top1 = mb["macro_f1"], mb["top1"]
+    return {"curve": curve, "best_score": best, "top1": best_top1}
+
+
 def clip_zeroshot(prompt_lang: str) -> dict:
     """transformers CLIP 零样本（视觉塔+文本塔同源），118 类 × 指定语言 prompt，1 次推理。"""
     import numpy as np
@@ -558,14 +598,21 @@ def stage_run(config_path: str, mode: str, limit: int = 0) -> int:
             heads = S1.Heads(use_metric=False)
             if cfg["arm"] == "frozen_linear":
                 F_tr = extract_features(model, tr)
-                sub = max(64, min(len(tr), 256))
-                F_s, y_s = F_tr[:sub], pos_to_index([int(sd["qy"][p]) for p in tr[:sub]], labels)
-                F_va = extract_features(model, va[:256])
-                pv = ridge_fit_predict(F_s, y_s, F_va, float(cfg["hyperparams"]["alpha"]))
-                mb = S1.metrics_block(np.asarray(to_real_ids(pv, labels)), sd["qy"][va[:256]],
+                F_va = extract_features(model, va)
+                yi_tr = pos_to_index([int(sd["qy"][p]) for p in tr], labels)
+                res = train_linear_head(F_tr, yi_tr, F_va, va, cfg, sd, labels, buckets)
+                rec.update({"status": "ok", "score": res["best_score"],
+                            "top1": res["top1"], "curve": res["curve"]})
+            elif cfg["arm"] == "frozen_ridge_diag":
+                F_tr = extract_features(model, tr)
+                sub = max(64, min(len(tr), 512))
+                y_s = pos_to_index([int(sd["qy"][p]) for p in tr[:sub]], labels)
+                F_va = extract_features(model, va)
+                pv = ridge_fit_predict(F_tr[:sub], y_s, F_va,
+                                       float(cfg["hyperparams"]["alpha"]))
+                mb = S1.metrics_block(np.asarray(to_real_ids(pv, labels)), sd["qy"][va],
                                       labels, buckets)
-                rec.update({"status": "ok", "score": mb["macro_f1"], "top1": mb["top1"],
-                            "n_eval": int(min(len(va), 256))})
+                rec.update({"status": "ok", "score": mb["macro_f1"], "top1": mb["top1"]})
             else:
                 res = train_lora(cfg, model, heads, tr, va if mode == "smoke" else None,
                                  labels, buckets, sd)

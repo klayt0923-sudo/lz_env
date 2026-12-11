@@ -1,11 +1,20 @@
 {
  "meta": {
   "arch": "exp022_batch1_config_v2",
-  "generated": "2026-12-11 13:10:23",
+  "generated": "2026-12-11 13:13:32",
   "split_version": "exp020_frozen_source_loco_v1"
  },
  "arms": {
   "frozen_linear": {
+   "kind": "train_linear",
+   "hyper": {
+    "lr_head": [
+     0.0005,
+     0.001
+    ]
+   }
+  },
+  "frozen_ridge_diag": {
    "kind": "closed_form",
    "hyper": {
     "alpha": [
@@ -123,29 +132,29 @@
   "one_config_per_path": true,
   "max_epochs": 1
  },
- "n_runs": 698,
+ "n_runs": 554,
  "n_smoke_runs": 6,
  "budget": {
   "per_arm_hours": {
-   "frozen_linear@dinov2_standard": 0.13,
-   "frozen_linear@exp_001c": 0.13,
+   "frozen_linear@dinov2_standard": 0.49,
+   "frozen_linear@exp_001c": 0.49,
    "lora_ce@exp_001c": 2.506,
    "lora_bs@exp_001c": 8.95,
    "clip_zeroshot@hf_openai_clip": 0.4
   },
-  "total_hours": 12.12,
-  "n_runs": 698,
+  "total_hours": 12.84,
+  "n_runs": 554,
   "formula": "Σ_runs (per_run_minutes/60)；per-run 取自 EXP021 实测校准"
  },
  "budget_smoke": {
   "per_arm_hours": {
-   "frozen_linear@dinov2_standard": 0.001,
-   "frozen_linear@exp_001c": 0.001,
+   "frozen_linear@dinov2_standard": 0.006,
+   "frozen_linear@exp_001c": 0.006,
    "lora_ce@exp_001c": 0.03,
    "lora_bs@exp_001c": 0.03,
    "clip_zeroshot@hf_openai_clip": 0.4
   },
-  "total_hours": 0.46,
+  "total_hours": 0.47,
   "n_runs": 6,
   "formula": "Σ_runs (per_run_minutes/60)；per-run 取自 EXP021 实测校准"
  },
@@ -158,7 +167,7 @@
    "outer_fold": "X",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -170,7 +179,7 @@
    "outer_fold": "X",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -182,7 +191,7 @@
    "outer_fold": "X",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -194,7 +203,7 @@
    "outer_fold": "G",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -206,7 +215,7 @@
    "outer_fold": "G",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -218,7 +227,7 @@
    "outer_fold": "G",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -230,7 +239,7 @@
    "outer_fold": "H",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -242,7 +251,7 @@
    "outer_fold": "H",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -254,7 +263,7 @@
    "outer_fold": "H",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -266,7 +275,7 @@
    "outer_fold": "L",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -278,7 +287,7 @@
    "outer_fold": "L",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -290,7 +299,7 @@
    "outer_fold": "L",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -302,7 +311,7 @@
    "outer_fold": "X",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -314,7 +323,7 @@
    "outer_fold": "X",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -326,7 +335,7 @@
    "outer_fold": "X",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -338,7 +347,7 @@
    "outer_fold": "G",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -350,7 +359,7 @@
    "outer_fold": "G",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -362,7 +371,7 @@
    "outer_fold": "G",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -374,7 +383,7 @@
    "outer_fold": "H",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -386,7 +395,7 @@
    "outer_fold": "H",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -398,7 +407,7 @@
    "outer_fold": "H",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -410,7 +419,7 @@
    "outer_fold": "L",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -422,7 +431,7 @@
    "outer_fold": "L",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -434,295 +443,7 @@
    "outer_fold": "L",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.001
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "X",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "X",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "X",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "G",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "G",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "G",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "H",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "H",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "H",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "L",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "L",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "L",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "X",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "X",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "X",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "G",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "G",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "G",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "H",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "H",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "H",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "L",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "L",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "L",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.1
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -782,7 +503,7 @@
    "outer_fold": "X",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -794,7 +515,7 @@
    "outer_fold": "X",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -806,7 +527,7 @@
    "outer_fold": "X",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -818,7 +539,7 @@
    "outer_fold": "G",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -830,7 +551,7 @@
    "outer_fold": "G",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -842,7 +563,7 @@
    "outer_fold": "G",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -854,7 +575,7 @@
    "outer_fold": "H",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -866,7 +587,7 @@
    "outer_fold": "H",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -878,7 +599,7 @@
    "outer_fold": "H",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -890,7 +611,7 @@
    "outer_fold": "L",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -902,7 +623,7 @@
    "outer_fold": "L",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -914,7 +635,7 @@
    "outer_fold": "L",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -926,7 +647,7 @@
    "outer_fold": "X",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -938,7 +659,7 @@
    "outer_fold": "X",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -950,7 +671,7 @@
    "outer_fold": "X",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -962,7 +683,7 @@
    "outer_fold": "G",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -974,7 +695,7 @@
    "outer_fold": "G",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -986,7 +707,7 @@
    "outer_fold": "G",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -998,7 +719,7 @@
    "outer_fold": "H",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -1010,7 +731,7 @@
    "outer_fold": "H",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -1022,7 +743,7 @@
    "outer_fold": "H",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -1034,7 +755,7 @@
    "outer_fold": "L",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -1046,7 +767,7 @@
    "outer_fold": "L",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -1058,295 +779,7 @@
    "outer_fold": "L",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.001
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "X",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "X",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "X",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "G",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "G",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "G",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "H",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "H",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "H",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "L",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "L",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "L",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "X",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "X",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "X",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "G",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "G",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "G",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "H",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "H",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "H",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "L",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "L",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "L",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.1
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -1406,7 +839,7 @@
    "outer_fold": "X",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -1418,7 +851,7 @@
    "outer_fold": "X",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -1430,7 +863,7 @@
    "outer_fold": "X",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -1442,7 +875,7 @@
    "outer_fold": "G",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -1454,7 +887,7 @@
    "outer_fold": "G",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -1466,7 +899,7 @@
    "outer_fold": "G",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -1478,7 +911,7 @@
    "outer_fold": "H",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -1490,7 +923,7 @@
    "outer_fold": "H",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -1502,7 +935,7 @@
    "outer_fold": "H",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -1514,7 +947,7 @@
    "outer_fold": "L",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -1526,7 +959,7 @@
    "outer_fold": "L",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -1538,7 +971,7 @@
    "outer_fold": "L",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -1550,7 +983,7 @@
    "outer_fold": "X",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -1562,7 +995,7 @@
    "outer_fold": "X",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -1574,7 +1007,7 @@
    "outer_fold": "X",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -1586,7 +1019,7 @@
    "outer_fold": "G",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -1598,7 +1031,7 @@
    "outer_fold": "G",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -1610,7 +1043,7 @@
    "outer_fold": "G",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -1622,7 +1055,7 @@
    "outer_fold": "H",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -1634,7 +1067,7 @@
    "outer_fold": "H",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -1646,7 +1079,7 @@
    "outer_fold": "H",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -1658,7 +1091,7 @@
    "outer_fold": "L",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -1670,7 +1103,7 @@
    "outer_fold": "L",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -1682,295 +1115,7 @@
    "outer_fold": "L",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.001
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "X",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "X",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "X",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "G",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "G",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "G",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "H",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "H",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "H",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "L",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "L",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "L",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "X",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "X",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "X",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "G",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "G",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "G",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "H",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "H",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "H",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "L",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "L",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "dinov2_standard",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "L",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.1
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -2030,7 +1175,7 @@
    "outer_fold": "X",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -2042,7 +1187,7 @@
    "outer_fold": "X",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -2054,7 +1199,7 @@
    "outer_fold": "X",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -2066,7 +1211,7 @@
    "outer_fold": "G",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -2078,7 +1223,7 @@
    "outer_fold": "G",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -2090,7 +1235,7 @@
    "outer_fold": "G",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -2102,7 +1247,7 @@
    "outer_fold": "H",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -2114,7 +1259,7 @@
    "outer_fold": "H",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -2126,7 +1271,7 @@
    "outer_fold": "H",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -2138,7 +1283,7 @@
    "outer_fold": "L",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -2150,7 +1295,7 @@
    "outer_fold": "L",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -2162,7 +1307,7 @@
    "outer_fold": "L",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -2174,7 +1319,7 @@
    "outer_fold": "X",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -2186,7 +1331,7 @@
    "outer_fold": "X",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -2198,7 +1343,7 @@
    "outer_fold": "X",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -2210,7 +1355,7 @@
    "outer_fold": "G",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -2222,7 +1367,7 @@
    "outer_fold": "G",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -2234,7 +1379,7 @@
    "outer_fold": "G",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -2246,7 +1391,7 @@
    "outer_fold": "H",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -2258,7 +1403,7 @@
    "outer_fold": "H",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -2270,7 +1415,7 @@
    "outer_fold": "H",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -2282,7 +1427,7 @@
    "outer_fold": "L",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -2294,7 +1439,7 @@
    "outer_fold": "L",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -2306,295 +1451,7 @@
    "outer_fold": "L",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.001
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "X",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "X",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "X",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "G",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "G",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "G",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "H",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "H",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "H",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "L",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "L",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "L",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "X",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "X",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "X",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "G",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "G",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "G",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "H",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "H",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "H",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "L",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "L",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 42,
-   "stage": "inner",
-   "outer_fold": "L",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.1
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -2654,7 +1511,7 @@
    "outer_fold": "X",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -2666,7 +1523,7 @@
    "outer_fold": "X",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -2678,7 +1535,7 @@
    "outer_fold": "X",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -2690,7 +1547,7 @@
    "outer_fold": "G",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -2702,7 +1559,7 @@
    "outer_fold": "G",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -2714,7 +1571,7 @@
    "outer_fold": "G",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -2726,7 +1583,7 @@
    "outer_fold": "H",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -2738,7 +1595,7 @@
    "outer_fold": "H",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -2750,7 +1607,7 @@
    "outer_fold": "H",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -2762,7 +1619,7 @@
    "outer_fold": "L",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -2774,7 +1631,7 @@
    "outer_fold": "L",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -2786,7 +1643,7 @@
    "outer_fold": "L",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -2798,7 +1655,7 @@
    "outer_fold": "X",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -2810,7 +1667,7 @@
    "outer_fold": "X",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -2822,7 +1679,7 @@
    "outer_fold": "X",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -2834,7 +1691,7 @@
    "outer_fold": "G",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -2846,7 +1703,7 @@
    "outer_fold": "G",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -2858,7 +1715,7 @@
    "outer_fold": "G",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -2870,7 +1727,7 @@
    "outer_fold": "H",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -2882,7 +1739,7 @@
    "outer_fold": "H",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -2894,7 +1751,7 @@
    "outer_fold": "H",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -2906,7 +1763,7 @@
    "outer_fold": "L",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -2918,7 +1775,7 @@
    "outer_fold": "L",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -2930,295 +1787,7 @@
    "outer_fold": "L",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.001
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "X",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "X",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "X",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "G",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "G",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "G",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "H",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "H",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "H",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "L",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "L",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "L",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "X",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "X",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "X",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "G",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "G",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "G",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "H",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "H",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "H",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "L",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "L",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 43,
-   "stage": "inner",
-   "outer_fold": "L",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.1
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -3278,7 +1847,7 @@
    "outer_fold": "X",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -3290,7 +1859,7 @@
    "outer_fold": "X",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -3302,7 +1871,7 @@
    "outer_fold": "X",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -3314,7 +1883,7 @@
    "outer_fold": "G",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -3326,7 +1895,7 @@
    "outer_fold": "G",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -3338,7 +1907,7 @@
    "outer_fold": "G",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -3350,7 +1919,7 @@
    "outer_fold": "H",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -3362,7 +1931,7 @@
    "outer_fold": "H",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -3374,7 +1943,7 @@
    "outer_fold": "H",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -3386,7 +1955,7 @@
    "outer_fold": "L",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -3398,7 +1967,7 @@
    "outer_fold": "L",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -3410,7 +1979,7 @@
    "outer_fold": "L",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 8
   },
@@ -3422,7 +1991,7 @@
    "outer_fold": "X",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -3434,7 +2003,7 @@
    "outer_fold": "X",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -3446,7 +2015,7 @@
    "outer_fold": "X",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -3458,7 +2027,7 @@
    "outer_fold": "G",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -3470,7 +2039,7 @@
    "outer_fold": "G",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -3482,7 +2051,7 @@
    "outer_fold": "G",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -3494,7 +2063,7 @@
    "outer_fold": "H",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -3506,7 +2075,7 @@
    "outer_fold": "H",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -3518,7 +2087,7 @@
    "outer_fold": "H",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -3530,7 +2099,7 @@
    "outer_fold": "L",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -3542,7 +2111,7 @@
    "outer_fold": "L",
    "inner_round": 1,
    "hyperparams": {
-    "alpha": 0.001
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -3554,295 +2123,7 @@
    "outer_fold": "L",
    "inner_round": 2,
    "hyperparams": {
-    "alpha": 0.001
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "X",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "X",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "X",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "G",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "G",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "G",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "H",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "H",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "H",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "L",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "L",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "L",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.01
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "X",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "X",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "X",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "G",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "G",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "G",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "H",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "H",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "H",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "L",
-   "inner_round": 0,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "L",
-   "inner_round": 1,
-   "hyperparams": {
-    "alpha": 0.1
-   },
-   "max_epochs": 8
-  },
-  {
-   "arm": "frozen_linear",
-   "init": "exp_001c",
-   "seed": 44,
-   "stage": "inner",
-   "outer_fold": "L",
-   "inner_round": 2,
-   "hyperparams": {
-    "alpha": 0.1
+    "lr_head": 0.001
    },
    "max_epochs": 8
   },
@@ -8824,7 +7105,7 @@
    "outer_fold": "X",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 1
   },
@@ -8836,7 +7117,7 @@
    "outer_fold": "X",
    "inner_round": 0,
    "hyperparams": {
-    "alpha": 0.0001
+    "lr_head": 0.0005
    },
    "max_epochs": 1
   },
