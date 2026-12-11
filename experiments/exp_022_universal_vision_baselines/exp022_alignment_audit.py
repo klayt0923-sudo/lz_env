@@ -73,6 +73,29 @@ def main() -> int:
         "smoke_runs": cfg["smoke_runs"],
         "checks": checks,
     }
+    # ===== 硬断言：分项加总必须自洽 =====
+    sum_inner = sum(v["inner_runs"] for v in per_path.values())
+    sum_outer = sum(v["outer_runs"] for v in per_path.values())
+    sum_inf = sum(v["inference_runs"] for v in per_path.values())
+    total = sum_inner + sum_outer + sum_inf
+    assert total == cfg["n_runs"] == dry["n_runs"] == 554, \
+        f"分项加总不符：{sum_inner}+{sum_outer}+{sum_inf}={total} vs config {cfg['n_runs']}"
+    assert sum_inner == 504 and sum_outer == 48 and sum_inf == 2, \
+        f"Inner/Outer/Inference 应为 504/48/2，实得 {sum_inner}/{sum_outer}/{sum_inf}"
+    import exp022_runner as RR
+    for k, v in per_path.items():
+        arm = k.split("@")[0]
+        expect_h = round(v["total"] * RR.PER_MIN[arm] / 60, 3)
+        assert abs(expect_h - v["hours"]) < 1e-3, \
+            f"{k} 小时不符：{v['hours']} vs {(v['total'] * RR.PER_MIN[arm] / 60)}"
+    assert "144" not in spec and "648" not in spec, "SPEC 仍残留旧 Ridge 的 144/648"
+    audit["arithmetic"] = {
+        "sum_inner": sum_inner, "sum_outer": sum_outer, "sum_inference": sum_inf,
+        "total": total, "expected_total": 554,
+        "per_arm_hours_formula_verified": True,
+        "spec_has_no_stale_144_648": True,
+        "assertions": "total==554 ∧ inner==504 ∧ outer==48 ∧ inf==2 ∧ 逐臂 hours==runs*per_min/60",
+    }
     audit["verdict"] = "PASS" if all(checks.values()) else "FAIL"
     OUT.write_text(json.dumps(audit, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"per_path": per_path, "budget": cfg["budget"],

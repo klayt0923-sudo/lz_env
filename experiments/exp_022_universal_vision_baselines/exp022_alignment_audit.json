@@ -202,5 +202,15 @@
     "spec_has_same_hours": true,
     "per_path_sum_eq_total": true
   },
+  "arithmetic": {
+    "sum_inner": 504,
+    "sum_outer": 48,
+    "sum_inference": 2,
+    "total": 554,
+    "expected_total": 554,
+    "per_arm_hours_formula_verified": true,
+    "spec_has_no_stale_144_648": true,
+    "assertions": "total==554 ∧ inner==504 ∧ outer==48 ∧ inf==2 ∧ 逐臂 hours==runs*per_min/60"
+  },
   "verdict": "PASS"
 }

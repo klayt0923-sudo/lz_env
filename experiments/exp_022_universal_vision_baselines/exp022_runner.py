@@ -279,7 +279,10 @@ def stage_dry_run() -> int:
     runs = enumerate_runs()
     cfg = json.loads((EXP022 / "exp022_batch1_config.json").read_text(encoding="utf-8"))
     split = json.loads((E20 / "stage1_v2_split_ids.json").read_text(encoding="utf-8"))
-    sd = np.load(E20 / "cache_local" / "stage1_v2_split.npz", allow_pickle=True)
+    _sp = E20 / "cache_local" / "stage1_v2_split.npz"
+    if not _sp.exists():
+        _sp = E20 / "cache" / "stage1_v2_split.npz"
+    sd = np.load(_sp, allow_pickle=True)
     qry = np.asarray(sd["qry"], dtype=np.int64)
     qgrp, qsrc = np.asarray(sd["qgrp"]), np.asarray(sd["qsrc"])
     leak = {}
@@ -540,7 +543,10 @@ def clip_zeroshot(prompt_lang: str) -> dict:
     labels = np.asarray([int(c["class_id"]) for c in classes])
     model = CLIPModel.from_pretrained(snap, local_files_only=True).eval()
     tok = CLIPTokenizerFast.from_pretrained(snap, local_files_only=True)
-    sd = np.load(E20 / "cache_local" / "stage1_v2_split.npz", allow_pickle=True)
+    _sp = E20 / "cache_local" / "stage1_v2_split.npz"
+    if not _sp.exists():
+        _sp = E20 / "cache" / "stage1_v2_split.npz"
+    sd = np.load(_sp, allow_pickle=True)
     n = len(sd["qy"])
     arr = np.load(S1.IMG_CACHE, mmap_mode="r")
     preds = []
