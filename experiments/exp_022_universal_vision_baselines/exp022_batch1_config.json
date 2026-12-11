@@ -1,7 +1,7 @@
 {
  "meta": {
   "arch": "exp022_batch1_config_v2",
-  "generated": "2026-12-11 16:20:44",
+  "generated": "2026-12-11 16:53:54",
   "split_version": "exp020_frozen_source_loco_v1"
  },
  "arms": {
@@ -161,6 +161,10 @@
   "outer_fold": "X",
   "max_epochs": 1,
   "clip_limit_n": 4,
+  "n_train": 0,
+  "n_val": 0,
+  "bs": 32,
+  "patience": 3,
   "root_name": "runs_smoke",
   "arms": {
    "frozen_linear@dinov2_standard": {

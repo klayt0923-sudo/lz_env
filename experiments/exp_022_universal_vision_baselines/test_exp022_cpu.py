@@ -352,12 +352,52 @@ def main() -> int:
     key_rec = {"stage": "inner", "arm": "lora_bs", "init": "exp_001c", "seed": 42,
                "outer_fold": "X", "inner_round": 1,
                "hyperparams": {"lr_head": 1e-3, "tau": 0.5}, "max_epochs": 8,
-               "weight_sha256": "a" * 64, "split_version": R.SPLIT_VERSION}
+               "weight_sha256": "a" * 64, "split_version": R.SPLIT_VERSION,
+               "device": "cpu", "is_cpu_ci_micro": False}
     k1 = R.resume_key(key_rec)
     k2 = R.resume_key(dict(key_rec, hyperparams={"tau": 0.5, "lr_head": 1e-3}))
-    rec("ten_tuple_key_complete_and_stable",
-        len(k1) == 10 and k1 == k2 and len(set(k1)) == 10,
-        {"len": len(k1), "order_key_stable": k1 == k2})
+    rec("resume_key_12_items_complete_and_stable",
+        len(k1) == 12 and k1 == k2 and len(set(k1)) == 12
+        and k1[-2] == "cpu" and k1[-1] is False,
+        {"len": len(k1), "order_key_stable": k1 == k2,
+         "device_in_key": k1[-2], "micro_in_key": k1[-1]})
+
+    # ---- P0-3：device / is_cpu_ci_micro 必须参与断点判定（CPU 记录不得跳过 GPU 运行）----
+    base = {"arch": R.ARCH_TAG, "status": "ok", "stage": "inner", "arm": "lora_ce",
+            "init": "exp_001c", "seed": 42, "outer_fold": "X", "inner_round": 0,
+            "hyperparams": {"lr_head": 1e-3}, "max_epochs": 8,
+            "weight_sha256": "a" * 64, "split_version": R.SPLIT_VERSION}
+    k_cpu = R.resume_key(dict(base, device="cpu", is_cpu_ci_micro=False))
+    k_cuda = R.resume_key(dict(base, device="cuda:0", is_cpu_ci_micro=False))
+    k_micro = R.resume_key(dict(base, device="cpu", is_cpu_ci_micro=True))
+
+    def _write_rows(path, rows):
+        if path.exists():
+            path.unlink()
+        with path.open("a", encoding="utf-8") as f:
+            for row in rows:
+                f.write(json.dumps(row) + "\n")
+        return R.load_done(path)
+
+    js_a = HERE / "_ut_dev_a.jsonl"
+    js_b = HERE / "_ut_dev_b.jsonl"
+    js_c = HERE / "_ut_dev_c.jsonl"
+    d_cpu = _write_rows(js_a, [dict(base, device="cpu", is_cpu_ci_micro=False)])
+    d_legacy = _write_rows(js_b, [dict(base)])                    # 缺 device/micro 的历史记录
+    d_cuda = _write_rows(js_c, [dict(base, device="cuda:0", is_cpu_ci_micro=False)])
+    rec("load_done_device_and_micro_isolated",
+        (k_cpu in d_cpu) and (k_cuda not in d_cpu) and (k_micro not in d_cpu)
+        and (k_cpu not in d_legacy) and (k_cuda not in d_legacy) and len(d_legacy) == 1
+        and (k_cuda in d_cuda) and (k_cpu not in d_cuda),
+        {"cpu_record_hits_cpu": k_cpu in d_cpu, "cpu_record_misses_cuda": k_cuda not in d_cpu,
+         "cpu_record_misses_micro": k_micro not in d_cpu,
+         "legacy_record_misses_cpu": k_cpu not in d_legacy,
+         "legacy_record_misses_cuda": k_cuda not in d_legacy,
+         "legacy_n_keys": len(d_legacy),
+         "cuda_record_hits_cuda": k_cuda in d_cuda,
+         "cuda_record_misses_cpu": k_cpu not in d_cuda})
+    for p in (js_a, js_b, js_c):
+        p.unlink(missing_ok=True)
 
     # ================= P0/P1 整改项（纯逻辑，无模型无数据）=================
     import hashlib as _hl
@@ -396,6 +436,20 @@ def main() -> int:
         "fold_override": ({}, _smoke_runs(fold="G")),
         "tau_override": ({}, _smoke_runs(tau=0.0)),
         "missing_run": ({}, _smoke_runs(n=5)),
+        # P0-3：数据规模硬锁（生产口径下逐项拒绝）
+        "n_train_override": ({"n_train": 8}, _smoke_runs()),
+        "n_val_override": ({"n_val": 4}, _smoke_runs()),
+        "bs_override": ({"bs": 2}, _smoke_runs()),
+        "patience_override": ({"patience": 1}, _smoke_runs()),
+        # P0-3：CPU-CI 微型切片的三道铁锁
+        "micro_on_cuda": ({"cpu_ci_micro_slice": True, "device": "cuda:0",
+                           "sandbox_root": "/tmp/ci", "n_train": 8, "n_val": 4, "bs": 2},
+                          _smoke_runs()),
+        "micro_into_prod_runs_smoke": ({
+            "cpu_ci_micro_slice": True, "device": "cpu", "n_train": 8, "n_val": 4, "bs": 2,
+            "sandbox_root": str(HERE / "runs_smoke")}, _smoke_runs()),
+        "micro_without_sandbox": ({"cpu_ci_micro_slice": True, "device": "cpu",
+                                   "n_train": 8, "n_val": 4, "bs": 2}, _smoke_runs()),
     }
     neg_ok = {}
     for tag, (ov, runs_) in neg_cases.items():
@@ -405,6 +459,22 @@ def main() -> int:
         except R.SmokeLockError:
             neg_ok[tag] = True
     rec("smoke_lock_rejects_all_overrides", all(neg_ok.values()), neg_ok)
+    # 正向：显式 CPU-CI 微型切片（cpu + 独立沙箱 + 数据量）必须被接受并打标
+    ci_opt = dict(base_opt, cpu_ci_micro_slice=True, device="cpu",
+                  sandbox_root=str(HERE / "_ut_ci_sandbox"), n_train=8, n_val=4, bs=2)
+    ci_lock = R.assert_smoke_lock({"smoke": {}}, ci_opt, _smoke_runs())
+    rec("smoke_lock_accepts_cpu_ci_micro_slice",
+        ci_lock["locked"] is True and ci_lock["mode"] == "cpu_ci_micro_slice"
+        and ci_lock["is_cpu_ci_micro"] is True and ci_lock["device"] == "cpu"
+        and ci_lock["n_train"] == 8 and ci_lock["n_val"] == 4 and ci_lock["bs"] == 2,
+        {k: ci_lock[k] for k in ("mode", "is_cpu_ci_micro", "device", "n_train", "n_val",
+                                 "bs", "root")})
+    prod_lock = R.assert_smoke_lock({"smoke": {}}, dict(base_opt), _smoke_runs())
+    rec("smoke_lock_production_defaults",
+        prod_lock["mode"] == "production_smoke" and prod_lock["n_train"] == 0
+        and prod_lock["n_val"] == 0 and prod_lock["bs"] == 32 and prod_lock["patience"] == 3
+        and prod_lock["root"] == "runs_smoke",
+        {k: prod_lock[k] for k in ("mode", "n_train", "n_val", "bs", "patience", "root")})
 
     # ---- P0-3 stage_run 在加载数据前就拒绝（seeded 配置）----
     bad_cfg = HERE / "_ut_bad_smoke.json"

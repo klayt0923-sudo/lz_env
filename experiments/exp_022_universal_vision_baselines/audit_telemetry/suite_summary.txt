@@ -1,16 +1,16 @@
 CUDA_VISIBLE_DEVICES=[] OMP_NUM_THREADS=4
 torch 2.5.1+cu121 cuda_available False
-unit_tests rc=0 secs=3
-integration_tests rc=0 secs=23
+unit_tests rc=0 secs=2
+integration_tests rc=0 secs=25
 integration_prod rc=0 secs=33
 alignment_audit rc=0 secs=5
 security rc=0 secs=0
 support_isolation rc=0 secs=2
 contact_sheet_parity rc=0 secs=0
-telemetry_contract rc=0 secs=2
+telemetry_contract rc=0 secs=3
 augment_distribution rc=0 secs=2
 e2e_smoke rc=0 secs=42
 smoke_isolation rc=0 secs=2
-cli_reproducibility rc=0 secs=115
-e2e_nested rc=0 secs=86
+cli_reproducibility rc=0 secs=116
+e2e_nested rc=0 secs=87
 ALL DONE

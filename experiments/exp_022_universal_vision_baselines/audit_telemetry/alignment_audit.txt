@@ -105,6 +105,22 @@
    "hours": 12.84
   }
  },
+ "spec_batch2_table": {
+  "sums": {
+   "inner": 648,
+   "outer": 72,
+   "inference": 0,
+   "total": 720,
+   "hours": 32.006
+  },
+  "total_row": {
+   "inner": 648,
+   "outer": 72,
+   "inference": 0,
+   "total": 720,
+   "hours": 32.01
+  }
+ },
  "spec_optionb_table": {
   "sums": {
    "inner": 288,
@@ -121,6 +137,38 @@
    "hours": 11.17
   }
  },
+ "spec_totals_table": [
+  {
+   "label": "第一批（基础通用基线）",
+   "runs": 554,
+   "hours": 12.84
+  },
+  {
+   "label": "第二批（不含追加）",
+   "runs": 720,
+   "hours": 32.01
+  },
+  {
+   "label": "第一 + 第二批合计",
+   "runs": 1274,
+   "hours": 44.85
+  },
+  {
+   "label": "Option B E3-SupCon 匹配对照臂（§3.6，独立核算）",
+   "runs": 300,
+   "hours": 11.17
+  },
+  {
+   "label": "含 Option B 的总预估",
+   "runs": 1574,
+   "hours": 56.02
+  },
+  {
+   "label": "含 Option B + 可选「标准初始化 Full FT」",
+   "runs": 1658,
+   "hours": 61.03
+  }
+ ],
  "checks": {
   "runs_config_eq_dryrun": true,
   "budget_config_eq_dryrun": true,
@@ -137,6 +185,14 @@
   "no_ridge_arm_in_batch1": true,
   "table_optionb_all_rows_ok": true,
   "table_optionb_totals_300_11_17": true,
+  "table_batch2_all_rows_ok": true,
+  "table_batch2_sums_648_72_720": true,
+  "table_batch2_total_row_32_01": true,
+  "table_totals_rows_present": true,
+  "table_totals_runs_chain": true,
+  "table_totals_hours_chain": true,
+  "table_totals_cross_consistent_with_subtables": true,
+  "spec_rounding_convention_declared": true,
   "optionb_not_mixed_into_batch1": true,
   "spec_declares_exp021_frozen": true,
   "spec_declares_no_mixing": true,

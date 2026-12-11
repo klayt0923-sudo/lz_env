@@ -320,6 +320,112 @@
         "total_hours_matches_row_sums": true
       }
     },
+    "batch2": {
+      "sums": {
+        "inner": 648,
+        "outer": 72,
+        "inference": 0,
+        "total": 720,
+        "hours": 32.006
+      },
+      "total_row": {
+        "inner": 648,
+        "outer": 72,
+        "inference": 0,
+        "total": 720,
+        "hours": 32.01
+      },
+      "rows": [
+        {
+          "arm_key": "dinov2_standard_lora_ce",
+          "inner": 72,
+          "outer": 12,
+          "inference": 0,
+          "total": 84,
+          "per_min": 1.79,
+          "hours": 2.506,
+          "row_sum_ok": true,
+          "hours_formula_ok": true,
+          "expect_hours": 2.506
+        },
+        {
+          "arm_key": "dinov2_standard_lora_bs",
+          "inner": 288,
+          "outer": 12,
+          "inference": 0,
+          "total": 300,
+          "per_min": 1.79,
+          "hours": 8.95,
+          "row_sum_ok": true,
+          "hours_formula_ok": true,
+          "expect_hours": 8.95
+        },
+        {
+          "arm_key": "dinov2_fullft_exp001c",
+          "inner": 72,
+          "outer": 12,
+          "inference": 0,
+          "total": 84,
+          "per_min": 3.58,
+          "hours": 5.01,
+          "row_sum_ok": true,
+          "hours_formula_ok": true,
+          "expect_hours": 5.012
+        },
+        {
+          "arm_key": "clip_sft",
+          "inner": 72,
+          "outer": 12,
+          "inference": 0,
+          "total": 84,
+          "per_min": 3.58,
+          "hours": 5.01,
+          "row_sum_ok": true,
+          "hours_formula_ok": true,
+          "expect_hours": 5.012
+        },
+        {
+          "arm_key": "convnext_b",
+          "inner": 72,
+          "outer": 12,
+          "inference": 0,
+          "total": 84,
+          "per_min": 3.58,
+          "hours": 5.01,
+          "row_sum_ok": true,
+          "hours_formula_ok": true,
+          "expect_hours": 5.012
+        },
+        {
+          "arm_key": "swin_b",
+          "inner": 72,
+          "outer": 12,
+          "inference": 0,
+          "total": 84,
+          "per_min": 3.94,
+          "hours": 5.52,
+          "row_sum_ok": true,
+          "hours_formula_ok": true,
+          "expect_hours": 5.516
+        }
+      ],
+      "checks": {
+        "row_sum::dinov2_standard_lora_ce": true,
+        "hours_formula::dinov2_standard_lora_ce": true,
+        "row_sum::dinov2_standard_lora_bs": true,
+        "hours_formula::dinov2_standard_lora_bs": true,
+        "row_sum::dinov2_fullft_exp001c": true,
+        "hours_formula::dinov2_fullft_exp001c": true,
+        "row_sum::clip_sft": true,
+        "hours_formula::clip_sft": true,
+        "row_sum::convnext_b": true,
+        "hours_formula::convnext_b": true,
+        "row_sum::swin_b": true,
+        "hours_formula::swin_b": true,
+        "total_row_matches_column_sums": true,
+        "total_hours_matches_row_sums": true
+      }
+    },
     "optionb_e3supcon": {
       "sums": {
         "inner": 288,
@@ -355,7 +461,39 @@
         "total_row_matches_column_sums": true,
         "total_hours_matches_row_sums": true
       }
-    }
+    },
+    "totals": [
+      {
+        "label": "第一批（基础通用基线）",
+        "runs": 554,
+        "hours": 12.84
+      },
+      {
+        "label": "第二批（不含追加）",
+        "runs": 720,
+        "hours": 32.01
+      },
+      {
+        "label": "第一 + 第二批合计",
+        "runs": 1274,
+        "hours": 44.85
+      },
+      {
+        "label": "Option B E3-SupCon 匹配对照臂（§3.6，独立核算）",
+        "runs": 300,
+        "hours": 11.17
+      },
+      {
+        "label": "含 Option B 的总预估",
+        "runs": 1574,
+        "hours": 56.02
+      },
+      {
+        "label": "含 Option B + 可选「标准初始化 Full FT」",
+        "runs": 1658,
+        "hours": 61.03
+      }
+    ]
   },
   "checks": {
     "runs_config_eq_dryrun": true,
@@ -373,6 +511,14 @@
     "no_ridge_arm_in_batch1": true,
     "table_optionb_all_rows_ok": true,
     "table_optionb_totals_300_11_17": true,
+    "table_batch2_all_rows_ok": true,
+    "table_batch2_sums_648_72_720": true,
+    "table_batch2_total_row_32_01": true,
+    "table_totals_rows_present": true,
+    "table_totals_runs_chain": true,
+    "table_totals_hours_chain": true,
+    "table_totals_cross_consistent_with_subtables": true,
+    "spec_rounding_convention_declared": true,
     "optionb_not_mixed_into_batch1": true,
     "spec_declares_exp021_frozen": true,
     "spec_declares_no_mixing": true,
@@ -453,6 +599,10 @@
       "outer_fold": "X",
       "max_epochs": 1,
       "clip_limit_n": 4,
+      "n_train": 0,
+      "n_val": 0,
+      "bs": 32,
+      "patience": 3,
       "root_name": "runs_smoke",
       "arms": {
         "frozen_linear@dinov2_standard": {

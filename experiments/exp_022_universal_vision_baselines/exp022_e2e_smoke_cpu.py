@@ -60,22 +60,29 @@ def main() -> int:
     rec("torch_cuda_unavailable", torch.cuda.is_available() is False,
         {"cuda_available": torch.cuda.is_available(), "torch": torch.__version__})
 
-    dirs_smoke, dirs_b1 = R.run_dirs("smoke"), R.run_dirs("batch1")
-    rec("smoke_batch1_physically_separate",
-        dirs_smoke["root"] != dirs_b1["root"]
-        and dirs_smoke["root"].resolve() != dirs_b1["root"].resolve()
-        and not dirs_smoke["root"].resolve().is_relative_to(dirs_b1["root"].resolve()),
-        {"smoke_root": str(dirs_smoke["root"]), "batch1_root": str(dirs_b1["root"])})
+    dirs_prod, dirs_b1 = R.run_dirs("smoke"), R.run_dirs("batch1")
+    # P0-3：微型切片必须走显式 CPU-CI 开关 + 独立沙箱（严禁写入生产 runs_smoke/）
+    ci_root = HERE / "_e2e_tmp" / "smoke_ci"
+    if ci_root.exists():
+        shutil.rmtree(ci_root)
+    ci_root.parent.mkdir(parents=True, exist_ok=True)
+    dirs_smoke = R.run_dirs("smoke", root=ci_root)
+    rec("ci_sandbox_separate_from_production_smoke_and_batch1",
+        dirs_smoke["root"].resolve() != dirs_prod["root"].resolve()
+        and not dirs_smoke["root"].resolve().is_relative_to(dirs_b1["root"].resolve())
+        and "runs_smoke" not in str(dirs_smoke["root"]).replace("\\", "/").rstrip("/").split("/")[-1],
+        {"ci_sandbox": str(dirs_smoke["root"]), "production_smoke": str(dirs_prod["root"]),
+         "batch1_root": str(dirs_b1["root"])})
 
     b1_before = snapshot(dirs_b1["root"])
-    # 清掉上一次 smoke 的 JSONL（保证本次真实重跑，不靠 resume 跳过）
-    if dirs_smoke["jsonl"].exists():
-        dirs_smoke["jsonl"].unlink()
+    prod_before = snapshot(dirs_prod["root"])
 
-    # ---------- 1. 生产主入口：--stage smoke ----------
+    # ---------- 1. 生产主入口：--stage smoke + 显式 CPU-CI 微型切片 ----------
     cmd = [sys.executable, str(HERE / "exp022_runner.py"), "--stage", "smoke",
-           "--device", "cpu", "--n-train", str(N_TRAIN), "--n-val", str(N_VAL),
-           "--bs", str(BS), "--max-epochs", str(MAX_EP), "--clip-limit-n", str(CLIP_N)]
+           "--device", "cpu", "--cpu-ci-micro-slice",
+           "--n-train", str(N_TRAIN), "--n-val", str(N_VAL),
+           "--bs", str(BS), "--max-epochs", str(MAX_EP), "--clip-limit-n", str(CLIP_N),
+           "--sandbox-root", str(ci_root)]
     print(f"[cmd] {' '.join(cmd)}", flush=True)
     env = dict(os.environ, CUDA_VISIBLE_DEVICES="", OMP_NUM_THREADS="4")
     try:
@@ -108,6 +115,10 @@ def main() -> int:
          "inits": sorted(f"{r['arm']}@{r['init']}" for r in recs)})
     keys = {R.resume_key(r) for r in recs if r.get("status") == "ok"}
     rec("resume_keys_distinct", len(keys) == len(recs) and len(recs) == 6, {"n_keys": len(keys)})
+    rec("records_marked_cpu_ci_micro_cpu_only",
+        all(r.get("is_cpu_ci_micro") is True and r.get("device") == "cpu" for r in recs),
+        {"is_cpu_ci_micro": {f"{r['arm']}@{r['init']}": r.get("is_cpu_ci_micro") for r in recs},
+         "device": {r["arm"]: r.get("device") for r in recs}})
     rec("all_status_ok", all(r.get("status") == "ok" for r in recs),
         {r["arm"]: r.get("status") for r in recs})
 
@@ -208,12 +219,16 @@ def main() -> int:
         {"zh": preds.get("zh", {}).get("pred_real_ids"),
          "en": preds.get("en", {}).get("pred_real_ids")})
 
-    # ⑤ 物理隔离：runs_batch1 零写入
+    # ⑤ 物理隔离：runs_batch1 与生产 runs_smoke 双零写入
     b1_after = snapshot(dirs_b1["root"])
+    prod_after = snapshot(dirs_prod["root"])
     rec("runs_batch1_untouched", b1_before == b1_after,
         {"before_n": len(b1_before), "after_n": len(b1_after),
          "diff": sorted(set(b1_after) ^ set(b1_before))[:5]})
-    rec("jsonl_written_under_smoke_root",
+    rec("production_runs_smoke_untouched", prod_before == prod_after,
+        {"before_n": len(prod_before), "after_n": len(prod_after),
+         "diff": sorted(set(prod_after) ^ set(prod_before))[:5]})
+    rec("jsonl_written_under_ci_sandbox",
         str(jsonl).startswith(str(dirs_smoke["root"])) and "runs_batch1" not in str(jsonl))
 
     # 内层 3 来源接线 + device 报告（stage_meta 由生产 stage_run 落盘）
@@ -230,11 +245,15 @@ def main() -> int:
         {"device_report": smeta.get("device_report")})
     lock = smeta.get("smoke_lock") or {}
     rec("smoke_lock_declared_in_stage_meta",
-        lock.get("locked") is True and lock.get("seed") == 42 and lock.get("outer_fold") == "X"
-        and lock.get("max_epochs") == 1 and lock.get("clip_limit_n") == 4
-        and lock.get("root") == "runs_smoke" and lock.get("n_runs") == 6,
-        {k: lock.get(k) for k in ("locked", "seed", "outer_fold", "max_epochs",
-                                  "clip_limit_n", "root", "n_runs", "n_clip")})
+        lock.get("locked") is True and lock.get("mode") == "cpu_ci_micro_slice"
+        and lock.get("is_cpu_ci_micro") is True and lock.get("device") == "cpu"
+        and lock.get("seed") == 42 and lock.get("outer_fold") == "X"
+        and lock.get("max_epochs") == 1 and int(lock.get("clip_limit_n")) == 4
+        and lock.get("n_train") == N_TRAIN and lock.get("n_val") == N_VAL
+        and lock.get("bs") == BS and lock.get("n_runs") == 6,
+        {k: lock.get(k) for k in ("locked", "mode", "is_cpu_ci_micro", "device", "seed",
+                                  "outer_fold", "max_epochs", "clip_limit_n", "n_train",
+                                  "n_val", "bs", "root", "n_runs", "n_clip")})
     iso = smeta.get("isolation") or {}
     rec("isolation_layers_declared_in_stage_meta",
         iso.get("verdict") == "PASS"
@@ -299,6 +318,8 @@ def main() -> int:
             for r in recs if r["arm"] != "clip_zeroshot"),
         {r["arm"]: r.get("buckets_source") for r in recs if r["arm"] != "clip_zeroshot"})
 
+    res["meta"]["ci_sandbox"] = str(dirs_smoke["root"])
+    res["meta"]["production_smoke_root"] = str(dirs_prod["root"])
     res["meta"]["device_report"] = R.device_report("cpu")
     res["meta"]["gpu_allocated_bytes"] = int(torch.cuda.memory_allocated()) \
         if torch.cuda.is_available() else 0
@@ -306,9 +327,7 @@ def main() -> int:
     rec("gpu_bytes_zero", int(res["meta"]["gpu_allocated_bytes"]) == 0,
         {"CUDA_VISIBLE_DEVICES": cvd, "device_report": res["meta"]["device_report"]})
 
-    # 清理工作区 JSONL，仅保留 audit_telemetry 里的副本（工作树保持干净）
-    if jsonl.exists():
-        jsonl.unlink()
+    # ★ P0-2：不删除沙箱产物（供只读隔离审计读取）；沙箱由套件末端的 e2e_nested 统一清理
     ok = all(v["PASS"] for v in res.values()
              if isinstance(v, dict) and "PASS" in v and v["PASS"] is not None)
     res["verdict"] = "PASS" if ok and res["meta"]["gpu_allocated_bytes"] == 0 else "FAIL"

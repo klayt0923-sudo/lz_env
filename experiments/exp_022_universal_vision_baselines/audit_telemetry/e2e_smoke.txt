@@ -1,18 +1,18 @@
   [PASS] cuda_visible_devices_empty -> {"CUDA_VISIBLE_DEVICES": ""}
   [PASS] torch_cuda_unavailable -> {"cuda_available": false, "torch": "2.5.1+cu121"}
-  [PASS] smoke_batch1_physically_separate -> {"smoke_root": "/home/lhdx/r08/exp022/runs_smoke", "batch1_root": "/home/lhdx/r08/exp022/runs_batch1"}
-[cmd] /home/lhdx/miniconda3/envs/lz_env/bin/python /home/lhdx/r08/exp022/exp022_runner.py --stage smoke --device cpu --n-train 8 --n-val 4 --bs 2 --max-epochs 1 --clip-limit-n 4
+  [PASS] ci_sandbox_separate_from_production_smoke_and_batch1 -> {"ci_sandbox": "/home/lhdx/r08/exp022/_e2e_tmp/smoke_ci", "production_smoke": "/home/lhdx/r08/exp022/runs_smoke", "batch1_root": "/home/lhdx/r08/exp022/runs_batch1"}
+[cmd] /home/lhdx/miniconda3/envs/lz_env/bin/python /home/lhdx/r08/exp022/exp022_runner.py --stage smoke --device cpu --cpu-ci-micro-slice --n-train 8 --n-val 4 --bs 2 --max-epochs 1 --clip-limit-n 4 --sandbox-root /home/lhdx/r08/exp022/_e2e_tmp/smoke_ci
 [backbone] 使用本地仓库缓存：/home/lhdx/data/LZ/torch_home/hub/facebookresearch_dinov2_main
 [backbone] registers=0（非 registers 变体），patch tokens 期望 256
 [model] exp_001c 权重载入完成 epoch=14 sha256=bdd0f1e723a5f477
-[smoke/smoke] frozen_linear@dinov2_standard seed=42 fold=X r0 {'lr_head': 0.0005} -> score=0.222222 ep=1/1 (11.0s, cpu, peak=0B)
+[smoke/smoke] frozen_linear@dinov2_standard seed=42 fold=X r0 {'lr_head': 0.0005} -> score=0.222222 ep=1/1 (11.1s, cpu, peak=0B)
 [smoke/smoke] frozen_linear@exp_001c seed=42 fold=X r0 {'lr_head': 0.0005} -> score=0.0 ep=1/1 (3.8s, cpu, peak=0B)
 [smoke/smoke] lora_ce@exp_001c seed=42 fold=X r0 {'lr_head': 0.0005} -> score=0.1 ep=1/1 (5.3s, cpu, peak=0B)
 [smoke/smoke] lora_bs@exp_001c seed=42 fold=X r0 {'lr_head': 0.0005, 'tau': 1.0} -> score=0.1 ep=1/1 (3.9s, cpu, peak=0B)
-[smoke] clip@zh logits=[4, 118] device=cpu n=4 (2.9s)
+[smoke] clip@zh logits=[4, 118] device=cpu n=4 (2.7s)
 [smoke] clip@en logits=[4, 118] device=cpu n=4 (2.3s)
 [smoke] isolation audit verdict = PASS
-[smoke] 完成 6 条 | JSONL=/home/lhdx/r08/exp022/runs_smoke/runs.jsonl | device=cpu gpu_bytes=0
+[smoke] 完成 6 条 | JSONL=/home/lhdx/r08/exp022/_e2e_tmp/smoke_ci/runs.jsonl | device=cpu gpu_bytes=0
 /home/lhdx/data/LZ/torch_home/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:51: UserWarning: xFormers is not available (SwiGLU)
   warnings.warn("xFormers is not available (SwiGLU)")
 /home/lhdx/data/LZ/torch_home/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:33: UserWarning: xFormers is not available (Attention)
@@ -25,6 +25,7 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
   [PASS] six_runs_recorded -> {"n": 6, "arms": ["frozen_linear", "frozen_linear", "lora_ce", "lora_bs", "clip_zeroshot", "clip_zeroshot"]}
   [PASS] five_paths_present -> {"arms": ["clip_zeroshot", "frozen_linear", "lora_bs", "lora_ce"], "inits": ["clip_zeroshot@hf_openai_clip", "clip_zeroshot@hf_openai_clip", "frozen_linear@dinov2_standard", "frozen_linear@exp_001c", "lora_bs@exp_001c", "lora_ce@exp_001c"]}
   [PASS] resume_keys_distinct -> {"n_keys": 6}
+  [PASS] records_marked_cpu_ci_micro_cpu_only -> {"is_cpu_ci_micro": {"frozen_linear@dinov2_standard": true, "frozen_linear@exp_001c": true, "lora_ce@exp_001c": true, "lora_bs@exp_001c": true, "clip_zeroshot@hf_openai_clip": true}, "device": {"frozen_linear": "cpu", "lora_ce": "cpu", "lora_bs": "cpu", "clip_zeroshot": "cpu"}}
   [PASS] all_status_ok -> {"frozen_linear": "ok", "lora_ce": "ok", "lora_bs": "ok", "clip_zeroshot": "ok"}
   [PASS] lora_ce_four_grad_norms_positive -> {"n_lora_tensors": 4, "grad_norm_mean": {"attn.qkv.lora_A.default.weight": 1.718363, "attn.qkv.lora_B.default.weight": 4.014246, "attn.proj.lora_A.default.weight": 2.003614, "attn.proj.lora_B.default.weight": 3.502221}}
   [PASS] lora_ce_param_delta_norm_positive -> {"param_delta_norm": {"attn.qkv.lora_A.default.weight": 0.05408972, "attn.qkv.lora_B.default.weight": 0.15854742, "attn.proj.lora_A.default.weight": 0.05195485, "attn.proj.lora_B.default.weight": 0.09562012}}
@@ -37,22 +38,23 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
   [PASS] frozen_linear_pixel_space_augment_train_only -> [{"init": "dinov2_standard", "augment": true, "augment_impl": "exp022_pixel_augment.pixel_augment", "monitor": "inner_C_eval_macro_f1", "best_epoch": 1, "epochs_run": 1}, {"init": "exp_001c", "augment": true, "augment_impl": "exp022_pixel_augment.pixel_augment", "monitor": "inner_C_eval_macro_f1", "
   [PASS] zero_outer_label_access -> {"frozen_linear": {"forbidden_n": 2728, "checked_batches": 3, "violations": 0}, "lora_ce": {"forbidden_n": 2728, "checked_batches": 5, "violations": 0}, "lora_bs": {"forbidden_n": 2728, "checked_batches": 5, "violations": 0}}
   [PASS] smoke_validation_from_inner_split -> {"frozen_linear": "inner:G", "lora_ce": "inner:G", "lora_bs": "inner:G"}
-  [PASS] checkpoint_saved_on_disk_with_sha256 -> {"frozen_linear@dinov2_standard": {"path": "/home/lhdx/r08/exp022/runs_smoke/ckpt/smoke_frozen_linear_dinov2_standard_s42_X_r0_645580e1.pt", "bytes": 366380, "sha256": "95643bb06fcd59dae834023b98c0abadce80aad70ea26e904e663c8ba4d31888", "disk_sha256_matches": true, "best_epoch": null}, "frozen_linear
+  [PASS] checkpoint_saved_on_disk_with_sha256 -> {"frozen_linear@dinov2_standard": {"path": "/home/lhdx/r08/exp022/_e2e_tmp/smoke_ci/ckpt/smoke_frozen_linear_dinov2_standard_s42_X_r0_645580e1.pt", "bytes": 366444, "sha256": "722a08514a62d09888a1848457ae6c4053c44ae2e5ce641d56fa0589089e9b6d", "disk_sha256_matches": true, "best_epoch": null}, "frozen
   [PASS] checkpoint_contains_best_epoch_weights -> {"keys_lora": 4, "keys_heads": 2, "best_epoch": 1, "split_version": "exp020_frozen_source_loco_v1"}
   [PASS] clip_zh_logits_shape_and_real_ids -> {"logits_shape": [4, 118], "impl": "transformers", "n_classes": 118, "pred_real_ids": [83, 3, 83, 2], "pred_index": [46, 3, 46, 2]}
   [PASS] clip_en_logits_shape_and_real_ids -> {"logits_shape": [4, 118], "impl": "transformers", "n_classes": 118, "pred_real_ids": [158, 248, 118, 207], "pred_index": [83, 117, 65, 107]}
   [PASS] clip_zh_en_independent -> {"zh": [83, 3, 83, 2], "en": [158, 248, 118, 207]}
   [PASS] runs_batch1_untouched -> {"before_n": 0, "after_n": 0, "diff": []}
-  [PASS] jsonl_written_under_smoke_root -> null
+  [PASS] production_runs_smoke_untouched -> {"before_n": 7, "after_n": 7, "diff": []}
+  [PASS] jsonl_written_under_ci_sandbox -> null
   [PASS] smoke_rebuilds_only_x_fold_three_inner_sources -> {"n": 3, "rounds": {"X/0": "G", "X/1": "H", "X/2": "L"}, "note": "Smoke 只重建 Outer X 折；4 折 12 组的完整接线由单测与对齐审计覆盖"}
   [PASS] stage_meta_gpu_bytes_zero -> {"device_report": {"device": "cpu", "cuda_available": false, "cuda_visible_devices": "", "gpu_allocated_bytes": 0}}
-  [PASS] smoke_lock_declared_in_stage_meta -> {"locked": true, "seed": 42, "outer_fold": "X", "max_epochs": 1, "clip_limit_n": 4, "root": "runs_smoke", "n_runs": 6, "n_clip": 2}
+  [PASS] smoke_lock_declared_in_stage_meta -> {"locked": true, "mode": "cpu_ci_micro_slice", "is_cpu_ci_micro": true, "device": "cpu", "seed": 42, "outer_fold": "X", "max_epochs": 1, "clip_limit_n": 4, "n_train": 8, "n_val": 4, "bs": 2, "root": "/home/lhdx/r08/exp022/_e2e_tmp/smoke_ci", "n_runs": 6, "n_clip": 2}
   [PASS] isolation_layers_declared_in_stage_meta -> {"verdict": "PASS", "layer1": {"layer": "entry_loading", "sentinel": -999999, "outer_x_query_positions": 2728, "outer_x_image_ids": 2728, "labels_stripped_qy": 2728, "labels_stripped_y_img": 2728, "source": "stage1_v2.load_split_raw()（只读）→ 就地哨兵化副本"}, "layer2": {"inner_val_sources": ["G", "H", "L"], 
   [PASS] weight_sha256_bound_to_actual_init -> {"frozen_linear@dinov2_standard": {"weight_name": "dinov2_standard_nonregister", "init": "dinov2_standard", "sha": "0b8b82f85de91b42", "ok": true}, "frozen_linear@exp_001c": {"weight_name": "exp_001c", "init": "exp_001c", "sha": "bdd0f1e723a5f477", "ok": true}, "lora_ce@exp_001c": {"weight_name": "e
   [PASS] seed_applied_before_model_init_flag -> {"frozen_linear": true, "lora_ce": true, "lora_bs": true, "clip_zeroshot": true}
-  [PASS] resource_telemetry_recorded_per_run -> {"frozen_linear": {"actual_device": "cpu", "gpu_name": null, "elapsed_sec": 3.758, "max_memory_allocated_bytes": 0, "max_memory_reserved_bytes": 0, "cuda_call_order": [], "cuda_synchronized": false, "peak_memory_source": "cpu_no_cuda"}}
+  [PASS] resource_telemetry_recorded_per_run -> {"frozen_linear": {"actual_device": "cpu", "gpu_name": null, "elapsed_sec": 3.773, "max_memory_allocated_bytes": 0, "max_memory_reserved_bytes": 0, "cuda_call_order": [], "cuda_synchronized": false, "peak_memory_source": "cpu_no_cuda"}}
   [PASS] clip_actual_device_recorded -> {"zh": {"record": "cpu", "preds_json": "cpu"}, "en": {"record": "cpu", "preds_json": "cpu"}}
   [PASS] buckets_not_derived_from_outer_x_labels -> {"frozen_linear": "structurally_unavailable_in_smoke(requires_full_qy)", "lora_ce": "structurally_unavailable_in_smoke(requires_full_qy)", "lora_bs": "structurally_unavailable_in_smoke(requires_full_qy)"}
   [PASS] gpu_bytes_zero -> {"CUDA_VISIBLE_DEVICES": "", "device_report": {"device": "cpu", "cuda_available": false, "cuda_visible_devices": "", "gpu_allocated_bytes": 0}}
 
-36/36 PASS | VERDICT=PASS | gpu_bytes=0 | 40.7s
+38/38 PASS | VERDICT=PASS | gpu_bytes=0 | 40.7s

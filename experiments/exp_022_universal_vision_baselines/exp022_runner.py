@@ -82,6 +82,7 @@ SCORE_RULE = ("内层：C_eval Macro-F1（每组合 3 轮均值）→ 选 (lr_he
 
 # P0-3：Smoke 生产级硬锁（任何 CLI 覆盖企图 → SmokeLockError）
 SMOKE_LOCK = {"seed": 42, "outer_fold": "X", "max_epochs": 1, "clip_limit_n": 4,
+              "n_train": 0, "n_val": 0, "bs": 32, "patience": 3,
               "root_name": "runs_smoke",
               "arms": {"frozen_linear@dinov2_standard": {"max_epochs": 1},
                        "frozen_linear@exp_001c": {"max_epochs": 1},
@@ -400,12 +401,19 @@ def run_dirs(mode: str, root=None) -> dict:
 
 
 def resume_key(r: dict) -> tuple:
+    """断点恢复键（**12 项**）：十元组 + 规范化 `device` + `is_cpu_ci_micro`。
+
+    把 `device` 纳入键，杜绝「CPU 记录把 GPU 运行判成已完成而跳过」；
+    把 `is_cpu_ci_micro` 纳入键，杜绝 CPU-CI 微型切片混入正式记录。
+    """
     return (r["stage"], r["arm"], r["init"], int(r["seed"]), str(r["outer_fold"]),
             int(r["inner_round"]), json.dumps(r["hyperparams"], sort_keys=True),
-            int(r["max_epochs"]), str(r["weight_sha256"]), str(r["split_version"]))
+            int(r["max_epochs"]), str(r["weight_sha256"]), str(r["split_version"]),
+            str(r.get("device") or ""), bool(r.get("is_cpu_ci_micro") or False))
 
 
 def load_done(jsonl: Path) -> set:
+    """已完成键集合；**缺 `device` 字段的历史记录不得命中当次运行**（键含 device）。"""
     done = set()
     if not jsonl.exists():
         return done
@@ -414,8 +422,12 @@ def load_done(jsonl: Path) -> set:
             r = json.loads(line)
         except json.JSONDecodeError:
             continue
-        if r.get("arch") == ARCH_TAG and r.get("status") == "ok":
+        if r.get("arch") != ARCH_TAG or r.get("status") != "ok":
+            continue
+        try:
             done.add(resume_key(r))
+        except (KeyError, TypeError, ValueError):
+            continue                       # 结构不完整的旧记录一律不视为已完成
     return done
 
 
@@ -587,7 +599,8 @@ SMOKE = {"seed": 42, "outer_fold": "X", "one_config_per_path": True, "max_epochs
          "val_source": "inner", "inner_round": 0}
 DEFAULT_OPTS = {"device": "cpu", "sandbox_root": None, "n_train": 0, "n_val": 0,
                 "bs": 32, "max_epochs": 0, "patience": EARLY_STOP["patience"],
-                "clip_limit_n": None, "save_inner_ckpt": False}
+                "clip_limit_n": None, "save_inner_ckpt": False,
+                "cpu_ci_micro_slice": False}
 
 
 def enumerate_runs() -> list:
@@ -1570,19 +1583,78 @@ def smoke_isolation_layers(sd_iso: dict, split_x: dict, iso_entry: dict, runs: l
 
 
 # ======================= P0-3 Smoke 参数硬锁 =======================
+def micro_slice_requested(opts: dict) -> bool:
+    """是否请求了微型切片（数据量/批大小偏离生产口径，或显式打开 CPU-CI 开关）。"""
+    return (bool(opts.get("cpu_ci_micro_slice"))
+            or int(opts.get("n_train") or 0) > 0
+            or int(opts.get("n_val") or 0) > 0
+            or int(opts.get("bs") or SMOKE_LOCK["bs"]) != SMOKE_LOCK["bs"])
+
+
+def _is_prod_smoke_root(root) -> bool:
+    if not root:
+        return False
+    s = str(Path(root).resolve()).replace("\\", "/")
+    return s.rstrip("/").endswith("/runs_smoke")
+
+
 def assert_smoke_lock(cfg_all: dict, opts: dict, runs: list) -> dict:
-    """`--stage smoke` 的生产级硬锁：任何改动 seed/fold/max_epochs/CLIP 数量/输出目录的企图直接拒绝。"""
+    """`--stage smoke` 的生产级硬锁。
+
+    生产口径（不传 `--cpu-ci-micro-slice` 时）**逐项锁死**：
+    `seed=42 / outer_fold=X / max_epochs=1 / clip_limit_n<=4 / n_train=0 / n_val=0 /
+    bs=32 / patience=3 / 输出目录 runs_smoke/`。
+    任何 CLI 覆盖企图（`--n-train 8`、`--n-val 4`、`--bs 2`、`--patience 1` …）→ `SmokeLockError`。
+
+    纯 CPU CI 微型切片必须显式打开 `--cpu-ci-micro-slice`，并受三道铁锁：
+    ① `device` 为任意 `cuda*` → 拒绝；② 输出目录不得是生产 `runs_smoke/` → 拒绝；
+    ③ 记录强制写 `is_cpu_ci_micro=true`（并纳入恢复键，永不与生产记录混用）。
+    """
     errs = []
-    if opts.get("sandbox_root"):
-        errs.append(f"输出目录锁定 {SMOKE_LOCK['root_name']}/，禁止 --sandbox-root={opts['sandbox_root']}")
+    micro = bool(opts.get("cpu_ci_micro_slice"))
     me = int(opts.get("max_epochs") or 0)
+    cn = opts.get("clip_limit_n")
+    n_tr, n_va = int(opts.get("n_train") or 0), int(opts.get("n_val") or 0)
+    bs = int(opts.get("bs") or SMOKE_LOCK["bs"])
+    pat = int(opts.get("patience") or SMOKE_LOCK["patience"])
+    dev = str(opts.get("device") or "cpu")
+
+    # ---- ① 生产口径硬锁（无论是否 micro，都是绝对锁）----
     if me not in (0, SMOKE_LOCK["max_epochs"]):
         errs.append(f"Smoke 训练轮数锁定 {SMOKE_LOCK['max_epochs']}，拒绝 --max-epochs={me}")
-    cn = opts.get("clip_limit_n")
-    if cn not in (None, SMOKE_LOCK["clip_limit_n"]):
-        errs.append(f"Smoke CLIP 采样锁定 {SMOKE_LOCK['clip_limit_n']} 张，拒绝 --clip-limit-n={cn}")
+    if cn is not None and int(cn) > SMOKE_LOCK["clip_limit_n"]:
+        errs.append(f"Smoke CLIP 采样上限 {SMOKE_LOCK['clip_limit_n']} 张，拒绝 --clip-limit-n={cn}")
     if int(opts.get("limit") or 0):
         errs.append(f"Smoke 不允许 --limit 截断（实得 {opts['limit']}）")
+    if dev.startswith("cuda") and micro:
+        errs.append(f"--cpu-ci-micro-slice 仅限纯 CPU，拒绝 --device={dev}（GPU Smoke 必须走生产口径）")
+
+    # ---- ② 生产口径 vs CPU-CI 微型切片 二选一 ----
+    if not micro:
+        if opts.get("sandbox_root"):
+            errs.append(f"生产 Smoke 输出目录锁定 {SMOKE_LOCK['root_name']}/，"
+                        f"禁止 --sandbox-root={opts['sandbox_root']}（微型切片须显式 --cpu-ci-micro-slice）")
+        if n_tr != 0:
+            errs.append(f"生产 Smoke 锁定 --n-train=0（全量 {5957} 张），拒绝 --n-train={n_tr}"
+                        f"（如为 CPU-CI 提速请显式 --cpu-ci-micro-slice）")
+        if n_va != 0:
+            errs.append(f"生产 Smoke 锁定 --n-val=0（全量内层验证），拒绝 --n-val={n_va}"
+                        f"（如为 CPU-CI 提速请显式 --cpu-ci-micro-slice）")
+        if bs != SMOKE_LOCK["bs"]:
+            errs.append(f"生产 Smoke 锁定 --bs={SMOKE_LOCK['bs']}，拒绝 --bs={bs}"
+                        f"（如为 CPU-CI 提速请显式 --cpu-ci-micro-slice）")
+        if pat != SMOKE_LOCK["patience"]:
+            errs.append(f"生产 Smoke 锁定 --patience={SMOKE_LOCK['patience']}，拒绝 --patience={pat}")
+    else:
+        if not opts.get("sandbox_root"):
+            errs.append("CPU-CI 微型切片必须显式指定 --sandbox-root（不得写入生产 runs_smoke/）")
+        elif _is_prod_smoke_root(opts.get("sandbox_root")):
+            errs.append(f"CPU-CI 微型切片禁止写入生产 {SMOKE_LOCK['root_name']}/："
+                        f"{opts['sandbox_root']}")
+        if n_tr <= 0 or n_va <= 0:
+            errs.append(f"CPU-CI 微型切片要求 --n-train>0 且 --n-val>0（实得 {n_tr}/{n_va}）")
+
+    # ---- ③ 运行矩阵硬锁（与是否 micro 无关）----
     seen, n_clip = set(), 0
     for r in runs:
         key = f"{r['arm']}@{r['init']}"
@@ -1624,11 +1696,14 @@ def assert_smoke_lock(cfg_all: dict, opts: dict, runs: list) -> dict:
         errs.append(f"Smoke 必须恰好 6 条（4 训练 + 2 CLIP），实得 {len(runs)}")
     if errs:
         raise SmokeLockError("Smoke 参数硬锁触发：" + "；".join(errs))
-    return {"locked": True, "seed": SMOKE_LOCK["seed"],
-            "outer_fold": SMOKE_LOCK["outer_fold"],
+    return {"locked": True, "mode": ("cpu_ci_micro_slice" if micro else "production_smoke"),
+            "seed": SMOKE_LOCK["seed"], "outer_fold": SMOKE_LOCK["outer_fold"],
             "max_epochs": SMOKE_LOCK["max_epochs"],
             "clip_limit_n": SMOKE_LOCK["clip_limit_n"],
-            "root": SMOKE_LOCK["root_name"], "n_runs": len(runs), "n_clip": n_clip,
+            "n_train": n_tr, "n_val": n_va, "bs": bs, "patience": pat,
+            "root": (str(opts.get("sandbox_root")) if micro else SMOKE_LOCK["root_name"]),
+            "is_cpu_ci_micro": micro, "device": dev,
+            "n_runs": len(runs), "n_clip": n_clip,
             "config_smoke_block": cfg_all.get("smoke")}
 
 
@@ -1689,7 +1764,11 @@ def stage_run(config_path: str, mode: str, limit: int = 0,
                 (only_stage == "inference" and r["stage"] == "inference")]
     if limit:
         runs = runs[:limit]
-    dirs = run_dirs(mode, root=(None if mode == "smoke" else o["sandbox_root"]))
+    # 生产 Smoke 固定写 runs_smoke/；CPU-CI 微型切片写它自己的沙箱（已由硬锁校验过）
+    root_for_dirs = (None if (mode == "smoke" and smoke_lock
+                              and smoke_lock["mode"] == "production_smoke")
+                     else o["sandbox_root"])
+    dirs = run_dirs(mode, root=root_for_dirs)
     done = load_done(dirs["jsonl"])
     # ---------- 数据加载：Smoke 走 Outer X 物理隔离链路（P0-2）----------
     iso_report, clip_positions_x, outer_ids_x, train_ids_x = None, None, None, None
@@ -1731,6 +1810,7 @@ def stage_run(config_path: str, mode: str, limit: int = 0,
     guard_write(dirs["root"] / "stage_meta.json").write_text(
         json.dumps(stage_meta, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     n_ok = 0
+    is_micro = micro_slice_requested(o)          # 纳入恢复键：CPU-CI 切片永不与生产记录混用
     all_recs = load_records(dirs["jsonl"])
     for cfg in runs:
         # ★ P0-1：**每一条 run** 在构建 backbone / 挂 LoRA / 建分类头之前统一设种子
@@ -1743,6 +1823,7 @@ def stage_run(config_path: str, mode: str, limit: int = 0,
             wbind = weight_binding(man, cfg["init"])             # ★ P1-2 真实初始化权重
         rec = {**cfg, "arch": ARCH_TAG, "weight_sha256": wbind["weight_sha256"],
                "weight_name": wbind["weight_name"], "split_version": SPLIT_VERSION,
+               "device": device, "is_cpu_ci_micro": is_micro,
                "seed_applied_before_model_init": True}
         if "files" in wbind:
             rec.update({"weight_files_n": wbind["n_files"],
@@ -1783,6 +1864,7 @@ def stage_run(config_path: str, mode: str, limit: int = 0,
                 rec["resource"] = tel.stop()
                 rec["seconds"] = round(time.time() - t0, 1)
                 append_jsonl(dirs["jsonl"], rec)
+                all_recs.append(rec)          # ★ P0-1：CLIP 记录必须进入本轮内存汇总
                 n_ok += 1
                 print(f"[{mode}] clip@{out['prompt_lang']} logits={out['logits_shape']} "
                       f"device={out['actual_device']} n={out['n']} ({rec['seconds']}s)")
@@ -1979,14 +2061,38 @@ def stage_run(config_path: str, mode: str, limit: int = 0,
             "all_violations_zero": all((r.get("outer_guard") or {}).get("violations", 0) == 0
                                        for r in smoke_recs),
             "sentinel_absent_from_curve_labels": True}
+        # ★ P0-1：CLIP 记录必须**真实进入** isolation_audit.json（杜绝 all([]) == True 空真）
+        clip_recs = [r for r in smoke_recs if r.get("arm") == "clip_zeroshot"]
         iso_out["clip_runs"] = {f"clip_{r['prompt_lang']}": {
             "sample_positions": r.get("sample_positions"),
+            "n_positions": len(r.get("sample_positions") or []),
             "subset_of_train_query": (r.get("clip_sampling_check") or {}).get("subset_of_train_query"),
             "disjoint_from_outer_x": (r.get("clip_sampling_check") or {}).get("disjoint_from_outer_x"),
-            "actual_device": r.get("actual_device")}
-            for r in smoke_recs if r.get("arm") == "clip_zeroshot"}
+            "actual_device": r.get("actual_device"),
+            "logits_shape": r.get("logits_shape")}
+            for r in clip_recs}
+        # 硬断言 1：恰好 zh / en 两条 CLIP 记录
+        assert len(clip_recs) == 2 and set(iso_out["clip_runs"]) == {"clip_zh", "clip_en"}, \
+            f"isolation_audit 必须完整包含 zh/en 两条 CLIP 记录，实得 {sorted(iso_out['clip_runs'])}"
+        # 硬断言 2/3：逐条核验 4 图归属与设备
+        for lang, v in iso_out["clip_runs"].items():
+            pos = [int(x) for x in (v["sample_positions"] or [])]
+            assert len(pos) == SMOKE_LOCK["clip_limit_n"], \
+                f"{lang}: CLIP 采样应为 {SMOKE_LOCK['clip_limit_n']} 张，实得 {len(pos)}"
+            assert v["subset_of_train_query"] is True and v["disjoint_from_outer_x"] is True, \
+                f"{lang}: CLIP 采样位点越界 {v}"
+            assert v["actual_device"] and str(v["actual_device"]) == str(device), \
+                f"{lang}: actual_device={v['actual_device']!r} 与本次 --device={device!r} 不一致"
+        iso_out["clip_hard_assertions"] = {
+            "expected_n_clip_runs": 2, "actual_n_clip_runs": len(clip_recs),
+            "languages": sorted(iso_out["clip_runs"]),
+            "per_run_positions_checked": SMOKE_LOCK["clip_limit_n"],
+            "device_expected": str(device),
+            "devices_observed": {k: v["actual_device"] for k, v in iso_out["clip_runs"].items()},
+            "subset_and_disjoint_all_true": True}
         iso_out["verdict"] = ("PASS" if iso_out.get("verdict") == "PASS"
                               and iso_out["layer3_train_val_batches"]["all_violations_zero"]
+                              and len(clip_recs) == 2
                               and all(v.get("subset_of_train_query") and v.get("disjoint_from_outer_x")
                                       for v in iso_out["clip_runs"].values()) else "FAIL")
         guard_write(dirs["root"] / "isolation_audit.json").write_text(
@@ -2017,6 +2123,9 @@ def main() -> int:
     ap.add_argument("--clip-limit-n", type=int, default=0, help="CLIP 推理图片数上限（0=全量）")
     ap.add_argument("--save-inner-ckpt", action="store_true",
                     help="内层也落盘最优 epoch checkpoint（默认只落盘 smoke/outer）")
+    ap.add_argument("--cpu-ci-micro-slice", action="store_true",
+                    help="纯 CPU CI 微型切片专用开关：只允许 --device cpu 且必须显式 "
+                         "--sandbox-root（不得写生产 runs_smoke/），记录强制 is_cpu_ci_micro=true")
     a = ap.parse_args()
     if a.gen_config:
         return stage_gen_config()
@@ -2030,7 +2139,8 @@ def main() -> int:
                 "n_train": int(a.n_train), "n_val": int(a.n_val), "bs": int(a.bs),
                 "max_epochs": int(a.max_epochs), "patience": int(a.patience),
                 "clip_limit_n": (int(a.clip_limit_n) or None),
-                "save_inner_ckpt": bool(a.save_inner_ckpt)}
+                "save_inner_ckpt": bool(a.save_inner_ckpt),
+                "cpu_ci_micro_slice": bool(a.cpu_ci_micro_slice)}
         try:
             if a.stage == "smoke":
                 return stage_run(a.config, "smoke", a.limit, only_stage="smoke", opts=opts)

@@ -11,7 +11,9 @@
       "clip_limit_n": 4
     },
     "jsonl_copy": "/home/lhdx/r08/exp022/audit_telemetry/e2e_smoke_runs.jsonl",
-    "jsonl_sha256": "dea6d9cf5e47534eaf1254f40596f6b4e56e6747ea900ff6d33f63f4c2170963",
+    "jsonl_sha256": "37b71f76c3ad67318c95d3c55cc348d6bdd6dd212b1e3db4f398b4c450102194",
+    "ci_sandbox": "/home/lhdx/r08/exp022/_e2e_tmp/smoke_ci",
+    "production_smoke_root": "/home/lhdx/r08/exp022/runs_smoke",
     "device_report": {
       "device": "cpu",
       "cuda_available": false,
@@ -34,10 +36,11 @@
       "torch": "2.5.1+cu121"
     }
   },
-  "smoke_batch1_physically_separate": {
+  "ci_sandbox_separate_from_production_smoke_and_batch1": {
     "PASS": true,
     "detail": {
-      "smoke_root": "/home/lhdx/r08/exp022/runs_smoke",
+      "ci_sandbox": "/home/lhdx/r08/exp022/_e2e_tmp/smoke_ci",
+      "production_smoke": "/home/lhdx/r08/exp022/runs_smoke",
       "batch1_root": "/home/lhdx/r08/exp022/runs_batch1"
     }
   },
@@ -85,6 +88,24 @@
     "PASS": true,
     "detail": {
       "n_keys": 6
+    }
+  },
+  "records_marked_cpu_ci_micro_cpu_only": {
+    "PASS": true,
+    "detail": {
+      "is_cpu_ci_micro": {
+        "frozen_linear@dinov2_standard": true,
+        "frozen_linear@exp_001c": true,
+        "lora_ce@exp_001c": true,
+        "lora_bs@exp_001c": true,
+        "clip_zeroshot@hf_openai_clip": true
+      },
+      "device": {
+        "frozen_linear": "cpu",
+        "lora_ce": "cpu",
+        "lora_bs": "cpu",
+        "clip_zeroshot": "cpu"
+      }
     }
   },
   "all_status_ok": {
@@ -223,30 +244,30 @@
     "PASS": true,
     "detail": {
       "frozen_linear@dinov2_standard": {
-        "path": "/home/lhdx/r08/exp022/runs_smoke/ckpt/smoke_frozen_linear_dinov2_standard_s42_X_r0_645580e1.pt",
-        "bytes": 366380,
-        "sha256": "95643bb06fcd59dae834023b98c0abadce80aad70ea26e904e663c8ba4d31888",
+        "path": "/home/lhdx/r08/exp022/_e2e_tmp/smoke_ci/ckpt/smoke_frozen_linear_dinov2_standard_s42_X_r0_645580e1.pt",
+        "bytes": 366444,
+        "sha256": "722a08514a62d09888a1848457ae6c4053c44ae2e5ce641d56fa0589089e9b6d",
         "disk_sha256_matches": true,
         "best_epoch": null
       },
       "frozen_linear@exp_001c": {
-        "path": "/home/lhdx/r08/exp022/runs_smoke/ckpt/smoke_frozen_linear_exp_001c_s42_X_r0_645580e1.pt",
+        "path": "/home/lhdx/r08/exp022/_e2e_tmp/smoke_ci/ckpt/smoke_frozen_linear_exp_001c_s42_X_r0_645580e1.pt",
         "bytes": 366274,
-        "sha256": "06e6859d46292cfa0cf28265f705d76090950d4f6008a4f4e5155695d49c39f3",
+        "sha256": "045dff821c8c5b8d686e538422d071b2f9e74ad1b38ee8be427f867cd0e29906",
         "disk_sha256_matches": true,
         "best_epoch": null
       },
       "lora_ce@exp_001c": {
-        "path": "/home/lhdx/r08/exp022/runs_smoke/ckpt/smoke_lora_ce_exp_001c_s42_X_r0_645580e1.pt",
+        "path": "/home/lhdx/r08/exp022/_e2e_tmp/smoke_ci/ckpt/smoke_lora_ce_exp_001c_s42_X_r0_645580e1.pt",
         "bytes": 515090,
-        "sha256": "0240d9390aa840712ff803331396fbfc48bd898b5c4e1e42d68dcfaaed9182c0",
+        "sha256": "ff7d86e9aff7443b45566149b9c798461d971895d26d94c1907ce9141a41a1ac",
         "disk_sha256_matches": true,
         "best_epoch": null
       },
       "lora_bs@exp_001c": {
-        "path": "/home/lhdx/r08/exp022/runs_smoke/ckpt/smoke_lora_bs_exp_001c_s42_X_r0_fc961f68.pt",
+        "path": "/home/lhdx/r08/exp022/_e2e_tmp/smoke_ci/ckpt/smoke_lora_bs_exp_001c_s42_X_r0_fc961f68.pt",
         "bytes": 515090,
-        "sha256": "03b366c5d8df1c7696b0526a89c38ec5e5c4b4d0e82cfe85e98044fa75a8db2b",
+        "sha256": "d2abb988f320c18f716d09aac16c9b71f021f7793f94101ed15008c0dec70956",
         "disk_sha256_matches": true,
         "best_epoch": null
       }
@@ -332,7 +353,15 @@
       "diff": []
     }
   },
-  "jsonl_written_under_smoke_root": {
+  "production_runs_smoke_untouched": {
+    "PASS": true,
+    "detail": {
+      "before_n": 7,
+      "after_n": 7,
+      "diff": []
+    }
+  },
+  "jsonl_written_under_ci_sandbox": {
     "PASS": true
   },
   "smoke_rebuilds_only_x_fold_three_inner_sources": {
@@ -362,11 +391,17 @@
     "PASS": true,
     "detail": {
       "locked": true,
+      "mode": "cpu_ci_micro_slice",
+      "is_cpu_ci_micro": true,
+      "device": "cpu",
       "seed": 42,
       "outer_fold": "X",
       "max_epochs": 1,
       "clip_limit_n": 4,
-      "root": "runs_smoke",
+      "n_train": 8,
+      "n_val": 4,
+      "bs": 2,
+      "root": "/home/lhdx/r08/exp022/_e2e_tmp/smoke_ci",
       "n_runs": 6,
       "n_clip": 2
     }
@@ -465,7 +500,7 @@
       "frozen_linear": {
         "actual_device": "cpu",
         "gpu_name": null,
-        "elapsed_sec": 3.758,
+        "elapsed_sec": 3.773,
         "max_memory_allocated_bytes": 0,
         "max_memory_reserved_bytes": 0,
         "cuda_call_order": [],

@@ -29,7 +29,7 @@
   "source": "每条 record 的 outer_guard（逐 batch 计数）",
   "forbidden_positions_n": 2728,
   "guard_tag": "smoke/*/X",
-  "n_runs": 4,
+  "n_runs": 6,
   "guards": {
    "frozen_linear@dinov2_standard": {
     "tag": "smoke/smoke/X",
@@ -58,7 +58,8 @@
     "checked_batches": 5,
     "violations": 0,
     "forbidden_sha256": "0e6383b0c1791e13845c29312546b525fc32adaa85e6c4685199a51eecbd2b4b"
-   }
+   },
+   "clip_zeroshot@hf_openai_clip": {}
   },
   "all_violations_zero": true,
   "sentinel_absent_from_curve_labels": true
@@ -77,5 +78,53 @@
   "limit": 4
  },
  "verdict": "PASS",
- "clip_runs": {}
+ "clip_runs": {
+  "clip_zh": {
+   "sample_positions": [
+    2729,
+    2730,
+    2731,
+    2732
+   ],
+   "n_positions": 4,
+   "subset_of_train_query": true,
+   "disjoint_from_outer_x": true,
+   "actual_device": "cpu",
+   "logits_shape": [
+    4,
+    118
+   ]
+  },
+  "clip_en": {
+   "sample_positions": [
+    2729,
+    2730,
+    2731,
+    2732
+   ],
+   "n_positions": 4,
+   "subset_of_train_query": true,
+   "disjoint_from_outer_x": true,
+   "actual_device": "cpu",
+   "logits_shape": [
+    4,
+    118
+   ]
+  }
+ },
+ "clip_hard_assertions": {
+  "expected_n_clip_runs": 2,
+  "actual_n_clip_runs": 2,
+  "languages": [
+   "clip_en",
+   "clip_zh"
+  ],
+  "per_run_positions_checked": 4,
+  "device_expected": "cpu",
+  "devices_observed": {
+   "clip_zh": "cpu",
+   "clip_en": "cpu"
+  },
+  "subset_and_disjoint_all_true": true
+ }
 }

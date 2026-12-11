@@ -77,6 +77,34 @@ def parse_budget_table(spec_text: str, marker: str) -> dict:
     return {"marker": marker, "header": header, "rows": rows, "total": total}
 
 
+def parse_totals_table(spec_text: str, marker: str) -> dict:
+    """解析 §3.5 总预算汇总表（`| 批次 | runs | 小时 |`）。"""
+    if marker not in spec_text:
+        raise AssertionError(f"SPEC 缺少表格锚点：{marker}")
+    block = spec_text.split(marker, 1)[1]
+    lines = block.splitlines()
+    hdr = None
+    for k, ln in enumerate(lines):
+        if ln.strip().startswith("|") and "runs" in ln and "小时" in ln and "批次" in ln:
+            hdr = k
+            break
+    if hdr is None:
+        raise AssertionError(f"{marker} 之后未找到总表表头")
+    rows = []
+    for ln in lines[hdr + 1:]:
+        if not ln.strip().startswith("|"):
+            if rows:
+                break
+            continue
+        cells = [_clean(c) for c in ln.strip().strip("|").split("|")]
+        if len(cells) != 3:
+            break
+        if all(set(c) <= set("-: ") or c == "" for c in cells):
+            continue
+        rows.append({"label": cells[0], "runs": _num(cells[1]), "hours": _num(cells[2])})
+    return {"marker": marker, "rows": rows}
+
+
 def audit_table(tab: dict, per_min_of, load_arm_counts: dict | None, tol_h: float = 6e-3,
                 tol_sum: float = 0.01) -> dict:
     """逐行算术 + 逐臂对账 + 列加总；返回 {checks, detail, sums}。"""
@@ -184,12 +212,19 @@ def main() -> int:
     # 3) SPEC §3.3 / §3.6 表格解析 + 逐行断言
     tab1 = parse_budget_table(spec, "<!-- TABLE:batch1_budget -->")
     tab2 = parse_budget_table(spec, "<!-- TABLE:optionb_e3supcon -->")
+    tab_b2 = parse_budget_table(spec, "<!-- TABLE:batch2_budget -->")
+    tab_tot = parse_totals_table(spec, "<!-- TABLE:totals -->")
     RR = __import__("exp022_runner")
     optionb_per_min = {"e3_supcon_matched": 2.233}
+    batch2_per_min = {"dinov2_standard_lora_ce": 1.79, "dinov2_standard_lora_bs": 1.79,
+                      "dinov2_fullft_exp001c": 3.58, "clip_sft": 3.58,
+                      "convnext_b": 3.58, "swin_b": 3.94}
 
     def per_min_of(key, row):
         if key in optionb_per_min:
             return optionb_per_min[key]
+        if key in batch2_per_min:
+            return batch2_per_min[key]
         arm = key.split("@")[0]
         return RR.PER_MIN.get(arm, row["per_min"])
 
@@ -197,7 +232,12 @@ def main() -> int:
                                             "inference": v["inference_runs"]}
                                         for k, v in per_path.items()})
     ob = audit_table(tab2, per_min_of, None)
-    b1_sums, ob_sums = b1["sums"], ob["sums"]
+    b2 = audit_table(tab_b2, per_min_of, None)
+    b1_sums, ob_sums, b2_sums = b1["sums"], ob["sums"], b2["sums"]
+    # §3.5 总表逐行算术（分批先舍入后加总的主口径）
+    tot_rows = {r["label"]: r for r in tab_tot["rows"]}
+    tot_runs = [r["runs"] for r in tab_tot["rows"]]
+    tot_hours = [r["hours"] for r in tab_tot["rows"]]
 
     checks = {
         "runs_config_eq_dryrun": cfg["n_runs"] == dry["n_runs"],
@@ -224,6 +264,30 @@ def main() -> int:
         "table_optionb_totals_300_11_17": (ob_sums["inner"], ob_sums["outer"],
                                            ob_sums["inference"], ob_sums["total"])
         == (288, 12, 0, 300) and abs((ob["total_row"] or {}).get("hours", 0) - 11.17) <= 6e-3,
+        # ---- §3.4 第二批表：逐行 + 列加总（648/72/0/720, 32.01 h）----
+        "table_batch2_all_rows_ok": b2["verdict"] == "PASS",
+        "table_batch2_sums_648_72_720": (b2_sums["inner"], b2_sums["outer"],
+                                         b2_sums["inference"], b2_sums["total"])
+        == (648, 72, 0, 720),
+        "table_batch2_total_row_32_01": b2["total_row"] is not None
+        and abs(b2["total_row"]["hours"] - 32.01) <= 6e-3,
+        # ---- §3.5 总表：逐行与跨表交叉一致（分批先舍入口径）----
+        "table_totals_rows_present": len(tab_tot["rows"]) == 6,
+        "table_totals_runs_chain": tot_runs == [554, 720, 1274, 300, 1574, 1658]
+        and tot_runs[0] + tot_runs[1] == tot_runs[2]
+        and tot_runs[2] + tot_runs[3] == tot_runs[4]
+        and tot_runs[4] + 84 == tot_runs[5],
+        "table_totals_hours_chain": abs(tot_hours[0] + tot_hours[1] - tot_hours[2]) <= 0.01
+        and abs(tot_hours[2] + tot_hours[3] - tot_hours[4]) <= 0.01
+        and abs(tot_hours[4] + 5.01 - tot_hours[5]) <= 0.01,
+        "table_totals_cross_consistent_with_subtables":
+            tot_runs[0] == b1_sums["total"] and abs(tot_hours[0] - 12.84) <= 6e-3
+            and tot_runs[1] == b2_sums["total"]
+            and abs(tot_hours[1] - (b2["total_row"] or {}).get("hours", 0)) <= 6e-3
+            and tot_runs[3] == ob_sums["total"]
+            and abs(tot_hours[3] - (ob["total_row"] or {}).get("hours", 0)) <= 6e-3,
+        "spec_rounding_convention_declared":
+            "分批先舍入" in spec and "44.84 / 56.01 / 61.02" in spec,
         "optionb_not_mixed_into_batch1": all(
             r["arm_key"] not in [x["arm_key"] for x in b1["rows"]] for r in ob["rows"]),
         "spec_declares_exp021_frozen": "EXP021 历史结果保持冻结不改" in spec,
@@ -319,8 +383,11 @@ def main() -> int:
         "smoke_runs": cfg["smoke_runs"],
         "budget_tables": {"batch1": {"sums": b1_sums, "total_row": b1["total_row"],
                                      "rows": b1["rows"], "checks": b1["checks"]},
+                          "batch2": {"sums": b2_sums, "total_row": b2["total_row"],
+                                     "rows": b2["rows"], "checks": b2["checks"]},
                           "optionb_e3supcon": {"sums": ob_sums, "total_row": ob["total_row"],
-                                               "rows": ob["rows"], "checks": ob["checks"]}},
+                                               "rows": ob["rows"], "checks": ob["checks"]},
+                          "totals": tab_tot["rows"]},
         "checks": checks,
         "wiring_3_9": {
             "inner_groups": len(grp), "inner_runs_checked": sum(len(v) for v in grp.values()),
@@ -373,7 +440,9 @@ def main() -> int:
     OUT.write_text(json.dumps(audit, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"per_path": per_path, "budget": cfg["budget"],
                       "spec_batch1_table": {"sums": b1_sums, "total_row": b1["total_row"]},
+                      "spec_batch2_table": {"sums": b2_sums, "total_row": b2["total_row"]},
                       "spec_optionb_table": {"sums": ob_sums, "total_row": ob["total_row"]},
+                      "spec_totals_table": tab_tot["rows"],
                       "checks": checks, "verdict": audit["verdict"]},
                      ensure_ascii=False, indent=1))
     return 0 if audit["verdict"] == "PASS" else 2

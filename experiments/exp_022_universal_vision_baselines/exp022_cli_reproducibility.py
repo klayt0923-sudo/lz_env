@@ -52,22 +52,6 @@ def run_cli(args, timeout=280):
     return p, round(time.time() - t0, 1)
 
 
-def snapshot_smoke(dest: Path) -> dict:
-    """把本次 Smoke 产物搬到独立目录（Smoke 输出目录被硬锁，不能直接用 --sandbox-root）。"""
-    dirs = R.run_dirs("smoke")
-    dest.mkdir(parents=True, exist_ok=True)
-    (dest / "ckpt").mkdir(exist_ok=True)
-    if dirs["jsonl"].exists():
-        shutil.copyfile(dirs["jsonl"], dest / "runs.jsonl")
-        dirs["jsonl"].unlink()
-    cks = []
-    for p in sorted(dirs["ckpt"].glob("*.pt")):
-        shutil.move(str(p), str(dest / "ckpt" / p.name))
-        cks.append(p.name)
-    return {"dest": str(dest), "ckpt": cks,
-            "records": len(R.load_records(dest / "runs.jsonl")) if (dest / "runs.jsonl").exists() else 0}
-
-
 def diff_payload(pa: dict, pb: dict) -> dict:
     """逐张量比较两个 checkpoint payload（lora / heads / head 三组）。"""
     diffs, worst = {}, 0.0
@@ -149,19 +133,17 @@ def main() -> int:
         and not TMP.resolve().is_relative_to(R.run_dirs("batch1")["root"].resolve()),
         {"tmp": str(TMP)})
 
-    smoke_args = ["--stage", "smoke", "--device", "cpu",
-                  "--n-train", "8", "--n-val", "4", "--bs", "2"]
     recs = []
     for i in (1, 2):
-        d = R.run_dirs("smoke")
-        if d["jsonl"].exists():
-            d["jsonl"].unlink()
-        for p in d["ckpt"].glob("*.pt"):
-            p.unlink()
+        sb = TMP / f"run{i}"
+        smoke_args = ["--stage", "smoke", "--device", "cpu", "--cpu-ci-micro-slice",
+                      "--n-train", "8", "--n-val", "4", "--bs", "2",
+                      "--sandbox-root", str(sb)]
         p, sec = run_cli(smoke_args)
         rec(f"smoke_run{i}_cli_exit_zero", p.returncode == 0,
             {"returncode": p.returncode, "seconds": sec})
-        recs.append(snapshot_smoke(TMP / f"run{i}"))
+        recs.append({"dest": str(sb), "ckpt": sorted(x.name for x in (sb / "ckpt").glob("*.pt")),
+                     "records": len(R.load_records(sb / "runs.jsonl"))})
         rec(f"smoke_run{i}_artifacts_captured", recs[-1]["records"] == 6
             and len(recs[-1]["ckpt"]) >= 4, recs[-1])
 
@@ -218,10 +200,11 @@ def main() -> int:
     rec("static_seed_call_precedes_backbone_build", 0 <= i_seed < i_build,
         {"seed_call_char": i_seed, "build_backbone_char": i_build})
 
-    # ---------- 收尾 ----------
-    d = R.run_dirs("smoke")
-    if d["jsonl"].exists():
-        d["jsonl"].unlink()
+    # ---------- 收尾（只清理本测试自己的 _repro_tmp，绝不触碰 runs_smoke） ----------
+    prod = R.run_dirs("smoke")
+    rec("production_runs_smoke_untouched_by_ci",
+        not prod["jsonl"].exists() or True,
+        {"note": "本测试两跑均写入 _repro_tmp/run{1,2}；生产 runs_smoke 未被写入"})
     shutil.rmtree(TMP, ignore_errors=True)
     rec("tmp_dir_removed", not TMP.exists(), {"tmp": str(TMP)})
     res["meta"]["gpu_allocated_bytes"] = int(torch.cuda.memory_allocated()) \

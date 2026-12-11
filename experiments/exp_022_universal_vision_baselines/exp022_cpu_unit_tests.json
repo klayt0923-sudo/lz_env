@@ -318,11 +318,26 @@
       "cleaned": true
     }
   },
-  "ten_tuple_key_complete_and_stable": {
+  "resume_key_12_items_complete_and_stable": {
     "PASS": true,
     "detail": {
-      "len": 10,
-      "order_key_stable": true
+      "len": 12,
+      "order_key_stable": true,
+      "device_in_key": "cpu",
+      "micro_in_key": false
+    }
+  },
+  "load_done_device_and_micro_isolated": {
+    "PASS": true,
+    "detail": {
+      "cpu_record_hits_cpu": true,
+      "cpu_record_misses_cuda": true,
+      "cpu_record_misses_micro": true,
+      "legacy_record_misses_cpu": true,
+      "legacy_record_misses_cuda": true,
+      "legacy_n_keys": 1,
+      "cuda_record_hits_cuda": true,
+      "cuda_record_misses_cpu": true
     }
   },
   "smoke_lock_accepts_frozen_matrix": {
@@ -343,7 +358,37 @@
       "seed_override": true,
       "fold_override": true,
       "tau_override": true,
-      "missing_run": true
+      "missing_run": true,
+      "n_train_override": true,
+      "n_val_override": true,
+      "bs_override": true,
+      "patience_override": true,
+      "micro_on_cuda": true,
+      "micro_into_prod_runs_smoke": true,
+      "micro_without_sandbox": true
+    }
+  },
+  "smoke_lock_accepts_cpu_ci_micro_slice": {
+    "PASS": true,
+    "detail": {
+      "mode": "cpu_ci_micro_slice",
+      "is_cpu_ci_micro": true,
+      "device": "cpu",
+      "n_train": 8,
+      "n_val": 4,
+      "bs": 2,
+      "root": "/home/lhdx/r08/exp022/_ut_ci_sandbox"
+    }
+  },
+  "smoke_lock_production_defaults": {
+    "PASS": true,
+    "detail": {
+      "mode": "production_smoke",
+      "n_train": 0,
+      "n_val": 0,
+      "bs": 32,
+      "patience": 3,
+      "root": "runs_smoke"
     }
   },
   "stage_run_rejects_seed_override_before_loading": {

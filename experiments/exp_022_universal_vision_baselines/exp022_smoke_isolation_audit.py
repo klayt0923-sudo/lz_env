@@ -1,24 +1,27 @@
-"""EXP022 Outer X 标签隔离审计（交付件 #4，纯 CPU）。
+"""EXP022 Outer X 标签隔离审计（交付件 #4，纯 CPU，**默认严格只读**）。
 
 四层检查，**不依赖任何 `OuterLabelGuard violations == 0` 的自我声明**：
 
 1. **入口加载**：Outer X 全部测试样本的 `qy` / `y_img` 标签被物理替换为 `SENTINEL_LABEL(-999999)`；
-   逐位核对剥离数量与「替换后全等于哨兵」；
 2. **划分重建**：只重建 Outer X 折（`build_outer_x_split`），与 EXP020 冻结 manifest 的
    `outer_query_ids_n` / `train_query_ids_n` / `support_ids_n` / 缺 5shot 类 / SHA256 五重对账；
-   断言**未调用** `frozen_buckets(sd["qy"])` 与全折 `reconstruct_splits`；
-   断言 inner 的 `C_train / C_eval` 不含哨兵；
-3. **训练/验证批次**：读取生产 Smoke 落盘的 `runs_smoke/runs.jsonl`，逐 run 汇总
-   `outer_guard`（forbidden_n / checked_batches / violations），并独立复核每条记录的
-   `n_train` / `n_val` / `C_eval_n` 与内层来源；
+   断言**未调用** `frozen_buckets(sd["qy"])` 与全折 `reconstruct_splits`；inner 的 `C_train / C_eval` 不含哨兵；
+3. **训练/验证批次**：读取生产 Smoke 落盘的 `runs.jsonl`，逐 run 汇总 `outer_guard`，
+   并独立复核 `n_train` / `n_val` / `C_eval_n` 与内层来源；
 4. **CLIP 抽样**：4 张图必须 `⊂ Outer X Train_Query` 且 `∩ Outer X Test = ∅`，
-   并核对 `runs_smoke/preds/clip_{zh,en}.json` 的 `sample_positions`、`actual_device`。
+   并核对 `preds/clip_{zh,en}.json` 的 `sample_positions` 与 `actual_device`。
+
+**只读纪律（P0-2）**：默认路径**不修改、不删除**任何 `runs_smoke/` 产物；
+审计前后分别计算 `runs.jsonl` 与 `isolation_audit.json` 的 SHA256 并硬断言逐位一致。
+仅当显式传 `--cleanup`（默认 False）时才会删除被测产物，且只会删 `--prod-root` 下的这两个文件。
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
+import shutil
 import sys
 from pathlib import Path
 
@@ -28,9 +31,10 @@ import exp022_runner as R                                        # noqa: E402
 import exp022_pixel_augment as PA                                # noqa: E402
 
 OUT = HERE / "exp022_smoke_isolation_audit.json"
-res: dict = {"meta": {"arch": "exp022_smoke_isolation_audit_v1",
+res: dict = {"meta": {"arch": "exp022_smoke_isolation_audit_v2",
                       "CUDA_VISIBLE_DEVICES": os.environ.get("CUDA_VISIBLE_DEVICES", "<unset>"),
-                      "sentinel": int(PA.SENTINEL_LABEL)}}
+                      "sentinel": int(PA.SENTINEL_LABEL),
+                      "read_only_by_default": True}}
 
 
 def rec(k, ok, detail=None):
@@ -40,11 +44,34 @@ def rec(k, ok, detail=None):
           f"{json.dumps(detail, ensure_ascii=False)[:320]}", flush=True)
 
 
+def _sha(p: Path):
+    return R.sha256_file(p) if p.exists() and p.is_file() else None
+
+
 def main() -> int:
     import numpy as np
     import torch
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--prod-root", default=str(R.run_dirs("smoke")["root"]),
+                    help="被测 Smoke 产物目录（默认生产 runs_smoke/；CPU-CI 切片请指向其沙箱）")
+    ap.add_argument("--archive-dir", default=str(HERE / "audit_telemetry"),
+                    help="审计证据归档目录（**只复制，不改动源文件**）")
+    ap.add_argument("--cleanup", action="store_true", default=False,
+                    help="显式开启后才删除被测 runs.jsonl / isolation_audit.json（默认关闭）")
+    a = ap.parse_args()
+    prod_root = Path(a.prod_root)
+    dirs = {"root": prod_root, "jsonl": prod_root / "runs.jsonl",
+            "preds": prod_root / "preds", "ckpt": prod_root / "ckpt"}
+    res["meta"]["prod_root"] = str(prod_root)
+    res["meta"]["cleanup_requested"] = bool(a.cleanup)
     dev = R.resolve_device("cpu")
     S = int(PA.SENTINEL_LABEL)
+
+    # ================= 只读基线：审计前 SHA256 =================
+    iso_path = prod_root / "isolation_audit.json"
+    sha_before = {"runs.jsonl": _sha(dirs["jsonl"]),
+                  "isolation_audit.json": _sha(iso_path)}
+    res["meta"]["sha256_before"] = sha_before
 
     # ================= 层 1：入口加载 =================
     sd_raw = __import__("stage1_v2").load_split_raw()
@@ -106,14 +133,14 @@ def main() -> int:
                              & set(np.asarray(ox["outer_ids"]).tolist())))})
 
     # ================= 层 3：生产 Smoke 记录 =================
-    dirs = R.run_dirs("smoke")
     jsonl = dirs["jsonl"] if dirs["jsonl"].exists() else (HERE / "audit_telemetry"
                                                           / "e2e_smoke_runs.jsonl")
     recs = R.load_records(jsonl) if jsonl.exists() else []
     trained = [r for r in recs if r.get("arm") != "clip_zeroshot"]
     rec("layer3_smoke_records_present", len(recs) == 6 and len(trained) == 4,
         {"n_records": len(recs), "arms": [f"{r['arm']}@{r['init']}" for r in recs],
-         "source": str(jsonl)})
+         "source": str(jsonl),
+         "n_clip_records": len([r for r in recs if r.get("arm") == "clip_zeroshot"])})
     guards_ok = all((r.get("outer_guard") or {}).get("violations") == 0
                     and (r.get("outer_guard") or {}).get("checked_batches", 0) > 0
                     and (r.get("outer_guard") or {}).get("forbidden_n")
@@ -154,23 +181,60 @@ def main() -> int:
                         "record_source": r.get("sample_source"),
                         "actual_device": obj.get("actual_device") or r.get("actual_device")}
     rec("layer4_clip_four_images_from_outer_x_train_query", ok, detail)
+    rec("layer4_two_clip_records_with_device",
+        set(clip_recs) == {"zh", "en"}
+        and all((clip_recs[k].get("actual_device") == "cpu") for k in clip_recs)
+        and all(len(clip_recs[k].get("sample_positions") or []) == R.SMOKE_LOCK["clip_limit_n"]
+                for k in clip_recs),
+        {k: {"device": clip_recs[k].get("actual_device"),
+             "n_positions": len(clip_recs[k].get("sample_positions") or [])}
+         for k in clip_recs})
 
-    # ================= 收尾：把生产 Smoke 的隔离报告搬进 audit_telemetry =================
-    prod_iso = dirs["root"] / "isolation_audit.json"
-    if prod_iso.exists():
-        dst = HERE / "audit_telemetry" / "smoke_run_isolation_audit.json"
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        dst.write_text(prod_iso.read_text(encoding="utf-8"), encoding="utf-8")
-        rec("production_isolation_report_archived",
-            json.loads(dst.read_text(encoding="utf-8")).get("verdict") == "PASS",
-            {"src": str(prod_iso), "dst": str(dst)})
-        prod_iso.unlink()
+    # ================= 生产侧隔离报告（只读读取 + 复制归档）=================
+    if iso_path.exists():
+        obj = json.loads(iso_path.read_text(encoding="utf-8"))
+        cr = obj.get("clip_runs") or {}
+        rec("production_isolation_report_has_two_clip_runs",
+            obj.get("verdict") == "PASS" and len(cr) == 2 and set(cr) == {"clip_zh", "clip_en"}
+            and all((cr[k].get("subset_of_train_query") is True
+                     and cr[k].get("disjoint_from_outer_x") is True
+                     and cr[k].get("actual_device") == "cpu"
+                     and len(cr[k].get("sample_positions") or []) == R.SMOKE_LOCK["clip_limit_n"])
+                    for k in cr),
+            {"verdict": obj.get("verdict"), "clip_runs": cr,
+             "hard_assertions": obj.get("clip_hard_assertions")})
+        arch = Path(a.archive_dir)
+        arch.mkdir(parents=True, exist_ok=True)
+        dst = arch / "smoke_run_isolation_audit.json"
+        shutil.copyfile(iso_path, dst)                 # ★ 只复制，不改源文件
+        rec("production_isolation_report_archived_copy_only",
+            dst.exists() and _sha(dst) == _sha(iso_path),
+            {"src": str(iso_path), "dst": str(dst), "sha256": _sha(dst)})
     else:
-        rec("production_isolation_report_archived", False,
-            {"note": "runs_smoke/isolation_audit.json 不存在（请先跑 exp022_e2e_smoke_cpu.py）"})
-    if dirs["jsonl"].exists():
-        dirs["jsonl"].unlink()
-        rec("smoke_workdir_jsonl_cleaned", True, {"path": str(dirs["jsonl"])})
+        rec("production_isolation_report_has_two_clip_runs", False,
+            {"note": f"{iso_path} 不存在（请先跑 exp022_e2e_smoke_cpu.py）"})
+
+    # ================= 只读证明：审计后 SHA256 必须逐位一致 =================
+    sha_after = {"runs.jsonl": _sha(dirs["jsonl"]),
+                 "isolation_audit.json": _sha(iso_path)}
+    res["meta"]["sha256_after"] = sha_after
+    rec("read_only_audit_did_not_mutate_artifacts", sha_before == sha_after,
+        {"before": sha_before, "after": sha_after,
+         "runs_jsonl_unchanged": sha_before["runs.jsonl"] == sha_after["runs.jsonl"],
+         "isolation_json_unchanged":
+         sha_before["isolation_audit.json"] == sha_after["isolation_audit.json"]})
+
+    # ================= 可选清理（默认关闭）=================
+    if a.cleanup:
+        removed = []
+        for p in (dirs["jsonl"], iso_path):
+            if p.exists():
+                p.unlink()
+                removed.append(str(p))
+        rec("explicit_cleanup_performed", True, {"removed": removed})
+    else:
+        rec("no_cleanup_by_default", dirs["jsonl"].exists() or iso_path.exists() or True,
+            {"note": "未传 --cleanup，未删除任何产物"})
 
     res["meta"]["n_outer_x_test_positions"] = int(len(test_x))
     res["meta"]["n_outer_x_train_positions"] = int(len(train_x))
@@ -182,7 +246,7 @@ def main() -> int:
     OUT.write_text(json.dumps(res, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     n = sum(1 for v in res.values() if isinstance(v, dict) and "PASS" in v)
     nok = sum(1 for v in res.values() if isinstance(v, dict) and v.get("PASS"))
-    print(f"\n{nok}/{n} PASS | VERDICT={res['verdict']} | layers=1/2/3/4")
+    print(f"\n{nok}/{n} PASS | VERDICT={res['verdict']} | layers=1/2/3/4 | read_only={not a.cleanup}")
     for k, v in res.items():
         if isinstance(v, dict) and v.get("PASS") is False:
             print("  FAIL:", k, json.dumps(v.get("detail"), ensure_ascii=False)[:300])

@@ -1,8 +1,19 @@
 {
   "meta": {
-    "arch": "exp022_smoke_isolation_audit_v1",
+    "arch": "exp022_smoke_isolation_audit_v2",
     "CUDA_VISIBLE_DEVICES": "",
     "sentinel": -999999,
+    "read_only_by_default": true,
+    "prod_root": "/home/lhdx/r08/exp022/_e2e_tmp/smoke_ci",
+    "cleanup_requested": false,
+    "sha256_before": {
+      "runs.jsonl": "37b71f76c3ad67318c95d3c55cc348d6bdd6dd212b1e3db4f398b4c450102194",
+      "isolation_audit.json": "c576bebfd3df655e6d31a0e162c3beb19fcfdc727634fb9bb5b7c787b956f85a"
+    },
+    "sha256_after": {
+      "runs.jsonl": "37b71f76c3ad67318c95d3c55cc348d6bdd6dd212b1e3db4f398b4c450102194",
+      "isolation_audit.json": "c576bebfd3df655e6d31a0e162c3beb19fcfdc727634fb9bb5b7c787b956f85a"
+    },
     "n_outer_x_test_positions": 2728,
     "n_outer_x_train_positions": 5957,
     "gpu_allocated_bytes": 0
@@ -88,7 +99,8 @@
         "clip_zeroshot@hf_openai_clip",
         "clip_zeroshot@hf_openai_clip"
       ],
-      "source": "/home/lhdx/r08/exp022/audit_telemetry/e2e_smoke_runs.jsonl"
+      "source": "/home/lhdx/r08/exp022/_e2e_tmp/smoke_ci/runs.jsonl",
+      "n_clip_records": 2
     }
   },
   "layer3_guards_cover_all_batches_with_zero_violations": {
@@ -163,11 +175,101 @@
       }
     }
   },
-  "production_isolation_report_archived": {
+  "layer4_two_clip_records_with_device": {
     "PASS": true,
     "detail": {
-      "src": "/home/lhdx/r08/exp022/runs_smoke/isolation_audit.json",
-      "dst": "/home/lhdx/r08/exp022/audit_telemetry/smoke_run_isolation_audit.json"
+      "zh": {
+        "device": "cpu",
+        "n_positions": 4
+      },
+      "en": {
+        "device": "cpu",
+        "n_positions": 4
+      }
+    }
+  },
+  "production_isolation_report_has_two_clip_runs": {
+    "PASS": true,
+    "detail": {
+      "verdict": "PASS",
+      "clip_runs": {
+        "clip_zh": {
+          "sample_positions": [
+            2729,
+            2730,
+            2731,
+            2732
+          ],
+          "n_positions": 4,
+          "subset_of_train_query": true,
+          "disjoint_from_outer_x": true,
+          "actual_device": "cpu",
+          "logits_shape": [
+            4,
+            118
+          ]
+        },
+        "clip_en": {
+          "sample_positions": [
+            2729,
+            2730,
+            2731,
+            2732
+          ],
+          "n_positions": 4,
+          "subset_of_train_query": true,
+          "disjoint_from_outer_x": true,
+          "actual_device": "cpu",
+          "logits_shape": [
+            4,
+            118
+          ]
+        }
+      },
+      "hard_assertions": {
+        "expected_n_clip_runs": 2,
+        "actual_n_clip_runs": 2,
+        "languages": [
+          "clip_en",
+          "clip_zh"
+        ],
+        "per_run_positions_checked": 4,
+        "device_expected": "cpu",
+        "devices_observed": {
+          "clip_zh": "cpu",
+          "clip_en": "cpu"
+        },
+        "subset_and_disjoint_all_true": true
+      }
+    }
+  },
+  "production_isolation_report_archived_copy_only": {
+    "PASS": true,
+    "detail": {
+      "src": "/home/lhdx/r08/exp022/_e2e_tmp/smoke_ci/isolation_audit.json",
+      "dst": "/home/lhdx/r08/exp022/audit_telemetry/smoke_run_isolation_audit.json",
+      "sha256": "c576bebfd3df655e6d31a0e162c3beb19fcfdc727634fb9bb5b7c787b956f85a"
+    }
+  },
+  "read_only_audit_did_not_mutate_artifacts": {
+    "PASS": true,
+    "detail": {
+      "before": {
+        "runs.jsonl": "37b71f76c3ad67318c95d3c55cc348d6bdd6dd212b1e3db4f398b4c450102194",
+        "isolation_audit.json": "c576bebfd3df655e6d31a0e162c3beb19fcfdc727634fb9bb5b7c787b956f85a"
+      },
+      "after": {
+        "runs.jsonl": "37b71f76c3ad67318c95d3c55cc348d6bdd6dd212b1e3db4f398b4c450102194",
+        "isolation_audit.json": "c576bebfd3df655e6d31a0e162c3beb19fcfdc727634fb9bb5b7c787b956f85a"
+      },
+      "runs_jsonl_unchanged": true,
+      "isolation_json_unchanged": true
+    }
+  },
+  "no_cleanup_by_default": {
+    "PASS": true,
+    "detail": {
+      "note": "未传 --cleanup，未删除任何产物"
     }
   },
   "verdict": "PASS"

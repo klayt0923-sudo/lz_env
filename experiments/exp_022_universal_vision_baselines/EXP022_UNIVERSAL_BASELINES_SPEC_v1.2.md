@@ -90,6 +90,10 @@
 | **P0-5 方案 B 增强** | `exp022_pixel_augment`：`[0,1]` 像素增强 + clamp → Normalize（**归一化后不 clamp**）；训练路径唯一入口 `_patches_mean(gen=...)` | `augment_only_in_pixel_training_forward` + 分布审计 |
 | **P1-1 Frozen 配方** | `train_linear_head()` 与 LoRA 同口径（AdamW + 5% warmup + cosine + clip 1.0 + 早停 + 像素增强） | `linear_head_full_recipe` |
 | **P1-2 权重绑定** | 每条 run 的 `weight_sha256` = 其**真实初始化**权重（`dinov2_standard`→`0b8b82f8…`，`exp_001c`→`bdd0f1e7…`）；CLIP 走全文件 SHA256 清单 | `weight_binding_per_init` + E2E 双初始化哈希 |
+| **P0-3 数据规模硬锁** | 生产 Smoke 锁死 `n_train=0 / n_val=0 / bs=32 / patience=3`；CPU-CI 微型切片必须显式 `--cpu-ci-micro-slice`，且强制 `device=cpu`、独立沙箱（不得写 `runs_smoke/`）、记录 `is_cpu_ci_micro=true` | `smoke_lock_*` 负向单测（16 类越权全拒） |
+| **P0-3 恢复键** | `resume_key()` = 十元组 + `device` + `is_cpu_ci_micro`（**12 项**）；缺 `device` 的历史记录 / CPU→GPU 切换一律不命中 | `load_done_device_and_micro_isolated` |
+| **P0-1 生产隔离报告** | CLIP 记录必须进入本轮内存汇总；`isolation_audit.json` 硬断言 zh/en 两条、4 图 ⊂ Train_Query ∩ Test=∅、`actual_device` 与本次 `--device` 一致 | E2E `production_isolation_report_has_two_clip_runs` |
+| **P0-2 隔离审计只读** | 审计脚本默认不改不删任何 `runs_smoke/` 产物；审计前后 `runs.jsonl` / `isolation_audit.json` 的 SHA256 必须逐位一致；`--cleanup` 默认关闭 | `read_only_audit_did_not_mutate_artifacts` |
 | **P1-3 显存遥测** | `ResourceTelemetry`：CUDA 下 `synchronize → reset_peak_memory_stats → … → max_memory_allocated / reserved`；CPU 如实记 0 | 契约单测（fake cuda 调用顺序） |
 
 ## 2.2 数据增强：方案 B（像素空间，v1.2 起统一口径）
@@ -167,6 +171,7 @@ uint8 原始像素 → /255 → [0,1] 像素
 
 ### 3.4 第二批（**严禁自动续跑**，须 GPT 审完第一批后单独批准）
 
+<!-- TABLE:batch2_budget -->
 | # | 臂 | 内层 runs | 外层 runs | 推理 runs | 合计 runs | 单次(min) | 小时 |
 |---|---|---|---|---|---:|---:|---:|
 | 1 | `dinov2_standard_lora_ce`（标准初始化 LoRA + CE） | 72 | 12 | 0 | 84 | 1.79 | 2.506 |
@@ -180,8 +185,14 @@ uint8 原始像素 → /255 → [0,1] 像素
 > 第二批量级明显超过单次 22 h 窗口 → **必须再拆 2 个子批**（每子批 ≤ 17 h）。
 > 若追加「标准初始化 Full FT」（84 runs × 3.58 min），再加 **5.01 h**（第二批合计 → **37.02 h**）。
 
-### 3.5 总计
+### 3.5 总计（含舍入口径声明）
 
+> **舍入口径（v1.2 明确）**：本表主展示口径 = **分批先舍入到两位小数、再逐行加总**
+> （`12.84 + 32.01 = 44.85`；`44.85 + 11.17 = 56.02`；`56.02 + 5.01 = 61.03`）。
+> 若改用「未舍入直加后再舍入」，对应值为 **`44.84 / 56.01 / 61.02 h`**（差 ≤ 0.01 h）。
+> 两种口径都列出，**以分批先舍入者为主展示**；`exp022_alignment_audit.py` 对本表逐行做算术硬断言。
+
+<!-- TABLE:totals -->
 | 批次 | runs | 小时 |
 |---|---:|---:|
 | 第一批（基础通用基线） | **554** | **12.84** |
@@ -191,6 +202,9 @@ uint8 原始像素 → /255 → [0,1] 像素
 | **含 Option B 的总预估** | 1,574 | **56.02** |
 | 含 Option B + 可选「标准初始化 Full FT」 | 1,658 | **61.03** |
 
+> 未舍入直加对照：`12.836 + 32.008 = 44.844 → 44.84`；`44.844 + 11.165 = 56.009 → 56.01`；
+> `56.009 + 5.012 = 61.021 → 61.02 h`（与主表最大差 0.01 h，不改变任何执行决策）。
+>
 > 与旧 `17.7 h` 的差异来源：① 双初始化把 Frozen/LoRA 臂翻倍；② BS 臂 ~τ=0 复用被取消（288 而非 72 runs）；
 > ③ 增加 Full FT / CLIP SFT / ConvNeXt / Swin 的独立内层搜索。旧数字低估约 **2.5×**，已作废。
 > v1.2 另修：§3.3 旧表把 CLIP 记为 1 次推理（少 1 run、多 0.08 h）与 §3.4 旧表小时数笔误（32.7 h）均已按

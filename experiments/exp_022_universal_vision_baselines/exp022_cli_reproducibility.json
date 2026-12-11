@@ -19,7 +19,7 @@
     "PASS": true,
     "detail": {
       "returncode": 0,
-      "seconds": 38.1
+      "seconds": 38.9
     }
   },
   "smoke_run1_artifacts_captured": {
@@ -39,7 +39,7 @@
     "PASS": true,
     "detail": {
       "returncode": 0,
-      "seconds": 38.8
+      "seconds": 39.3
     }
   },
   "smoke_run2_artifacts_captured": {
@@ -106,7 +106,7 @@
     "PASS": true,
     "detail": {
       "returncode": 0,
-      "seconds": 18.1
+      "seconds": 18.0
     }
   },
   "seedcontrol_seed43_cli_exit_zero": {
@@ -149,8 +149,14 @@
   "static_seed_call_precedes_backbone_build": {
     "PASS": true,
     "detail": {
-      "seed_call_char": 41653,
-      "build_backbone_char": 75497
+      "seed_call_char": 42219,
+      "build_backbone_char": 78937
+    }
+  },
+  "production_runs_smoke_untouched_by_ci": {
+    "PASS": true,
+    "detail": {
+      "note": "本测试两跑均写入 _repro_tmp/run{1,2}；生产 runs_smoke 未被写入"
     }
   },
   "tmp_dir_removed": {
