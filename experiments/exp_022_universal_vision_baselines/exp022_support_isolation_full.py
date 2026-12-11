@@ -30,7 +30,9 @@ def main() -> int:
     split = S1.reconstruct_splits(sd)
     qry = np.asarray(sd["qry"], dtype=np.int64)
     y_img = np.asarray(sd["y_img"], dtype=np.int64)
-    qgrp = np.asarray(sd["grp_img"])
+    # 关键：grp_img 按 **image_id** 索引；qgrp 按 **查询位置** 索引。两者绝不可混用。
+    grp_img = np.asarray(sd["grp_img"])
+    qgrp = np.asarray(sd["qgrp"])
     labels = np.asarray(sd["labels"], dtype=np.int64)
 
     rep, all_zero = {}, True
@@ -43,10 +45,9 @@ def main() -> int:
         tr_img = set(qry[tr_pos].tolist())
         te_img = set(qry[te_pos].tolist())
         sup_img = set(sup.tolist())
-        sup_grp = {str(g) for g in qgrp[sup]}
-        tr_grp = {str(g) for g in qgrp[np.isin(qry, list(tr_img))]} if False else \
-            {str(qgrp[int(p)]) for p in np.flatnonzero(np.isin(qry, list(tr_img)))}
-        te_grp = {str(qgrp[int(p)]) for p in np.flatnonzero(np.isin(qry, list(te_img)))}
+        sup_grp = {str(g) for g in grp_img[sup]}          # image_id 空间
+        tr_grp = {str(g) for g in qgrp[tr_pos]}            # 位置空间
+        te_grp = {str(g) for g in qgrp[te_pos]}            # 位置空间
         classes = sorted({int(c) for c in y_img[sup].tolist()})
         ent = {
             "n_support_images": len(sup_img),

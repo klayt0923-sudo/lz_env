@@ -1,59 +1,146 @@
 {
   "meta": {
-    "support_source": "EXP020 冻结 h_support_provenance.json（未新造 Support）",
-    "criterion": "support∩train 与 support∩outer 的 image_id/group_id 必须全 0"
+    "support_source": "EXP020 原始冻结划分 stage1_v2.reconstruct_splits(...)['outer'][fold]['sup_ids']",
+    "scope": "**全量 118 类 5-shot Support**（非仅 6 个稀缺类的 30 张子集）",
+    "criterion": "**image_id 级**：support∩train 与 support∩outer 必须全 0（硬断言）；**group_id 级**：冻结划分中 group 可跨 support/query，故为结构性重叠（诊断项，与已获认可的 train∩outer group 重叠同源）",
+    "device": "cpu",
+    "cuda_visible_devices": ""
   },
   "folds": {
     "X": {
-      "n_support_images": 30,
+      "n_support_images": 590,
+      "n_support_classes": 118,
+      "mean_support_per_class": 5.0,
+      "n_train_queries": 5957,
+      "n_outer_queries": 2728,
       "support_x_train_image_ids": 0,
       "support_x_train_group_ids": 0,
       "support_x_outer_image_ids": 0,
       "support_x_outer_group_ids": 0,
+      "support_sources": [
+        "G",
+        "H",
+        "L"
+      ],
+      "image_level_zero": true,
+      "group_overlap_structural": false,
       "all_four_zero": true
     },
     "G": {
-      "n_support_images": 30,
+      "n_support_images": 590,
+      "n_support_classes": 118,
+      "mean_support_per_class": 5.0,
+      "n_train_queries": 6268,
+      "n_outer_queries": 2426,
       "support_x_train_image_ids": 0,
       "support_x_train_group_ids": 0,
       "support_x_outer_image_ids": 0,
       "support_x_outer_group_ids": 0,
+      "support_sources": [
+        "H",
+        "L",
+        "X"
+      ],
+      "image_level_zero": true,
+      "group_overlap_structural": false,
       "all_four_zero": true
     },
     "H": {
-      "n_support_images": 30,
+      "n_support_images": 590,
+      "n_support_classes": 118,
+      "mean_support_per_class": 5.0,
+      "n_train_queries": 5396,
+      "n_outer_queries": 3289,
       "support_x_train_image_ids": 0,
       "support_x_train_group_ids": 0,
       "support_x_outer_image_ids": 0,
       "support_x_outer_group_ids": 0,
+      "support_sources": [
+        "G",
+        "L",
+        "X"
+      ],
+      "image_level_zero": true,
+      "group_overlap_structural": false,
       "all_four_zero": true
     },
     "L": {
-      "n_support_images": 30,
+      "n_support_images": 590,
+      "n_support_classes": 118,
+      "mean_support_per_class": 5.0,
+      "n_train_queries": 7811,
+      "n_outer_queries": 888,
       "support_x_train_image_ids": 0,
       "support_x_train_group_ids": 0,
       "support_x_outer_image_ids": 0,
       "support_x_outer_group_ids": 0,
+      "support_sources": [
+        "G",
+        "H",
+        "X"
+      ],
+      "image_level_zero": true,
+      "group_overlap_structural": false,
       "all_four_zero": true
     }
   },
-  "all_four_zero": true,
-  "support_not_in_own_fold_prior_stats": {
+  "image_level_all_zero": true,
+  "group_level_overlap_structural": {
     "X": {
-      "n_support": 30,
-      "n_overlap_with_own_fold_train": 0
+      "train": 0,
+      "outer": 0
     },
     "G": {
-      "n_support": 30,
-      "n_overlap_with_own_fold_train": 0
+      "train": 0,
+      "outer": 0
     },
     "H": {
-      "n_support": 30,
-      "n_overlap_with_own_fold_train": 0
+      "train": 0,
+      "outer": 0
     },
     "L": {
-      "n_support": 30,
-      "n_overlap_with_own_fold_train": 0
+      "train": 0,
+      "outer": 0
     }
-  }
+  },
+  "support_not_in_training_prior": {
+    "per_fold": {
+      "X": {
+        "n_overlap": 0
+      },
+      "G": {
+        "n_overlap": 0
+      },
+      "H": {
+        "n_overlap": 0
+      },
+      "L": {
+        "n_overlap": 0
+      }
+    },
+    "no_leak": true
+  },
+  "class_coverage": {
+    "X": {
+      "n_classes_covered": 118,
+      "n_labels": 118,
+      "full_118": true
+    },
+    "G": {
+      "n_classes_covered": 118,
+      "n_labels": 118,
+      "full_118": true
+    },
+    "H": {
+      "n_classes_covered": 118,
+      "n_labels": 118,
+      "full_118": true
+    },
+    "L": {
+      "n_classes_covered": 118,
+      "n_labels": 118,
+      "full_118": true
+    }
+  },
+  "verdict": "PASS"
 }
