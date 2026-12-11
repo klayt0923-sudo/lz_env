@@ -1612,18 +1612,20 @@ def assert_smoke_lock(cfg_all: dict, opts: dict, runs: list) -> dict:
     """
     errs = []
     micro = bool(opts.get("cpu_ci_micro_slice"))
-    me = int(opts.get("max_epochs") or 0)
-    cn = opts.get("clip_limit_n")
+    me = int(opts.get("max_epochs") or 0)              # 0 == 未指定（用 run 记录里的轮数）
+    cn = opts.get("clip_limit_n")                      # None == 未指定；显式 0/1/2/3/>4 一律拒绝
     n_tr, n_va = int(opts.get("n_train") or 0), int(opts.get("n_val") or 0)
-    bs = int(opts.get("bs") or SMOKE_LOCK["bs"])
-    pat = int(opts.get("patience") or SMOKE_LOCK["patience"])
-    dev = str(opts.get("device") or "cpu")
+    # ★ P1：`bs` / `patience` 不再用 `or` 回退（否则显式 0 会被静默替换成默认值）
+    bs = int(opts["bs"]) if opts.get("bs") is not None else SMOKE_LOCK["bs"]
+    pat = int(opts["patience"]) if opts.get("patience") is not None else SMOKE_LOCK["patience"]
+    dev = str(opts["device"]) if opts.get("device") is not None else "cpu"
 
     # ---- ① 生产口径硬锁（无论是否 micro，都是绝对锁）----
     if me not in (0, SMOKE_LOCK["max_epochs"]):
         errs.append(f"Smoke 训练轮数锁定 {SMOKE_LOCK['max_epochs']}，拒绝 --max-epochs={me}")
-    if cn is not None and int(cn) > SMOKE_LOCK["clip_limit_n"]:
-        errs.append(f"Smoke CLIP 采样上限 {SMOKE_LOCK['clip_limit_n']} 张，拒绝 --clip-limit-n={cn}")
+    # 正式与 CPU-CI 两条路径都严格锁定 CLIP 采样数：未指定==4；显式 0/1/2/3/>4 全部拒绝
+    if cn is not None and int(cn) != SMOKE_LOCK["clip_limit_n"]:
+        errs.append(f"Smoke CLIP 采样锁定 {SMOKE_LOCK['clip_limit_n']} 张，拒绝 --clip-limit-n={cn}")
     if int(opts.get("limit") or 0):
         errs.append(f"Smoke 不允许 --limit 截断（实得 {opts['limit']}）")
     if dev.startswith("cuda") and micro:
@@ -1645,6 +1647,8 @@ def assert_smoke_lock(cfg_all: dict, opts: dict, runs: list) -> dict:
                         f"（如为 CPU-CI 提速请显式 --cpu-ci-micro-slice）")
         if pat != SMOKE_LOCK["patience"]:
             errs.append(f"生产 Smoke 锁定 --patience={SMOKE_LOCK['patience']}，拒绝 --patience={pat}")
+        if bs <= 0 or pat <= 0:
+            errs.append(f"非法的 0/负值参数：--bs={bs} / --patience={pat}（拒绝静默回退默认）")
     else:
         if not opts.get("sandbox_root"):
             errs.append("CPU-CI 微型切片必须显式指定 --sandbox-root（不得写入生产 runs_smoke/）")
@@ -1653,6 +1657,8 @@ def assert_smoke_lock(cfg_all: dict, opts: dict, runs: list) -> dict:
                         f"{opts['sandbox_root']}")
         if n_tr <= 0 or n_va <= 0:
             errs.append(f"CPU-CI 微型切片要求 --n-train>0 且 --n-val>0（实得 {n_tr}/{n_va}）")
+        if bs <= 0:
+            errs.append(f"CPU-CI 微型切片要求 --bs>0（实得 {bs}）")
 
     # ---- ③ 运行矩阵硬锁（与是否 micro 无关）----
     seen, n_clip = set(), 0
@@ -1834,8 +1840,10 @@ def stage_run(config_path: str, mode: str, limit: int = 0,
         with ResourceTelemetry(device) as tel:                   # ★ P1-3 每条 run 独立遥测
             t0 = time.time()
             if cfg["arm"] == "clip_zeroshot":
+                _lim = o["clip_limit_n"]
+                _lim = int(_lim) if (_lim is not None and int(_lim) > 0) else None   # 0/None ⇒ 全量
                 out = clip_zeroshot(cfg["hyperparams"]["prompt"],
-                                    limit_n=o["clip_limit_n"], device=device,
+                                    limit_n=_lim, device=device,
                                     positions=(clip_positions_x if mode == "smoke" else None))
                 guard_write(dirs["preds"] / f"clip_{out['prompt_lang']}.json").write_text(
                     json.dumps(out, ensure_ascii=False), encoding="utf-8")
@@ -2120,7 +2128,8 @@ def main() -> int:
     ap.add_argument("--bs", type=int, default=32)
     ap.add_argument("--max-epochs", type=int, default=0, help="0=用 run 记录里的 max_epochs")
     ap.add_argument("--patience", type=int, default=EARLY_STOP["patience"])
-    ap.add_argument("--clip-limit-n", type=int, default=0, help="CLIP 推理图片数上限（0=全量）")
+    ap.add_argument("--clip-limit-n", type=int, default=None,
+                    help="CLIP 推理图片数上限（不传=全量；Smoke 硬锁要求恰为 4）")
     ap.add_argument("--save-inner-ckpt", action="store_true",
                     help="内层也落盘最优 epoch checkpoint（默认只落盘 smoke/outer）")
     ap.add_argument("--cpu-ci-micro-slice", action="store_true",
@@ -2138,7 +2147,7 @@ def main() -> int:
                 "sandbox_root": (a.sandbox_root or None),
                 "n_train": int(a.n_train), "n_val": int(a.n_val), "bs": int(a.bs),
                 "max_epochs": int(a.max_epochs), "patience": int(a.patience),
-                "clip_limit_n": (int(a.clip_limit_n) or None),
+                "clip_limit_n": (None if a.clip_limit_n is None else int(a.clip_limit_n)),
                 "save_inner_ckpt": bool(a.save_inner_ckpt),
                 "cpu_ci_micro_slice": bool(a.cpu_ci_micro_slice)}
         try:

@@ -6,17 +6,30 @@
     "read_only_by_default": true,
     "prod_root": "/home/lhdx/r08/exp022/_e2e_tmp/smoke_ci",
     "cleanup_requested": false,
+    "stage_meta_device": "cpu",
+    "expected_device_arg": null,
+    "expected_device_resolved": "cpu",
     "sha256_before": {
-      "runs.jsonl": "37b71f76c3ad67318c95d3c55cc348d6bdd6dd212b1e3db4f398b4c450102194",
+      "runs.jsonl": "28f1237f0eb34098a36af6de53ebf6f1b4a6a6bbe2191f01aadd5bffadac4273",
       "isolation_audit.json": "c576bebfd3df655e6d31a0e162c3beb19fcfdc727634fb9bb5b7c787b956f85a"
     },
     "sha256_after": {
-      "runs.jsonl": "37b71f76c3ad67318c95d3c55cc348d6bdd6dd212b1e3db4f398b4c450102194",
+      "runs.jsonl": "28f1237f0eb34098a36af6de53ebf6f1b4a6a6bbe2191f01aadd5bffadac4273",
       "isolation_audit.json": "c576bebfd3df655e6d31a0e162c3beb19fcfdc727634fb9bb5b7c787b956f85a"
     },
     "n_outer_x_test_positions": 2728,
     "n_outer_x_train_positions": 5957,
     "gpu_allocated_bytes": 0
+  },
+  "expected_device_resolved_dynamically": {
+    "PASS": true,
+    "detail": {
+      "stage_meta_device": "cpu",
+      "explicit_arg": null,
+      "resolved": "cpu",
+      "explicit_matches_stage_meta": null,
+      "source": "stage_meta.json"
+    }
   },
   "layer1_outer_x_labels_physically_stripped": {
     "PASS": true,
@@ -128,6 +141,30 @@
       }
     }
   },
+  "layer3_training_records_device_matches_expected": {
+    "PASS": true,
+    "detail": {
+      "expected_device": "cpu",
+      "records": {
+        "frozen_linear@dinov2_standard": {
+          "device": "cpu",
+          "resource_actual_device": "cpu"
+        },
+        "frozen_linear@exp_001c": {
+          "device": "cpu",
+          "resource_actual_device": "cpu"
+        },
+        "lora_ce@exp_001c": {
+          "device": "cpu",
+          "resource_actual_device": "cpu"
+        },
+        "lora_bs@exp_001c": {
+          "device": "cpu",
+          "resource_actual_device": "cpu"
+        }
+      }
+    }
+  },
   "layer3_validation_from_inner_only": {
     "PASS": true,
     "detail": {
@@ -178,13 +215,18 @@
   "layer4_two_clip_records_with_device": {
     "PASS": true,
     "detail": {
-      "zh": {
-        "device": "cpu",
-        "n_positions": 4
+      "expected_device": "cpu",
+      "records": {
+        "zh": "cpu",
+        "en": "cpu"
       },
-      "en": {
-        "device": "cpu",
-        "n_positions": 4
+      "preds_json": {
+        "zh": "cpu",
+        "en": "cpu"
+      },
+      "n_positions": {
+        "zh": 4,
+        "en": 4
       }
     }
   },
@@ -226,6 +268,7 @@
           ]
         }
       },
+      "expected_device": "cpu",
       "hard_assertions": {
         "expected_n_clip_runs": 2,
         "actual_n_clip_runs": 2,
@@ -255,11 +298,11 @@
     "PASS": true,
     "detail": {
       "before": {
-        "runs.jsonl": "37b71f76c3ad67318c95d3c55cc348d6bdd6dd212b1e3db4f398b4c450102194",
+        "runs.jsonl": "28f1237f0eb34098a36af6de53ebf6f1b4a6a6bbe2191f01aadd5bffadac4273",
         "isolation_audit.json": "c576bebfd3df655e6d31a0e162c3beb19fcfdc727634fb9bb5b7c787b956f85a"
       },
       "after": {
-        "runs.jsonl": "37b71f76c3ad67318c95d3c55cc348d6bdd6dd212b1e3db4f398b4c450102194",
+        "runs.jsonl": "28f1237f0eb34098a36af6de53ebf6f1b4a6a6bbe2191f01aadd5bffadac4273",
         "isolation_audit.json": "c576bebfd3df655e6d31a0e162c3beb19fcfdc727634fb9bb5b7c787b956f85a"
       },
       "runs_jsonl_unchanged": true,

@@ -58,14 +58,31 @@ def main() -> int:
                     help="审计证据归档目录（**只复制，不改动源文件**）")
     ap.add_argument("--cleanup", action="store_true", default=False,
                     help="显式开启后才删除被测 runs.jsonl / isolation_audit.json（默认关闭）")
+    ap.add_argument("--expected-device", default=None,
+                    help="预期执行设备（默认从 <prod-root>/stage_meta.json 的 device 读取；"
+                         "显式传入时必须与 stage_meta 完全一致）")
     a = ap.parse_args()
     prod_root = Path(a.prod_root)
     dirs = {"root": prod_root, "jsonl": prod_root / "runs.jsonl",
             "preds": prod_root / "preds", "ckpt": prod_root / "ckpt"}
     res["meta"]["prod_root"] = str(prod_root)
     res["meta"]["cleanup_requested"] = bool(a.cleanup)
-    dev = R.resolve_device("cpu")
     S = int(PA.SENTINEL_LABEL)
+    # ★ P0-4：预期设备**动态解析**（默认读 stage_meta.json，禁止硬编码 cpu）
+    smeta_p = prod_root / "stage_meta.json"
+    smeta = json.loads(smeta_p.read_text(encoding="utf-8")) if smeta_p.exists() else {}
+    meta_dev = smeta.get("device")
+    explicit = a.expected_device
+    expected_device = explicit or meta_dev
+    res["meta"]["stage_meta_device"] = meta_dev
+    res["meta"]["expected_device_arg"] = explicit
+    res["meta"]["expected_device_resolved"] = expected_device
+    rec("expected_device_resolved_dynamically",
+        bool(expected_device) and (explicit is None or explicit == meta_dev),
+        {"stage_meta_device": meta_dev, "explicit_arg": explicit,
+         "resolved": expected_device,
+         "explicit_matches_stage_meta": (None if explicit is None else explicit == meta_dev),
+         "source": ("--expected-device" if explicit else "stage_meta.json")})
 
     # ================= 只读基线：审计前 SHA256 =================
     iso_path = prod_root / "isolation_audit.json"
@@ -149,6 +166,15 @@ def main() -> int:
         {f"{r['arm']}@{r['init']}": {k: (r.get("outer_guard") or {}).get(k)
                                      for k in ("forbidden_n", "checked_batches", "violations")}
          for r in trained})
+    rec("layer3_training_records_device_matches_expected",
+        bool(trained) and all(str(r.get("device")) == str(expected_device)
+                              and str((r.get("resource") or {}).get("actual_device"))
+                              == str(expected_device) for r in trained),
+        {"expected_device": expected_device,
+         "records": {f"{r['arm']}@{r['init']}": {"device": r.get("device"),
+                                                 "resource_actual_device":
+                                                 (r.get("resource") or {}).get("actual_device")}
+                     for r in trained}})
     rec("layer3_validation_from_inner_only",
         all(str(r.get("val_source", "")).startswith("inner:") for r in trained)
         and all(str(r.get("inner_val")) in ("G", "H", "L") for r in trained),
@@ -181,14 +207,21 @@ def main() -> int:
                         "record_source": r.get("sample_source"),
                         "actual_device": obj.get("actual_device") or r.get("actual_device")}
     rec("layer4_clip_four_images_from_outer_x_train_query", ok, detail)
+    preds_dev = {}
+    for lang in ("zh", "en"):
+        p = dirs["preds"] / f"clip_{lang}.json"
+        preds_dev[lang] = (json.loads(p.read_text(encoding="utf-8")).get("actual_device")
+                           if p.exists() else None)
     rec("layer4_two_clip_records_with_device",
         set(clip_recs) == {"zh", "en"}
-        and all((clip_recs[k].get("actual_device") == "cpu") for k in clip_recs)
+        and all(str(clip_recs[k].get("actual_device")) == str(expected_device) for k in clip_recs)
         and all(len(clip_recs[k].get("sample_positions") or []) == R.SMOKE_LOCK["clip_limit_n"]
-                for k in clip_recs),
-        {k: {"device": clip_recs[k].get("actual_device"),
-             "n_positions": len(clip_recs[k].get("sample_positions") or [])}
-         for k in clip_recs})
+                for k in clip_recs)
+        and all(str(preds_dev.get(k)) == str(expected_device) for k in ("zh", "en")),
+        {"expected_device": expected_device,
+         "records": {k: clip_recs[k].get("actual_device") for k in clip_recs},
+         "preds_json": preds_dev,
+         "n_positions": {k: len(clip_recs[k].get("sample_positions") or []) for k in clip_recs}})
 
     # ================= 生产侧隔离报告（只读读取 + 复制归档）=================
     if iso_path.exists():
@@ -198,10 +231,11 @@ def main() -> int:
             obj.get("verdict") == "PASS" and len(cr) == 2 and set(cr) == {"clip_zh", "clip_en"}
             and all((cr[k].get("subset_of_train_query") is True
                      and cr[k].get("disjoint_from_outer_x") is True
-                     and cr[k].get("actual_device") == "cpu"
+                     and str(cr[k].get("actual_device")) == str(expected_device)
                      and len(cr[k].get("sample_positions") or []) == R.SMOKE_LOCK["clip_limit_n"])
                     for k in cr),
             {"verdict": obj.get("verdict"), "clip_runs": cr,
+             "expected_device": expected_device,
              "hard_assertions": obj.get("clip_hard_assertions")})
         arch = Path(a.archive_dir)
         arch.mkdir(parents=True, exist_ok=True)

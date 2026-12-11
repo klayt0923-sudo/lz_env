@@ -450,15 +450,26 @@ def main() -> int:
             "sandbox_root": str(HERE / "runs_smoke")}, _smoke_runs()),
         "micro_without_sandbox": ({"cpu_ci_micro_slice": True, "device": "cpu",
                                    "n_train": 8, "n_val": 4, "bs": 2}, _smoke_runs()),
+        # P1：显式 0 / 非 4 的 CLIP 采样必须被拒绝（不得被 or 静默回退成默认值）
+        "patience_zero": ({"patience": 0}, _smoke_runs()),
+        "bs_zero": ({"bs": 0}, _smoke_runs()),
+        "clip_limit_zero": ({"clip_limit_n": 0}, _smoke_runs()),
+        "clip_limit_one": ({"clip_limit_n": 1}, _smoke_runs()),
+        "clip_limit_two": ({"clip_limit_n": 2}, _smoke_runs()),
+        "clip_limit_three": ({"clip_limit_n": 3}, _smoke_runs()),
+        "clip_limit_four_ok_marker": ({"clip_limit_n": 4}, _smoke_runs()),   # 期望通过（下方单独判定）
     }
-    neg_ok = {}
+    expect_pass = {"clip_limit_four_ok_marker"}
+    neg_ok, unexpected_pass = {}, {}
     for tag, (ov, runs_) in neg_cases.items():
         try:
             R.assert_smoke_lock({"smoke": {}}, dict(base_opt, **ov), runs_)
-            neg_ok[tag] = False
+            neg_ok[tag] = tag in expect_pass
         except R.SmokeLockError:
-            neg_ok[tag] = True
-    rec("smoke_lock_rejects_all_overrides", all(neg_ok.values()), neg_ok)
+            neg_ok[tag] = tag not in expect_pass
+    rec("smoke_lock_rejects_all_overrides",
+        all(neg_ok.values()) and not unexpected_pass,
+        {k: ("accepted(ok)" if k in expect_pass else v) for k, v in neg_ok.items()})
     # 正向：显式 CPU-CI 微型切片（cpu + 独立沙箱 + 数据量）必须被接受并打标
     ci_opt = dict(base_opt, cpu_ci_micro_slice=True, device="cpu",
                   sandbox_root=str(HERE / "_ut_ci_sandbox"), n_train=8, n_val=4, bs=2)

@@ -1,7 +1,7 @@
 {
  "meta": {
   "arch": "exp022_batch1_config_v2",
-  "generated": "2026-12-11 16:53:54",
+  "generated": "2026-12-11 17:43:42",
   "split_version": "exp020_frozen_source_loco_v1"
  },
  "arms": {

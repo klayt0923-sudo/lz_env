@@ -1,3 +1,4 @@
+  [PASS] expected_device_resolved_dynamically -> {"stage_meta_device": "cpu", "explicit_arg": null, "resolved": "cpu", "explicit_matches_stage_meta": null, "source": "stage_meta.json"}
   [PASS] layer1_outer_x_labels_physically_stripped -> {"outer_x_positions": 2728, "sentinel_hits_after": 2728, "sentinel_hits_before": 0, "non_outer_labels_unchanged": true, "y_img_stripped": 2728}
   [PASS] layer1_sentinel_is_illegal_class_id -> {"sentinel": -999999, "n_classes": 118}
   [PASS] layer2_split_matches_frozen_manifest -> {"n_outer": 2728, "n_train": 5957, "n_support": 590, "hash_matches": true}
@@ -7,13 +8,14 @@
   [PASS] layer2_train_and_test_positions_disjoint -> {"overlap": 0}
   [PASS] layer3_smoke_records_present -> {"n_records": 6, "arms": ["frozen_linear@dinov2_standard", "frozen_linear@exp_001c", "lora_ce@exp_001c", "lora_bs@exp_001c", "clip_zeroshot@hf_openai_clip", "clip_zeroshot@hf_openai_clip"], "source": "/home/lhdx/r08/exp022/_e2e_tmp/smoke_ci/runs.jsonl", "n_clip_records": 2}
   [PASS] layer3_guards_cover_all_batches_with_zero_violations -> {"frozen_linear@dinov2_standard": {"forbidden_n": 2728, "checked_batches": 3, "violations": 0}, "frozen_linear@exp_001c": {"forbidden_n": 2728, "checked_batches": 3, "violations": 0}, "lora_ce@exp_001c": {"forbidden_n": 2728, "checked_batches": 5, "violations": 0}, "lora_bs@exp_001c": {"forbidden_n": 2728, "checked_bat
+  [PASS] layer3_training_records_device_matches_expected -> {"expected_device": "cpu", "records": {"frozen_linear@dinov2_standard": {"device": "cpu", "resource_actual_device": "cpu"}, "frozen_linear@exp_001c": {"device": "cpu", "resource_actual_device": "cpu"}, "lora_ce@exp_001c": {"device": "cpu", "resource_actual_device": "cpu"}, "lora_bs@exp_001c": {"device": "cpu", "resourc
   [PASS] layer3_validation_from_inner_only -> {"frozen_linear": "inner:G", "lora_ce": "inner:G", "lora_bs": "inner:G"}
   [PASS] layer3_no_bucket_stats_derived_from_outer_x -> {"frozen_linear": "structurally_unavailable_in_smoke(requires_full_qy)", "lora_ce": "structurally_unavailable_in_smoke(requires_full_qy)", "lora_bs": "structurally_unavailable_in_smoke(requires_full_qy)"}
   [PASS] layer4_clip_four_images_from_outer_x_train_query -> {"zh": {"positions": [2729, 2730, 2731, 2732], "n": 4, "subset_of_train_query": true, "disjoint_from_outer_x": true, "record_source": "outer_x_train_query", "actual_device": "cpu"}, "en": {"positions": [2729, 2730, 2731, 2732], "n": 4, "subset_of_train_query": true, "disjoint_from_outer_x": true, "record_source": "oute
-  [PASS] layer4_two_clip_records_with_device -> {"zh": {"device": "cpu", "n_positions": 4}, "en": {"device": "cpu", "n_positions": 4}}
+  [PASS] layer4_two_clip_records_with_device -> {"expected_device": "cpu", "records": {"zh": "cpu", "en": "cpu"}, "preds_json": {"zh": "cpu", "en": "cpu"}, "n_positions": {"zh": 4, "en": 4}}
   [PASS] production_isolation_report_has_two_clip_runs -> {"verdict": "PASS", "clip_runs": {"clip_zh": {"sample_positions": [2729, 2730, 2731, 2732], "n_positions": 4, "subset_of_train_query": true, "disjoint_from_outer_x": true, "actual_device": "cpu", "logits_shape": [4, 118]}, "clip_en": {"sample_positions": [2729, 2730, 2731, 2732], "n_positions": 4, "subset_of_train_quer
   [PASS] production_isolation_report_archived_copy_only -> {"src": "/home/lhdx/r08/exp022/_e2e_tmp/smoke_ci/isolation_audit.json", "dst": "/home/lhdx/r08/exp022/audit_telemetry/smoke_run_isolation_audit.json", "sha256": "c576bebfd3df655e6d31a0e162c3beb19fcfdc727634fb9bb5b7c787b956f85a"}
-  [PASS] read_only_audit_did_not_mutate_artifacts -> {"before": {"runs.jsonl": "37b71f76c3ad67318c95d3c55cc348d6bdd6dd212b1e3db4f398b4c450102194", "isolation_audit.json": "c576bebfd3df655e6d31a0e162c3beb19fcfdc727634fb9bb5b7c787b956f85a"}, "after": {"runs.jsonl": "37b71f76c3ad67318c95d3c55cc348d6bdd6dd212b1e3db4f398b4c450102194", "isolation_audit.json": "c576bebfd3df655e
+  [PASS] read_only_audit_did_not_mutate_artifacts -> {"before": {"runs.jsonl": "28f1237f0eb34098a36af6de53ebf6f1b4a6a6bbe2191f01aadd5bffadac4273", "isolation_audit.json": "c576bebfd3df655e6d31a0e162c3beb19fcfdc727634fb9bb5b7c787b956f85a"}, "after": {"runs.jsonl": "28f1237f0eb34098a36af6de53ebf6f1b4a6a6bbe2191f01aadd5bffadac4273", "isolation_audit.json": "c576bebfd3df655e
   [PASS] no_cleanup_by_default -> {"note": "未传 --cleanup，未删除任何产物"}
 
-17/17 PASS | VERDICT=PASS | layers=1/2/3/4 | read_only=True
+19/19 PASS | VERDICT=PASS | layers=1/2/3/4 | read_only=True

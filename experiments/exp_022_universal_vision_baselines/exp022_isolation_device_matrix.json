@@ -1,0 +1,117 @@
+{
+  "meta": {
+    "arch": "exp022_isolation_device_matrix_v1",
+    "CUDA_VISIBLE_DEVICES": "",
+    "template": "/home/lhdx/r08/exp022/_e2e_tmp/smoke_ci",
+    "tmp": "/home/lhdx/r08/exp022/_iso_tmp",
+    "cases": {
+      "cuda_auto": {
+        "returncode": 0,
+        "sha_unchanged": true
+      },
+      "cuda_explicit": {
+        "returncode": 0,
+        "sha_unchanged": true
+      },
+      "cuda_break_clip": {
+        "returncode": 2,
+        "sha_unchanged": true
+      },
+      "cuda_break_train": {
+        "returncode": 2,
+        "sha_unchanged": true
+      },
+      "cuda_conflict_arg": {
+        "returncode": 2,
+        "sha_unchanged": true
+      }
+    },
+    "gpu_allocated_bytes": 0
+  },
+  "template_sandbox_present": {
+    "PASS": true,
+    "detail": {
+      "template": "/home/lhdx/r08/exp022/_e2e_tmp/smoke_ci",
+      "files": [
+        "ckpt",
+        "isolation_audit.json",
+        "logs",
+        "preds",
+        "runs.jsonl",
+        "stage_meta.json"
+      ]
+    }
+  },
+  "cuda_auto_device_passes": {
+    "PASS": true,
+    "detail": {
+      "returncode": 0,
+      "sha_unchanged": true,
+      "failed_checks": []
+    }
+  },
+  "cuda_explicit_device_passes": {
+    "PASS": true,
+    "detail": {
+      "returncode": 0,
+      "sha_unchanged": true,
+      "failed_checks": []
+    }
+  },
+  "mismatched_clip_record_fails": {
+    "PASS": true,
+    "detail": {
+      "returncode": 2,
+      "failed_checks": [
+        "layer4_two_clip_records_with_device -> {\"expected_device\": \"cuda:0\", \"records\": {\"zh\": \"cpu\", \"en\": \"cuda:0\"}, \"preds_json\": {\"zh\": \"cpu\", \"en\": \"cuda:0\"}, \"n_positions\": {\"zh\": 4, \"en\": 4}}",
+        "production_isolation_report_has_two_clip_runs -> {\"verdict\": \"PASS\", \"clip_runs\": {\"clip_zh\": {\"sample_positions\": [2729, 2730, 2731, 2732], \"n_positions\": 4, \"subset_of_train_query\": true, \"disjoint_from_outer_x\": true, \"actual_device\": \"cpu\", \"logits_shape\": [4, 118]}, \"clip_en\": {\"sample_positions\": [2729, 2730, 2731, 2732], \"n_positions\": 4, \"subset_of_train_quer"
+      ]
+    }
+  },
+  "mismatched_training_record_fails": {
+    "PASS": true,
+    "detail": {
+      "returncode": 2,
+      "failed_checks": [
+        "layer3_training_records_device_matches_expected -> {\"expected_device\": \"cuda:0\", \"records\": {\"frozen_linear@dinov2_standard\": {\"device\": \"cuda:0\", \"resource_actual_device\": \"cuda:0\"}, \"frozen_linear@exp_001c\": {\"device\": \"cuda:0\", \"resource_actual_device\": \"cuda:0\"}, \"lora_ce@exp_001c\": {\"device\": \"cpu\", \"resource_actual_device\": \"cpu\"}, \"lora_bs@exp_001c\": {\"device\":"
+      ]
+    }
+  },
+  "explicit_device_conflicts_with_stage_meta_fails": {
+    "PASS": true,
+    "detail": {
+      "returncode": 2,
+      "failed_checks": [
+        "expected_device_resolved_dynamically -> {\"stage_meta_device\": \"cuda:0\", \"explicit_arg\": \"cpu\", \"resolved\": \"cpu\", \"explicit_matches_stage_meta\": false, \"source\": \"--expected-device\"}",
+        "layer3_training_records_device_matches_expected -> {\"expected_device\": \"cpu\", \"records\": {\"frozen_linear@dinov2_standard\": {\"device\": \"cuda:0\", \"resource_actual_device\": \"cuda:0\"}, \"frozen_linear@exp_001c\": {\"device\": \"cuda:0\", \"resource_actual_device\": \"cuda:0\"}, \"lora_ce@exp_001c\": {\"device\": \"cuda:0\", \"resource_actual_device\": \"cuda:0\"}, \"lora_bs@exp_001c\": {\"device",
+        "layer4_two_clip_records_with_device -> {\"expected_device\": \"cpu\", \"records\": {\"zh\": \"cuda:0\", \"en\": \"cuda:0\"}, \"preds_json\": {\"zh\": \"cuda:0\", \"en\": \"cuda:0\"}, \"n_positions\": {\"zh\": 4, \"en\": 4}}",
+        "production_isolation_report_has_two_clip_runs -> {\"verdict\": \"PASS\", \"clip_runs\": {\"clip_zh\": {\"sample_positions\": [2729, 2730, 2731, 2732], \"n_positions\": 4, \"subset_of_train_query\": true, \"disjoint_from_outer_x\": true, \"actual_device\": \"cuda:0\", \"logits_shape\": [4, 118]}, \"clip_en\": {\"sample_positions\": [2729, 2730, 2731, 2732], \"n_positions\": 4, \"subset_of_train_q"
+      ]
+    }
+  },
+  "cpu_ci_case_still_passes": {
+    "PASS": true,
+    "detail": {
+      "returncode": 0,
+      "sha_unchanged": true,
+      "failed_checks": []
+    }
+  },
+  "all_cases_preserved_artifacts": {
+    "PASS": true,
+    "detail": {
+      "cuda_auto": true,
+      "cuda_explicit": true,
+      "cuda_break_clip": true,
+      "cuda_break_train": true,
+      "cuda_conflict_arg": true
+    }
+  },
+  "tmp_sandbox_removed": {
+    "PASS": true,
+    "detail": {
+      "tmp": "/home/lhdx/r08/exp022/_iso_tmp"
+    }
+  },
+  "verdict": "PASS"
+}

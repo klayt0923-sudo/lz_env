@@ -1,0 +1,46 @@
+  [PASS] template_sandbox_present -> {"template": "/home/lhdx/r08/exp022/_e2e_tmp/smoke_ci", "files": ["ckpt", "isolation_audit.json", "logs", "preds", "runs.jsonl", "stage_meta.json"]}
+/_iso_tmp/cuda_auto/isolation_audit.json", "dst": "/home/lhdx/r08/exp022/_iso_tmp/_archive/smoke_run_isolation_audit.json", "sha256": "c9440425dfdb8754f72e01be248c476897b70ead54845e3bd38943762a6f834a"}
+  <ok> read_only_audit_did_not_mutate_artifacts -> {"before": {"runs.jsonl": "db628a212f47f4f617071ea4f482265ec110fb9826080018fe790b37c941c7ab", "isolation_audit.json": "c9440425dfdb8754f72e01be248c476897b70ead54845e3bd38943762a6f834a"}, "after": {"runs.jsonl": "db628a212f47f4f617071ea4f482265ec110fb9826080018fe790b37c941c7ab", "isolation_audit.json": "c9440425dfdb8754
+  <ok> no_cleanup_by_default -> {"note": "未传 --cleanup，未删除任何产物"}
+
+19/19 PASS | VERDICT=PASS | layers=1/2/3/4 | read_only=True
+
+  [PASS] cuda_auto_device_passes -> {"returncode": 0, "sha_unchanged": true, "failed_checks": []}
+o_tmp/cuda_explicit/isolation_audit.json", "dst": "/home/lhdx/r08/exp022/_iso_tmp/_archive/smoke_run_isolation_audit.json", "sha256": "c9440425dfdb8754f72e01be248c476897b70ead54845e3bd38943762a6f834a"}
+  <ok> read_only_audit_did_not_mutate_artifacts -> {"before": {"runs.jsonl": "db628a212f47f4f617071ea4f482265ec110fb9826080018fe790b37c941c7ab", "isolation_audit.json": "c9440425dfdb8754f72e01be248c476897b70ead54845e3bd38943762a6f834a"}, "after": {"runs.jsonl": "db628a212f47f4f617071ea4f482265ec110fb9826080018fe790b37c941c7ab", "isolation_audit.json": "c9440425dfdb8754
+  <ok> no_cleanup_by_default -> {"note": "未传 --cleanup，未删除任何产物"}
+
+19/19 PASS | VERDICT=PASS | layers=1/2/3/4 | read_only=True
+
+  [PASS] cuda_explicit_device_passes -> {"returncode": 0, "sha_unchanged": true, "failed_checks": []}
+on": "45342bde199006eb
+  <ok> no_cleanup_by_default -> {"note": "未传 --cleanup，未删除任何产物"}
+
+17/19 PASS | VERDICT=FAIL | layers=1/2/3/4 | read_only=True
+  FAIL: layer4_two_clip_records_with_device {"expected_device": "cuda:0", "records": {"zh": "cpu", "en": "cuda:0"}, "preds_json": {"zh": "cpu", "en": "cuda:0"}, "n_positions": {"zh": 4, "en": 4}}
+  FAIL: production_isolation_report_has_two_clip_runs {"verdict": "PASS", "clip_runs": {"clip_zh": {"sample_positions": [2729, 2730, 2731, 2732], "n_positions": 4, "subset_of_train_query": true, "disjoint_from_outer_x": true, "actual_device": "cpu", "logits_shape": [4, 118]}, "clip_en": {"sample_positions": [2729, 2730, 2731, 2732], "n_positions": 4, "
+
+  [PASS] mismatched_clip_record_fails -> {"returncode": 2, "failed_checks": ["layer4_two_clip_records_with_device -> {\"expected_device\": \"cuda:0\", \"records\": {\"zh\": \"cpu\", \"en\": \"cuda:0\"}, \"preds_json\": {\"zh\": \"cpu\", \"en\": \"cuda:0\"}, \"n_positions\": {\"zh\": 4, \"en\": 4}}", "production_isolation_report_has_two_cli
+_audit.json": "c9440425dfdb8754f72e01be248c476897b70ead54845e3bd38943762a6f834a"}, "after": {"runs.jsonl": "368460901f6ec144683797be3c575272f43dd3b1dadeb40decb195b8c1330901", "isolation_audit.json": "c9440425dfdb8754
+  <ok> no_cleanup_by_default -> {"note": "未传 --cleanup，未删除任何产物"}
+
+18/19 PASS | VERDICT=FAIL | layers=1/2/3/4 | read_only=True
+  FAIL: layer3_training_records_device_matches_expected {"expected_device": "cuda:0", "records": {"frozen_linear@dinov2_standard": {"device": "cuda:0", "resource_actual_device": "cuda:0"}, "frozen_linear@exp_001c": {"device": "cuda:0", "resource_actual_device": "cuda:0"}, "lora_ce@exp_001c": {"device": "cpu", "resource_actual_device": "cpu"}, "lora_bs@ex
+
+  [PASS] mismatched_training_record_fails -> {"returncode": 2, "failed_checks": ["layer3_training_records_device_matches_expected -> {\"expected_device\": \"cuda:0\", \"records\": {\"frozen_linear@dinov2_standard\": {\"device\": \"cuda:0\", \"resource_actual_device\": \"cuda:0\"}, \"frozen_linear@exp_001c\": {\"device\": \"cuda:0\", \"resource
+ {"device": "cuda:0", "resource_actual_device": "cuda:0"}, "lora_ce@exp_001c": {"device": "cuda:0", "resource_actual_device": "cuda:0"}, "lora_bs
+  FAIL: layer4_two_clip_records_with_device {"expected_device": "cpu", "records": {"zh": "cuda:0", "en": "cuda:0"}, "preds_json": {"zh": "cuda:0", "en": "cuda:0"}, "n_positions": {"zh": 4, "en": 4}}
+  FAIL: production_isolation_report_has_two_clip_runs {"verdict": "PASS", "clip_runs": {"clip_zh": {"sample_positions": [2729, 2730, 2731, 2732], "n_positions": 4, "subset_of_train_query": true, "disjoint_from_outer_x": true, "actual_device": "cuda:0", "logits_shape": [4, 118]}, "clip_en": {"sample_positions": [2729, 2730, 2731, 2732], "n_positions": 4
+
+  [PASS] explicit_device_conflicts_with_stage_meta_fails -> {"returncode": 2, "failed_checks": ["expected_device_resolved_dynamically -> {\"stage_meta_device\": \"cuda:0\", \"explicit_arg\": \"cpu\", \"resolved\": \"cpu\", \"explicit_matches_stage_meta\": false, \"source\": \"--expected-device\"}", "layer3_training_records_device_matches_expected -> {\"expec
+2/_e2e_tmp/smoke_ci/isolation_audit.json", "dst": "/home/lhdx/r08/exp022/_iso_tmp/_archive/smoke_run_isolation_audit.json", "sha256": "c576bebfd3df655e6d31a0e162c3beb19fcfdc727634fb9bb5b7c787b956f85a"}
+  <ok> read_only_audit_did_not_mutate_artifacts -> {"before": {"runs.jsonl": "28f1237f0eb34098a36af6de53ebf6f1b4a6a6bbe2191f01aadd5bffadac4273", "isolation_audit.json": "c576bebfd3df655e6d31a0e162c3beb19fcfdc727634fb9bb5b7c787b956f85a"}, "after": {"runs.jsonl": "28f1237f0eb34098a36af6de53ebf6f1b4a6a6bbe2191f01aadd5bffadac4273", "isolation_audit.json": "c576bebfd3df655e
+  <ok> no_cleanup_by_default -> {"note": "未传 --cleanup，未删除任何产物"}
+
+19/19 PASS | VERDICT=PASS | layers=1/2/3/4 | read_only=True
+
+  [PASS] cpu_ci_case_still_passes -> {"returncode": 0, "sha_unchanged": true, "failed_checks": []}
+  [PASS] all_cases_preserved_artifacts -> {"cuda_auto": true, "cuda_explicit": true, "cuda_break_clip": true, "cuda_break_train": true, "cuda_conflict_arg": true}
+  [PASS] tmp_sandbox_removed -> {"tmp": "/home/lhdx/r08/exp022/_iso_tmp"}
+
+9/9 PASS | VERDICT=PASS | gpu=0

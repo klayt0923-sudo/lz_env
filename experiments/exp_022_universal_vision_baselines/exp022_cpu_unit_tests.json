@@ -365,7 +365,14 @@
       "patience_override": true,
       "micro_on_cuda": true,
       "micro_into_prod_runs_smoke": true,
-      "micro_without_sandbox": true
+      "micro_without_sandbox": true,
+      "patience_zero": true,
+      "bs_zero": true,
+      "clip_limit_zero": true,
+      "clip_limit_one": true,
+      "clip_limit_two": true,
+      "clip_limit_three": true,
+      "clip_limit_four_ok_marker": "accepted(ok)"
     }
   },
   "smoke_lock_accepts_cpu_ci_micro_slice": {

@@ -3,31 +3,31 @@
 /home/lhdx/data/LZ/torch_home/hub/facebookresearch_dinov2_main
 [backbone] registers=0（非 registers 变体），patch tokens 期望 256
 [model] exp_001c 权重载入完成 epoch=14 sha256=bdd0f1e723a5f477
-[smoke/smoke] frozen_linear@dinov2_standard seed=42 fold=X r0 {'lr_head': 0.0005} -> score=0.222222 ep=1/1 (11.0s, cpu, peak=0B)
-[smoke/smoke] frozen_linear@exp_001c seed=42 fold=X r0 {'lr_head': 0.0005} -> score=0.0 ep=1/1 (3.8s, cpu, peak=0B)
+[smoke/smoke] frozen_linear@dinov2_standard seed=42 fold=X r0 {'lr_head': 0.0005} -> score=0.222222 ep=1/1 (10.7s, cpu, peak=0B)
+[smoke/smoke] frozen_linear@exp_001c seed=42 fold=X r0 {'lr_head': 0.0005} -> score=0.0 ep=1/1 (3.5s, cpu, peak=0B)
 [smoke/smoke] lora_ce@exp_001c seed=42 fold=X r0 {'lr_head': 0.0005} -> score=0.1 ep=1/1 (5.4s, cpu, peak=0B)
 [smoke/smoke] lora_bs@exp_001c seed=42 fold=X r0 {'lr_head': 0.0005, 'tau': 1.0} -> score=0.1 ep=1/1 (3.9s, cpu, peak=0B)
-[smoke] clip@zh logits=[4, 118] device=cpu n=4 (2.7s)
-[smoke] clip@en logits=[4, 118] device=cpu n=4 (2.3s)
+[smoke] clip@zh logits=[4, 118] device=cpu n=4 (2.6s)
+[smoke] clip@en logits=[4, 118] device=cpu n=4 (2.2s)
 [smoke] isolation audit verdict = PASS
 [smoke] 完成 6 条 | JSONL=/home/lhdx/r08/exp022/_repro_tmp/run1/runs.jsonl | device=cpu gpu_bytes=0
 
-  [PASS] smoke_run1_cli_exit_zero -> {"returncode": 0, "seconds": 38.9}
+  [PASS] smoke_run1_cli_exit_zero -> {"returncode": 0, "seconds": 38.2}
   [PASS] smoke_run1_artifacts_captured -> {"dest": "/home/lhdx/r08/exp022/_repro_tmp/run1", "ckpt": ["smoke_frozen_linear_dinov2_standard_s42_X_r0_645580e1.pt", "smoke_frozen_linear_exp_001c_s42_X_r0_645580e1.pt", "smoke_lora_bs_exp_001c_s42_X_r0_fc961f68.pt", "smoke_lora_ce_exp_001c_s42_X_r0_645580e1.pt"], "records": 6}
 [cmd] /home/lhdx/miniconda3/envs/lz_env/bin/python /home/lhdx/r08/exp022/exp022_runner.py --stage smoke --device cpu --cpu-ci-micro-slice --n-train 8 --n-val 4 --bs 2 --sandbox-root /home/lhdx/r08/exp022/_repro_tmp/run2
 /home/lhdx/data/LZ/torch_home/hub/facebookresearch_dinov2_main
 [backbone] registers=0（非 registers 变体），patch tokens 期望 256
 [model] exp_001c 权重载入完成 epoch=14 sha256=bdd0f1e723a5f477
-[smoke/smoke] frozen_linear@dinov2_standard seed=42 fold=X r0 {'lr_head': 0.0005} -> score=0.222222 ep=1/1 (11.1s, cpu, peak=0B)
-[smoke/smoke] frozen_linear@exp_001c seed=42 fold=X r0 {'lr_head': 0.0005} -> score=0.0 ep=1/1 (3.8s, cpu, peak=0B)
+[smoke/smoke] frozen_linear@dinov2_standard seed=42 fold=X r0 {'lr_head': 0.0005} -> score=0.222222 ep=1/1 (10.7s, cpu, peak=0B)
+[smoke/smoke] frozen_linear@exp_001c seed=42 fold=X r0 {'lr_head': 0.0005} -> score=0.0 ep=1/1 (3.6s, cpu, peak=0B)
 [smoke/smoke] lora_ce@exp_001c seed=42 fold=X r0 {'lr_head': 0.0005} -> score=0.1 ep=1/1 (5.4s, cpu, peak=0B)
-[smoke/smoke] lora_bs@exp_001c seed=42 fold=X r0 {'lr_head': 0.0005, 'tau': 1.0} -> score=0.1 ep=1/1 (3.9s, cpu, peak=0B)
-[smoke] clip@zh logits=[4, 118] device=cpu n=4 (2.9s)
-[smoke] clip@en logits=[4, 118] device=cpu n=4 (2.3s)
+[smoke/smoke] lora_bs@exp_001c seed=42 fold=X r0 {'lr_head': 0.0005, 'tau': 1.0} -> score=0.1 ep=1/1 (4.0s, cpu, peak=0B)
+[smoke] clip@zh logits=[4, 118] device=cpu n=4 (2.8s)
+[smoke] clip@en logits=[4, 118] device=cpu n=4 (2.2s)
 [smoke] isolation audit verdict = PASS
 [smoke] 完成 6 条 | JSONL=/home/lhdx/r08/exp022/_repro_tmp/run2/runs.jsonl | device=cpu gpu_bytes=0
 
-  [PASS] smoke_run2_cli_exit_zero -> {"returncode": 0, "seconds": 39.3}
+  [PASS] smoke_run2_cli_exit_zero -> {"returncode": 0, "seconds": 38.5}
   [PASS] smoke_run2_artifacts_captured -> {"dest": "/home/lhdx/r08/exp022/_repro_tmp/run2", "ckpt": ["smoke_frozen_linear_dinov2_standard_s42_X_r0_645580e1.pt", "smoke_frozen_linear_exp_001c_s42_X_r0_645580e1.pt", "smoke_lora_bs_exp_001c_s42_X_r0_fc961f68.pt", "smoke_lora_ce_exp_001c_s42_X_r0_645580e1.pt"], "records": 6}
   [PASS] two_independent_cli_runs_bitwise_identical_weights -> {"n_common_ckpt": 4, "max_abs_diff": 0.0, "per_ckpt": {"smoke_frozen_linear_dinov2_standard_s42_X_r0_645580e1.pt": {"n_tensors": 2, "max_abs_diff": 0.0, "meta_equal": true}, "smoke_frozen_linear_exp_001c_s42_X_r0_645580e1.pt": {"n_tensors": 2, "max_abs_diff": 0.0, "meta_equal": true}, "smoke_lora_bs_exp_001c_s42_X_r0_fc961f68.pt": {"n_ten
   [PASS] two_independent_cli_runs_identical_grad_and_loss -> {"n_common_runs": 6, "max_abs_diff": 0.0, "sample": {"clip_zeroshot@hf_openai_clip#en|s-1|r-1": {"fields": {}, "score_equal": true}, "clip_zeroshot@hf_openai_clip#zh|s-1|r-1": {"fields": {}, "score_equal": true}}}
@@ -38,7 +38,7 @@
 [batch1/inner] lora_ce@exp_001c seed=42 fold=X r0 {'lr_head': 0.001} -> score=1.0 ep=1/1 (12.4s, cpu, peak=0B)
 [batch1] 完成 1 条 | JSONL=/home/lhdx/r08/exp022/_repro_tmp/seed42/runs.jsonl | device=cpu gpu_bytes=0
 
-  [PASS] seedcontrol_seed42_cli_exit_zero -> {"returncode": 0, "seconds": 18.0}
+  [PASS] seedcontrol_seed42_cli_exit_zero -> {"returncode": 0, "seconds": 18.1}
 [cmd] /home/lhdx/miniconda3/envs/lz_env/bin/python /home/lhdx/r08/exp022/exp022_runner.py --stage inner --config /home/lhdx/r08/exp022/_repro_tmp/seed_cfg_43.json --n-train 8 --n-val 4 --bs 2 --max-epochs 1 --sandbox-root /home/lhdx/r08/exp022/_repro_tmp/seed43 --save-inner-ckpt
 [backbone] 使用本地仓库缓存：/home/lhdx/data/LZ/torch_home/hub/facebookresearch_dinov2_main
 [backbone] registers=0（非 registers 变体），patch tokens 期望 256
@@ -46,10 +46,10 @@
 [batch1/inner] lora_ce@exp_001c seed=43 fold=X r0 {'lr_head': 0.001} -> score=1.0 ep=1/1 (12.5s, cpu, peak=0B)
 [batch1] 完成 1 条 | JSONL=/home/lhdx/r08/exp022/_repro_tmp/seed43/runs.jsonl | device=cpu gpu_bytes=0
 
-  [PASS] seedcontrol_seed43_cli_exit_zero -> {"returncode": 0, "seconds": 18.0}
+  [PASS] seedcontrol_seed43_cli_exit_zero -> {"returncode": 0, "seconds": 18.2}
   [PASS] different_seed_changes_initial_weights -> {"a": "inner_lora_ce_exp_001c_s42_X_r0_077449cf.pt", "b": "inner_lora_ce_exp_001c_s43_X_r0_077449cf.pt", "n_tensors": 6, "max_abs_diff": 0.074364244938, "per_tensor": {"lora.blocks.11.attn.proj.lora_A.weight": 0.07301473617553711, "lora.blocks.11.attn.proj.lora_B.weight": 0.005957496352493763, "lora.blocks.11.attn.qkv.lora_A.weight": 0.07
   [PASS] records_declare_seed_before_model_init -> {"n": 6, "flag": {"frozen_linear": true, "lora_ce": true, "lora_bs": true, "clip_zeroshot": true}}
-  [PASS] static_seed_call_precedes_backbone_build -> {"seed_call_char": 42219, "build_backbone_char": 78937}
+  [PASS] static_seed_call_precedes_backbone_build -> {"seed_call_char": 42219, "build_backbone_char": 79434}
   [PASS] production_runs_smoke_untouched_by_ci -> {"note": "本测试两跑均写入 _repro_tmp/run{1,2}；生产 runs_smoke 未被写入"}
   [PASS] tmp_dir_removed -> {"tmp": "/home/lhdx/r08/exp022/_repro_tmp"}
 
