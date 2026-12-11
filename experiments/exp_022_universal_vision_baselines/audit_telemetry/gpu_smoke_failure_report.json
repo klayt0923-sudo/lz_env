@@ -1,0 +1,171 @@
+{
+ "meta": {
+  "arch": "exp022_gpu_smoke_failure_report_v1",
+  "commit_executed": "f94a466141068d1ea660312c965df9470eddfbd2",
+  "command": "CUDA_VISIBLE_DEVICES=0 python exp022_runner.py --stage smoke --device cuda:0",
+  "env": {
+   "CUDA_VISIBLE_DEVICES": "0",
+   "OMP_NUM_THREADS": "4"
+  },
+  "started": "2026-12-11 18:03 CST",
+  "rc": 1,
+  "wall_secs": 90,
+  "n_runs_ok": 3,
+  "n_runs_expected": 6,
+  "aborted_at": "lora_bs@exp_001c (第 4 条 run，batch 1 前向即崩溃)",
+  "code_modified_after_abort": false,
+  "rerun": false
+ },
+ "runs_completed": [
+  {
+   "arm": "frozen_linear",
+   "init": "dinov2_standard",
+   "score": 0.133645,
+   "resource": {
+    "actual_device": "cuda:0",
+    "gpu_name": "NVIDIA GeForce RTX 3090",
+    "elapsed_sec": 27.592,
+    "max_memory_allocated_bytes": 652310016,
+    "max_memory_reserved_bytes": 882900992,
+    "cuda_call_order": [
+     "synchronize",
+     "reset_peak_memory_stats",
+     "synchronize",
+     "max_memory_allocated",
+     "max_memory_reserved",
+     "gpu_name"
+    ],
+    "cuda_synchronized": true,
+    "peak_memory_source": "torch.cuda.max_memory_*"
+   },
+   "ckpt_sha256": "2a92bc0f0209f51c6b8a742e39870ec65716c1f49266ff16dbab932527708d61",
+   "seconds": 27.6,
+   "lora_diag": null
+  },
+  {
+   "arm": "frozen_linear",
+   "init": "exp_001c",
+   "score": 0.48179,
+   "resource": {
+    "actual_device": "cuda:0",
+    "gpu_name": "NVIDIA GeForce RTX 3090",
+    "elapsed_sec": 23.638,
+    "max_memory_allocated_bytes": 661485056,
+    "max_memory_reserved_bytes": 882900992,
+    "cuda_call_order": [
+     "synchronize",
+     "reset_peak_memory_stats",
+     "synchronize",
+     "max_memory_allocated",
+     "max_memory_reserved",
+     "gpu_name"
+    ],
+    "cuda_synchronized": true,
+    "peak_memory_source": "torch.cuda.max_memory_*"
+   },
+   "ckpt_sha256": "71457f8304ac875a34e262c2f31e6c18fd6681940d39ec95837c0297be2c94b6",
+   "seconds": 23.6,
+   "lora_diag": null
+  },
+  {
+   "arm": "lora_ce",
+   "init": "exp_001c",
+   "score": 0.556788,
+   "resource": {
+    "actual_device": "cuda:0",
+    "gpu_name": "NVIDIA GeForce RTX 3090",
+    "elapsed_sec": 31.974,
+    "max_memory_allocated_bytes": 879102976,
+    "max_memory_reserved_bytes": 1090519040,
+    "cuda_call_order": [
+     "synchronize",
+     "reset_peak_memory_stats",
+     "synchronize",
+     "max_memory_allocated",
+     "max_memory_reserved",
+     "gpu_name"
+    ],
+    "cuda_synchronized": true,
+    "peak_memory_source": "torch.cuda.max_memory_*"
+   },
+   "ckpt_sha256": "9d2c2e03d2204869265427d4cf1751aae17dacf8503f41fcbee0ec44df936515",
+   "seconds": 32.0,
+   "lora_diag": {
+    "n_lora_tensors": 4,
+    "grad_norm_mean_per_tensor": {
+     "base_model.model.backbone.blocks.11.attn.qkv.lora_A.default.weight": 0.510472,
+     "base_model.model.backbone.blocks.11.attn.qkv.lora_B.default.weight": 2.124808,
+     "base_model.model.backbone.blocks.11.attn.proj.lora_A.default.weight": 0.44097,
+     "base_model.model.backbone.blocks.11.attn.proj.lora_B.default.weight": 1.681088
+    },
+    "param_delta_norm": {
+     "base_model.model.backbone.blocks.11.attn.qkv.lora_A.default.weight": 1.00217474,
+     "base_model.model.backbone.blocks.11.attn.qkv.lora_B.default.weight": 1.18579471,
+     "base_model.model.backbone.blocks.11.attn.proj.lora_A.default.weight": 0.87346166,
+     "base_model.model.backbone.blocks.11.attn.proj.lora_B.default.weight": 0.61002982
+    },
+    "all_tensors_updated": true,
+    "frozen_with_grad": 0,
+    "tau": 0.0,
+    "lr_head": 0.0005,
+    "augment": true,
+    "augment_impl": "exp022_pixel_augment.pixel_augment",
+    "n_train_batches_per_epoch": 111
+   }
+  }
+ ],
+ "error": {
+  "type": "TypeError",
+  "message": "can't convert cuda:0 device type tensor to numpy. Use Tensor.cpu() to copy the tensor to host memory first.",
+  "traceback_file_line": "exp022_runner.py:470 in bsm_logits -> t = torch.as_tensor(np.asarray(prior_log, dtype=np.float32), ...)",
+  "call_chain": [
+   "stage_run:2001 train_lora(...)",
+   "train_lora:1039 F.cross_entropy(bsm_logits(...))",
+   "bsm_logits:470 np.asarray(prior_log)"
+  ],
+  "verbatim_tail": [
+   "    raise SystemExit(main())",
+   "  File \"/home/lhdx/r08/exp022/exp022_runner.py\", line 2155, in main",
+   "    return stage_run(a.config, \"smoke\", a.limit, only_stage=\"smoke\", opts=opts)",
+   "  File \"/home/lhdx/r08/exp022/exp022_runner.py\", line 2001, in stage_run",
+   "    res = train_lora(rcfg, model, heads, tr_pos, va_pos, labels, buckets, sd)",
+   "  File \"/home/lhdx/r08/exp022/exp022_runner.py\", line 1039, in train_lora",
+   "    loss = F.cross_entropy(bsm_logits(logits, prior, tau) if use_bs else logits, yi)",
+   "  File \"/home/lhdx/r08/exp022/exp022_runner.py\", line 470, in bsm_logits",
+   "    t = torch.as_tensor(np.asarray(prior_log, dtype=np.float32), dtype=logits.dtype,",
+   "  File \"/home/lhdx/miniconda3/envs/lz_env/lib/python3.10/site-packages/torch/_tensor.py\", line 1151, in __array__",
+   "    return self.numpy().astype(dtype, copy=False)",
+   "TypeError: can't convert cuda:0 device type tensor to numpy. Use Tensor.cpu() to copy the tensor to host memory first."
+  ]
+ },
+ "root_cause": {
+  "summary": "bsm_logits() 只用 numpy 路径转换先验；在 LoRA+BS 路径中 train_lora 已把 prior 建成 CUDA 张量，np.asarray(cuda_tensor) 必然抛 TypeError。",
+  "why_cpu_tests_missed": "纯 CPU 下 prior 是 CPU 张量，np.asarray 正常工作，故 68/68 单测与全部 CPU E2E 均无法暴露该设备分支。",
+  "affected_scope": "所有 lora_bs 运行（Batch 1: 288 inner + 12 outer = 300 runs；Option B 若含 BS 亦受影响）"
+ },
+ "proposed_minimal_fix": {
+  "file": "exp022_runner.py",
+  "function": "bsm_logits",
+  "lines": "~465-471",
+  "patch": "若 prior_log 已是 torch.Tensor：直接 prior_log.to(device=logits.device, dtype=logits.dtype)；否则维持现有 numpy->tensor 路径（并加 .cpu() 兜底）",
+  "diff_lines": 4,
+  "needs_authorization": true
+ },
+ "gpu_memory": {
+  "gpu0_pre_mib": 61,
+  "gpu0_post_mib": 61,
+  "gpu0_peak_observed_mib": 838.4,
+  "limit_mib": 22528,
+  "all_runs_within_limit": true
+ },
+ "isolation_audit_on_incomplete_run": {
+  "verdict": "FAIL(14/18)",
+  "expected": true,
+  "reason": "仅 3/6 记录、无 CLIP 记录 → fail-closed 正确拒绝；同时证明只读（runs.jsonl SHA256 前后一致）"
+ },
+ "directory_isolation": {
+  "runs_batch1_files": 0,
+  "exp020_exp021_touched": false,
+  "pre_smoke_cpu_artifacts_backed_up_to": "/tmp/exp022_pre_gpu_smoke_cpu_backup"
+ }
+}

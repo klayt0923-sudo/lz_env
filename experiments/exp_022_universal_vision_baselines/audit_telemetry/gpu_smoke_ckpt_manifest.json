@@ -1,0 +1,24 @@
+{
+ "meta": {
+  "arch": "exp022_gpu_smoke_ckpt_manifest_v1",
+  "note": "权重仅留存远端磁盘，**不入 Git**；此处仅记录路径/大小/磁盘重算 SHA256",
+  "n_ckpt": 3
+ },
+ "checkpoints": [
+  {
+   "path": "/home/lhdx/r08/exp022/runs_smoke/ckpt/smoke_frozen_linear_dinov2_standard_s42_X_r0_645580e1.pt",
+   "bytes": 366444,
+   "sha256": "2a92bc0f0209f51c6b8a742e39870ec65716c1f49266ff16dbab932527708d61"
+  },
+  {
+   "path": "/home/lhdx/r08/exp022/runs_smoke/ckpt/smoke_frozen_linear_exp_001c_s42_X_r0_645580e1.pt",
+   "bytes": 366274,
+   "sha256": "71457f8304ac875a34e262c2f31e6c18fd6681940d39ec95837c0297be2c94b6"
+  },
+  {
+   "path": "/home/lhdx/r08/exp022/runs_smoke/ckpt/smoke_lora_ce_exp_001c_s42_X_r0_645580e1.pt",
+   "bytes": 515090,
+   "sha256": "9d2c2e03d2204869265427d4cf1751aae17dacf8503f41fcbee0ec44df936515"
+  }
+ ]
+}

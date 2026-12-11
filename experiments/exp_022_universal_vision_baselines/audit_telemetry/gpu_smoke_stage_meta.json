@@ -1,0 +1,158 @@
+{
+ "arch": "exp022_v1",
+ "mode": "smoke",
+ "device": "cuda:0",
+ "device_report": {
+  "device": "cuda:0",
+  "cuda_available": true,
+  "cuda_visible_devices": "0",
+  "gpu_allocated_bytes": 0,
+  "gpu_name": "NVIDIA GeForce RTX 3090",
+  "vram_total_mb": 24125.7,
+  "vram_free_mb": 23801.4
+ },
+ "config": "/home/lhdx/r08/exp022/exp022_batch1_config.json",
+ "n_runs_selected": 6,
+ "opts": {
+  "device": "cuda:0",
+  "sandbox_root": null,
+  "n_train": 0,
+  "n_val": 0,
+  "bs": 32,
+  "max_epochs": 0,
+  "patience": 3,
+  "clip_limit_n": null,
+  "save_inner_ckpt": false,
+  "cpu_ci_micro_slice": false,
+  "limit": 0
+ },
+ "split_version": "exp020_frozen_source_loco_v1",
+ "inner_rounds": {
+  "X/0": "G",
+  "X/1": "H",
+  "X/2": "L"
+ },
+ "early_stop": {
+  "patience": 3,
+  "max_epochs": 8,
+  "min_delta": 0.001,
+  "monitor": "inner_C_eval_macro_f1"
+ },
+ "augment": {
+  "impl": "exp022_pixel_augment.pixel_augment",
+  "space": "pixel_float01_before_normalize",
+  "post_normalize_clamp": false,
+  "train_only": true,
+  "version": "exp022_pixel_v1",
+  "legacy_reference_only": "stage1_v2.augment（仅在分布审计中只读对照）",
+  "forbid": [
+   "flip",
+   "rotate",
+   "elastic",
+   "cutmix",
+   "mixup"
+  ]
+ },
+ "pixel_augment_spec": {
+  "version": "exp022_pixel_v1",
+  "space": "pixel_float01_before_normalize",
+  "gain_amplitude": 0.2,
+  "bias_amplitude": 0.1,
+  "noise_std": 0.01,
+  "noise_prob": 0.5,
+  "post_normalize_clamp": false,
+  "forbidden_ops": [
+   "flip",
+   "rotate",
+   "elastic",
+   "cutmix",
+   "mixup"
+  ],
+  "legacy_reference": "stage1_v2.augment（归一化后 clamp，仅审计对照，生产禁用）"
+ },
+ "dirs": {
+  "root": "/home/lhdx/r08/exp022/runs_smoke",
+  "jsonl": "/home/lhdx/r08/exp022/runs_smoke/runs.jsonl",
+  "preds": "/home/lhdx/r08/exp022/runs_smoke/preds",
+  "ckpt": "/home/lhdx/r08/exp022/runs_smoke/ckpt",
+  "logs": "/home/lhdx/r08/exp022/runs_smoke/logs"
+ },
+ "smoke_lock": {
+  "locked": true,
+  "mode": "production_smoke",
+  "seed": 42,
+  "outer_fold": "X",
+  "max_epochs": 1,
+  "clip_limit_n": 4,
+  "n_train": 0,
+  "n_val": 0,
+  "bs": 32,
+  "patience": 3,
+  "root": "runs_smoke",
+  "is_cpu_ci_micro": false,
+  "device": "cuda:0",
+  "n_runs": 6,
+  "n_clip": 2,
+  "config_smoke_block": {
+   "seed": 42,
+   "outer_fold": "X",
+   "one_config_per_path": true,
+   "max_epochs": 1,
+   "val_source": "inner",
+   "inner_round": 0
+  }
+ },
+ "isolation": {
+  "layer1_entry_loading": {
+   "layer": "entry_loading",
+   "sentinel": -999999,
+   "outer_x_query_positions": 2728,
+   "outer_x_image_ids": 2728,
+   "labels_stripped_qy": 2728,
+   "labels_stripped_y_img": 2728,
+   "source": "stage1_v2.load_split_raw()（只读）→ 就地哨兵化副本"
+  },
+  "layer2_split_rebuild": {
+   "layer": "split_rebuild",
+   "fold": "X",
+   "inner_val_sources": [
+    "G",
+    "H",
+    "L"
+   ],
+   "n_inner": 3,
+   "outer_train_n": 5957,
+   "outer_test_n": 2728,
+   "outer_hash": "37627173490f838f9aa74380c9d8807d65822e600415570fc7cafe436c0b2eaa",
+   "train_x_test_pos_overlap": 0,
+   "sentinel_in_inner_train_or_val_labels": false,
+   "full_reconstruct_splits_called": false,
+   "frozen_buckets_called": false
+  },
+  "layer3_train_val_batches": {
+   "source": "每条 record 的 outer_guard（逐 batch 计数）",
+   "forbidden_positions_n": 2728,
+   "guard_tag": "smoke/*/X"
+  },
+  "layer4_clip_sampling": {
+   "layer": "clip_sampling",
+   "positions": [
+    2729,
+    2730,
+    2731,
+    2732
+   ],
+   "is_subset_of_outer_x_train_query": true,
+   "disjoint_from_outer_x_test": true,
+   "n": 4,
+   "limit": 4
+  },
+  "verdict": "PASS"
+ },
+ "clip_smoke_positions": [
+  2729,
+  2730,
+  2731,
+  2732
+ ]
+}

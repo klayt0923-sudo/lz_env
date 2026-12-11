@@ -1,0 +1,26 @@
+/home/lhdx/data/LZ/torch_home/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:51: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/home/lhdx/data/LZ/torch_home/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:33: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/home/lhdx/data/LZ/torch_home/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:40: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+[backbone] 使用本地仓库缓存：/home/lhdx/data/LZ/torch_home/hub/facebookresearch_dinov2_main
+[backbone] registers=0（非 registers 变体），patch tokens 期望 256
+[model] exp_001c 权重载入完成 epoch=14 sha256=bdd0f1e723a5f477
+[smoke/smoke] frozen_linear@dinov2_standard seed=42 fold=X r0 {'lr_head': 0.0005} -> score=0.133645 ep=1/1 (27.6s, cuda:0, peak=652310016B)
+[smoke/smoke] frozen_linear@exp_001c seed=42 fold=X r0 {'lr_head': 0.0005} -> score=0.48179 ep=1/1 (23.6s, cuda:0, peak=661485056B)
+[smoke/smoke] lora_ce@exp_001c seed=42 fold=X r0 {'lr_head': 0.0005} -> score=0.556788 ep=1/1 (32.0s, cuda:0, peak=879102976B)
+Traceback (most recent call last):
+  File "/home/lhdx/r08/exp022/exp022_runner.py", line 2170, in <module>
+    raise SystemExit(main())
+  File "/home/lhdx/r08/exp022/exp022_runner.py", line 2155, in main
+    return stage_run(a.config, "smoke", a.limit, only_stage="smoke", opts=opts)
+  File "/home/lhdx/r08/exp022/exp022_runner.py", line 2001, in stage_run
+    res = train_lora(rcfg, model, heads, tr_pos, va_pos, labels, buckets, sd)
+  File "/home/lhdx/r08/exp022/exp022_runner.py", line 1039, in train_lora
+    loss = F.cross_entropy(bsm_logits(logits, prior, tau) if use_bs else logits, yi)
+  File "/home/lhdx/r08/exp022/exp022_runner.py", line 470, in bsm_logits
+    t = torch.as_tensor(np.asarray(prior_log, dtype=np.float32), dtype=logits.dtype,
+  File "/home/lhdx/miniconda3/envs/lz_env/lib/python3.10/site-packages/torch/_tensor.py", line 1151, in __array__
+    return self.numpy().astype(dtype, copy=False)
+TypeError: can't convert cuda:0 device type tensor to numpy. Use Tensor.cpu() to copy the tensor to host memory first.
