@@ -1728,5 +1728,281 @@
     "share_diffuse_other": 0.5838,
     "verdict": "高频残余错题中，稳定笔画拓扑形近混淆（Top-20 **无序**字对）约占可训练残余的 35.6%；n=0 零训练查询类占全部残余的 6.0%；其余为弥散错误（分散在 Head/Medium 的长尾单例，无稳定混淆对）。",
     "route_B_ceiling_pp": 0.0
+  },
+  "representative_image_quality": {
+    "n_rows": 984,
+    "n_undirected_pairs": 15,
+    "by_seed_hit": {
+      "hits_1": {
+        "n_cases": 111,
+        "contrast_std": {
+          "n": 111,
+          "mean": 100.906,
+          "std": 12.474,
+          "median": 103.06,
+          "p10": 83.14,
+          "p90": 115.32
+        },
+        "ink_ratio": {
+          "n": 111,
+          "mean": 0.226,
+          "std": 0.073,
+          "median": 0.22,
+          "p10": 0.141,
+          "p90": 0.315
+        },
+        "sharpness": {
+          "n": 111,
+          "mean": 1555.373,
+          "std": 1099.341,
+          "median": 1591.96,
+          "p10": 317.25,
+          "p90": 2822.5
+        },
+        "orig_pixels": {
+          "n": 111,
+          "mean": 32674.387,
+          "std": 16457.636,
+          "median": 30324.0,
+          "p10": 10560.0,
+          "p90": 54338.0
+        }
+      },
+      "hits_2": {
+        "n_cases": 210,
+        "contrast_std": {
+          "n": 210,
+          "mean": 99.705,
+          "std": 10.903,
+          "median": 100.78,
+          "p10": 86.01,
+          "p90": 110.65
+        },
+        "ink_ratio": {
+          "n": 210,
+          "mean": 0.214,
+          "std": 0.057,
+          "median": 0.209,
+          "p10": 0.156,
+          "p90": 0.275
+        },
+        "sharpness": {
+          "n": 210,
+          "mean": 1896.921,
+          "std": 1135.476,
+          "median": 2005.78,
+          "p10": 404.22,
+          "p90": 3098.27
+        },
+        "orig_pixels": {
+          "n": 210,
+          "mean": 34435.724,
+          "std": 15742.518,
+          "median": 35055.0,
+          "p10": 17748.0,
+          "p90": 54058.0
+        }
+      },
+      "hits_3": {
+        "n_cases": 663,
+        "contrast_std": {
+          "n": 663,
+          "mean": 100.061,
+          "std": 14.057,
+          "median": 103.13,
+          "p10": 75.54,
+          "p90": 115.22
+        },
+        "ink_ratio": {
+          "n": 663,
+          "mean": 0.237,
+          "std": 0.074,
+          "median": 0.232,
+          "p10": 0.164,
+          "p90": 0.316
+        },
+        "sharpness": {
+          "n": 663,
+          "mean": 1434.683,
+          "std": 1330.984,
+          "median": 796.05,
+          "p10": 65.87,
+          "p90": 3620.24
+        },
+        "orig_pixels": {
+          "n": 663,
+          "mean": 31590.805,
+          "std": 17802.913,
+          "median": 35052.0,
+          "p10": 2880.0,
+          "p90": 52480.0
+        }
+      }
+    },
+    "by_pair": {
+      "子/巳": {
+        "n_cases": 260,
+        "true_char": "子",
+        "pred_char": "巳",
+        "contrast_std_mean": 99.87,
+        "ink_ratio_mean": 0.2275,
+        "sharpness_mean": 978.56,
+        "share_3seed_stable": 0.6577,
+        "true_class_min_train_queries": 166
+      },
+      "七/甲": {
+        "n_cases": 119,
+        "true_char": "七",
+        "pred_char": "甲",
+        "contrast_std_mean": 90.73,
+        "ink_ratio_mean": 0.1733,
+        "sharpness_mean": 635.13,
+        "share_3seed_stable": 0.6555,
+        "true_class_min_train_queries": 12
+      },
+      "見/視": {
+        "n_cases": 88,
+        "true_char": "見",
+        "pred_char": "視",
+        "contrast_std_mean": 91.46,
+        "ink_ratio_mean": 0.2248,
+        "sharpness_mean": 381.66,
+        "share_3seed_stable": 0.9205,
+        "true_class_min_train_queries": 54
+      },
+      "寅/廣": {
+        "n_cases": 65,
+        "true_char": "寅",
+        "pred_char": "廣",
+        "contrast_std_mean": 109.42,
+        "ink_ratio_mean": 0.2682,
+        "sharpness_mean": 3457.65,
+        "share_3seed_stable": 0.9231,
+        "true_class_min_train_queries": 30
+      },
+      "同/用": {
+        "n_cases": 53,
+        "true_char": "同",
+        "pred_char": "用",
+        "contrast_std_mean": 107.32,
+        "ink_ratio_mean": 0.26,
+        "sharpness_mean": 1639.29,
+        "share_3seed_stable": 0.7358,
+        "true_class_min_train_queries": 36
+      },
+      "寅/矢": {
+        "n_cases": 53,
+        "true_char": "寅",
+        "pred_char": "矢",
+        "contrast_std_mean": 99.03,
+        "ink_ratio_mean": 0.26,
+        "sharpness_mean": 763.1,
+        "share_3seed_stable": 0.6792,
+        "true_class_min_train_queries": 30
+      },
+      "新/死": {
+        "n_cases": 50,
+        "true_char": "新",
+        "pred_char": "死",
+        "contrast_std_mean": 103.86,
+        "ink_ratio_mean": 0.2534,
+        "sharpness_mean": 3036.36,
+        "share_3seed_stable": 0.72,
+        "true_class_min_train_queries": 52
+      },
+      "矢/至": {
+        "n_cases": 45,
+        "true_char": "矢",
+        "pred_char": "至",
+        "contrast_std_mean": 103.22,
+        "ink_ratio_mean": 0.2238,
+        "sharpness_mean": 1999.84,
+        "share_3seed_stable": 0.4,
+        "true_class_min_train_queries": 14
+      },
+      "受/解": {
+        "n_cases": 42,
+        "true_char": "解",
+        "pred_char": "受",
+        "contrast_std_mean": 109.93,
+        "ink_ratio_mean": 0.2679,
+        "sharpness_mean": 4282.48,
+        "share_3seed_stable": 0.5714,
+        "true_class_min_train_queries": 0
+      },
+      "同/自": {
+        "n_cases": 38,
+        "true_char": "自",
+        "pred_char": "同",
+        "contrast_std_mean": 100.39,
+        "ink_ratio_mean": 0.206,
+        "sharpness_mean": 2318.79,
+        "share_3seed_stable": 0.6316,
+        "true_class_min_train_queries": 96
+      },
+      "斤/河": {
+        "n_cases": 38,
+        "true_char": "斤",
+        "pred_char": "河",
+        "contrast_std_mean": 96.84,
+        "ink_ratio_mean": 0.1843,
+        "sharpness_mean": 1521.18,
+        "share_3seed_stable": 0.6316,
+        "true_class_min_train_queries": 0
+      },
+      "叩/如": {
+        "n_cases": 34,
+        "true_char": "叩",
+        "pred_char": "如",
+        "contrast_std_mean": 99.3,
+        "ink_ratio_mean": 0.2635,
+        "sharpness_mean": 2524.24,
+        "share_3seed_stable": 0.4412,
+        "true_class_min_train_queries": 21
+      },
+      "木/橐": {
+        "n_cases": 33,
+        "true_char": "橐",
+        "pred_char": "木",
+        "contrast_std_mean": 109.4,
+        "ink_ratio_mean": 0.2603,
+        "sharpness_mean": 1539.43,
+        "share_3seed_stable": 0.6364,
+        "true_class_min_train_queries": 28
+      },
+      "及/河": {
+        "n_cases": 33,
+        "true_char": "及",
+        "pred_char": "河",
+        "contrast_std_mean": 96.27,
+        "ink_ratio_mean": 0.1865,
+        "sharpness_mean": 2510.44,
+        "share_3seed_stable": 0.4545,
+        "true_class_min_train_queries": 64
+      },
+      "三/四": {
+        "n_cases": 33,
+        "true_char": "三",
+        "pred_char": "四",
+        "contrast_std_mean": 106.2,
+        "ink_ratio_mean": 0.3028,
+        "sharpness_mean": 589.77,
+        "share_3seed_stable": 0.6364,
+        "true_class_min_train_queries": 20
+      }
+    },
+    "quality_vs_stability": {
+      "d_ink_ratio_hits3_minus_hits1": 0.011,
+      "d_sharpness_hits3_minus_hits1": -120.69,
+      "d_contrast_hits3_minus_hits1": -0.84,
+      "rel_sharpness_pct": -7.76,
+      "rel_ink_ratio_pct": 4.87,
+      "rel_contrast_pct": -0.84
+    },
+    "blur_implicated": false,
+    "verdict": "3 种子稳定混淆（n=663）的拓片清晰度比「仅 1 种子错」（n=111）更低 7.8%（1434.7 vs 1555.4），对比度差异仅 0.8%、墨迹占比差异 4.9%。**该量级的退化不足以解释稳定混淆，主因判定为笔画拓扑形近**。",
+    "pair_level_note": "但退化是**对级**而非全局现象：`見/視` 的清晰度均值仅 381.7，远低于总体均值，提示该对存在局部糊损叠加，需人工复核。",
+    "zero_query_pair_cases": 139,
+    "note": "本统计基于 Top-15 无序对的全部错误样本（984 行）；`hits_k` = 该样本在 k 个种子上被同一方向误判"
   }
 }

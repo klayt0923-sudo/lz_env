@@ -9,9 +9,17 @@
   ],
   "design": "2×3 匹配双流因子（主损失 CE/BS × 辅助目标 CE/L_CC/L_SupCon），λ=1.0，τ∈{0,0.5,1.0,1.5}",
   "matched": {
-   "optimizer_step_matched": true,
-   "compute_matched": true,
-   "why": "六臂共用同一 batch 序列（batch_id_hash 一致）；三种辅助目标消费同一份 Stream B 特征 ⇒ FLOPs 与优化步数逐 step 相同，唯一变量是损失公式"
+   "official_wording": "Same batch-generation protocol and maximum training budget, with nested arm-specific early stopping and outer training schedules.",
+   "optimizer_step_matched": false,
+   "compute_matched": false,
+   "what_we_actually_share": "同一 (seed,split) 只生成一次 batch 序列并由六臂共用（batch_id_hash 一致）、同一 bs、同一最大 epoch 预算、同一 LoRA/优化器超参",
+   "why_not_step_or_flops_matched": [
+    "内层早停逐臂不同（patience=3，各臂 best_epoch 独立选出）⇒ 实际消费步数不同",
+    "外层用各臂内层选出的 epochs[k] ⇒ 六臂外层步数不同",
+    "CE(B) 走 cls 头、对比损失走 metric 头，Heads.forward() 被调用两次 ⇒ 单步 FLOPs 相近但非恒等",
+    "batch_id_hash 只证明计划批次序列对齐，不证明实际消费步数相同",
+    "门控 2 的 40 条审计记录（36 内层 + 4 外层 seed 42）不等于 72 次外层独立证明"
+   ]
   },
   "p_convention": "add-one correction p=min(1,2(k+1)/(B+1))，p<1e-4 记 <0.0001",
   "n_boot": 10000

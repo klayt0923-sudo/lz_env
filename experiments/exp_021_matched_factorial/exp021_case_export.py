@@ -85,7 +85,11 @@ def main() -> int:
     for up in pair_list:
         for (t, p) in [(up[0], up[1]), (up[1], up[0])]:
             dd = wr.get((t, p), {})
-            hits = len(dd)
+            # 每条样本自己的命中种子数（同一 image 在该方向上被几个种子判错）
+            idx_hits = defaultdict(int)
+            for s in SEEDS:
+                for i in dd.get(s, []):
+                    idx_hits[int(i)] += 1
             for s in SEEDS:
                 for i in dd.get(s, []):
                     g = np.asarray(cache[int(i)], dtype=np.uint8)   # 缓存按「位置」索引，不是 image_id
@@ -103,7 +107,7 @@ def main() -> int:
                         "image_id": int(qry[i]), "rel_path": rel[i],
                         "dev_query_pos": int(i),
                         "source": str(qsrc[i]), "batch": toks[i], "group_id": str(qgrp[i]),
-                        "wrong_in_seeds": s, "n_seeds_wrong_same_pair": hits,
+                        "wrong_in_seeds": s, "n_seeds_wrong_same_pair": int(idx_hits[int(i)]),
                         "n_train_queries_of_true_class_min_over_folds": int(n_c_min.get(int(t), -1)),
                         "orig_width": w0, "orig_height": h0,
                         "contrast_std": round(float(f.std()), 2),

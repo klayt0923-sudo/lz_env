@@ -1,0 +1,142 @@
+{
+  "meta": {
+    "arch": "exp021_audit_checklist_v1"
+  },
+  "group1_doc_script_fixes": {
+    "1_compute_matched_wording": {
+      "gpt_sentence_present_in_SPEC": true,
+      "gpt_sentence_present_in_REPORT": true,
+      "json_meta_official_wording": true,
+      "json_compute_matched_flag": false,
+      "json_optimizer_step_matched_flag": false,
+      "n_reasons_documented": 5,
+      "PASS": true
+    },
+    "1_mechanism_positioning": {
+      "REPORT_has_positioning_table": true,
+      "BS_marked_observational_main_effect": true,
+      "ban_on_packaging_as_holm": true,
+      "best_bs_arm_marked_descriptive": true,
+      "PASS": true
+    },
+    "1_H_fold_attribution_corrected": {
+      "has_errata_section_4_2_1": true,
+      "has_three_stage_table": true,
+      "states_reversal_happened_in_stage2": true,
+      "notes_RECEIPT_md_line269_superseded": true,
+      "PASS": true
+    },
+    "2_tau_upper_bound_5_of_9": {
+      "REPORT_has_5_9": true,
+      "SPEC_has_5_9": true,
+      "no_4_9_left": true,
+      "breakdown_present": true,
+      "grid_not_extended": true,
+      "PASS": true
+    },
+    "3_text_only_fallback": {
+      "report_script_has_View_class": true,
+      "report_script_reads_predictions_json": true,
+      "verified_keylevel_identical": true,
+      "evidence_in_REPORT": true,
+      "PASS": true
+    },
+    "4_C0_C1_B2_fitting_set_unified": {
+      "STAGE1_REPORT_says_Train_Query": true,
+      "STAGE1_REPORT_no_5shot_for_C0_C1": true,
+      "STAGE2_REPORT_has_caliber_notes": true,
+      "EXP021_REPORT_says_Train_Query_for_B2": true,
+      "PASS": true
+    },
+    "5_p_two_sided_bug": {
+      "occurrences_in_stage1_report_script": 0,
+      "uses_p_add_one": true,
+      "uses_p_display": true,
+      "PASS": true
+    },
+    "6_no_grid_extension": {
+      "SPEC_declares_freeze": true,
+      "no_2_0_or_3_0_in_grid": true,
+      "PASS": true
+    }
+  },
+  "group2_error_anatomy": {
+    "files": {
+      "class_confusion_pairs.csv": {
+        "exists": true,
+        "size_kb": 1.6
+      },
+      "precision_recall_tradeoff.csv": {
+        "exists": true,
+        "size_kb": 18.1
+      },
+      "representative_cases.csv": {
+        "exists": true,
+        "size_kb": 153.4
+      },
+      "error_analysis.json": {
+        "exists": true,
+        "size_kb": 46.1
+      },
+      "EXP021_ERROR_ANALYSIS.md": {
+        "exists": true,
+        "size_kb": 11.1
+      }
+    },
+    "class_confusion_pairs": {
+      "n_rows": 30,
+      "has_30": true,
+      "has_directional_cols": true,
+      "PASS": true
+    },
+    "precision_recall_tradeoff": {
+      "n_rows": 118,
+      "has_118": true,
+      "has_per_seed_PR": true,
+      "has_rescue_damage": true,
+      "has_strata": true,
+      "PASS": true
+    },
+    "representative_cases": {
+      "n_rows": 984,
+      "n_pairs": 15,
+      "has_quality_metrics": true,
+      "has_traceability": true,
+      "hit_distribution": {
+        "1": 111,
+        "2": 210,
+        "3": 663
+      },
+      "PASS": true
+    },
+    "error_analysis_json": {
+      "has_per_seed": true,
+      "has_strata": true,
+      "has_sources": true,
+      "has_undirected_and_directional": true,
+      "has_PR_tradeoff": true,
+      "has_quality_stats": true,
+      "has_evidence_judgement": true,
+      "stat_rule_declared": true,
+      "PASS": true
+    },
+    "contact_sheet_not_in_git": {
+      "note": "拼图写入本地临时目录，未提交；仓库内同名文件为 exp_007 历史产物",
+      "PASS": true
+    },
+    "PASS": true
+  },
+  "group3_baselines_spec": {
+    "declares_no_jiandu_254_reuse": true,
+    "has_all_7_baselines": true,
+    "clip_split_zero_shot_and_sft": true,
+    "states_init_boundary": true,
+    "unified_protocol_section": true,
+    "metrics_section": true,
+    "weight_precheck": true,
+    "gpu_hours_estimate": true,
+    "open_questions_for_gpt": true,
+    "PASS": true
+  },
+  "verdict": "PASS"
+}

@@ -139,6 +139,34 @@ def main() -> int:
                         for x in nd[s]["top_damaged_pairs"][:3])
         A(f"- seed {s}：{tops}")
     A("")
+    A("## 6.5 代表性案例的图像质量统计（区分「拓扑形近」与「拓片糊损」）")
+    A("")
+    q = D.get("representative_image_quality")
+    if q:
+        A("以 Top-15 无序对的**全部**错误样本（" + str(q["n_rows"]) + " 行）为样本，"
+          "按「该样本在几个种子上被同一方向误判」分组，比较客观图像质量指标：")
+        A("")
+        A("| 分组 | 样本数 | 拉普拉斯清晰度 | 对比度(std) | 墨迹占比 | 原图像素 |")
+        A("|---|---:|---:|---:|---:|---:|")
+        for k in ("hits_1", "hits_2", "hits_3"):
+            v = q["by_seed_hit"].get(k)
+            if not v:
+                continue
+            A(f"| {k.replace('hits_', '命中 ')} 个种子 | {v['n_cases']} | "
+              f"{v['sharpness']['mean']:.1f} | {v['contrast_std']['mean']:.2f} | "
+              f"{v['ink_ratio']['mean']:.4f} | {v['orig_pixels']['mean']:.0f} |")
+        A("")
+        A(f"> **判断**：{q['verdict']}")
+        A("")
+        A(f"> {q.get('pair_level_note', '')}")
+        A("")
+        A("| 字对 | 样本数 | 3 种子稳定率 | 清晰度均值 | 墨迹占比 | 真类最少训练查询 |")
+        A("|---|---:|---:|---:|---:|---:|")
+        for k, v in sorted(q["by_pair"].items(), key=lambda kv: -kv[1]["n_cases"]):
+            A(f"| {k} | {v['n_cases']} | {v['share_3seed_stable'] * 100:.0f}% | "
+              f"{v['sharpness_mean']:.1f} | {v['ink_ratio_mean']:.4f} | "
+              f"{v['true_class_min_train_queries']} |")
+        A("")
     A("## 7. 证据判断（为是否立项 EXP022 提供定量依据）")
     A("")
     A("| 成分 | 占残余比例 | 性质 |")
