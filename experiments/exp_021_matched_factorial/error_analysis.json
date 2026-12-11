@@ -1,0 +1,1732 @@
+{
+  "meta": {
+    "n": 9331,
+    "seeds": [
+      "42",
+      "43",
+      "44"
+    ],
+    "stat_rule": "seed 42/43/44 各自独立统计；跨种子仅做均值±std 描述性汇总，严禁把 3 种子拼成 27,993 条做显著性检验",
+    "arms": {
+      "main": "E3-SupCon",
+      "comparator": "E3-noContrast"
+    },
+    "strata": [
+      {
+        "name": "L0_n0",
+        "range": [
+          0,
+          0
+        ]
+      },
+      {
+        "name": "L1_n1_2",
+        "range": [
+          1,
+          2
+        ]
+      },
+      {
+        "name": "L2_n3_9",
+        "range": [
+          3,
+          9
+        ]
+      },
+      {
+        "name": "L3_n10_plus",
+        "range": [
+          10,
+          1000000000
+        ]
+      }
+    ],
+    "zero_query_classes": [
+      107,
+      126,
+      209
+    ]
+  },
+  "per_seed_errors": {
+    "42": {
+      "n_errors": 1093,
+      "error_rate": 0.117136,
+      "n_errors_zero_query": 64,
+      "n_errors_trainable": 1029,
+      "top1": 0.882864
+    },
+    "43": {
+      "n_errors": 1044,
+      "error_rate": 0.111885,
+      "n_errors_zero_query": 64,
+      "n_errors_trainable": 980,
+      "top1": 0.888115
+    },
+    "44": {
+      "n_errors": 1050,
+      "error_rate": 0.112528,
+      "n_errors_zero_query": 64,
+      "n_errors_trainable": 986,
+      "top1": 0.887472
+    }
+  },
+  "error_rate_mean_std": {
+    "mean": 0.11385,
+    "std": 0.002864,
+    "mean_errors": 1062.333333
+  },
+  "strata_per_seed": {
+    "42": {
+      "L0_n0": {
+        "n_samples": 64,
+        "n_errors": 64,
+        "error_rate": 1.0,
+        "top1": 0.0,
+        "is_zero_query": true
+      },
+      "L1_n1_2": {
+        "n_samples": 73,
+        "n_errors": 11,
+        "error_rate": 0.150685,
+        "top1": 0.849315,
+        "is_zero_query": false
+      },
+      "L2_n3_9": {
+        "n_samples": 224,
+        "n_errors": 26,
+        "error_rate": 0.116071,
+        "top1": 0.883929,
+        "is_zero_query": false
+      },
+      "L3_n10_plus": {
+        "n_samples": 8970,
+        "n_errors": 992,
+        "error_rate": 0.110591,
+        "top1": 0.889409,
+        "is_zero_query": false
+      }
+    },
+    "43": {
+      "L0_n0": {
+        "n_samples": 64,
+        "n_errors": 64,
+        "error_rate": 1.0,
+        "top1": 0.0,
+        "is_zero_query": true
+      },
+      "L1_n1_2": {
+        "n_samples": 73,
+        "n_errors": 19,
+        "error_rate": 0.260274,
+        "top1": 0.739726,
+        "is_zero_query": false
+      },
+      "L2_n3_9": {
+        "n_samples": 224,
+        "n_errors": 21,
+        "error_rate": 0.09375,
+        "top1": 0.90625,
+        "is_zero_query": false
+      },
+      "L3_n10_plus": {
+        "n_samples": 8970,
+        "n_errors": 940,
+        "error_rate": 0.104794,
+        "top1": 0.895206,
+        "is_zero_query": false
+      }
+    },
+    "44": {
+      "L0_n0": {
+        "n_samples": 64,
+        "n_errors": 64,
+        "error_rate": 1.0,
+        "top1": 0.0,
+        "is_zero_query": true
+      },
+      "L1_n1_2": {
+        "n_samples": 73,
+        "n_errors": 16,
+        "error_rate": 0.219178,
+        "top1": 0.780822,
+        "is_zero_query": false
+      },
+      "L2_n3_9": {
+        "n_samples": 224,
+        "n_errors": 26,
+        "error_rate": 0.116071,
+        "top1": 0.883929,
+        "is_zero_query": false
+      },
+      "L3_n10_plus": {
+        "n_samples": 8970,
+        "n_errors": 944,
+        "error_rate": 0.10524,
+        "top1": 0.89476,
+        "is_zero_query": false
+      }
+    }
+  },
+  "strata_summary": {
+    "L0_n0": {
+      "n_samples": 64,
+      "error_rate_mean": 1.0,
+      "error_rate_std": 0.0,
+      "top1_mean": 0.0,
+      "n_errors_mean": 64.0
+    },
+    "L1_n1_2": {
+      "n_samples": 73,
+      "error_rate_mean": 0.210046,
+      "error_rate_std": 0.055362,
+      "top1_mean": 0.789954,
+      "n_errors_mean": 15.333333
+    },
+    "L2_n3_9": {
+      "n_samples": 224,
+      "error_rate_mean": 0.108631,
+      "error_rate_std": 0.012887,
+      "top1_mean": 0.891369,
+      "n_errors_mean": 24.333333
+    },
+    "L3_n10_plus": {
+      "n_samples": 8970,
+      "error_rate_mean": 0.106875,
+      "error_rate_std": 0.003226,
+      "top1_mean": 0.893125,
+      "n_errors_mean": 958.666667
+    }
+  },
+  "source_per_seed": {
+    "42": {
+      "X": {
+        "E3-SupCon": {
+          "n": 2728,
+          "error_rate": 0.135264,
+          "trainable_error_rate": 0.135463
+        },
+        "E3-noContrast": {
+          "n": 2728,
+          "error_rate": 0.144062,
+          "trainable_error_rate": 0.144273
+        },
+        "B0": {
+          "n": 2728,
+          "error_rate": 0.153226,
+          "trainable_error_rate": 0.153451
+        }
+      },
+      "G": {
+        "E3-SupCon": {
+          "n": 2426,
+          "error_rate": 0.073784,
+          "trainable_error_rate": 0.074028
+        },
+        "E3-noContrast": {
+          "n": 2426,
+          "error_rate": 0.071311,
+          "trainable_error_rate": 0.071547
+        },
+        "B0": {
+          "n": 2426,
+          "error_rate": 0.084913,
+          "trainable_error_rate": 0.085194
+        }
+      },
+      "H": {
+        "E3-SupCon": {
+          "n": 3289,
+          "error_rate": 0.128002,
+          "trainable_error_rate": 0.110698
+        },
+        "E3-noContrast": {
+          "n": 3289,
+          "error_rate": 0.133779,
+          "trainable_error_rate": 0.116589
+        },
+        "B0": {
+          "n": 3289,
+          "error_rate": 0.143813,
+          "trainable_error_rate": 0.145116
+        }
+      },
+      "L": {
+        "E3-SupCon": {
+          "n": 888,
+          "error_rate": 0.13964,
+          "trainable_error_rate": 0.140749
+        },
+        "E3-noContrast": {
+          "n": 888,
+          "error_rate": 0.146396,
+          "trainable_error_rate": 0.14756
+        },
+        "B0": {
+          "n": 888,
+          "error_rate": 0.199324,
+          "trainable_error_rate": 0.200908
+        }
+      }
+    },
+    "43": {
+      "X": {
+        "E3-SupCon": {
+          "n": 2728,
+          "error_rate": 0.127199,
+          "trainable_error_rate": 0.127386
+        },
+        "E3-noContrast": {
+          "n": 2728,
+          "error_rate": 0.134897,
+          "trainable_error_rate": 0.135095
+        },
+        "B0": {
+          "n": 2728,
+          "error_rate": 0.153226,
+          "trainable_error_rate": 0.153451
+        }
+      },
+      "G": {
+        "E3-SupCon": {
+          "n": 2426,
+          "error_rate": 0.071311,
+          "trainable_error_rate": 0.071547
+        },
+        "E3-noContrast": {
+          "n": 2426,
+          "error_rate": 0.070486,
+          "trainable_error_rate": 0.07072
+        },
+        "B0": {
+          "n": 2426,
+          "error_rate": 0.084913,
+          "trainable_error_rate": 0.085194
+        }
+      },
+      "H": {
+        "E3-SupCon": {
+          "n": 3289,
+          "error_rate": 0.120401,
+          "trainable_error_rate": 0.102946
+        },
+        "E3-noContrast": {
+          "n": 3289,
+          "error_rate": 0.132259,
+          "trainable_error_rate": 0.115039
+        },
+        "B0": {
+          "n": 3289,
+          "error_rate": 0.143813,
+          "trainable_error_rate": 0.145116
+        }
+      },
+      "L": {
+        "E3-SupCon": {
+          "n": 888,
+          "error_rate": 0.144144,
+          "trainable_error_rate": 0.145289
+        },
+        "E3-noContrast": {
+          "n": 888,
+          "error_rate": 0.165541,
+          "trainable_error_rate": 0.166856
+        },
+        "B0": {
+          "n": 888,
+          "error_rate": 0.199324,
+          "trainable_error_rate": 0.200908
+        }
+      }
+    },
+    "44": {
+      "X": {
+        "E3-SupCon": {
+          "n": 2728,
+          "error_rate": 0.134164,
+          "trainable_error_rate": 0.134361
+        },
+        "E3-noContrast": {
+          "n": 2728,
+          "error_rate": 0.141862,
+          "trainable_error_rate": 0.14207
+        },
+        "B0": {
+          "n": 2728,
+          "error_rate": 0.153226,
+          "trainable_error_rate": 0.153451
+        }
+      },
+      "G": {
+        "E3-SupCon": {
+          "n": 2426,
+          "error_rate": 0.070074,
+          "trainable_error_rate": 0.070306
+        },
+        "E3-noContrast": {
+          "n": 2426,
+          "error_rate": 0.072135,
+          "trainable_error_rate": 0.072374
+        },
+        "B0": {
+          "n": 2426,
+          "error_rate": 0.084913,
+          "trainable_error_rate": 0.085194
+        }
+      },
+      "H": {
+        "E3-SupCon": {
+          "n": 3289,
+          "error_rate": 0.119489,
+          "trainable_error_rate": 0.102016
+        },
+        "E3-noContrast": {
+          "n": 3289,
+          "error_rate": 0.131043,
+          "trainable_error_rate": 0.113798
+        },
+        "B0": {
+          "n": 3289,
+          "error_rate": 0.143813,
+          "trainable_error_rate": 0.145116
+        }
+      },
+      "L": {
+        "E3-SupCon": {
+          "n": 888,
+          "error_rate": 0.136261,
+          "trainable_error_rate": 0.137344
+        },
+        "E3-noContrast": {
+          "n": 888,
+          "error_rate": 0.141892,
+          "trainable_error_rate": 0.143019
+        },
+        "B0": {
+          "n": 888,
+          "error_rate": 0.199324,
+          "trainable_error_rate": 0.200908
+        }
+      }
+    }
+  },
+  "source_summary": {
+    "X": {
+      "E3-SupCon_err_mean": 0.132209,
+      "E3-noContrast_err_mean": 0.140274,
+      "B0_err_mean": 0.153226,
+      "n": 2728
+    },
+    "G": {
+      "E3-SupCon_err_mean": 0.071723,
+      "E3-noContrast_err_mean": 0.071311,
+      "B0_err_mean": 0.084913,
+      "n": 2426
+    },
+    "H": {
+      "E3-SupCon_err_mean": 0.122631,
+      "E3-noContrast_err_mean": 0.13236,
+      "B0_err_mean": 0.143813,
+      "n": 3289
+    },
+    "L": {
+      "E3-SupCon_err_mean": 0.140015,
+      "E3-noContrast_err_mean": 0.151276,
+      "B0_err_mean": 0.199324,
+      "n": 888
+    }
+  },
+  "confusion_pairs": {
+    "n_directional_pairs_total": 722,
+    "top30": [
+      {
+        "true_id": 87,
+        "true_char": "子",
+        "pred_id": 102,
+        "pred_char": "巳",
+        "s42": 52,
+        "s43": 54,
+        "s44": 51,
+        "mean": 52.333,
+        "bidirectional_total": 86.667,
+        "share_of_trainable_residual": 0.0524,
+        "true_class_min_train_queries": 166,
+        "is_zero_shot_or_scarce": false
+      },
+      {
+        "true_id": 102,
+        "true_char": "巳",
+        "pred_id": 87,
+        "pred_char": "子",
+        "s42": 24,
+        "s43": 38,
+        "s44": 41,
+        "mean": 34.333,
+        "bidirectional_total": 86.667,
+        "share_of_trainable_residual": 0.0344,
+        "true_class_min_train_queries": 67,
+        "is_zero_shot_or_scarce": false
+      },
+      {
+        "true_id": 167,
+        "true_char": "甲",
+        "pred_id": 1,
+        "pred_char": "七",
+        "s42": 31,
+        "s43": 28,
+        "s44": 39,
+        "mean": 32.667,
+        "bidirectional_total": 39.667,
+        "share_of_trainable_residual": 0.0327,
+        "true_class_min_train_queries": 21,
+        "is_zero_shot_or_scarce": false
+      },
+      {
+        "true_id": 1,
+        "true_char": "七",
+        "pred_id": 167,
+        "pred_char": "甲",
+        "s42": 7,
+        "s43": 10,
+        "s44": 4,
+        "mean": 7.0,
+        "bidirectional_total": 39.667,
+        "share_of_trainable_residual": 0.007,
+        "true_class_min_train_queries": 12,
+        "is_zero_shot_or_scarce": false
+      },
+      {
+        "true_id": 208,
+        "true_char": "視",
+        "pred_id": 207,
+        "pred_char": "見",
+        "s42": 20,
+        "s43": 19,
+        "s44": 16,
+        "mean": 18.333,
+        "bidirectional_total": 29.333,
+        "share_of_trainable_residual": 0.0184,
+        "true_class_min_train_queries": 21,
+        "is_zero_shot_or_scarce": false
+      },
+      {
+        "true_id": 207,
+        "true_char": "見",
+        "pred_id": 208,
+        "pred_char": "視",
+        "s42": 11,
+        "s43": 11,
+        "s44": 11,
+        "mean": 11.0,
+        "bidirectional_total": 29.333,
+        "share_of_trainable_residual": 0.011,
+        "true_class_min_train_queries": 54,
+        "is_zero_shot_or_scarce": false
+      },
+      {
+        "true_id": 165,
+        "true_char": "用",
+        "pred_id": 66,
+        "pred_char": "同",
+        "s42": 11,
+        "s43": 8,
+        "s44": 12,
+        "mean": 10.333,
+        "bidirectional_total": 17.667,
+        "share_of_trainable_residual": 0.0104,
+        "true_class_min_train_queries": 91,
+        "is_zero_shot_or_scarce": false
+      },
+      {
+        "true_id": 178,
+        "true_char": "矢",
+        "pred_id": 94,
+        "pred_char": "寅",
+        "s42": 11,
+        "s43": 8,
+        "s44": 9,
+        "mean": 9.333,
+        "bidirectional_total": 17.667,
+        "share_of_trainable_residual": 0.0093,
+        "true_class_min_train_queries": 14,
+        "is_zero_shot_or_scarce": false
+      },
+      {
+        "true_id": 94,
+        "true_char": "寅",
+        "pred_id": 178,
+        "pred_char": "矢",
+        "s42": 10,
+        "s43": 10,
+        "s44": 5,
+        "mean": 8.333,
+        "bidirectional_total": 17.667,
+        "share_of_trainable_residual": 0.0083,
+        "true_class_min_train_queries": 30,
+        "is_zero_shot_or_scarce": false
+      },
+      {
+        "true_id": 66,
+        "true_char": "同",
+        "pred_id": 165,
+        "pred_char": "用",
+        "s42": 8,
+        "s43": 7,
+        "s44": 7,
+        "mean": 7.333,
+        "bidirectional_total": 17.667,
+        "share_of_trainable_residual": 0.0073,
+        "true_class_min_train_queries": 36,
+        "is_zero_shot_or_scarce": false
+      },
+      {
+        "true_id": 127,
+        "true_char": "新",
+        "pred_id": 150,
+        "pred_char": "死",
+        "s42": 17,
+        "s43": 14,
+        "s44": 14,
+        "mean": 15.0,
+        "bidirectional_total": 16.667,
+        "share_of_trainable_residual": 0.015,
+        "true_class_min_train_queries": 52,
+        "is_zero_shot_or_scarce": false
+      },
+      {
+        "true_id": 150,
+        "true_char": "死",
+        "pred_id": 127,
+        "pred_char": "新",
+        "s42": 2,
+        "s43": 2,
+        "s44": 1,
+        "mean": 1.667,
+        "bidirectional_total": 16.667,
+        "share_of_trainable_residual": 0.0017,
+        "true_class_min_train_queries": 23,
+        "is_zero_shot_or_scarce": false
+      },
+      {
+        "true_id": 178,
+        "true_char": "矢",
+        "pred_id": 196,
+        "pred_char": "至",
+        "s42": 5,
+        "s43": 18,
+        "s44": 16,
+        "mean": 13.0,
+        "bidirectional_total": 15.0,
+        "share_of_trainable_residual": 0.013,
+        "true_class_min_train_queries": 14,
+        "is_zero_shot_or_scarce": false
+      },
+      {
+        "true_id": 196,
+        "true_char": "至",
+        "pred_id": 178,
+        "pred_char": "矢",
+        "s42": 1,
+        "s43": 3,
+        "s44": 2,
+        "mean": 2.0,
+        "bidirectional_total": 15.0,
+        "share_of_trainable_residual": 0.002,
+        "true_class_min_train_queries": 49,
+        "is_zero_shot_or_scarce": false
+      },
+      {
+        "true_id": 195,
+        "true_char": "自",
+        "pred_id": 66,
+        "pred_char": "同",
+        "s42": 15,
+        "s43": 9,
+        "s44": 14,
+        "mean": 12.667,
+        "bidirectional_total": 12.667,
+        "share_of_trainable_residual": 0.0127,
+        "true_class_min_train_queries": 96,
+        "is_zero_shot_or_scarce": false
+      },
+      {
+        "true_id": 61,
+        "true_char": "叩",
+        "pred_id": 85,
+        "pred_char": "如",
+        "s42": 13,
+        "s43": 5,
+        "s44": 12,
+        "mean": 10.0,
+        "bidirectional_total": 11.333,
+        "share_of_trainable_residual": 0.01,
+        "true_class_min_train_queries": 21,
+        "is_zero_shot_or_scarce": false
+      },
+      {
+        "true_id": 85,
+        "true_char": "如",
+        "pred_id": 61,
+        "pred_char": "叩",
+        "s42": 2,
+        "s43": 1,
+        "s44": 1,
+        "mean": 1.333,
+        "bidirectional_total": 11.333,
+        "share_of_trainable_residual": 0.0013,
+        "true_class_min_train_queries": 8,
+        "is_zero_shot_or_scarce": false
+      },
+      {
+        "true_id": 144,
+        "true_char": "橐",
+        "pred_id": 139,
+        "pred_char": "木",
+        "s42": 10,
+        "s43": 14,
+        "s44": 9,
+        "mean": 11.0,
+        "bidirectional_total": 11.0,
+        "share_of_trainable_residual": 0.011,
+        "true_class_min_train_queries": 28,
+        "is_zero_shot_or_scarce": false
+      },
+      {
+        "true_id": 58,
+        "true_char": "及",
+        "pred_id": 154,
+        "pred_char": "河",
+        "s42": 7,
+        "s43": 16,
+        "s44": 8,
+        "mean": 10.333,
+        "bidirectional_total": 11.0,
+        "share_of_trainable_residual": 0.0104,
+        "true_class_min_train_queries": 64,
+        "is_zero_shot_or_scarce": false
+      },
+      {
+        "true_id": 74,
+        "true_char": "四",
+        "pred_id": 2,
+        "pred_char": "三",
+        "s42": 6,
+        "s43": 10,
+        "s44": 6,
+        "mean": 7.333,
+        "bidirectional_total": 11.0,
+        "share_of_trainable_residual": 0.0073,
+        "true_class_min_train_queries": 19,
+        "is_zero_shot_or_scarce": false
+      },
+      {
+        "true_id": 60,
+        "true_char": "受",
+        "pred_id": 159,
+        "pred_char": "爰",
+        "s42": 8,
+        "s43": 5,
+        "s44": 6,
+        "mean": 6.333,
+        "bidirectional_total": 11.0,
+        "share_of_trainable_residual": 0.0063,
+        "true_class_min_train_queries": 80,
+        "is_zero_shot_or_scarce": false
+      },
+      {
+        "true_id": 159,
+        "true_char": "爰",
+        "pred_id": 60,
+        "pred_char": "受",
+        "s42": 3,
+        "s43": 7,
+        "s44": 4,
+        "mean": 4.667,
+        "bidirectional_total": 11.0,
+        "share_of_trainable_residual": 0.0047,
+        "true_class_min_train_queries": 48,
+        "is_zero_shot_or_scarce": false
+      },
+      {
+        "true_id": 2,
+        "true_char": "三",
+        "pred_id": 74,
+        "pred_char": "四",
+        "s42": 4,
+        "s43": 4,
+        "s44": 3,
+        "mean": 3.667,
+        "bidirectional_total": 11.0,
+        "share_of_trainable_residual": 0.0037,
+        "true_class_min_train_queries": 20,
+        "is_zero_shot_or_scarce": false
+      },
+      {
+        "true_id": 154,
+        "true_char": "河",
+        "pred_id": 58,
+        "pred_char": "及",
+        "s42": 1,
+        "s43": 0,
+        "s44": 1,
+        "mean": 0.667,
+        "bidirectional_total": 11.0,
+        "share_of_trainable_residual": 0.0007,
+        "true_class_min_train_queries": 90,
+        "is_zero_shot_or_scarce": false
+      },
+      {
+        "true_id": 2,
+        "true_char": "三",
+        "pred_id": 3,
+        "pred_char": "上",
+        "s42": 9,
+        "s43": 9,
+        "s44": 5,
+        "mean": 7.667,
+        "bidirectional_total": 10.333,
+        "share_of_trainable_residual": 0.0077,
+        "true_class_min_train_queries": 20,
+        "is_zero_shot_or_scarce": false
+      },
+      {
+        "true_id": 44,
+        "true_char": "十",
+        "pred_id": 48,
+        "pred_char": "午",
+        "s42": 6,
+        "s43": 8,
+        "s44": 8,
+        "mean": 7.333,
+        "bidirectional_total": 10.333,
+        "share_of_trainable_residual": 0.0073,
+        "true_class_min_train_queries": 22,
+        "is_zero_shot_or_scarce": false
+      },
+      {
+        "true_id": 48,
+        "true_char": "午",
+        "pred_id": 44,
+        "pred_char": "十",
+        "s42": 3,
+        "s43": 3,
+        "s44": 3,
+        "mean": 3.0,
+        "bidirectional_total": 10.333,
+        "share_of_trainable_residual": 0.003,
+        "true_class_min_train_queries": 75,
+        "is_zero_shot_or_scarce": false
+      },
+      {
+        "true_id": 3,
+        "true_char": "上",
+        "pred_id": 2,
+        "pred_char": "三",
+        "s42": 3,
+        "s43": 3,
+        "s44": 2,
+        "mean": 2.667,
+        "bidirectional_total": 10.333,
+        "share_of_trainable_residual": 0.0027,
+        "true_class_min_train_queries": 20,
+        "is_zero_shot_or_scarce": false
+      },
+      {
+        "true_id": 90,
+        "true_char": "守",
+        "pred_id": 92,
+        "pred_char": "官",
+        "s42": 7,
+        "s43": 12,
+        "s44": 10,
+        "mean": 9.667,
+        "bidirectional_total": 9.667,
+        "share_of_trainable_residual": 0.0097,
+        "true_class_min_train_queries": 2,
+        "is_zero_shot_or_scarce": true
+      },
+      {
+        "true_id": 54,
+        "true_char": "即",
+        "pred_id": 61,
+        "pred_char": "叩",
+        "s42": 9,
+        "s43": 4,
+        "s44": 4,
+        "mean": 5.667,
+        "bidirectional_total": 9.667,
+        "share_of_trainable_residual": 0.0057,
+        "true_class_min_train_queries": 92,
+        "is_zero_shot_or_scarce": false
+      }
+    ],
+    "top30_sum_mean": 326.666,
+    "top30_share_of_trainable_residual": 0.3272,
+    "top20_share_of_trainable_residual": 0.2758,
+    "top10_share_of_trainable_residual": 0.1913,
+    "undirected_top10_share": 0.2581,
+    "undirected_top20_share": 0.3559,
+    "undirected_top30_share": 0.417,
+    "undirected_top20": [
+      {
+        "pair": [
+          87,
+          102
+        ],
+        "chars": [
+          "子",
+          "巳"
+        ],
+        "mean": 86.667,
+        "share": 0.0868
+      },
+      {
+        "pair": [
+          1,
+          167
+        ],
+        "chars": [
+          "七",
+          "甲"
+        ],
+        "mean": 39.667,
+        "share": 0.0397
+      },
+      {
+        "pair": [
+          207,
+          208
+        ],
+        "chars": [
+          "見",
+          "視"
+        ],
+        "mean": 29.333,
+        "share": 0.0294
+      },
+      {
+        "pair": [
+          66,
+          165
+        ],
+        "chars": [
+          "同",
+          "用"
+        ],
+        "mean": 17.667,
+        "share": 0.0177
+      },
+      {
+        "pair": [
+          94,
+          178
+        ],
+        "chars": [
+          "寅",
+          "矢"
+        ],
+        "mean": 17.667,
+        "share": 0.0177
+      },
+      {
+        "pair": [
+          127,
+          150
+        ],
+        "chars": [
+          "新",
+          "死"
+        ],
+        "mean": 16.667,
+        "share": 0.0167
+      },
+      {
+        "pair": [
+          178,
+          196
+        ],
+        "chars": [
+          "矢",
+          "至"
+        ],
+        "mean": 15.0,
+        "share": 0.015
+      },
+      {
+        "pair": [
+          66,
+          195
+        ],
+        "chars": [
+          "同",
+          "自"
+        ],
+        "mean": 12.667,
+        "share": 0.0127
+      },
+      {
+        "pair": [
+          61,
+          85
+        ],
+        "chars": [
+          "叩",
+          "如"
+        ],
+        "mean": 11.333,
+        "share": 0.0114
+      },
+      {
+        "pair": [
+          60,
+          159
+        ],
+        "chars": [
+          "受",
+          "爰"
+        ],
+        "mean": 11.0,
+        "share": 0.011
+      },
+      {
+        "pair": [
+          2,
+          74
+        ],
+        "chars": [
+          "三",
+          "四"
+        ],
+        "mean": 11.0,
+        "share": 0.011
+      },
+      {
+        "pair": [
+          58,
+          154
+        ],
+        "chars": [
+          "及",
+          "河"
+        ],
+        "mean": 11.0,
+        "share": 0.011
+      },
+      {
+        "pair": [
+          139,
+          144
+        ],
+        "chars": [
+          "木",
+          "橐"
+        ],
+        "mean": 11.0,
+        "share": 0.011
+      },
+      {
+        "pair": [
+          2,
+          3
+        ],
+        "chars": [
+          "三",
+          "上"
+        ],
+        "mean": 10.333,
+        "share": 0.0104
+      },
+      {
+        "pair": [
+          44,
+          48
+        ],
+        "chars": [
+          "十",
+          "午"
+        ],
+        "mean": 10.333,
+        "share": 0.0104
+      },
+      {
+        "pair": [
+          54,
+          61
+        ],
+        "chars": [
+          "即",
+          "叩"
+        ],
+        "mean": 9.667,
+        "share": 0.0097
+      },
+      {
+        "pair": [
+          90,
+          92
+        ],
+        "chars": [
+          "守",
+          "官"
+        ],
+        "mean": 9.667,
+        "share": 0.0097
+      },
+      {
+        "pair": [
+          116,
+          117
+        ],
+        "chars": [
+          "戊",
+          "戌"
+        ],
+        "mean": 9.0,
+        "share": 0.009
+      },
+      {
+        "pair": [
+          87,
+          161
+        ],
+        "chars": [
+          "子",
+          "牛"
+        ],
+        "mean": 8.0,
+        "share": 0.008
+      },
+      {
+        "pair": [
+          34,
+          36
+        ],
+        "chars": [
+          "入",
+          "六"
+        ],
+        "mean": 7.667,
+        "share": 0.0077
+      }
+    ],
+    "metric_note": "`topN_share_of_trainable_residual` 为**方向性条目**口径；`undirected_topN_share` 为**合并双向的无序字对**口径（表述「形近字对」时用后者）",
+    "trainable_residual_mean": 998.333333
+  },
+  "precision_recall": {
+    "E3-SupCon": {
+      "tail30": {
+        "P": 0.798191,
+        "R": 0.772992,
+        "F1": 0.757424,
+        "P_std": 0.025078,
+        "R_std": 0.01387,
+        "F1_std": 0.008055,
+        "per_seed": {
+          "P": [
+            0.7692390745071397,
+            0.8121913955006517,
+            0.8131437427387121
+          ],
+          "R": [
+            0.7883569871120358,
+            0.7613974079771082,
+            0.7692220736988296
+          ],
+          "F1": [
+            0.748278429073345,
+            0.760528772722433,
+            0.7634645350467812
+          ]
+        }
+      },
+      "tail27": {
+        "P": 0.793405,
+        "R": 0.833479,
+        "F1": 0.801668,
+        "P_std": 0.030537,
+        "R_std": 0.015411,
+        "F1_std": 0.009171,
+        "per_seed": {
+          "P": [
+            0.7581492362248642,
+            0.8105036669583962,
+            0.8115618305562409
+          ],
+          "R": [
+            0.850551328095252,
+            0.8205962401675545,
+            0.8292903131916892
+          ],
+          "F1": [
+            0.7912468764438417,
+            0.805247647554329,
+            0.8085096056924934
+          ]
+        }
+      },
+      "all": {
+        "P": 0.874876,
+        "R": 0.870786,
+        "F1": 0.864138,
+        "P_std": 0.006959,
+        "R_std": 0.001951,
+        "F1_std": 0.003168,
+        "per_seed": {
+          "P": [
+            0.8668550116451261,
+            0.8793008316100198,
+            0.8784713443684131
+          ],
+          "R": [
+            0.8728655520696688,
+            0.8689963017137357,
+            0.8704962945326828
+          ],
+          "F1": [
+            0.8604800263068036,
+            0.8660042448239105,
+            0.8659292183151013
+          ]
+        }
+      },
+      "by_stratum": {
+        "L0_n0": {
+          "n_samples": 64,
+          "n_tail_classes": 3,
+          "tail_P": 0.0,
+          "tail_R": 0.0,
+          "tail_F1": 0.0,
+          "top1": 0.0
+        },
+        "L1_n1_2": {
+          "n_samples": 73,
+          "n_tail_classes": 4,
+          "tail_P": 1.0,
+          "tail_R": 0.75269,
+          "tail_F1": 0.834118,
+          "top1": 0.789954
+        },
+        "L2_n3_9": {
+          "n_samples": 224,
+          "n_tail_classes": 8,
+          "tail_P": 0.989432,
+          "tail_R": 0.955627,
+          "tail_F1": 0.970842,
+          "top1": 0.891369
+        },
+        "L3_n10_plus": {
+          "n_samples": 8970,
+          "n_tail_classes": 29,
+          "tail_P": 0.756504,
+          "tail_R": 0.835375,
+          "tail_F1": 0.781371,
+          "top1": 0.893125
+        }
+      }
+    },
+    "E3-noContrast": {
+      "tail30": {
+        "P": 0.835815,
+        "R": 0.740689,
+        "F1": 0.757742,
+        "P_std": 0.004333,
+        "R_std": 0.001782,
+        "F1_std": 0.00114,
+        "per_seed": {
+          "P": [
+            0.840749165502006,
+            0.8326323933306027,
+            0.8340619878999083
+          ],
+          "R": [
+            0.7391275866037201,
+            0.7426307327751297,
+            0.7403086646330563
+          ],
+          "F1": [
+            0.758991927862636,
+            0.7574756500047972,
+            0.7567583097703793
+          ]
+        }
+      },
+      "tail27": {
+        "P": 0.830138,
+        "R": 0.797587,
+        "F1": 0.801628,
+        "P_std": 0.006643,
+        "R_std": 0.00198,
+        "F1_std": 0.001446,
+        "per_seed": {
+          "P": [
+            0.8376048928858268,
+            0.8279248814784473,
+            0.8248836902591573
+          ],
+          "R": [
+            0.7958519941971234,
+            0.7997443788320227,
+            0.7971643031186081
+          ],
+          "F1": [
+            0.8031507639874985,
+            0.8014591709360012,
+            0.8002728480640364
+          ]
+        }
+      },
+      "all": {
+        "P": 0.876523,
+        "R": 0.857397,
+        "F1": 0.857149,
+        "P_std": 0.000793,
+        "R_std": 0.00098,
+        "F1_std": 0.001065,
+        "per_seed": {
+          "P": [
+            0.8763073949093411,
+            0.875860211820494,
+            0.8774013786161601
+          ],
+          "R": [
+            0.856306113124145,
+            0.8576837436835689,
+            0.8582019827411425
+          ],
+          "F1": [
+            0.856020916373795,
+            0.8572878004772795,
+            0.8581379744324356
+          ]
+        }
+      },
+      "by_stratum": {
+        "L0_n0": {
+          "n_samples": 64,
+          "n_tail_classes": 3,
+          "tail_P": 0.0,
+          "tail_R": 0.0,
+          "tail_F1": 0.0,
+          "top1": 0.0
+        },
+        "L1_n1_2": {
+          "n_samples": 73,
+          "n_tail_classes": 4,
+          "tail_P": 1.0,
+          "tail_R": 0.683065,
+          "tail_F1": 0.774728,
+          "top1": 0.716895
+        },
+        "L2_n3_9": {
+          "n_samples": 224,
+          "n_tail_classes": 8,
+          "tail_P": 0.992919,
+          "tail_R": 0.839294,
+          "tail_F1": 0.886156,
+          "top1": 0.78869
+        },
+        "L3_n10_plus": {
+          "n_samples": 8970,
+          "n_tail_classes": 29,
+          "tail_P": 0.809909,
+          "tail_R": 0.824726,
+          "tail_F1": 0.8102,
+          "top1": 0.88926
+        }
+      }
+    }
+  },
+  "tail30_P_R_decomposition": {
+    "d_precision_pp": -3.762,
+    "d_recall_pp": 3.23,
+    "d_f1_pp": -0.032,
+    "conclusion": "SupCon 用精确率换召回率：Tail-30 上 R 上升、P 下降，F1 因两者抵消而持平"
+  },
+  "net_rescue_damage": {
+    "42": {
+      "n_rescued": 220,
+      "n_damaged": 177,
+      "net": 43,
+      "rescued_on_zero_query": 0,
+      "damaged_on_zero_query": 0,
+      "top_rescued_pairs": [
+        {
+          "pair": [
+            1,
+            167
+          ],
+          "chars": [
+            "七",
+            "甲"
+          ],
+          "n": 16
+        },
+        {
+          "pair": [
+            137,
+            161
+          ],
+          "chars": [
+            "有",
+            "牛"
+          ],
+          "n": 14
+        },
+        {
+          "pair": [
+            90,
+            92
+          ],
+          "chars": [
+            "守",
+            "官"
+          ],
+          "n": 10
+        },
+        {
+          "pair": [
+            77,
+            148
+          ],
+          "chars": [
+            "在",
+            "武"
+          ],
+          "n": 5
+        },
+        {
+          "pair": [
+            113,
+            108
+          ],
+          "chars": [
+            "律",
+            "延"
+          ],
+          "n": 5
+        }
+      ],
+      "top_damaged_pairs": [
+        {
+          "pair": [
+            167,
+            1
+          ],
+          "chars": [
+            "甲",
+            "七"
+          ],
+          "n": 13
+        },
+        {
+          "pair": [
+            94,
+            178
+          ],
+          "chars": [
+            "寅",
+            "矢"
+          ],
+          "n": 6
+        },
+        {
+          "pair": [
+            173,
+            85
+          ],
+          "chars": [
+            "皆",
+            "如"
+          ],
+          "n": 5
+        },
+        {
+          "pair": [
+            87,
+            88
+          ],
+          "chars": [
+            "子",
+            "孫"
+          ],
+          "n": 4
+        },
+        {
+          "pair": [
+            248,
+            160
+          ],
+          "chars": [
+            "馬",
+            "爲"
+          ],
+          "n": 4
+        }
+      ]
+    },
+    "43": {
+      "n_rescued": 198,
+      "n_damaged": 121,
+      "net": 77,
+      "rescued_on_zero_query": 0,
+      "damaged_on_zero_query": 0,
+      "top_rescued_pairs": [
+        {
+          "pair": [
+            137,
+            161
+          ],
+          "chars": [
+            "有",
+            "牛"
+          ],
+          "n": 8
+        },
+        {
+          "pair": [
+            1,
+            167
+          ],
+          "chars": [
+            "七",
+            "甲"
+          ],
+          "n": 7
+        },
+        {
+          "pair": [
+            87,
+            102
+          ],
+          "chars": [
+            "子",
+            "巳"
+          ],
+          "n": 5
+        },
+        {
+          "pair": [
+            142,
+            40
+          ],
+          "chars": [
+            "枚",
+            "利"
+          ],
+          "n": 5
+        },
+        {
+          "pair": [
+            160,
+            60
+          ],
+          "chars": [
+            "爲",
+            "受"
+          ],
+          "n": 5
+        }
+      ],
+      "top_damaged_pairs": [
+        {
+          "pair": [
+            58,
+            154
+          ],
+          "chars": [
+            "及",
+            "河"
+          ],
+          "n": 9
+        },
+        {
+          "pair": [
+            167,
+            1
+          ],
+          "chars": [
+            "甲",
+            "七"
+          ],
+          "n": 6
+        },
+        {
+          "pair": [
+            87,
+            102
+          ],
+          "chars": [
+            "子",
+            "巳"
+          ],
+          "n": 4
+        },
+        {
+          "pair": [
+            87,
+            200
+          ],
+          "chars": [
+            "子",
+            "良"
+          ],
+          "n": 3
+        },
+        {
+          "pair": [
+            168,
+            58
+          ],
+          "chars": [
+            "申",
+            "及"
+          ],
+          "n": 3
+        }
+      ]
+    },
+    "44": {
+      "n_rescued": 197,
+      "n_damaged": 128,
+      "net": 69,
+      "rescued_on_zero_query": 0,
+      "damaged_on_zero_query": 0,
+      "top_rescued_pairs": [
+        {
+          "pair": [
+            1,
+            167
+          ],
+          "chars": [
+            "七",
+            "甲"
+          ],
+          "n": 12
+        },
+        {
+          "pair": [
+            137,
+            87
+          ],
+          "chars": [
+            "有",
+            "子"
+          ],
+          "n": 8
+        },
+        {
+          "pair": [
+            137,
+            161
+          ],
+          "chars": [
+            "有",
+            "牛"
+          ],
+          "n": 5
+        },
+        {
+          "pair": [
+            87,
+            102
+          ],
+          "chars": [
+            "子",
+            "巳"
+          ],
+          "n": 4
+        },
+        {
+          "pair": [
+            168,
+            11
+          ],
+          "chars": [
+            "申",
+            "九"
+          ],
+          "n": 4
+        }
+      ],
+      "top_damaged_pairs": [
+        {
+          "pair": [
+            167,
+            1
+          ],
+          "chars": [
+            "甲",
+            "七"
+          ],
+          "n": 15
+        },
+        {
+          "pair": [
+            87,
+            102
+          ],
+          "chars": [
+            "子",
+            "巳"
+          ],
+          "n": 5
+        },
+        {
+          "pair": [
+            142,
+            40
+          ],
+          "chars": [
+            "枚",
+            "利"
+          ],
+          "n": 3
+        },
+        {
+          "pair": [
+            87,
+            161
+          ],
+          "chars": [
+            "子",
+            "牛"
+          ],
+          "n": 3
+        },
+        {
+          "pair": [
+            195,
+            87
+          ],
+          "chars": [
+            "自",
+            "子"
+          ],
+          "n": 2
+        }
+      ]
+    }
+  },
+  "net_rescue_damage_summary": {
+    "n_rescued": {
+      "mean": 205.0,
+      "std": 13.0
+    },
+    "n_damaged": {
+      "mean": 142.0,
+      "std": 30.512293
+    },
+    "net": {
+      "mean": 63.0,
+      "std": 17.776389
+    }
+  },
+  "evidence_judgement": {
+    "residual_mean_errors": 1062.333333,
+    "share_zero_query_classes": 0.0603,
+    "share_glyph_confusion_top20_undirected": 0.3559,
+    "share_glyph_confusion_top20_directional": 0.2758,
+    "share_diffuse_other": 0.5838,
+    "verdict": "高频残余错题中，稳定笔画拓扑形近混淆（Top-20 **无序**字对）约占可训练残余的 35.6%；n=0 零训练查询类占全部残余的 6.0%；其余为弥散错误（分散在 Head/Medium 的长尾单例，无稳定混淆对）。",
+    "route_B_ceiling_pp": 0.0
+  }
+}
