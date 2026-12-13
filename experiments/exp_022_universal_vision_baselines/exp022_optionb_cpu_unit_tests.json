@@ -124,7 +124,7 @@
   "detail": {
    "n_val": 0,
    "epochs_run": 2,
-   "ckpt_sha": "2f8edb019fef5b2d",
+   "ckpt_sha": "f0a574f2db759f1c",
    "ckpt_bytes": 514772
   }
  },
@@ -160,7 +160,7 @@
   "detail": {
    "n_cases": 6,
    "all_rejected": true,
-   "good_root": "/tmp/ob_w2/runs_optionb"
+   "good_root": "/tmp/ob_w3/runs_optionb"
   }
  },
  "both_streams_forbidden_positions_blocked": {
@@ -282,6 +282,40 @@
   "PASS": true,
   "detail": {
    "raised": true
+  }
+ },
+ "wave3_exact_24_matrix_ok": {
+  "PASS": true,
+  "detail": {
+   "n": 24,
+   "combos": 8,
+   "lr*": 0.001,
+   "tau*": 1.5,
+   "best_epoch": 2
+  }
+ },
+ "wave3_negative_4_wrong_grid_rejected": {
+  "PASS": true,
+  "detail": {
+   "raised": true
+  }
+ },
+ "wave3_negative_5_mixed_device_rejected": {
+  "PASS": true,
+  "detail": {
+   "mixed_rejected": true,
+   "prod_mode_devices": [
+    "cuda:0"
+   ]
+  }
+ },
+ "wave3_negative_6_stale_selection_rejected": {
+  "PASS": true,
+  "detail": {
+   "stale_rejected": true,
+   "selection_sha": "0352e3c6cea754ba",
+   "reverified_lr": 0.001,
+   "reverified_tau": 1.5
   }
  },
  "verdict": "PASS"

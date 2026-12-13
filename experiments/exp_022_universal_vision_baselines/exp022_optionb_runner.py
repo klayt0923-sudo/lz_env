@@ -706,8 +706,54 @@ def load_done_ob(jsonl: Path) -> set:
     return out
 
 
-def select_inner_params_ob(records, arm, seed, init, fold, n_rounds=3, expect_combos=8) -> dict:
-    """Option B 专用 Fail-Closed 选参：严格校验 8 候选 × 3 轮 = 24 条 ok 记录。"""
+def _grid_expect(cfg: dict, n_rounds: int = 3) -> set:
+    lrs = [float(v) for v in cfg["grid"]["hyperparams"]["lr_head"]]
+    taus = [float(v) for v in cfg["grid"]["hyperparams"]["tau"]]
+    return {(round(lr, 10), round(ta, 10), int(r)) for lr in lrs for ta in taus
+            for r in range(int(n_rounds))}
+
+
+def _check_global_consistency(own: list, mode: str) -> dict:
+    """P0-4.3：24 条**全局**统一属性（严禁按组各自判断）。"""
+    if not own:
+        raise R.InnerSelectionError("内层记录为空")
+    want_dev = {"cuda:0"} if mode == "production" else {"cpu", "cuda:0"}
+    devs = {str(r.get("device")) for r in own}
+    if mode == "production" and devs != {"cuda:0"}:
+        raise R.InnerSelectionError(f"正式选参要求全部 device=cuda:0，实得 {sorted(devs)}")
+    if devs - want_dev:
+        raise R.InnerSelectionError(f"非法设备集合：{sorted(devs)}")
+    fix = {str(r.get("fixture")) for r in own}
+    bck = {str(r.get("backbone")) for r in own}
+    ph = {str(r.get("protocol_hash")) for r in own}
+    sv = {str(r.get("split_version")) for r in own}
+    me = {int(r.get("max_epochs", 0)) for r in own}
+    micro = {bool(r.get("is_cpu_ci_micro")) for r in own}
+    sha = {str(r.get("weight_sha256")) for r in own}
+    if mode == "production":
+        if fix != {"real"} or bck != {"real"}:
+            raise R.InnerSelectionError(f"正式选参要求 real 数据/主干，实得 {fix}/{bck}")
+        if micro != {False}:
+            raise R.InnerSelectionError("正式选参禁止 CPU-CI 微切片记录")
+        if me != {int(LOCK_OB["epochs"])}:
+            raise R.InnerSelectionError(f"正式选参要求 max_epochs={LOCK_OB['epochs']}，实得 {me}")
+        for v in sha:
+            if not (len(v) == 64 and all(c in "0123456789abcdef" for c in v.lower())):
+                raise R.InnerSelectionError(f"weight_sha256 非法：{v!r}")
+    if len(ph) != 1 or ph != {protocol_hash()}:
+        raise R.InnerSelectionError(f"协议指纹不一致：{sorted(ph)[:3]}")
+    if len(sv) != 1:
+        raise R.InnerSelectionError(f"split_version 不一致：{sv}")
+    return {"devices": sorted(devs), "fixtures": sorted(fix), "backbones": sorted(bck),
+            "max_epochs": sorted(me), "protocol_hash": sorted(ph)[0], "n_global_checked": len(own)}
+
+
+def select_inner_params_ob(records, arm, seed, init, fold, n_rounds=3, cfg=None,
+                           mode: str | None = None) -> dict:
+    """P0-4.2/4.3：精确 8×3 候选矩阵 + inner_val 映射 + 24 条全局一致性。"""
+    cfg = cfg or load_config()
+    mode = mode or ("production" if cfg.get("init") and OUT_ROOT.name == "runs_optionb"
+                    and len(cfg.get("sources", [])) == 4 else "cpu_ci")
     own = [r for r in records
            if r.get("status") == "ok" and r.get("stage") == "inner"
            and r.get("arch") == ARCH_TAG_OB and r.get("arm") == arm
@@ -715,29 +761,29 @@ def select_inner_params_ob(records, arm, seed, init, fold, n_rounds=3, expect_co
            and str(r.get("outer_fold")) == str(fold)]
     if not own:
         raise R.InnerSelectionError(f"内层记录缺失：{arm} s{seed} fold={fold}")
-    if any(str(r.get("protocol_hash")) != protocol_hash() for r in own):
-        raise R.InnerSelectionError("内层记录含其它协议指纹（跨版本复用被拒绝）")
-    dev = [s for s in R.SOURCES if s != fold]
-    got_vals = sorted({str(r.get("inner_val")) for r in own})
-    if got_vals != sorted(dev):
-        raise R.InnerSelectionError(f"inner_val 来源不完整：{got_vals} != {sorted(dev)}")
+    cons = _check_global_consistency(own, mode)
+    dev = [s for s in R.SOURCES if s != str(fold)]
+    want = _grid_expect(cfg, n_rounds)
+    got = {(round(float(r["hyperparams"]["lr_head"]), 10), round(float(r["hyperparams"]["tau"]), 10),
+            int(r["inner_round"])) for r in own}
+    if got != want:
+        miss, extra = sorted(want - got)[:3], sorted(got - want)[:3]
+        raise R.InnerSelectionError(f"候选矩阵不符：缺 {miss} 多 {extra}")
+    for r in own:
+        exp_iv = dev[int(r["inner_round"]) % len(dev)]
+        if str(r.get("inner_val")) != str(exp_iv):
+            raise R.InnerSelectionError(
+                f"inner_val 映射错误：round={r['inner_round']} 应 {exp_iv} 实得 {r.get('inner_val')}")
+        if r.get("score") is None:
+            raise R.InnerSelectionError("存在缺 score 的内层记录")
+    keys = [resume_key_ob(r) for r in own]
+    if len(set(keys)) != len(keys):
+        raise R.InnerSelectionError("内层记录存在重复 13 元恢复键")
+    if len(own) != len(want):
+        raise R.InnerSelectionError(f"内层记录数 {len(own)} != {len(want)}")
     by_h = defaultdict(list)
     for r in own:
         by_h[R._hyper_key(r["hyperparams"])].append(r)
-    if len(by_h) != int(expect_combos):
-        raise R.InnerSelectionError(f"候选组合数 {len(by_h)} != {expect_combos}")
-    for k, rs in by_h.items():
-        rounds = sorted(int(r.get("inner_round", -1)) for r in rs)
-        if len(rs) != n_rounds or rounds != list(range(n_rounds)):
-            raise R.InnerSelectionError(f"候选 {k} 轮次不完整：{rounds}")
-        if len({resume_key_ob(r) for r in rs}) != len(rs):
-            raise R.InnerSelectionError(f"候选 {k} 存在重复记录")
-        if any(r.get("score") is None for r in rs):
-            raise R.InnerSelectionError(f"候选 {k} 缺 score")
-        if any(str(r.get("device")) != str(rs[0].get("device")) for r in rs):
-            raise R.InnerSelectionError(f"候选 {k} 记录设备不一致")
-    if len(own) != int(expect_combos) * n_rounds:
-        raise R.InnerSelectionError(f"内层记录总数 {len(own)} != {expect_combos * n_rounds}")
     means = {k: float(np.mean([float(r["score"]) for r in rs])) for k, rs in by_h.items()}
     h_star = max(means, key=lambda k: (means[k], -float(json.loads(k).get("lr_head", 0.0)),
                                        -float(json.loads(k).get("tau", 0.0))))
@@ -758,45 +804,64 @@ def select_inner_params_ob(records, arm, seed, init, fold, n_rounds=3, expect_co
             "combo_means": {k: round(v, 6) for k, v in means.items()},
             "epoch_means": {str(k): round(v, 6) for k, v in sorted(mean_ep.items())},
             "n_records": len(own), "n_rounds_required": int(n_rounds),
-            "n_combos_required": int(expect_combos), "source": "inner_jsonl",
-            "protocol_hash": protocol_hash(), "fail_closed": True}
+            "n_combos_required": len({k[:2] for k in want}), "source": "inner_jsonl",
+            "protocol_hash": protocol_hash(), "fail_closed": True, "mode": mode,
+            "global_consistency": cons}
 
 
-def write_selection_ob(dirs: dict, records: list, cfg: dict) -> dict:
+def write_selection_ob(dirs: dict, records: list, cfg: dict, mode: str | None = None) -> dict:
+    """P0-4.4：selection.json 绑定协议指纹 + 当前 Inner JSONL SHA256。"""
     sels = {}
     for arm in cfg["arms"]:
         for seed in cfg["seeds"]:
             for fold in cfg["sources"]:
                 k = f"{arm}|s{seed}|{fold}"
                 try:
-                    sels[k] = select_inner_params_ob(records, arm, seed, cfg["init"], fold)
+                    sels[k] = select_inner_params_ob(records, arm, seed, cfg["init"], fold,
+                                                     mode=mode)
                 except R.InnerSelectionError as e:
                     sels[k] = {"error": str(e)}
     doc = {"meta": {"arch": ARCH_TAG_OB + "_selection", "at": time.strftime("%F %T"),
-                    "n_entries": len(sels), "protocol_hash": protocol_hash()},
+                    "n_entries": len(sels), "protocol_fingerprint": protocol_fingerprint(),
+                    "protocol_hash": protocol_hash(),
+                    "inner_jsonl_sha256": (R.sha256_file(dirs["jsonl"])
+                                           if Path(dirs["jsonl"]).exists() else None)},
            "selections": sels}
-    p = guard_ob(dirs["selection"], dirs["root"])
-    p.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    guard_ob(dirs["selection"], dirs["root"]).write_text(
+        json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return doc
 
 
 def resolve_outer_selection_ob(dirs: dict, arm: str, seed: int, fold: str) -> dict:
+    """P0-4.4：Outer 启动前重验 selection.json（哈希 + 从当前 JSONL 重新推导逐一比对）。"""
     p = Path(dirs["selection"])
     if not p.exists():
         raise R.InnerSelectionError(f"selection.json 不存在（须先跑 --stage select）：{p}")
     doc = json.loads(p.read_text(encoding="utf-8"))
+    meta = doc.get("meta") or {}
+    if meta.get("protocol_hash") != protocol_hash() or \
+            (meta.get("protocol_fingerprint") or {}) != protocol_fingerprint():
+        raise R.InnerSelectionError("selection.json 协议指纹与当前不一致（陈旧或被篡改）")
+    cur = R.sha256_file(dirs["jsonl"]) if Path(dirs["jsonl"]).exists() else None
+    if not cur or meta.get("inner_jsonl_sha256") != cur:
+        raise R.InnerSelectionError("selection.json 与当前 Inner runs.jsonl 哈希不符（陈旧）")
     k = f"{arm}|s{seed}|{fold}"
-    sel = (doc.get("selections") or {}).get(k)
-    if not sel:
+    stored = (doc.get("selections") or {}).get(k)
+    if not stored:
         raise R.InnerSelectionError(f"selection 缺条目：{k}")
-    if "error" in sel:
-        raise R.InnerSelectionError(f"selection 条目为错误：{k} -> {sel['error']}")
-    return sel
+    if "error" in stored:
+        raise R.InnerSelectionError(f"selection 条目为错误：{k} -> {stored['error']}")
+    cfg = load_config()
+    recs = R.load_records(dirs["jsonl"])
+    fresh = select_inner_params_ob(recs, arm, seed, cfg["init"], fold,
+                                  mode=str(stored.get("mode") or "production"))
+    for kk in ("lr_head", "tau", "best_epoch"):
+        if abs(float(fresh[kk]) - float(stored[kk])) > 1e-12:
+            raise R.InnerSelectionError(
+                f"selection.json 与重推导不一致（{kk}：{stored[kk]} vs {fresh[kk]}）")
+    return fresh
 
 
-# --------------------------------------------------------------------------- #
-# Smoke 硬锁（P0-7）
-# --------------------------------------------------------------------------- #
 def assert_smoke_lock_ob(opts: dict, cfg: dict) -> dict:
     errs = []
     micro = bool(opts.get("cpu_ci_micro_slice"))

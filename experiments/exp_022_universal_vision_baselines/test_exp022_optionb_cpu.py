@@ -174,12 +174,12 @@ def t_inner_and_matrix():
                              "protocol_hash": OB.protocol_hash(),
                              "curve": [{"epoch": 1, "score": 0.4}, {"epoch": 2, "score": 0.5}],
                              "weight_sha256": "a" * 64, "split_version": R.SPLIT_VERSION,
-                             "max_epochs": 8})
-    sel = OB.select_inner_params_ob(recs, "e3_supcon", 42, "exp_001c", "X")
+                             "max_epochs": 8, "fixture": "synthetic", "backbone": "tiny"})
+    sel = OB.select_inner_params_ob(recs, "e3_supcon", 42, "exp_001c", "X", mode="cpu_ci")
     bad = [r for r in recs if r["inner_round"] != 2]
     ok_fail = False
     try:
-        OB.select_inner_params_ob(bad, "e3_supcon", 42, "exp_001c", "X")
+        OB.select_inner_params_ob(bad, "e3_supcon", 42, "exp_001c", "X", mode="cpu_ci")
     except R.InnerSelectionError:
         ok_fail = True
     rec("selection_matrix_24_records_fail_closed",
@@ -458,6 +458,82 @@ def t_wave2(tmp):
         ok_neg = True
     rec("wave2_negative_3_zero_tensor_rejected", ok_neg, {"raised": ok_neg})
 
+
+# Wave 3 定向正/负测（P0-4.2/4.3/4.4） -----------------------------------------------
+def _mk_inner(arm="e3_supcon", seed=42, fold="X", device="cpu", fixture="synthetic",
+              backbone="tiny", lrs=(5e-4, 1e-3), taus=(0.0, 0.5, 1.0, 1.5), rounds=3,
+              ph=None, me=8, sha="a" * 64):
+    dev = [s for s in R.SOURCES if s != fold]
+    out, n = [], 0
+    for lr in lrs:
+        for ta in taus:
+            for rnd in range(rounds):
+                n += 1
+                out.append({"status": "ok", "stage": "inner", "arch": OB.ARCH_TAG_OB,
+                            "arm": arm, "init": "exp_001c", "seed": seed, "outer_fold": fold,
+                            "inner_round": rnd, "hyperparams": {"lr_head": float(lr), "tau": float(ta)},
+                            "inner_val": dev[rnd % len(dev)], "score": 0.5 + 0.001 * n,
+                            "best_epoch": 3, "device": device, "is_cpu_ci_micro": False,
+                            "protocol_hash": ph if ph is not None else OB.protocol_hash(),
+                            "curve": [{"epoch": 1, "score": 0.4}, {"epoch": 2, "score": 0.5}],
+                            "weight_sha256": sha, "split_version": R.SPLIT_VERSION,
+                            "max_epochs": me, "fixture": fixture, "backbone": backbone})
+    return out
+
+
+def t_wave3(tmp):
+    recs = _mk_inner()
+    sel = OB.select_inner_params_ob(recs, "e3_supcon", 42, "exp_001c", "X", mode="cpu_ci")
+    rec("wave3_exact_24_matrix_ok",
+        sel["n_records"] == 24 and sel["mode"] == "cpu_ci"
+        and sel["global_consistency"]["n_global_checked"] == 24
+        and sel["n_combos_required"] == 8,
+        {"n": sel["n_records"], "combos": sel["n_combos_required"], "lr*": sel["lr_head"],
+         "tau*": sel["tau"], "best_epoch": sel["best_epoch"]})
+
+    bad_grid = _mk_inner(taus=(0.1, 0.2, 0.3, 0.4))          # 负测 #4：错误候选集
+    n4 = False
+    try:
+        OB.select_inner_params_ob(bad_grid, "e3_supcon", 42, "exp_001c", "X", mode="cpu_ci")
+    except R.InnerSelectionError:
+        n4 = True
+    rec("wave3_negative_4_wrong_grid_rejected", n4, {"raised": n4})
+
+    mixed = _mk_inner(device="cuda:0", fixture="real", backbone="real")
+    for r in mixed[:3]:
+        r["device"] = "cpu"                                   # 组内一致但全局混设备
+    n5 = False
+    try:
+        OB.select_inner_params_ob(mixed, "e3_supcon", 42, "exp_001c", "X", mode="production")
+    except R.InnerSelectionError:
+        n5 = True
+    ok_prod = OB.select_inner_params_ob(mixed[3:], "e3_supcon", 42, "exp_001c", "X",
+                                        mode="production") if False else None
+    prod = _mk_inner(device="cuda:0", fixture="real", backbone="real")
+    ok_prod = OB.select_inner_params_ob(prod, "e3_supcon", 42, "exp_001c", "X", mode="production")
+    rec("wave3_negative_5_mixed_device_rejected",
+        n5 and ok_prod["mode"] == "production"
+        and ok_prod["global_consistency"]["devices"] == ["cuda:0"],
+        {"mixed_rejected": n5, "prod_mode_devices": ok_prod["global_consistency"]["devices"]})
+
+    dirs = OB.ensure_dirs(OB.ob_dirs(tmp / "w3" / "runs_optionb"))
+    for r in recs:
+        R.append_jsonl(dirs["jsonl"], r)
+    cfg = OB.load_config()
+    doc = OB.write_selection_ob(dirs, R.load_records(dirs["jsonl"]), cfg, mode="cpu_ci")
+    first = OB.resolve_outer_selection_ob(dirs, "e3_supcon", 42, "X")
+    with dirs["jsonl"].open("a", encoding="utf-8") as f:      # 负测 #6：JSONL 变更 ⇒ 哈希失配
+        f.write(json.dumps(dict(recs[0], score=0.99)) + "\n")
+    n6 = False
+    try:
+        OB.resolve_outer_selection_ob(dirs, "e3_supcon", 42, "X")
+    except R.InnerSelectionError:
+        n6 = True
+    rec("wave3_negative_6_stale_selection_rejected",
+        n6 and doc["meta"]["inner_jsonl_sha256"] and first["lr_head"] in (5e-4, 1e-3),
+        {"stale_rejected": n6, "selection_sha": doc["meta"]["inner_jsonl_sha256"][:16],
+         "reverified_lr": first["lr_head"], "reverified_tau": first["tau"]})
+
 def main() -> int:
     import tempfile
     print("=== EXP022 Option B 生产级纯合成 CPU 单测 ===", flush=True)
@@ -475,7 +551,7 @@ def main() -> int:
         tmp.mkdir(parents=True)
         t_math(); t_dual_match(); t_group(); t_build_interface()
         t_inner_and_matrix(); t_outer(tmp); t_resume(tmp); t_smoke_lock(); t_paths()
-        t_stream_isolation(); t_provider(); t_wave1(); t_wave2(tmp)
+        t_stream_isolation(); t_provider(); t_wave1(); t_wave2(tmp); t_wave3(tmp)
     finally:
         PA.load_real_u8 = orig
         shutil.rmtree(HERE / "_ob_ut", ignore_errors=True)
