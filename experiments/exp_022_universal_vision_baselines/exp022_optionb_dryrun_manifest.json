@@ -1,15 +1,15 @@
 {
  "meta": {
   "arch": "exp022_optionb_e3supcon_v1_dryrun",
-  "at": "2026-12-13 15:48:46",
+  "at": "2026-12-13 16:09:22",
   "cuda_visible_devices": "",
   "gpu_calls": 0,
   "gpu_bytes": 0,
   "precision": "fp32",
-  "protocol_hash": "a6abb2c394218f5dc2b185d6cc0b37f8",
+  "protocol_hash": "bed116a7e2b7cd36db7fca7b8d43c0b2",
   "fingerprint": {
    "config_sha256": "15e9c2fe9c319c988912ba1970a2f3a8df42816830c6207bfa0a104441b61afb",
-   "runner_sha256": "32a34218a0ecbf5a2b0a5cc200469b046dc89537fd51d9cc426783422b9f14ee",
+   "runner_sha256": "173bfd4719562bb93d212d6d687c1a96127cde16bc8ae80cba036f3daae9c585",
    "augment_sha256": "ac014fe75f7a8f8b98ced38da3b9a23c831240d46cd1cc29539b32941656aebb",
    "augment_version": "exp022_pixel_v1",
    "augment_post_norm_clamp": false

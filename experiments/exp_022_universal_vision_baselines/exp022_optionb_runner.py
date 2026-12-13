@@ -268,10 +268,23 @@ def _synthetic_split(sd) -> dict:
 
 
 def make_split_ob(sd, fixture: str = "real") -> tuple:
-    """真实模式复用冻结划分；合成模式用同构自建 split。返回 `(split, idx)`。"""
-    split = R.reconstruct_splits(sd) if fixture == "real" else _synthetic_split(sd)
-    idx = R.inner_index(split) if fixture == "real" else \
-        {(e["outer_fold"], e["inner_round"]): e for e in split["inner"]}
+    """真实模式复用冻结划分（`stage1_v2.reconstruct_splits`）；合成模式用同构自建 split。
+
+    返回 `(split, idx)`，其中 `idx` 由 `R.inner_index(split)` 统一构造（4 折 × 3 轮 = 12 组）。
+    **M1 修复**：旧实现误调 `R.reconstruct_splits`（该函数在 `exp022_runner` 中并不存在），
+    真实数据入口因此 `AttributeError` 必崩；现改为调用 `stage1_v2.reconstruct_splits` 并在
+    入口缺失时 Fail-Closed。
+    """
+    if fixture == "real":
+        import stage1_v2 as S1
+        fn = getattr(S1, "reconstruct_splits", None)
+        if fn is None or not callable(fn):
+            raise OptionBError("stage1_v2.reconstruct_splits 缺失或不可调用：真实划分重建入口不可用")
+        split = fn(sd)
+        idx = R.inner_index(split)                      # 4 折齐全（12 组）
+    else:
+        split = _synthetic_split(sd)
+        idx = {(e["outer_fold"], e["inner_round"]): e for e in split["inner"]}
     return split, idx
 
 
@@ -319,6 +332,8 @@ def validate_entry_ob(ent: dict, fold: str, sd, *, kind: str, fixture: str) -> d
 def build_entries_ob(sd, fold: str, inner_round: int = 0, fixture: str = "real",
                      idx: dict | None = None, split: dict | None = None) -> dict:
     """**统一入口**：真实复用冻结划分，合成用同构 split；任一违约立即 Fail-Closed。"""
+    if (split is None) != (idx is None):
+        raise OptionBError("split 与 idx 必须同时提供（禁止半注入导致静默重建全折划分）")
     if split is None or idx is None:
         split, idx = make_split_ob(sd, fixture)
     fold = str(fold)
@@ -989,6 +1004,92 @@ def assert_smoke_lock_ob(opts: dict, cfg: dict) -> dict:
 
 
 # --------------------------------------------------------------------------- #
+# M2：生产 Smoke 单折隔离划分（Outer X 标签哨兵化，两臂共享同一隔离数据）
+# --------------------------------------------------------------------------- #
+# EXP020 冻结划分 · Outer X 期望契约（供生产 Smoke 与 GPU 前审计逐一核对）
+SMOKE_ISO_EXPECT = {"fold": "X", "outer_x_query_positions": 2728,
+                    "outer_x_train_ids_n": 5957, "inner_train_ids_n": 3548,
+                    "inner_val_ids_n": 2426, "inner_val_source": "G",
+                    "inner_val_sources": ["G", "H", "L"]}
+
+
+def smoke_split_isolated(fold: str = "X") -> tuple:
+    """生产 Smoke 专用：`load_outer_x_isolated → build_outer_x_split → inner_index(folds=[fold])`。
+
+    只重建 Outer `fold` 单折（outer + 3 个 inner），**绝不**调用全折 `reconstruct_splits`；
+    返回 `(sd_iso, split, idx, iso_meta)`，其中 `sd_iso` 的 Outer 标签已物理替换为哨兵值。
+    """
+    fold = str(fold)
+    sd_iso, iso_meta = R.load_outer_x_isolated()
+    split = R.build_outer_x_split(sd_iso, fold=fold)
+    idx = R.inner_index(split, folds=[fold])
+    return sd_iso, split, idx, iso_meta
+
+
+def assert_smoke_iso_contract(sd_iso, split, idx, iso_meta, fold: str = "X") -> dict:
+    """生产 Smoke 隔离契约硬校验（M2）：任一不符立即 Fail-Closed，绝不静默降级。
+
+    期望（EXP020 冻结划分 · Outer X）：Outer X query **2728**（标签全量哨兵 `-999999`）、
+    Outer Train Query **5957**（来源 G+H+L）、Inner Train **3548**（来源 H+L）、
+    Inner Val **2426**（来源 **G**）、inner_val 顺序 `['G','H','L']`。
+    """
+    fold = str(fold)
+    S = int(PA.SENTINEL_LABEL)
+    fo, qy = np.asarray(sd_iso["fo"]), np.asarray(sd_iso["qy"])
+    x_pos = np.flatnonzero(fo == fold)
+    outer_ent = R.outer_entry(split, fold)
+    outer_ids = np.asarray(outer_ent["outer_ids"], dtype=np.int64)
+    train_ids = np.asarray(outer_ent["train_ids"], dtype=np.int64)
+    groups = [e for e in split.get("inner", []) if str(e.get("outer")) == fold]
+    vals = [str(e["inner_val"]) for e in groups]
+    r0 = idx.get((fold, 0)) or {}
+    r0_train = np.asarray(r0.get("train_ids", []), dtype=np.int64)
+    r0_val = np.asarray(r0.get("val_ids", []), dtype=np.int64)
+    iso = dict(iso_meta or {})
+    report = {"fold": fold, "sentinel": S,
+              "outer_x_query_positions": int(outer_ids.size),
+              "outer_x_positions_in_sd": int(x_pos.size),
+              "outer_x_all_labels_sentinelized": bool(x_pos.size and np.all(qy[x_pos] == S)),
+              "outer_x_train_ids_n": int(train_ids.size),
+              "inner_groups": len(groups), "inner_val_sources": vals,
+              "inner_train_ids_n": int(r0_train.size), "inner_val_ids_n": int(r0_val.size),
+              "inner_val_source": str(r0.get("inner_val")),
+              "iso_meta": iso, "expected": dict(SMOKE_ISO_EXPECT)}
+    errs = []
+    if not report["outer_x_all_labels_sentinelized"]:
+        errs.append(f"Outer {fold} 标签未全量哨兵化（{S}）")
+    if int(iso.get("sentinel", S)) != S:
+        errs.append(f"iso_meta 哨兵值 {iso.get('sentinel')} != {S}")
+    if int(iso.get("outer_x_query_positions", -1)) != report["outer_x_query_positions"]:
+        errs.append("iso_meta 与 split 的 Outer X 位置数不一致")
+    if report["outer_x_query_positions"] != SMOKE_ISO_EXPECT["outer_x_query_positions"]:
+        errs.append(f"Outer X 位置数 {report['outer_x_query_positions']} != "
+                    f"{SMOKE_ISO_EXPECT['outer_x_query_positions']}")
+    if report["outer_x_train_ids_n"] != SMOKE_ISO_EXPECT["outer_x_train_ids_n"]:
+        errs.append(f"Outer Train_Query {report['outer_x_train_ids_n']} != "
+                    f"{SMOKE_ISO_EXPECT['outer_x_train_ids_n']}")
+    if vals != SMOKE_ISO_EXPECT["inner_val_sources"]:
+        errs.append(f"inner_val 顺序 {vals} != {SMOKE_ISO_EXPECT['inner_val_sources']}")
+    if report["inner_val_source"] != SMOKE_ISO_EXPECT["inner_val_source"]:
+        errs.append(f"inner_val 来源 {report['inner_val_source']} != "
+                    f"{SMOKE_ISO_EXPECT['inner_val_source']}")
+    if report["inner_train_ids_n"] != SMOKE_ISO_EXPECT["inner_train_ids_n"]:
+        errs.append(f"Inner Train {report['inner_train_ids_n']} != "
+                    f"{SMOKE_ISO_EXPECT['inner_train_ids_n']}")
+    if report["inner_val_ids_n"] != SMOKE_ISO_EXPECT["inner_val_ids_n"]:
+        errs.append(f"Inner Val {report['inner_val_ids_n']} != {SMOKE_ISO_EXPECT['inner_val_ids_n']}")
+    if set(outer_ids.tolist()) & set(train_ids.tolist()):
+        errs.append("Outer train/test 位置重叠")
+    for e in groups:
+        if set(outer_ids.tolist()) & set(np.asarray(e["val_ids"]).tolist()):
+            errs.append(f"Outer 测试位置泄漏进 inner_val={e['inner_val']}")
+    if errs:
+        raise OptionBError("Smoke 单折隔离契约不符：" + "; ".join(errs))
+    report["contract"] = "PASS"
+    return report
+
+
+# --------------------------------------------------------------------------- #
 # P0-2：运行时真读拦截器 + provider-aware 推理；P0-3：递归 Checkpoint 比较
 # --------------------------------------------------------------------------- #
 REAL_READS = {"real_image_reads": 0, "real_split_reads": 0, "real_weight_reads": 0,
@@ -1147,17 +1248,22 @@ def stratified_subset(pos, fo, n, seed: int = 0):
 
 
 def run_one(rec_base: dict, *, keys: dict, dirs: dict, mode_cfg: dict, fixture: str,
-            backbone_kind: str, provider, sd, gcodes, labels, save_ckpt: bool) -> dict:
+            backbone_kind: str, provider, sd, gcodes, labels, save_ckpt: bool,
+            split: dict | None = None, idx: dict | None = None) -> dict:
+    """单条 run。`split` / `idx` **必须由调用方注入**（Smoke 单折隔离 / 正式全折），
+    注入后 `build_entries_ob` 直接复用，**禁止**在内部重新重建全折划分（M2 隔离契约）。"""
     import stage1_v2 as S1
     is_outer = rec_base["stage"] == "outer"
-    _pack = build_entries_ob(sd, rec_base["outer_fold"], rec_base["inner_round"], fixture=fixture)
+    _pack = build_entries_ob(sd, rec_base["outer_fold"], rec_base["inner_round"],
+                             fixture=fixture, idx=idx, split=split)
     ent = _pack["outer"] if is_outer else _pack["inner"]
     _fo = np.asarray(sd["fo"])
     if int(mode_cfg.get("n_train") or 0) > 0:
         ent = dict(ent, train_ids=stratified_subset(ent["train_ids"], _fo, mode_cfg["n_train"]))
     if (not is_outer) and int(mode_cfg.get("n_val") or 0) > 0:
         ent = dict(ent, val_ids=stratified_subset(ent["val_ids"], _fo, mode_cfg["n_val"]))
-    _guard_ent = build_entries_ob(sd, rec_base["outer_fold"], -1, fixture=fixture)["outer"]
+    _guard_ent = build_entries_ob(sd, rec_base["outer_fold"], -1, fixture=fixture,
+                                  idx=idx, split=split)["outer"]
     tr_pos = ent["train_ids"]
     ex_epochs = int(mode_cfg["max_epochs"]) if not is_outer else int(mode_cfg["max_epochs"])
     sch = build_schedule(tr_pos, np.asarray(sd["qy"]), np.asarray(sd["qsrc"]),
@@ -1294,7 +1400,15 @@ def stage_smoke(a) -> int:
     dirs = ensure_dirs(ob_dirs(root))
     mode = _mode_cfg(a, stage="smoke", fixture=a.fixture, backbone=a.backbone, is_micro=is_micro)
     mode["max_epochs"] = 1
-    sd = load_dataset(a.fixture, a.n_synth, seed=42)
+    fold = str(lock["outer_fold"])                                # Smoke 锁定 X
+    if a.fixture == "real":
+        # M2：生产 Smoke 走 Outer 单折隔离划分（标签哨兵化），**不做**全折重建
+        sd, split, idx, iso_meta = smoke_split_isolated(fold)
+        iso_report = assert_smoke_iso_contract(sd, split, idx, iso_meta, fold)
+    else:
+        sd = load_dataset(a.fixture, a.n_synth, seed=42)
+        split, idx = make_split_ob(sd, a.fixture)
+        iso_report = {"fold": fold, "isolation": "synthetic_no_isolation", "split_folds": 4}
     gcodes = group_codes(sd)
     labels = list(sd["labels"])
     provider = make_provider(a.fixture, sd, seed=42)
@@ -1302,19 +1416,20 @@ def stage_smoke(a) -> int:
         {"mode": lock["mode"], "device": mode["device"], "smoke_lock": lock,
          "protocol_hash": protocol_hash(), "fixture": a.fixture, "backbone": a.backbone,
          "precision": "fp32", "augment": PA.AUG_SPEC,
+         "smoke_isolation": iso_report,
          "device_report": R.device_report(mode["device"])},
         ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     done = load_done_ob(dirs["jsonl"])
     n_ok = 0
     for r in smoke_runs_ob(cfg):
-        base = record_base(cfg, stage="smoke", arm=r["arm"], seed=42, fold="X", rnd=0,
+        base = record_base(cfg, stage="smoke", arm=r["arm"], seed=42, fold=fold, rnd=0,
                            hyper=r["hyperparams"], mode=mode, device=mode["device"])
         if resume_key_ob(base) in done:
             print(f"[optionb] smoke {r['arm']} 已存在，跳过", flush=True)
             continue
         rec = run_one(base, keys={}, dirs=dirs, mode_cfg=mode, fixture=a.fixture,
                       backbone_kind=a.backbone, provider=provider, sd=sd, gcodes=gcodes,
-                      labels=labels, save_ckpt=True)
+                      labels=labels, save_ckpt=True, split=split, idx=idx)
         R.append_jsonl(dirs["jsonl"], rec)
         n_ok += 1
         print(f"[optionb] smoke {r['arm']} ok score={rec['score']} "
@@ -1399,6 +1514,7 @@ def stage_inner(a) -> int:
     dirs = ensure_dirs(ob_dirs(ci_root(is_ci)))
     mode = _mode_cfg(a, stage="inner", fixture=a.fixture, backbone=a.backbone, is_micro=False)
     sd = load_dataset(a.fixture, a.n_synth, seed=0)
+    split, idx = make_split_ob(sd, a.fixture)          # 每阶段只重建一次，run_one 复用（禁逐 run 重建）
     gcodes, labels = group_codes(sd), list(sd["labels"])
     provider = make_provider(a.fixture, sd, seed=0)
     runs = [r for r in enumerate_runs_ob(cfg) if r["stage"] == "inner"]
@@ -1413,7 +1529,8 @@ def stage_inner(a) -> int:
             continue
         rec = run_one(base, keys={}, dirs=dirs, mode_cfg=mode, fixture=a.fixture,
                       backbone_kind=a.backbone, provider=provider, sd=sd, gcodes=gcodes,
-                      labels=labels, save_ckpt=bool(a.save_inner_ckpt))
+                      labels=labels, save_ckpt=bool(a.save_inner_ckpt),
+                      split=split, idx=idx)
         R.append_jsonl(dirs["jsonl"], rec)
         n_new += 1
         if i % 10 == 0 or n_new <= 3:
@@ -1452,6 +1569,7 @@ def stage_outer(a) -> int:
     dirs = ensure_dirs(ob_dirs(ci_root(is_ci)))
     mode = _mode_cfg(a, stage="outer", fixture=a.fixture, backbone=a.backbone, is_micro=False)
     sd = load_dataset(a.fixture, a.n_synth, seed=0)
+    split, idx = make_split_ob(sd, a.fixture)          # 每阶段只重建一次，run_one 复用
     gcodes, labels = group_codes(sd), list(sd["labels"])
     provider = make_provider(a.fixture, sd, seed=0)
     runs = [r for r in enumerate_runs_ob(cfg) if r["stage"] == "outer"]
@@ -1469,13 +1587,14 @@ def stage_outer(a) -> int:
             continue
         rec = run_one(base, keys={}, dirs=dirs, mode_cfg=m, fixture=a.fixture,
                       backbone_kind=a.backbone, provider=provider, sd=sd, gcodes=gcodes,
-                      labels=labels, save_ckpt=True)
+                      labels=labels, save_ckpt=True, split=split, idx=idx)
         # 重载 ckpt 后做外层推理（零验证、零标签）
         ck = R.load_ckpt(Path(rec["ckpt"]["path"]))
         bb, heads, _ = build_model_ob(rec["init"], m["device"], a.backbone,
                                      seed=int(rec["seed"]), n_cls=len(labels))
         R._restore_state(bb, heads, ck["state"])
-        ent = build_entries_ob(sd, rec["outer_fold"], -1, fixture=a.fixture)["outer"]
+        ent = build_entries_ob(sd, rec["outer_fold"], -1, fixture=a.fixture,
+                               idx=idx, split=split)["outer"]
         pv = predict_positions_ob(bb, heads, provider, ent["outer_ids"], labels, m["device"])
         p = guard_ob(Path(dirs["preds"]) / (f"ob_{rec['arm']}_s{rec['seed']}_{rec['outer_fold']}.tsv"),
                      dirs["root"])
@@ -1550,6 +1669,9 @@ def stage_isolation_audit(a) -> int:
     folds = {str(r.get("outer_fold")) for r in ok}
     expected_folds = {"X"} if mode == "smoke" else set(cfg.get("sources", ["X"]))
     meta_dev, meta = None, {}
+    # M3：生产 Smoke 必须自带 stage_meta.json（拒绝无元数据审计）
+    if mode == "smoke" and not Path(dirs["stage_meta"]).exists():
+        raise OptionBError("Smoke 模式隔离审计缺失 stage_meta.json：拒绝无元数据的 Smoke 审计")
     if Path(dirs["stage_meta"]).exists():
         meta = json.loads(Path(dirs["stage_meta"]).read_text(encoding="utf-8"))
         meta_dev = meta.get("device")
@@ -1558,6 +1680,7 @@ def stage_isolation_audit(a) -> int:
     #   ① 旧实现直接取 `pack["outer"]["outer_ids"]`，而 inner/smoke 记录该键为 None → 崩溃；
     #   ② 旧实现把哨兵写在**共享**数组上并跨记录累积，多折审计会跨折串味（false positive）。
     sd = load_dataset(fixture, a.n_synth, seed=0)
+    split, idx = make_split_ob(sd, fixture)            # 审计内只重建一次
     qy_base = np.asarray(sd["qy"])
     S = int(PA.SENTINEL_LABEL)
     _outer_cache: dict = {}
@@ -1566,10 +1689,11 @@ def stage_isolation_audit(a) -> int:
         fold = str(r["outer_fold"])
         _raw = r.get("inner_round", -1)
         rnd = int(_raw) if (_raw is not None and int(_raw) >= 0) else -1
-        pack = build_entries_ob(sd, fold, rnd, fixture=fixture)
+        pack = build_entries_ob(sd, fold, rnd, fixture=fixture, idx=idx, split=split)
         ent = pack["inner"] if pack.get("inner") else pack["outer"]
         if fold not in _outer_cache:
-            _outer_cache[fold] = build_entries_ob(sd, fold, -1, fixture=fixture)["outer"]
+            _outer_cache[fold] = build_entries_ob(sd, fold, -1, fixture=fixture,
+                                                  idx=idx, split=split)["outer"]
         sent = np.array(qy_base, copy=True)
         sent[np.asarray(_outer_cache[fold]["outer_ids"], dtype=np.int64)] = S
         pos = np.concatenate([np.asarray(ent.get("train_ids", []), dtype=np.int64),
@@ -1577,6 +1701,61 @@ def stage_isolation_audit(a) -> int:
         checked += int(pos.size)
         if pos.size:
             viol += int(np.sum(sent[pos] == S))
+    # #2 M3：记录级产物与闸门硬核验（真读 ckpt/preds 的 SHA256、外层闸门、设备、协议指纹）
+    need_ckpt_modes, need_pred_modes = {"smoke", "full"}, {"outer", "full"}
+    ckpt_present = ckpt_sha = preds_present = preds_sha = True
+    og_zero = streams_ok = res_dev_ok = proto_ok = True
+    art = {"ckpt_seen": 0, "ckpt_present_n": 0, "ckpt_sha_ok_n": 0,
+           "preds_seen": 0, "preds_present_n": 0, "preds_sha_ok_n": 0,
+           "outer_guard_seen": 0, "resource_seen": 0, "protocol_hash_ok_n": 0,
+           "ckpt_required_modes": sorted(need_ckpt_modes),
+           "preds_required_modes": sorted(need_pred_modes)}
+
+    def _artifact(rec_key: str) -> tuple:
+        d = r.get(rec_key) or {}
+        if not isinstance(d, dict) or not d.get("path"):
+            return False, False
+        p = Path(str(d["path"]))
+        ok_present = bool(p.is_file() and p.stat().st_size > 0)
+        ok_sha = bool(ok_present and R.sha256_file(p) == str(d.get("sha256") or ""))
+        return ok_present, ok_sha
+
+    for r in ok:
+        p_present, p_sha = _artifact("ckpt")
+        if isinstance((r.get("ckpt") or {}), dict) and (r.get("ckpt") or {}).get("path"):
+            art["ckpt_seen"] += 1
+            art["ckpt_present_n"] += int(p_present)
+            art["ckpt_sha_ok_n"] += int(p_sha)
+            ckpt_present &= p_present
+            ckpt_sha &= p_sha
+        elif mode in need_ckpt_modes:
+            ckpt_present = ckpt_sha = False
+        q_present, q_sha = _artifact("preds")
+        if isinstance((r.get("preds") or {}), dict) and (r.get("preds") or {}).get("path"):
+            art["preds_seen"] += 1
+            art["preds_present_n"] += int(q_present)
+            art["preds_sha_ok_n"] += int(q_sha)
+            preds_present &= q_present
+            preds_sha &= q_sha
+        elif mode in need_pred_modes:
+            preds_present = preds_sha = False
+        og = r.get("outer_guard")
+        if isinstance(og, dict):
+            art["outer_guard_seen"] += 1
+            pbs = og.get("positions_by_stream") or {}
+            og_zero &= int(og.get("violations", -1)) == 0
+            streams_ok &= int(pbs.get("A", 0)) > 0 and int(pbs.get("B", 0)) > 0
+        else:
+            og_zero = streams_ok = False
+        rs = r.get("resource")
+        if isinstance(rs, dict):
+            art["resource_seen"] += 1
+            res_dev_ok &= (expected is None or str(rs.get("actual_device")) == str(expected))
+        else:
+            res_dev_ok = False
+        ph_ok = str(r.get("protocol_hash") or "") == protocol_hash()
+        art["protocol_hash_ok_n"] += int(ph_ok)
+        proto_ok &= ph_ok
     checks = {
         "n_ok_exact": (len(ok) == int(want_n)) if mode != "cpu_ci" else (len(ok) == int(want_n)),
         "both_arms_present": set(arms) == set(ARMS),
@@ -1586,10 +1765,21 @@ def stage_isolation_audit(a) -> int:
         "fold_set_matches": folds == expected_folds,
         "no_sentinel_leak": viol == 0,
         "sentinel_positions_checked": checked > 0,
+        "stage_meta_present": bool(meta) if mode in ("smoke", "full") else True,
         "stage_meta_device_matches_expected": (expected is None or meta_dev is None
                                                or str(expected) == str(meta_dev)),
         "records_device_matches_expected": (expected is None
                                            or all(str(r.get("device")) == str(expected) for r in ok)),
+        # ---- M3 新增：产物 / 闸门 / 设备 / 协议 ----
+        "resource_actual_device_matches": bool(res_dev_ok),
+        "outer_guard_zero_violations": bool(og_zero),
+        "both_streams_checked": bool(streams_ok),
+        "required_ckpt_present": bool(ckpt_present),
+        "required_ckpt_sha256_matches": bool(ckpt_sha),
+        "smoke_two_valid_ckpt": (mode != "smoke") or (art["ckpt_seen"] == 2 and art["ckpt_sha_ok_n"] == 2),
+        "required_preds_present": bool(preds_present),
+        "required_preds_sha256_matches": bool(preds_sha),
+        "protocol_hash_matches": bool(proto_ok),
     }
     res = {"meta": {"arch": ARCH_TAG_OB + "_isolation_audit", "mode": mode,
                     "root": str(dirs["root"]), "fixture": fixture,
@@ -1599,7 +1789,7 @@ def stage_isolation_audit(a) -> int:
                     "overwrite_report": bool(a.overwrite_report)},
            "counts": {"n_ok": len(ok), "expected_n": int(want_n), "per_arm": dict(arms),
                       "expected_per_arm": want_arm, "folds": sorted(folds),
-                      "expected_folds": sorted(expected_folds)},
+                      "expected_folds": sorted(expected_folds), "artifacts": art},
            "sentinel": {"violations": viol, "positions_checked": checked},
            "checks": checks}
     evidence = _evidence_paths(dirs)

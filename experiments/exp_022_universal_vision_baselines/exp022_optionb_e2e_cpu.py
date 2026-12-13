@@ -152,13 +152,22 @@ def _mk_audit_dir(name: str, *, arms=("e3_nocontrast", "e3_supcon"), n_per_arm: 
     cfg = OB.load_config()
     for arm in arms:
         for i in range(int(n_per_arm)):
+            ck = dirs["ckpt"] / f"audit_{arm}_{i}.pt"
+            R.save_ckpt(OB.guard_ob(ck, dirs["root"]),
+                        {"state": {"lora": {}, "heads": {}}, "config": {"arm": arm},
+                         "lora_r": 8})
             rec = {"arch": OB.ARCH_TAG_OB, "status": "ok", "stage": stage, "arm": arm,
                    "init": cfg["init"], "seed": 42, "outer_fold": fold,
                    "inner_round": (-1 if stage == "outer" else i),
                    "hyperparams": {"lr_head": 1e-3, "tau": 1.0}, "max_epochs": 8,
                    "weight_sha256": "a" * 64, "split_version": R.SPLIT_VERSION,
                    "device": device, "is_cpu_ci_micro": False, "fixture": "synthetic",
-                   "backbone": "tiny", "protocol_hash": OB.protocol_hash(), "score": 0.5}
+                   "backbone": "tiny", "protocol_hash": OB.protocol_hash(), "score": 0.5,
+                   "ckpt": {"path": str(ck), "bytes": ck.stat().st_size,
+                            "sha256": R.sha256_file(ck)},
+                   "outer_guard": {"forbidden_n": 1, "checked_batches": 3, "violations": 0,
+                                   "positions_by_stream": {"A": 96, "B": 32, "VAL": 0}},
+                   "resource": {"actual_device": device, "peak_memory_source": "cpu_no_cuda"}}
             R.append_jsonl(dirs["jsonl"], rec)
     (root / "stage_meta.json").write_text(
         json.dumps({"device": device, "mode": "simulated_cuda0_audit_matrix"},

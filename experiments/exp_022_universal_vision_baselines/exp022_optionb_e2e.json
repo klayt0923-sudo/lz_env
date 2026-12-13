@@ -1,14 +1,14 @@
 {
  "meta": {
   "arch": "exp022_optionb_e2e_v3",
-  "at": "2026-12-13 15:48:42",
+  "at": "2026-12-13 16:09:19",
   "python": "3.10.22",
   "cuda_visible_devices": "",
-  "sandbox_env": "/tmp/ob_w4/experiments/exp_022_universal_vision_baselines/_ob_e2e",
-  "sandbox_root": "/tmp/ob_w4/experiments/exp_022_universal_vision_baselines/_ob_e2e",
+  "sandbox_env": "/tmp/ob_w4_1/experiments/exp_022_universal_vision_baselines/_ob_e2e",
+  "sandbox_root": "/tmp/ob_w4_1/experiments/exp_022_universal_vision_baselines/_ob_e2e",
   "cuda_available": false,
   "gpu_bytes": 0,
-  "finished_at": "2026-12-13 15:51:43"
+  "finished_at": "2026-12-13 16:12:21"
  },
  "dryrun": {
   "rc": 0,
@@ -59,7 +59,26 @@
   ],
   "expected_folds": [
    "X"
-  ]
+  ],
+  "artifacts": {
+   "ckpt_seen": 2,
+   "ckpt_present_n": 2,
+   "ckpt_sha_ok_n": 2,
+   "preds_seen": 2,
+   "preds_present_n": 2,
+   "preds_sha_ok_n": 2,
+   "outer_guard_seen": 50,
+   "resource_seen": 50,
+   "protocol_hash_ok_n": 50,
+   "ckpt_required_modes": [
+    "full",
+    "smoke"
+   ],
+   "preds_required_modes": [
+    "full",
+    "outer"
+   ]
+  }
  },
  "audit_checks": {
   "n_ok_exact": true,
@@ -69,8 +88,18 @@
   "fold_set_matches": true,
   "no_sentinel_leak": true,
   "sentinel_positions_checked": true,
+  "stage_meta_present": true,
   "stage_meta_device_matches_expected": true,
   "records_device_matches_expected": true,
+  "resource_actual_device_matches": true,
+  "outer_guard_zero_violations": true,
+  "both_streams_checked": true,
+  "required_ckpt_present": true,
+  "required_ckpt_sha256_matches": true,
+  "smoke_two_valid_ckpt": true,
+  "required_preds_present": true,
+  "required_preds_sha256_matches": true,
+  "protocol_hash_matches": true,
   "post_write_evidence_unchanged": true
  },
  "audit_sentinel": {

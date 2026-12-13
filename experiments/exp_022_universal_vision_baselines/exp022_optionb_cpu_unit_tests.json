@@ -124,7 +124,7 @@
   "detail": {
    "n_val": 0,
    "epochs_run": 2,
-   "ckpt_sha": "d43bf294e86cee12",
+   "ckpt_sha": "48668f3467e19eb6",
    "ckpt_bytes": 514772
   }
  },
@@ -160,7 +160,7 @@
   "detail": {
    "n_cases": 6,
    "all_rejected": true,
-   "good_root": "/tmp/ob_w4/experiments/exp_022_universal_vision_baselines/runs_optionb"
+   "good_root": "/tmp/ob_w4_1/experiments/exp_022_universal_vision_baselines/runs_optionb"
   }
  },
  "both_streams_forbidden_positions_blocked": {
@@ -313,7 +313,7 @@
   "PASS": true,
   "detail": {
    "stale_rejected": true,
-   "selection_sha": "53a391c4dfa8d333",
+   "selection_sha": "db0096d41b79cfa9",
    "reverified_lr": 0.001,
    "reverified_tau": 1.5
   }
@@ -452,7 +452,26 @@
     ],
     "expected_folds": [
      "X"
-    ]
+    ],
+    "artifacts": {
+     "ckpt_seen": 0,
+     "ckpt_present_n": 0,
+     "ckpt_sha_ok_n": 0,
+     "preds_seen": 0,
+     "preds_present_n": 0,
+     "preds_sha_ok_n": 0,
+     "outer_guard_seen": 2,
+     "resource_seen": 2,
+     "protocol_hash_ok_n": 2,
+     "ckpt_required_modes": [
+      "full",
+      "smoke"
+     ],
+     "preds_required_modes": [
+      "full",
+      "outer"
+     ]
+    }
    },
    "fold_ok": true,
    "device_conflict_detected": true
@@ -463,6 +482,87 @@
   "detail": {
    "violations": 0,
    "positions_checked": 288
+  }
+ },
+ "wave41_m1_real_split_calls_stage1_v2_and_fails_closed": {
+  "PASS": true,
+  "detail": {
+   "stage1_v2_calls": 1,
+   "idx_groups": 12,
+   "half_injection_rejected": true,
+   "missing_entry_rejected": true
+  }
+ },
+ "wave41_m2_smoke_iso_contract_2728_3548_2426_G": {
+  "PASS": true,
+  "detail": {
+   "contract": "PASS",
+   "outer_x": 2728,
+   "inner_train": 3548,
+   "inner_val": 2426,
+   "inner_val_source": "G",
+   "count_mismatch_rejected": true
+  }
+ },
+ "wave41_m2_smoke_isolated_wiring_order_and_folds": {
+  "PASS": true,
+  "detail": {
+   "order": [
+    "load",
+    "build:X",
+    "idx:['X']"
+   ],
+   "n_inner_groups": 3
+  }
+ },
+ "wave41_m2_run_one_reuses_injected_split": {
+  "PASS": true,
+  "detail": {
+   "injected_ok": true,
+   "rebuild_detected_when_absent": true
+  }
+ },
+ "wave41_m3_smoke_requires_stage_meta": {
+  "PASS": true,
+  "detail": {
+   "rejected": true
+  }
+ },
+ "wave41_m3_smoke_audit_pass_with_two_valid_ckpt": {
+  "PASS": true,
+  "detail": {
+   "rc": 0,
+   "ckpt_seen": 2,
+   "checks_ok": 20,
+   "checks_total": 20
+  }
+ },
+ "wave41_m3_negative_ckpt_missing_and_tampered_rejected": {
+  "PASS": true,
+  "detail": {
+   "missing_rc": 2,
+   "missing_flag": false,
+   "tamper_rc": 2,
+   "tamper_flag": false
+  }
+ },
+ "wave41_m3_negative_guard_stream_device_protocol_rejected": {
+  "PASS": true,
+  "detail": {
+   "guard": false,
+   "streams": false,
+   "device": false,
+   "protocol": false
+  }
+ },
+ "wave41_m3_negative_formal_outer_requires_preds": {
+  "PASS": true,
+  "detail": {
+   "mode": "outer",
+   "rc": 2,
+   "preds": false,
+   "ckpt": true,
+   "ckpt_sha": true
   }
  },
  "verdict": "PASS"

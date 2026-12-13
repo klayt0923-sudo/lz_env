@@ -740,23 +740,39 @@ def t_wave3c(tmp):
 
 # Wave 3d 定向（P0-6 四项 + 负测 #8） ------------------------------------------------
 def _mk_ob_dir(tmp, name, arms=("e3_nocontrast", "e3_supcon"), n_per_arm=12,
-               stage="outer", folds=("X",), device="cuda:0", fixture="synthetic"):
+               stage="outer", folds=("X",), device="cuda:0", fixture="synthetic",
+               with_ckpt=False, guard_violations=0, guard_streams=("A", "B"),
+               with_stage_meta=True):
     root = tmp / name / "runs_optionb"
     dirs = OB.ensure_dirs(OB.ob_dirs(root))
-    fo = {f: i for i, f in enumerate(folds)}
     for arm in arms:
         for i in range(n_per_arm):
             fold = folds[i % len(folds)]
             rec = {"arch": OB.ARCH_TAG_OB, "status": "ok", "stage": stage, "arm": arm,
                    "init": "exp_001c", "seed": 42, "outer_fold": fold,
                    "inner_round": 0 if stage == "inner" else -1,
-                   "hyperparams": {"lr_head": 1e-3, "tau": 1.0}, "max_epochs": 8,
+                   "hyperparams": {"lr_head": float(1e-3 + 1e-9 * i), "tau": 1.0},
+                   "max_epochs": 8,
                    "weight_sha256": "a" * 64, "split_version": R.SPLIT_VERSION,
                    "device": device, "is_cpu_ci_micro": False, "fixture": fixture,
-                   "backbone": "tiny", "protocol_hash": OB.protocol_hash(), "score": 0.5}
+                   "backbone": "tiny", "protocol_hash": OB.protocol_hash(), "score": 0.5,
+                   # M3：审计要求的外层闸门 / 资源遥测字段（真实 run_one 记录必带）
+                   "outer_guard": {"forbidden_n": 1, "checked_batches": 3,
+                                   "violations": int(guard_violations),
+                                   "positions_by_stream": {s: (32 if s in guard_streams else 0)
+                                                           for s in ("A", "B", "VAL")}},
+                   "resource": {"actual_device": device, "peak_memory_source": "cpu_no_cuda"}}
+            if with_ckpt:
+                ck = dirs["ckpt"] / f"{arm}_{fold}_{i}.pt"
+                R.save_ckpt(OB.guard_ob(ck, dirs["root"]),
+                            {"state": {"lora": {}, "heads": {}},
+                             "config": {"arm": arm}, "lora_r": 8})
+                rec["ckpt"] = {"path": str(ck), "bytes": ck.stat().st_size,
+                               "sha256": R.sha256_file(ck)}
             R.append_jsonl(dirs["jsonl"], rec)
-    (dirs["root"] / "stage_meta.json").write_text(
-        json.dumps({"device": device, "mode": "test"}) + "\n", encoding="utf-8")
+    if with_stage_meta:
+        (dirs["root"] / "stage_meta.json").write_text(
+            json.dumps({"device": device, "mode": "test"}) + "\n", encoding="utf-8")
     return dirs
 
 
@@ -820,6 +836,288 @@ def t_wave3d(tmp):
          "positions_checked": rep3["sentinel"]["positions_checked"]})
     _os.pop("EXP022_OB_CONFIG", None) if hasattr(_os, "pop") else _os.environ.pop("EXP022_OB_CONFIG", None)
 
+# Wave 4.1 定向（M1 真实划分入口 / M2 Smoke 单折隔离接线 / M3 审计产物核验） -----------------
+def _mk_smoke_dir(tmp, name, *, with_stage_meta=True, ckpt_mode="ok",
+                  guard_violations=0, guard_streams=("A", "B"), resource_device="cpu",
+                  protocol_hash=None):
+    """Smoke 模式审计夹具：2 条 stage=smoke 记录（双臂），ckpt 可缺/可篡改。"""
+    root = tmp / name / "runs_optionb_smoke_ut"
+    dirs = OB.ensure_dirs(OB.ob_dirs(root))
+    for arm in OB.ARMS:
+        ck = dirs["ckpt"] / f"smoke_{arm}.pt"
+        R.save_ckpt(OB.guard_ob(ck, dirs["root"]),
+                    {"state": {"lora": {}, "heads": {}}, "config": {"arm": arm}, "lora_r": 8})
+        sha = R.sha256_file(ck)
+        path = str(ck) if ckpt_mode != "missing" else str(dirs["ckpt"] / f"absent_{arm}.pt")
+        rec = {"arch": OB.ARCH_TAG_OB, "status": "ok", "stage": "smoke", "arm": arm,
+               "init": "exp_001c", "seed": 42, "outer_fold": "X", "inner_round": 0,
+               "hyperparams": {"lr_head": 1e-3, "tau": 1.0}, "max_epochs": 1,
+               "weight_sha256": "a" * 64, "split_version": R.SPLIT_VERSION, "device": "cpu",
+               "is_cpu_ci_micro": True, "fixture": "synthetic", "backbone": "tiny",
+               "protocol_hash": protocol_hash or OB.protocol_hash(), "score": 0.5,
+               "outer_guard": {"forbidden_n": 1, "checked_batches": 2,
+                               "violations": int(guard_violations),
+                               "positions_by_stream": {s: (16 if s in guard_streams else 0)
+                                                       for s in ("A", "B", "VAL")}},
+               "resource": {"actual_device": resource_device},
+               "ckpt": {"path": path,
+                        "bytes": (Path(path).stat().st_size if Path(path).is_file() else 0),
+                        "sha256": sha}}
+        R.append_jsonl(dirs["jsonl"], rec)
+    if ckpt_mode == "tamper":
+        for arm in OB.ARMS:
+            p = dirs["ckpt"] / f"smoke_{arm}.pt"
+            p.write_bytes(p.read_bytes() + b"tamper")
+    if with_stage_meta:
+        (root / "stage_meta.json").write_text(
+            json.dumps({"device": "cpu", "mode": "cpu_ci_micro_slice",
+                        "smoke_isolation": {"fold": "X", "sentinel": int(PA.SENTINEL_LABEL)}})
+            + "\n", encoding="utf-8")
+    return dirs
+
+
+def t_wave41(tmp):
+    import os as _os
+    from types import SimpleNamespace as NS
+
+    def _A(prod, expected="cpu", report=None):
+        return NS(prod_root=str(prod), fixture="synthetic", n_synth=192,
+                  expected_device=expected, cleanup=False, overwrite_report=True,
+                  report_out=(str(report) if report else None))
+
+    # ---------- M1：真实划分入口必须走 stage1_v2.reconstruct_splits 且缺失即 Fail-Closed ----
+    import stage1_v2 as S1
+    sd, g, labels = _tiny(n=192)
+    syn = OB._synthetic_split(sd)
+    real_shape = {
+        "outer": {k: dict(dev=[s for s in R.SOURCES if s != k], **v)
+                  for k, v in syn["outer"].items()},
+        "inner": [{"outer": e["outer_fold"], "inner_val": e["inner_val"],
+                   "train_ids": e["train_ids"], "val_ids": e["val_ids"],
+                   "C_train": e["C_train"], "C_eval": e["C_eval"]} for e in syn["inner"]]}
+    orig_rs = getattr(S1, "reconstruct_splits", None)
+    calls = {"n": 0}
+
+    def _fake_rs(sd_):
+        calls["n"] += 1
+        return real_shape
+
+    half = missing = False
+    idx_r = {}
+    S1.reconstruct_splits = _fake_rs
+    try:
+        _split_r, idx_r = OB.make_split_ob(sd, "real")
+        try:
+            OB.build_entries_ob(sd, "X", 0, fixture="real", split=real_shape, idx=None)
+        except OB.OptionBError:
+            half = True
+        del S1.reconstruct_splits
+        try:
+            OB.make_split_ob(sd, "real")
+        except OB.OptionBError:
+            missing = True
+    finally:
+        if orig_rs is not None:
+            S1.reconstruct_splits = orig_rs
+    rec("wave41_m1_real_split_calls_stage1_v2_and_fails_closed",
+        calls["n"] == 1 and len(idx_r) == 12 and ("X", 0) in idx_r and half and missing,
+        {"stage1_v2_calls": calls["n"], "idx_groups": len(idx_r),
+         "half_injection_rejected": half, "missing_entry_rejected": missing})
+
+    # ---------- M2a：Smoke 单折隔离契约（2728 / 3548 / 2426 / G） -------------------------
+    S = int(PA.SENTINEL_LABEL)
+    n_x, n_g, n_hl = 2728, 2426, 3548
+    fo = np.array(["X"] * n_x + ["G"] * n_g + ["H"] * (n_hl // 2) + ["L"] * (n_hl - n_hl // 2))
+    qy = np.zeros(fo.size, dtype=np.int64)
+    qy[:n_x] = S                                            # Outer X 标签已哨兵化
+    sd_iso = {"fo": fo, "qy": qy}
+    x_ids = np.arange(0, n_x, dtype=np.int64)
+    g_ids = np.arange(n_x, n_x + n_g, dtype=np.int64)
+    hl_ids = np.arange(n_x + n_g, fo.size, dtype=np.int64)
+    outer_train = np.arange(n_x, n_x + 5957, dtype=np.int64)
+    split_iso = {"outer": {"X": {"train_ids": outer_train, "outer_ids": x_ids}},
+                 "inner": [{"outer": "X", "inner_val": "G", "train_ids": hl_ids,
+                            "val_ids": g_ids, "C_train": [0, 1, 2], "C_eval": [0, 1]},
+                           {"outer": "X", "inner_val": "H", "train_ids": hl_ids,
+                            "val_ids": np.arange(n_x + n_g, n_x + n_g + 100),
+                            "C_train": [0, 1, 2], "C_eval": [0, 1]},
+                           {"outer": "X", "inner_val": "L", "train_ids": hl_ids,
+                            "val_ids": np.arange(n_x + n_g + 100, n_x + n_g + 200),
+                            "C_train": [0, 1, 2], "C_eval": [0, 1]}]}
+    idx_iso = R.inner_index(split_iso, folds=["X"])
+    iso_meta = {"outer_x_query_positions": n_x, "sentinel": S}
+    rep_iso = OB.assert_smoke_iso_contract(sd_iso, split_iso, idx_iso, iso_meta, "X")
+    split_bad = {"outer": split_iso["outer"],
+                 "inner": [dict(e, train_ids=np.asarray(e["train_ids"])[:-1])
+                           if e["inner_val"] == "G" else e for e in split_iso["inner"]]}
+    bad_cnt = False
+    try:
+        OB.assert_smoke_iso_contract(sd_iso, split_bad, R.inner_index(split_bad, folds=["X"]),
+                                     iso_meta, "X")
+    except OB.OptionBError:
+        bad_cnt = True
+    rec("wave41_m2_smoke_iso_contract_2728_3548_2426_G",
+        rep_iso["contract"] == "PASS" and rep_iso["outer_x_query_positions"] == 2728
+        and rep_iso["inner_train_ids_n"] == 3548 and rep_iso["inner_val_ids_n"] == 2426
+        and rep_iso["inner_val_source"] == "G"
+        and rep_iso["outer_x_all_labels_sentinelized"] is True and bad_cnt,
+        {"contract": rep_iso["contract"], "outer_x": rep_iso["outer_x_query_positions"],
+         "inner_train": rep_iso["inner_train_ids_n"], "inner_val": rep_iso["inner_val_ids_n"],
+         "inner_val_source": rep_iso["inner_val_source"], "count_mismatch_rejected": bad_cnt})
+
+    # ---------- M2b：接线顺序 load → build(X) → inner_index(folds=["X"]) -----------------
+    order = []
+    o_load, o_build, o_idx = R.load_outer_x_isolated, R.build_outer_x_split, R.inner_index
+
+    def _f_load(sentinel=None):
+        order.append("load")
+        return sd_iso, dict(iso_meta)
+
+    def _f_build(sd_, fold="X"):
+        order.append(f"build:{fold}")
+        return split_iso
+
+    def _f_idx(split_, folds=None):
+        order.append(f"idx:{folds}")
+        return o_idx(split_, folds=folds)
+
+    R.load_outer_x_isolated, R.build_outer_x_split, R.inner_index = _f_load, _f_build, _f_idx
+    try:
+        sd_w, sp_w, ix_w, meta_w = OB.smoke_split_isolated("X")
+    finally:
+        R.load_outer_x_isolated, R.build_outer_x_split, R.inner_index = o_load, o_build, o_idx
+    rec("wave41_m2_smoke_isolated_wiring_order_and_folds",
+        order == ["load", "build:X", "idx:['X']"] and sd_w is sd_iso and sp_w is split_iso
+        and len(ix_w) == 3 and int(meta_w["outer_x_query_positions"]) == 2728,
+        {"order": order, "n_inner_groups": len(ix_w)})
+
+    # ---------- M2c：run_one 复用注入的 split/idx，绝不内部重建 ---------------------------
+    sd2, g2, lab2 = _tiny(n=192)
+    split_s, idx_s = OB.make_split_ob(sd2, "synthetic")
+    dirs_one = OB.ensure_dirs(OB.ob_dirs(tmp / "w41_runone" / "runs_optionb"))
+    mode_one = {"device": "cpu", "fixture": "synthetic", "backbone": "tiny", "max_epochs": 1,
+                "patience": 3, "is_cpu_ci_micro": True, "weight_sha256": "b" * 64,
+                "weight_name": "synthetic_tiny_backbone", "bs": 2, "n_train": 12, "n_val": 6}
+    base_one = OB.record_base({"init": "exp_001c"}, stage="inner", arm="e3_supcon", seed=42,
+                              fold="X", rnd=0, hyper={"lr_head": 1e-3, "tau": 1.0},
+                              mode=mode_one, device="cpu")
+    o_mk = OB.make_split_ob
+
+    def _boom_mk(*a, **k):
+        raise AssertionError("run_one 内部重新重建了全折划分（M2 隔离契约被破坏）")
+
+    ok_inject = no_inject = False
+    try:
+        OB.make_split_ob = _boom_mk
+        r_ok = OB.run_one(base_one, keys={}, dirs=dirs_one, mode_cfg=mode_one,
+                          fixture="synthetic", backbone_kind="tiny",
+                          provider=OB.make_provider("synthetic", sd2, 0), sd=sd2,
+                          gcodes=g2, labels=lab2, save_ckpt=False, split=split_s, idx=idx_s)
+        ok_inject = r_ok["status"] == "ok" and r_ok["n_train"] > 0
+        try:
+            OB.run_one(base_one, keys={}, dirs=dirs_one, mode_cfg=mode_one,
+                       fixture="synthetic", backbone_kind="tiny",
+                       provider=OB.make_provider("synthetic", sd2, 0), sd=sd2,
+                       gcodes=g2, labels=lab2, save_ckpt=False)
+        except AssertionError:
+            no_inject = True
+    finally:
+        OB.make_split_ob = o_mk
+    rec("wave41_m2_run_one_reuses_injected_split", ok_inject and no_inject,
+        {"injected_ok": ok_inject, "rebuild_detected_when_absent": no_inject})
+
+    # ---------- M3：Smoke 审计必须带 stage_meta / 两个有效 ckpt ---------------------------
+    d_nometa = _mk_smoke_dir(tmp, "m3_nometa", with_stage_meta=False)
+    no_meta = False
+    try:
+        OB.stage_isolation_audit(_A(d_nometa["root"], "cpu",
+                                    d_nometa["root"] / "rep_nometa.json"))
+    except OB.OptionBError:
+        no_meta = True
+    rec("wave41_m3_smoke_requires_stage_meta", no_meta, {"rejected": no_meta})
+
+    d_ok = _mk_smoke_dir(tmp, "m3_ok")
+    rep_ok_path = d_ok["root"] / "rep_ok.json"
+    rc_ok = OB.stage_isolation_audit(_A(d_ok["root"], "cpu", rep_ok_path))
+    doc_ok = json.loads(rep_ok_path.read_text(encoding="utf-8"))
+    rec("wave41_m3_smoke_audit_pass_with_two_valid_ckpt",
+        rc_ok == 0 and doc_ok["verdict"] == "PASS"
+        and doc_ok["checks"]["smoke_two_valid_ckpt"] is True
+        and doc_ok["checks"]["required_ckpt_sha256_matches"] is True
+        and doc_ok["checks"]["stage_meta_present"] is True
+        and doc_ok["checks"]["both_streams_checked"] is True
+        and doc_ok["checks"]["protocol_hash_matches"] is True
+        and doc_ok["counts"]["artifacts"]["ckpt_seen"] == 2,
+        {"rc": rc_ok, "ckpt_seen": doc_ok["counts"]["artifacts"]["ckpt_seen"],
+         "checks_ok": sum(1 for v in doc_ok["checks"].values() if v),
+         "checks_total": len(doc_ok["checks"])})
+
+    # ---------- M3 负向：ckpt 缺失 / 被篡改 ----------------------------------------------
+    d_miss = _mk_smoke_dir(tmp, "m3_missing", ckpt_mode="missing")
+    rc_miss = OB.stage_isolation_audit(_A(d_miss["root"], "cpu", d_miss["root"] / "r.json"))
+    doc_miss = json.loads((d_miss["root"] / "r.json").read_text(encoding="utf-8"))
+    d_tamp = _mk_smoke_dir(tmp, "m3_tamper", ckpt_mode="tamper")
+    rc_tamp = OB.stage_isolation_audit(_A(d_tamp["root"], "cpu", d_tamp["root"] / "r.json"))
+    doc_tamp = json.loads((d_tamp["root"] / "r.json").read_text(encoding="utf-8"))
+    rec("wave41_m3_negative_ckpt_missing_and_tampered_rejected",
+        rc_miss != 0 and doc_miss["checks"]["required_ckpt_present"] is False
+        and rc_tamp != 0 and doc_tamp["checks"]["required_ckpt_sha256_matches"] is False,
+        {"missing_rc": rc_miss, "missing_flag": doc_miss["checks"]["required_ckpt_present"],
+         "tamper_rc": rc_tamp, "tamper_flag": doc_tamp["checks"]["required_ckpt_sha256_matches"]})
+
+    # ---------- M3 负向：外层闸门 / 双流 / 设备 / 协议指纹 --------------------------------
+    d_g = _mk_smoke_dir(tmp, "m3_guard", guard_violations=1)
+    rc_g = OB.stage_isolation_audit(_A(d_g["root"], "cpu", d_g["root"] / "r.json"))
+    doc_g = json.loads((d_g["root"] / "r.json").read_text(encoding="utf-8"))
+    d_s = _mk_smoke_dir(tmp, "m3_stream", guard_streams=("A",))
+    rc_s = OB.stage_isolation_audit(_A(d_s["root"], "cpu", d_s["root"] / "r.json"))
+    doc_s = json.loads((d_s["root"] / "r.json").read_text(encoding="utf-8"))
+    d_r = _mk_smoke_dir(tmp, "m3_dev", resource_device="cuda:0")
+    rc_r = OB.stage_isolation_audit(_A(d_r["root"], "cpu", d_r["root"] / "r.json"))
+    doc_r = json.loads((d_r["root"] / "r.json").read_text(encoding="utf-8"))
+    d_p = _mk_smoke_dir(tmp, "m3_proto", protocol_hash="deadbeef")
+    rc_p = OB.stage_isolation_audit(_A(d_p["root"], "cpu", d_p["root"] / "r.json"))
+    doc_p = json.loads((d_p["root"] / "r.json").read_text(encoding="utf-8"))
+    rec("wave41_m3_negative_guard_stream_device_protocol_rejected",
+        rc_g != 0 and doc_g["checks"]["outer_guard_zero_violations"] is False
+        and rc_s != 0 and doc_s["checks"]["both_streams_checked"] is False
+        and rc_r != 0 and doc_r["checks"]["resource_actual_device_matches"] is False
+        and rc_p != 0 and doc_p["checks"]["protocol_hash_matches"] is False,
+        {"guard": doc_g["checks"]["outer_guard_zero_violations"],
+         "streams": doc_s["checks"]["both_streams_checked"],
+         "device": doc_r["checks"]["resource_actual_device_matches"],
+         "protocol": doc_p["checks"]["protocol_hash_matches"]})
+
+    # ---------- M3 负向：正式 Outer 强制 preds（ckpt 齐备仍应 FAIL） ----------------------
+    cfg4 = json.loads(json.dumps(OB.load_config()))
+    cfg4["sources"] = ["X", "G", "H", "L"]
+    cfg4["seeds"] = [42, 43, 44]
+    p4 = tmp / "cfg_outer4.json"
+    p4.write_text(json.dumps(cfg4, ensure_ascii=False), encoding="utf-8")
+    old_cfg = _os.environ.get("EXP022_OB_CONFIG")
+    _os.environ["EXP022_OB_CONFIG"] = str(p4)
+    try:
+        d_o = _mk_ob_dir(tmp, "m3_outer_preds", n_per_arm=12,
+                         folds=("X", "G", "H", "L"), device="cpu", with_ckpt=True)
+        rc_o = OB.stage_isolation_audit(_A(d_o["root"], "cpu", d_o["root"] / "r.json"))
+        doc_o = json.loads((d_o["root"] / "r.json").read_text(encoding="utf-8"))
+    finally:
+        if old_cfg is None:
+            _os.environ.pop("EXP022_OB_CONFIG", None)
+        else:
+            _os.environ["EXP022_OB_CONFIG"] = old_cfg
+    rec("wave41_m3_negative_formal_outer_requires_preds",
+        rc_o != 0 and doc_o["meta"]["mode"] == "outer"
+        and doc_o["checks"]["required_preds_present"] is False
+        and doc_o["checks"]["required_ckpt_present"] is True
+        and doc_o["checks"]["required_ckpt_sha256_matches"] is True
+        and doc_o["checks"]["both_arms_present"] is True,
+        {"mode": doc_o["meta"]["mode"], "rc": rc_o,
+         "preds": doc_o["checks"]["required_preds_present"],
+         "ckpt": doc_o["checks"]["required_ckpt_present"],
+         "ckpt_sha": doc_o["checks"]["required_ckpt_sha256_matches"]})
+
+
 def main() -> int:
     import tempfile
     print("=== EXP022 Option B 生产级纯合成 CPU 单测 ===", flush=True)
@@ -839,6 +1137,7 @@ def main() -> int:
         t_math(); t_dual_match(); t_group(); t_build_interface()
         t_inner_and_matrix(); t_outer(tmp); t_resume(tmp); t_smoke_lock(); t_paths()
         t_stream_isolation(); t_provider(); t_wave1(); t_wave2(tmp); t_wave3(tmp); t_wave3b(tmp); t_wave3c(tmp); t_wave3d(tmp)
+        t_wave41(tmp)
     finally:
         PA.load_real_u8 = orig
         shutil.rmtree(HERE / "_ob_ut", ignore_errors=True)
