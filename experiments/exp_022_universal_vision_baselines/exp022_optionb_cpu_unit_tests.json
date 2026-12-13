@@ -1,138 +1,199 @@
 {
  "meta": {
-  "arch": "exp022_optionb_cpu_unit_tests_v1",
+  "arch": "exp022_optionb_cpu_unit_tests_v2",
   "CUDA_VISIBLE_DEVICES": "",
   "cuda_available": false,
-  "gpu_allocated_bytes": 0
+  "gpu_bytes": 0,
+  "real_image_reads": 0
  },
- "two_view_augmentation_independent": {
+ "math_bs_forward_grad": {
   "PASS": true,
   "detail": {
-   "same_seed_bitwise_equal": true,
-   "diff_seed_max_abs_diff": 0.9317169189453125,
-   "shape": [
-    4,
+   "tau0_bitwise_ce": true,
+   "tau1": 2.318454,
+   "grad_finite": true
+  }
+ },
+ "math_supcon_closed_form_and_no_pos": {
+  "PASS": true,
+  "detail": {
+   "loss": 0.17492166,
+   "ref": 0.17492166,
+   "no_pos_loss": 0.0,
+   "no_pos_grad_finite": true
+  }
+ },
+ "math_nocontrast_aux_is_ce": {
+  "PASS": true,
+  "detail": {
+   "arm_aux": {
+    "e3_nocontrast": "ce",
+    "e3_supcon": "supcon"
+   },
+   "mount": {
+    "n_trainable_tensors": 4,
+    "lora_trainable_params": 24576
+   }
+  }
+ },
+ "dual_arm_schedule_bitwise_shared": {
+  "PASS": true,
+  "detail": {
+   "hash": "1d137339c28f5216",
+   "n_batches": [
     3,
+    3
+   ],
+   "same_seed_equal": true,
+   "diff_seed_differs": true
+  }
+ },
+ "group_string_encoding_deterministic": {
+  "PASS": true,
+  "detail": {
+   "n_unique": 120,
+   "sample_groups": [
+    "oracle_X_0_g0",
+    "oracle_X_1_g0",
+    "oracle_X_2_g0"
+   ],
+   "codes": [
+    0,
+    1,
+    2
+   ]
+  }
+ },
+ "group_missing_fail_closed": {
+  "PASS": true,
+  "detail": {
+   "raised": true
+  }
+ },
+ "build_unpacks_tuple_and_concat_single_forward": {
+  "PASS": true,
+  "detail": {
+   "fa": [
+    4,
+    768
+   ],
+   "logits": [
+    4,
+    118
+   ],
+   "metric": [
+    4,
+    128
+   ],
+   "l2_normalized": 1.0,
+   "mount": {
+    "n_trainable_tensors": 4,
+    "lora_trainable_params": 24576
+   }
+  }
+ },
+ "inner_early_stop_and_rollback": {
+  "PASS": true,
+  "detail": {
+   "epochs_run": 2,
+   "restored_best": true,
+   "best_epoch": 1,
+   "n_lora": 4,
+   "aux": {
+    "n_pos_pairs": 1336,
+    "n_neg_pairs": 4480,
+    "n_aux_batches": 6,
+    "no_pos_batches": 0,
+    "no_pos_batch_ratio": 0.0,
+    "valid_anchor_ratio_mean": 1.0
+   }
+  }
+ },
+ "selection_matrix_24_records_fail_closed": {
+  "PASS": true,
+  "detail": {
+   "n_records": 24,
+   "tau*": 1.5,
+   "lr*": 0.001,
+   "best_epoch": 2,
+   "incomplete_matrix_rejected": true
+  }
+ },
+ "outer_zero_val_ckpt_reload": {
+  "PASS": true,
+  "detail": {
+   "n_val": 0,
+   "epochs_run": 2,
+   "ckpt_sha": "79bdbedd55c1f8a0",
+   "ckpt_bytes": 514772
+  }
+ },
+ "resume_key_device_and_fingerprint_isolation": {
+  "PASS": true,
+  "detail": {
+   "n_done": 2,
+   "key_len": 13,
+   "cpu_hit": true,
+   "cuda_miss": false
+  }
+ },
+ "smoke_lock_rejects_all_overrides": {
+  "PASS": true,
+  "detail": {
+   "bs_override": true,
+   "patience_zero": true,
+   "max_epochs_3": true,
+   "n_train": true,
+   "n_val": true,
+   "seed_43": true,
+   "fold_G": true,
+   "tau_0": true,
+   "limit": true,
+   "micro_on_cuda": true,
+   "micro_prod": true,
+   "micro_no_root": true,
+   "prod_with_root": true
+  }
+ },
+ "output_path_escape_rejected": {
+  "PASS": true,
+  "detail": {
+   "n_cases": 6,
+   "all_rejected": true,
+   "good_root": "/tmp/exp022_optionb_prep2/runs_optionb"
+  }
+ },
+ "both_streams_forbidden_positions_blocked": {
+  "PASS": true,
+  "detail": {
+   "stream_a_blocked": true,
+   "stream_b_blocked": true,
+   "report": {
+    "forbidden_n": 48,
+    "checked_batches": 2,
+    "violations": 0,
+    "positions_by_stream": {
+     "A": 4,
+     "B": 4,
+     "VAL": 0
+    },
+    "forbidden_streams": [
+     "A",
+     "B"
+    ]
+   }
+  }
+ },
+ "synthetic_provider_deterministic_zero_real_reads": {
+  "PASS": true,
+  "detail": {
+   "shape": [
+    2,
     224,
     224
    ],
-   "impl": "exp022_pixel_augment.pixel_augment"
-  }
- },
- "supcon_no_positive_batch_is_finite": {
-  "PASS": true,
-  "detail": {
-   "loss": 0.0,
-   "finite": true,
-   "grad_finite": true,
-   "diag": {
-    "valid_anchor_ratio": 0.0,
-    "mean_pos_per_anchor": 0.0,
-    "n_pos_pairs": 0,
-    "n_neg_pairs": 56,
-    "no_pos_batch": 1.0
-   }
-  }
- },
- "supcon_matches_reference_formula": {
-  "PASS": true,
-  "detail": {
-   "loss": 5.39246941,
-   "reference": 5.39246941,
-   "abs_diff": 0.0,
-   "n_pos_pairs": 4
-  }
- },
- "tau0_main_equals_pure_ce": {
-  "PASS": true,
-  "detail": {
-   "tau0": 1.66763985,
-   "ce": 1.66763985,
-   "tau1_differs": 1.89509141,
-   "bitwise_equal": true
-  }
- },
- "lambda0_degenerates_to_pure_bs": {
-  "PASS": true,
-  "detail": {
-   "loss": 2.456753,
-   "l_main": 2.456753,
-   "l_aux": 4.245567,
-   "lambda": 0.0,
-   "note": "λ=0 时总损失与主损失逐位相同（l_aux 仍计算但不加权）"
-  }
- },
- "lambda1_aux_contributes_to_total": {
-  "PASS": true,
-  "detail": {
-   "loss": 6.488037,
-   "l_main": 2.347479,
-   "l_aux": 4.140559,
-   "sum_ok": true,
-   "n_aux_batches": 4
-  }
- },
- "lora_and_metric_head_grads_positive": {
-  "PASS": true,
-  "detail": {
-   "n_lora_tensors": 4,
-   "lora_grads": {
-    "lora_A": 0.122471,
-    "lora_B": 0.422593
-   },
-   "metric_head_grads": {
-    "metric.weight": 11.167315,
-    "metric.bias": 0.228208
-   },
-   "cls_head_grads": {
-    "cls.weight": 3.910911,
-    "cls.bias": 0.340764
-   },
-   "frozen_with_grad": 0,
-   "param_delta_all_positive": true
-  }
- },
- "bsm_logits_bypasses_numpy_on_mock_cuda_tensor": {
-  "PASS": true,
-  "detail": {
-   "numpy_path_raises": true,
-   "loss_mock": 1.90760589,
-   "loss_list": 1.90760589
-  }
- },
- "dryrun_300_runs_288_inner_12_outer": {
-  "PASS": true,
-  "detail": {
-   "n_runs": 300,
-   "inner": 288,
-   "outer": 12,
-   "hyper_combos": 8,
-   "total_hours": 11.165,
-   "budget": {
-    "total_minutes": 669.9,
-    "per_min_minutes": 2.233
-   }
-  }
- },
- "output_dir_isolated_to_runs_optionb": {
-  "PASS": true,
-  "detail": {
-   "root": "/tmp/exp022_optionb_prep/runs_optionb",
-   "batch1_rejected": true
-  }
- },
- "resume_key_12_items_with_device": {
-  "PASS": true,
-  "detail": {
-   "len": 12,
-   "device_in_key": "cuda:0",
-   "micro_in_key": false
-  }
- },
- "selection_fail_closed_without_inner_records": {
-  "PASS": true,
-  "detail": {
-   "raised_InnerSelectionError": true
+   "dtype": "torch.uint8",
+   "real_reads": 0
   }
  },
  "verdict": "PASS"

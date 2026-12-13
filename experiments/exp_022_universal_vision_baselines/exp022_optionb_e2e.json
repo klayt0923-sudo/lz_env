@@ -1,0 +1,55 @@
+{
+ "meta": {
+  "arch": "exp022_optionb_e2e_v2",
+  "cuda_visible_devices": "",
+  "cuda_available": false
+ },
+ "dryrun_ok": true,
+ "smoke_ok": true,
+ "smoke_lock_rc4": true,
+ "n_inner_ok": 48,
+ "n_outer_ok": 2,
+ "n_selection": 2,
+ "selection_errors": 0,
+ "audit_verdict": "PASS",
+ "audit_checks": {
+  "both_arms_present": true,
+  "n_records": 50,
+  "fold_coverage": true,
+  "device_matches_expected": true,
+  "resource_actual_device_matches": true,
+  "outer_guard_zero_violations_both_streams": true,
+  "ckpt_sha256_on_disk_matches": true,
+  "no_sentinel_in_train_or_val": true,
+  "output_root_isolated": true,
+  "read_only_sha256_identical": true
+ },
+ "cross_process_max_abs_diff": 0.0,
+ "n_tensors_compared": 0,
+ "same_seed_identical_across_processes": true,
+ "steps": [
+  "dry-run",
+  "2_smoke_a",
+  "3_smoke_b",
+  "5_inner",
+  "6_select",
+  "7_outer",
+  "8_audit"
+ ],
+ "preds": [
+  "ob_e3_nocontrast_s42_X.tsv",
+  "ob_e3_supcon_s42_X.tsv"
+ ],
+ "checks": {
+  "chain_all_rc0": true,
+  "smoke_lock_negative_rc4": true,
+  "inner_48": true,
+  "outer_2": true,
+  "selection_24x2_no_errors": true,
+  "audit_pass": true,
+  "cross_process_deterministic": true,
+  "no_real_image_reads": true,
+  "gpu_bytes_zero": true
+ },
+ "verdict": "PASS"
+}

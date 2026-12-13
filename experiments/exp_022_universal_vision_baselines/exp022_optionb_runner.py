@@ -258,9 +258,9 @@ class SyntheticImageProvider:
         for p in np.asarray(positions, dtype=np.int64).tolist():
             if p not in self.cache:
                 rng = np.random.default_rng(self.seed * 100003 + int(p))
-                self.cache[p] = rng.integers(0, 256, size=(3, self.size, self.size), dtype=np.uint8)
+                self.cache[p] = rng.integers(0, 256, size=(self.size, self.size), dtype=np.uint8)
             out.append(self.cache[p])
-        return np.stack(out, 0)
+        return torch.from_numpy(np.stack(out, 0))          # (B,H,W) uint8，匹配 PA.to_model_input
 
 
 def make_provider(kind: str, sd, seed: int = 0):
@@ -395,7 +395,8 @@ class _TinyBackbone(torch.nn.Module):
         return {"patches": (blk.attn.proj(torch.tanh(blk.attn.qkv(h))) + h).unsqueeze(1)}
 
 
-def build_model_ob(init: str, dev: str, backbone_kind: str = "real", seed: int = 0) -> tuple:
+def build_model_ob(init: str, dev: str, backbone_kind: str = "real", seed: int = 0,
+                   n_cls: int | None = None) -> tuple:
     import stage1_v2 as S1
     R.set_global_seed(int(seed))                                  # ★ P0-4 种子前置
     if backbone_kind == "tiny":
@@ -408,7 +409,7 @@ def build_model_ob(init: str, dev: str, backbone_kind: str = "real", seed: int =
     else:
         bb, info = R.build_backbone(init, LOCK_OB["lora_r"], dev=dev)      # ★ 解包二元组
     mount = R.assert_lora_mount(bb)
-    heads = S1.Heads(use_metric=True).to(dev)
+    heads = S1.Heads(n_cls=int(n_cls or S1.N_CLS), use_metric=True).to(dev)
     return bb, heads, {"init": init, "backbone": backbone_kind, "mount": mount, "weight_info": info}
 
 
@@ -451,6 +452,10 @@ def train_arm(cfg, backbone, heads, schedule, provider, sd, gcodes, labels, *,
     arm, dev = cfg["arm"], str(cfg.get("device", "cpu"))
     do_aug = bool(cfg.get("augment", True))
     qy = np.asarray(sd["qy"])
+    if not buckets or "head" not in buckets:          # metrics_block 需要 head/medium/tail 三桶键
+        buckets = {"head": np.asarray(labels, dtype=np.int64),
+                   "medium": np.asarray([], dtype=np.int64),
+                   "tail": np.asarray([], dtype=np.int64)}
     R.set_global_seed(int(cfg["seed"]))
     prior = torch.as_tensor(np.asarray(
         R.fold_prior_log([int(qy[i]) for i in schedule["train_pos"]], labels),
@@ -518,7 +523,8 @@ def train_arm(cfg, backbone, heads, schedule, provider, sd, gcodes, labels, *,
             if guard is not None:
                 guard.check("VAL", list(va_pos))
             pv = R.predict_positions(backbone, heads, np.asarray(va_pos), labels, dev)
-            score, mb = R._score_block(pv["pred_real_ids"], qy[va_pos], labels, buckets or {}, c_eval)
+            score, mb = R._score_block(pv["pred_real_ids"], qy[va_pos], np.asarray(labels),
+                                       buckets or {}, c_eval)
         curve.append({"epoch": ep, "loss": round(tot[0] / max(nb, 1), 6),
                       "l_main": round(tot[1] / max(nb, 1), 6),
                       "l_aux": round(tot[2] / max(nb, 1), 6), "score": score,
@@ -548,7 +554,9 @@ def train_arm(cfg, backbone, heads, schedule, provider, sd, gcodes, labels, *,
         if not (g > 0 and dn > 0 and math.isfinite(g)):
             raise OptionBError(f"LoRA 张量未有效更新：{tag} grad={g} delta={dn}")
         present[tag] = {"param": hit[0], "grad_mean": round(g, 6), "delta_norm": round(dn, 8)}
-    for need in ("cls.weight", "metric.weight"):
+    need_heads = ("cls.weight", "metric.weight") if ARM_AUX[arm] == "supcon" \
+        else ("cls.weight",)          # nocontrast 臂 Stream B 走 CE，metric 头按设计不参与反传
+    for need in need_heads:
         if need not in hgrad or not (float(np.mean(hgrad[need])) > 0):
             raise OptionBError(f"头部张量梯度缺失/为零：{need}")
     if frozen:
@@ -782,11 +790,12 @@ def run_one(rec_base: dict, *, keys: dict, dirs: dict, mode_cfg: dict, fixture: 
     guard = OuterGuardOB(forbidden=list(ent["outer_ids"]), tag=rec_base["arm"])
     with R.ResourceTelemetry(mode_cfg["device"]) as tel:
         backbone, heads, bmeta = build_model_ob(rec_base["init"], mode_cfg["device"],
-                                               backbone_kind, seed=int(rec_base["seed"]))
+                                               backbone_kind, seed=int(rec_base["seed"]),
+                                               n_cls=len(labels))
         out = train_arm({**rec_base, **mode_cfg, "augment": True, "device": mode_cfg["device"]},
                         backbone, heads, sch, provider, sd, gcodes, labels,
                         guard=guard, va_pos=(None if is_outer else ent["val_ids"]),
-                        buckets={}, c_eval=ent["C_eval"])
+                        buckets={}, c_eval=(list(ent["C_eval"]) or None))
         res = tel.stop()
     rec = dict(rec_base)
     rec.update({"status": "ok", "n_train": out["n_train"], "n_val": out["n_val"],
@@ -998,7 +1007,8 @@ def stage_outer(a) -> int:
                       labels=labels, save_ckpt=True)
         # 重载 ckpt 后做外层推理（零验证、零标签）
         ck = R.load_ckpt(Path(rec["ckpt"]["path"]))
-        bb, heads, _ = build_model_ob(rec["init"], m["device"], a.backbone, seed=int(rec["seed"]))
+        bb, heads, _ = build_model_ob(rec["init"], m["device"], a.backbone,
+                                     seed=int(rec["seed"]), n_cls=len(labels))
         R._restore_state(bb, heads, ck["state"])
         ent = build_entries_ob(sd, rec["outer_fold"], 0)
         pv = R.predict_positions(bb, heads, ent["outer_ids"], labels, m["device"])

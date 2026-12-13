@@ -1,68 +1,60 @@
 {
  "meta": {
-  "arch": "exp022_optionb_e3supcon_v1",
-  "at": "2026-12-13 12:10:20",
+  "arch": "exp022_optionb_e3supcon_v1_dryrun",
+  "at": "2026-12-13 13:15:24",
   "cuda_visible_devices": "",
   "gpu_calls": 0,
-  "gpu_bytes_before": 0,
-  "gpu_bytes_after": 0,
+  "gpu_bytes": 0,
   "precision": "fp32",
-  "note": "dry-run 只枚举与算术校验，不加载任何数据/不做前向"
+  "protocol_hash": "c34086d202f692f89af4d949c0f034b0",
+  "fingerprint": {
+   "config_sha256": "15e9c2fe9c319c988912ba1970a2f3a8df42816830c6207bfa0a104441b61afb",
+   "runner_sha256": "093c034a9fbd454f81dd71c0540894a016f46c6c44d7cbd4836d668ffe100cfb",
+   "augment_sha256": "ac014fe75f7a8f8b98ced38da3b9a23c831240d46cd1cc29539b32941656aebb",
+   "augment_version": "exp022_pixel_v1",
+   "augment_post_norm_clamp": false
+  }
  },
- "n_runs": 300,
+ "n_runs": 600,
  "by_stage": {
-  "inner": 288,
-  "outer": 12
+  "inner": 576,
+  "outer": 24
  },
- "by_hyper": {
-  "{\"lr_head\": 0.0005, \"tau\": 0.0}": 36,
-  "{\"lr_head\": 0.0005, \"tau\": 0.5}": 36,
-  "{\"lr_head\": 0.0005, \"tau\": 1.0}": 36,
-  "{\"lr_head\": 0.0005, \"tau\": 1.5}": 36,
-  "{\"lr_head\": 0.001, \"tau\": 0.0}": 36,
-  "{\"lr_head\": 0.001, \"tau\": 0.5}": 36,
-  "{\"lr_head\": 0.001, \"tau\": 1.0}": 36,
-  "{\"lr_head\": 0.001, \"tau\": 1.5}": 36
+ "by_arm_stage": {
+  "e3_nocontrast|inner": 288,
+  "e3_nocontrast|outer": 12,
+  "e3_supcon|inner": 288,
+  "e3_supcon|outer": 12
  },
  "budget": {
   "by_stage": {
-   "inner": 288,
-   "outer": 12
+   "inner": 576,
+   "outer": 24
   },
   "per_min_minutes": 2.233,
   "minutes_by_stage": {
-   "inner": 643.104,
-   "outer": 26.796
+   "inner": 1286.208,
+   "outer": 53.592
   },
-  "total_minutes": 669.9,
-  "total_hours": 11.165,
-  "n_runs": 300
+  "total_minutes": 1339.8,
+  "total_hours": 22.33,
+  "n_runs": 600
  },
- "config_budget": {
-  "inner_runs": 288,
-  "outer_runs": 12,
-  "inference_runs": 0,
-  "total_runs": 300,
-  "inner_min": 643.104,
-  "outer_min": 26.796,
-  "inference_min": 0.0,
-  "total_min": 669.9,
-  "total_hours": 11.17,
-  "arithmetic": "288×2.233 + 12×2.233 = 669.9 min = 11.165 h ≈ 11.17 h"
- },
- "output_dir": "/tmp/exp022_optionb_prep/runs_optionb",
+ "budget_note": "Option B 双臂匹配对照（e3_nocontrast + e3_supcon）：576 inner + 24 outer = 600 runs。历史 11.17 h 属 EXP021 BF16 单臂单流口径，不可直接套用；FP32 双臂规划区间见 EXP022_OPTIONB_RUNTIME_CALIBRATION_ADDENDUM_v1.0.md（粗估 50-70 h，待真实 Option B Smoke 校准）。",
  "checks": {
-  "inner_288": true,
-  "outer_12": true,
-  "total_300": true,
-  "no_inference_stage": true,
-  "budget_11_17h": true,
+  "inner_576": true,
+  "outer_24": true,
+  "total_600": true,
+  "arms_two": true,
+  "arm_symmetry": true,
   "hyper_combos_8": true,
   "output_isolated": true,
   "fp32_only": true,
   "lam_is_1": true,
-  "tau_sim_is_007": true,
-  "metric_dim_128": true
+  "tau_sim_007": true,
+  "metric_dim_128": true,
+  "shared_lr_grid": true,
+  "no_hardcoded_hours_pass": true
  },
  "verdict": "PASS"
 }

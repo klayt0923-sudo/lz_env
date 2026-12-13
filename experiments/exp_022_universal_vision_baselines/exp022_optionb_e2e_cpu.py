@@ -56,14 +56,15 @@ def main() -> int:
     import torch
     res["meta"]["cuda_available"] = bool(torch.cuda.is_available())
     steps = []
-    p = run(["--stage", "dry-run", "--fixture", "synthetic", "--n-synth", "48"], "1_dryrun")
+    p = run(["--stage", "dry-run", "--fixture", "synthetic", "--n-synth", "192"], "1_dryrun",
+            env_extra={"EXP022_OB_CONFIG": str(HERE / "exp022_optionb_config.json")})
     res["dryrun_ok"] = p.returncode == 0
     steps.append("dry-run")
 
     sb1, sb2 = TMP / "sb1" / "runs_optionb_ci", TMP / "sb2" / "runs_optionb_ci"
     for sb, tag in ((sb1, "2_smoke_a"), (sb2, "3_smoke_b")):
         p = run(["--stage", "smoke", "--fixture", "synthetic", "--backbone", "tiny",
-                 "--n-synth", "48", "--cpu-ci-micro-slice", "--device", "cpu",
+                 "--n-synth", "192", "--cpu-ci-micro-slice", "--device", "cpu",
                  "--n-train", "8", "--n-val", "4", "--sandbox-root", str(sb)], tag)
         steps.append(tag)
         if p.returncode != 0:
@@ -76,12 +77,12 @@ def main() -> int:
     res["smoke_ok"] = True
 
     p = run(["--stage", "smoke", "--fixture", "synthetic", "--backbone", "tiny",
-             "--n-synth", "48", "--device", "cuda:0", "--n-train", "8"], "4_smoke_lock_neg")
+             "--n-synth", "192", "--device", "cuda:0", "--n-train", "8"], "4_smoke_lock_neg")
     res["smoke_lock_rc4"] = p.returncode == 4
 
-    for args, tag in ((["--stage", "inner", "--fixture", "synthetic", "--backbone", "tiny", "--n-synth", "48"], "5_inner"),
+    for args, tag in ((["--stage", "inner", "--fixture", "synthetic", "--backbone", "tiny", "--n-synth", "192"], "5_inner"),
                       (["--stage", "select"], "6_select"),
-                      (["--stage", "outer", "--fixture", "synthetic", "--backbone", "tiny", "--n-synth", "48"], "7_outer"),
+                      (["--stage", "outer", "--fixture", "synthetic", "--backbone", "tiny", "--n-synth", "192"], "7_outer"),
                       (["--stage", "isolation-audit", "--expected-device", "cpu"], "8_audit")):
         p = run(args, tag)
         steps.append(tag)

@@ -1,0 +1,24 @@
+[1_dryrun] rc=0 :: }
+[2_smoke_a] rc=0 :: [optionb] smoke verdict=PASS n_ok=2 arms=['e3_nocontrast', 'e3_supcon']
+[3_smoke_b] rc=0 :: [optionb] smoke verdict=PASS n_ok=2 arms=['e3_nocontrast', 'e3_supcon']
+[4_smoke_lock_neg] rc=4 :: 
+[5_inner] rc=0 :: [optionb] inner done: new=48 total_ok=48 / 48
+[6_select] rc=0 :: [optionb] select: entries=2 errors=0
+[7_outer] rc=0 :: [optionb] outer done: new=2 total_ok=2 / 2
+[8_audit] rc=0 :: }
+{
+ "verdict": "PASS",
+ "checks": {
+  "chain_all_rc0": true,
+  "smoke_lock_negative_rc4": true,
+  "inner_48": true,
+  "outer_2": true,
+  "selection_24x2_no_errors": true,
+  "audit_pass": true,
+  "cross_process_deterministic": true,
+  "no_real_image_reads": true,
+  "gpu_bytes_zero": true
+ },
+ "audit_verdict": "PASS",
+ "cross_process_max_abs_diff": 0.0
+}

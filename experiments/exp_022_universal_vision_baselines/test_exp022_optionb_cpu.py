@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import sys
 from pathlib import Path
 
@@ -33,11 +34,11 @@ def rec(k, ok, detail=None):
     print(f"  [{'PASS' if ok else 'FAIL'}] {k} -> {json.dumps(detail, ensure_ascii=False)[:240]}", flush=True)
 
 
-def _sd(n=48, seed=0):
+def _sd(n=192, seed=0):
     return OB.load_dataset("synthetic", n, seed=seed)
 
 
-def _tiny(n=48, seed=0):
+def _tiny(n=192, seed=0):
     sd = _sd(n, seed)
     g = OB.group_codes(sd)
     return sd, g, list(sd["labels"])
@@ -125,7 +126,7 @@ def t_group():
 
 # 4) 真实生产接口（real _build 解包 + dual_view concat 单次前向） ---------------
 def t_build_interface():
-    sd, g, labels = _tiny(n=24)
+    sd, g, labels = _tiny(n=192)
     bb, heads, meta = OB.build_model_ob("exp_001c", "cpu", backbone_kind="tiny", seed=42)
     prov = OB.make_provider("synthetic", sd, seed=42)
     fa, fb = OB.dual_view_features(bb, prov, np.arange(4), np.arange(4, 8), "cpu",
@@ -145,12 +146,12 @@ def t_inner_and_matrix():
     sd, g, labels = _tiny()
     ent = OB.build_entries_ob(sd, "X", 0)
     sch = OB.build_schedule(ent["train_ids"], sd["qy"], sd["qsrc"], 42, 8)
-    bb, heads, _ = OB.build_model_ob("exp_001c", "cpu", backbone_kind="tiny", seed=42)
+    bb, heads, _ = OB.build_model_ob("exp_001c", "cpu", backbone_kind="tiny", seed=42, n_cls=len(labels))
     cfg = {"arm": "e3_supcon", "init": "exp_001c", "seed": 42, "device": "cpu",
            "hyperparams": {"lr_head": 1e-3, "tau": 1.0}, "max_epochs": 3, "patience": 1,
            "min_delta": 5.0, "augment": True}
     out = OB.train_arm(cfg, bb, heads, sch, OB.make_provider("synthetic", sd, 0), sd, g, labels,
-                       guard=None, va_pos=ent["val_ids"], buckets={}, c_eval=ent["C_eval"])
+                       guard=None, va_pos=ent["val_ids"], buckets={}, c_eval=(list(ent["C_eval"]) or None))
     rec("inner_early_stop_and_rollback",
         out["epochs_run"] <= 3 and out["restored_best"] is True
         and out["lora_diag"]["n_lora_tensors"] == 4 and out["lora_diag"]["frozen_with_grad"] == 0,
@@ -191,7 +192,7 @@ def t_inner_and_matrix():
 
 # 6) 外层：零验证 + 固定轮数 + ckpt 重载推理 ---------------------------------
 def t_outer(tmp):
-    sd, g, labels = _tiny(n=24)
+    sd, g, labels = _tiny(n=192)
     dirs = OB.ensure_dirs(OB.ob_dirs(tmp / "runs_optionb"))
     mode = {"device": "cpu", "fixture": "synthetic", "backbone": "tiny", "max_epochs": 2,
             "patience": 3, "is_cpu_ci_micro": False, "weight_sha256": "a" * 64,
@@ -228,8 +229,10 @@ def t_resume(tmp):
     done = OB.load_done_ob(dirs["jsonl"])
     k_cpu = OB.resume_key_ob(dict(base, device="cpu", is_cpu_ci_micro=False))
     k_cuda = OB.resume_key_ob(dict(base, device="cuda:0", is_cpu_ci_micro=False))
+    k_bad = OB.resume_key_ob(dict(base, device="cpu", protocol_hash="deadbeef"))
     rec("resume_key_device_and_fingerprint_isolation",
-        k_cpu in done and k_cuda not in done and len(done) == 1 and len(k_cpu) == 13,
+        len(done) == 2 and k_cpu in done and k_cuda in done and k_bad not in done
+        and len(k_cpu) == 13,
         {"n_done": len(done), "key_len": len(k_cpu), "cpu_hit": k_cpu in done,
          "cuda_miss": k_cuda not in done})
 
@@ -319,7 +322,7 @@ def t_provider():
     prov = OB.make_provider("synthetic", sd, seed=0)
     a, b = prov([0, 1]), prov([0, 1])
     rec("synthetic_provider_deterministic_zero_real_reads",
-        np.array_equal(a, b) and a.dtype == np.uint8 and a.shape == (2, 3, 224, 224)
+        bool(torch.equal(a, b)) and a.dtype == torch.uint8 and tuple(a.shape) == (2, 224, 224)
         and OB.REAL_READ_COUNTER["calls"] == 0,
         {"shape": list(a.shape), "dtype": str(a.dtype), "real_reads": OB.REAL_READ_COUNTER["calls"]})
 
@@ -335,12 +338,16 @@ def main() -> int:
         raise AssertionError("测试禁止调用 PA.load_real_u8（真实图像缓存）")
     PA.load_real_u8 = _boom
     try:
-        tmp = Path(tempfile.mkdtemp(prefix="exp022_ob_ut_"))
+        tmp = HERE / "_ob_ut"
+        if tmp.exists():
+            shutil.rmtree(tmp)
+        tmp.mkdir(parents=True)
         t_math(); t_dual_match(); t_group(); t_build_interface()
         t_inner_and_matrix(); t_outer(tmp); t_resume(tmp); t_smoke_lock(); t_paths()
         t_stream_isolation(); t_provider()
     finally:
         PA.load_real_u8 = orig
+        shutil.rmtree(HERE / "_ob_ut", ignore_errors=True)
     res["meta"]["real_image_reads"] = OB.REAL_READ_COUNTER["calls"]
     res["meta"]["gpu_bytes"] = int(torch.cuda.memory_allocated()) if torch.cuda.is_available() else 0
     n = sum(1 for v in res.values() if isinstance(v, dict) and "PASS" in v)

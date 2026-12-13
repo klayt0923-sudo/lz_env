@@ -1,22 +1,30 @@
 {
- "n_runs": 300,
+ "n_runs": 600,
  "by_stage": {
-  "inner": 288,
-  "outer": 12
+  "inner": 576,
+  "outer": 24
  },
- "budget_hours": 11.165,
+ "by_arm_stage": {
+  "e3_nocontrast|inner": 288,
+  "e3_nocontrast|outer": 12,
+  "e3_supcon|inner": 288,
+  "e3_supcon|outer": 12
+ },
+ "budget_hours": 22.33,
  "checks": {
-  "inner_288": true,
-  "outer_12": true,
-  "total_300": true,
-  "no_inference_stage": true,
-  "budget_11_17h": true,
+  "inner_576": true,
+  "outer_24": true,
+  "total_600": true,
+  "arms_two": true,
+  "arm_symmetry": true,
   "hyper_combos_8": true,
   "output_isolated": true,
   "fp32_only": true,
   "lam_is_1": true,
-  "tau_sim_is_007": true,
-  "metric_dim_128": true
+  "tau_sim_007": true,
+  "metric_dim_128": true,
+  "shared_lr_grid": true,
+  "no_hardcoded_hours_pass": true
  },
  "verdict": "PASS"
 }
