@@ -230,17 +230,95 @@ def load_dataset(fixture: str = "real", n_synth: int = 0, seed: int = 0) -> dict
     return sd
 
 
-def build_entries_ob(sd, fold: str, inner_round: int = 0) -> dict:
+OUTER_TRAIN_ANCHOR = {"X": 5957, "G": 6268, "H": 5396, "L": 7811}
+
+
+def _synthetic_split(sd) -> dict:
+    """合成 fixture 构造与 `reconstruct_splits` 同构的 split（Outer 含全部 3 个非测试来源）。"""
     fo, qy = np.asarray(sd["fo"]), np.asarray(sd["qy"])
+    split = {"outer": {}, "inner": []}
+    for fold in R.SOURCES:
+        dev = [s for s in R.SOURCES if s != fold]
+        split["outer"][fold] = {"train_ids": np.where(fo != fold)[0],
+                                "outer_ids": np.where(fo == fold)[0]}
+        for rnd, iv in enumerate(dev):
+            tr = np.where((fo != fold) & (fo != iv))[0]
+            va = np.where(fo == iv)[0]
+            c_tr = sorted({int(qy[i]) for i in tr.tolist()})
+            split["inner"].append({"outer_fold": fold, "inner_round": rnd, "inner_val": iv,
+                                   "train_ids": tr, "val_ids": va, "C_train": c_tr,
+                                   "C_eval": sorted({int(qy[i]) for i in va.tolist()} & set(c_tr))})
+    return split
+
+
+def make_split_ob(sd, fixture: str = "real") -> tuple:
+    """真实模式复用冻结划分；合成模式用同构自建 split。返回 `(split, idx)`。"""
+    split = R.reconstruct_splits(sd) if fixture == "real" else _synthetic_split(sd)
+    idx = R.inner_index(split) if fixture == "real" else \
+        {(e["outer_fold"], e["inner_round"]): e for e in split["inner"]}
+    return split, idx
+
+
+def validate_entry_ob(ent: dict, fold: str, sd, *, kind: str, fixture: str) -> dict:
+    """划分硬校验：来源覆盖（Outer 必须恰好 3 个非测试来源）、n_val==0、互斥、真实规模锚定。"""
+    fo = np.asarray(sd["fo"])
+    fold = str(fold)
     dev = [s for s in R.SOURCES if s != fold]
-    iv = dev[int(inner_round) % len(dev)]
-    tr = np.where((fo != fold) & (fo != iv))[0]
-    va = np.where(fo == iv)[0]
-    c_tr = sorted({int(qy[i]) for i in tr.tolist()})
-    c_ev = sorted({int(qy[i]) for i in va.tolist()} & set(c_tr))
-    return {"inner_val": iv, "train_ids": tr, "val_ids": va, "C_train": c_tr, "C_eval": c_ev,
-            "C_untrainable": sorted({int(qy[i]) for i in va.tolist()} - set(c_tr)),
-            "outer_ids": np.where(fo == fold)[0]}
+    tr = np.asarray(ent["train_ids"], dtype=np.int64)
+    if tr.size == 0:
+        raise OptionBError(f"{kind} 训练集为空：fold={fold}")
+    srcs = sorted({str(fo[int(i)]) for i in tr.tolist()})
+    if kind == "outer":
+        want_srcs = sorted(dev)                       # Outer：全部 3 个非测试来源
+    else:
+        want_srcs = sorted(set(dev) - {str(ent.get("inner_val"))})   # Inner：dev 去掉 inner_val
+    if srcs != want_srcs:
+        raise OptionBError(f"{kind} 训练来源覆盖不全：fold={fold} 实得 {srcs} != {want_srcs}")
+    if kind == "outer":
+        if "val_ids" in ent and len(np.asarray(ent["val_ids"])) > 0:
+            raise OptionBError(f"Outer 必须零验证集（实际 n_val={len(np.asarray(ent['val_ids']))}）")
+        te = np.asarray(ent["outer_ids"], dtype=np.int64)
+        if set(tr.tolist()) & set(te.tolist()):
+            raise OptionBError(f"Outer train/outer 位置重叠：fold={fold}")
+        if fixture == "real":
+            want = OUTER_TRAIN_ANCHOR.get(fold)
+            if want is not None and int(tr.size) != int(want):
+                raise OptionBError(f"Outer {fold} Train_Query 规模 {tr.size} != 冻结锚定 {want}")
+        else:
+            if len(srcs) != 3:
+                raise OptionBError(f"合成 Outer 必须覆盖 3 个非测试来源，实得 {len(srcs)}")
+    else:
+        va = np.asarray(ent["val_ids"], dtype=np.int64)
+        if va.size == 0:
+            raise OptionBError(f"Inner 验证集为空：fold={fold}")
+        if set(tr.tolist()) & set(va.tolist()):
+            raise OptionBError(f"Inner train/val 位置重叠：fold={fold}")
+        if not list(ent.get("C_train") or []) or not list(ent.get("C_eval") or []):
+            raise OptionBError(f"Inner C_train/C_eval 为空：fold={fold}")
+    return {"kind": kind, "fold": fold, "n_train": int(tr.size), "train_sources": srcs,
+            "n_val": int(0 if kind == "outer" else len(np.asarray(ent["val_ids"]))),
+            "fixture": fixture}
+
+
+def build_entries_ob(sd, fold: str, inner_round: int = 0, fixture: str = "real",
+                     idx: dict | None = None, split: dict | None = None) -> dict:
+    """**统一入口**：真实复用冻结划分，合成用同构 split；任一违约立即 Fail-Closed。"""
+    if split is None or idx is None:
+        split, idx = make_split_ob(sd, fixture)
+    fold = str(fold)
+    if int(inner_round) < 0:                                   # Outer：绝不做 -1 % 3 取模
+        ent = R.outer_entry(split, fold) if fixture == "real" else dict(split["outer"][fold])
+        ent = dict(ent)
+        ent["inner_val"] = None
+        ent["C_train"] = sorted({int(np.asarray(sd["qy"])[i]) for i in
+                                 np.asarray(ent["train_ids"]).tolist()})
+        ent["C_eval"] = []
+        meta = validate_entry_ob(ent, fold, sd, kind="outer", fixture=fixture)
+        return {"outer": ent, "inner": None, "meta": meta}
+    ent = dict(R.inner_entry(split, idx, fold, int(inner_round))) if fixture == "real" else \
+        dict(idx[(fold, int(inner_round))])
+    meta = validate_entry_ob(ent, fold, sd, kind="inner", fixture=fixture)
+    return {"outer": None, "inner": ent, "meta": meta}
 
 
 class RealImageProvider:
@@ -781,13 +859,15 @@ def assert_smoke_lock_ob(opts: dict, cfg: dict) -> dict:
 def run_one(rec_base: dict, *, keys: dict, dirs: dict, mode_cfg: dict, fixture: str,
             backbone_kind: str, provider, sd, gcodes, labels, save_ckpt: bool) -> dict:
     import stage1_v2 as S1
-    ent = build_entries_ob(sd, rec_base["outer_fold"], rec_base["inner_round"])
     is_outer = rec_base["stage"] == "outer"
+    _pack = build_entries_ob(sd, rec_base["outer_fold"], rec_base["inner_round"], fixture=fixture)
+    ent = _pack["outer"] if is_outer else _pack["inner"]
+    _guard_ent = build_entries_ob(sd, rec_base["outer_fold"], -1, fixture=fixture)["outer"]
     tr_pos = ent["train_ids"]
     ex_epochs = int(mode_cfg["max_epochs"]) if not is_outer else int(mode_cfg["max_epochs"])
     sch = build_schedule(tr_pos, np.asarray(sd["qy"]), np.asarray(sd["qsrc"]),
                          int(rec_base["seed"]), max(1, ex_epochs))
-    guard = OuterGuardOB(forbidden=list(ent["outer_ids"]), tag=rec_base["arm"])
+    guard = OuterGuardOB(forbidden=list(_guard_ent["outer_ids"]), tag=rec_base["arm"])
     with R.ResourceTelemetry(mode_cfg["device"]) as tel:
         backbone, heads, bmeta = build_model_ob(rec_base["init"], mode_cfg["device"],
                                                backbone_kind, seed=int(rec_base["seed"]),
@@ -877,14 +957,24 @@ def stage_dry_run() -> int:
 def _mode_cfg(a, *, stage: str, fixture: str, backbone: str, is_micro: bool) -> dict:
     cfg = load_config()
     dev = R.resolve_device(a.device)
-    man = json.loads((HERE / "exp022_weights_manifest.json").read_text(encoding="utf-8"))
-    wb = R.weight_binding(man, cfg["init"])
+    synthetic = (fixture == "synthetic") or (backbone == "tiny")
+    if synthetic:
+        # 合成模式：独立确定性指纹，**严禁**调用 R.weight_binding / 触碰真实权重
+        fp = hashlib.sha256(b"exp022_optionb_synthetic_tiny_backbone_v1").hexdigest()
+        wname, wsha = "synthetic_tiny_backbone", fp
+    else:
+        man = json.loads((HERE / "exp022_weights_manifest.json").read_text(encoding="utf-8"))
+        wb = R.weight_binding(man, cfg["init"])
+        wname = str(wb["weight_name"])
+        wsha = str(wb["weight_sha256"])
+        if not (len(wsha) == 64 and all(c in "0123456789abcdef" for c in wsha.lower())):
+            raise OptionBError(f"weight_sha256 非法（非 64 位十六进制）：{wsha!r}")
+        if wname in ("", "None"):
+            raise OptionBError(f"weight_name 非法：{wname!r}")
     return {"device": dev, "fixture": fixture, "backbone": backbone,
             "max_epochs": int(a.max_epochs or 0), "patience": int(a.patience),
-            "is_cpu_ci_micro": bool(is_micro),
-            "weight_sha256": str(wb.get("sha256") or ""),
-            "weight_name": str(wb.get("name") or wb.get("weight") or cfg["init"]),
-            "stage": stage}
+            "is_cpu_ci_micro": bool(is_micro), "weight_sha256": wsha, "weight_name": wname,
+            "synthetic_weight_identity": bool(synthetic), "stage": stage}
 
 
 def stage_smoke(a) -> int:
@@ -1010,7 +1100,7 @@ def stage_outer(a) -> int:
         bb, heads, _ = build_model_ob(rec["init"], m["device"], a.backbone,
                                      seed=int(rec["seed"]), n_cls=len(labels))
         R._restore_state(bb, heads, ck["state"])
-        ent = build_entries_ob(sd, rec["outer_fold"], 0)
+        ent = build_entries_ob(sd, rec["outer_fold"], -1, fixture=a.fixture)["outer"]
         pv = R.predict_positions(bb, heads, ent["outer_ids"], labels, m["device"])
         p = guard_ob(Path(dirs["preds"]) / (f"ob_{rec['arm']}_s{rec['seed']}_{rec['outer_fold']}.tsv"),
                      dirs["root"])

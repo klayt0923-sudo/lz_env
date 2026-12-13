@@ -90,7 +90,7 @@ def t_math():
 # 2) 双流匹配 ----------------------------------------------------------------
 def t_dual_match():
     sd, g, labels = _tiny()
-    ent = OB.build_entries_ob(sd, "X", 0)
+    ent = OB.build_entries_ob(sd, "X", 0, fixture="synthetic")["inner"]
     a = OB.build_schedule(ent["train_ids"], sd["qy"], sd["qsrc"], 42, 2)
     b = OB.build_schedule(ent["train_ids"], sd["qy"], sd["qsrc"], 42, 2)
     c = OB.build_schedule(ent["train_ids"], sd["qy"], sd["qsrc"], 43, 2)
@@ -144,7 +144,7 @@ def t_build_interface():
 # 5) 内层验证：早停回滚 + 24 条矩阵 ------------------------------------------
 def t_inner_and_matrix():
     sd, g, labels = _tiny()
-    ent = OB.build_entries_ob(sd, "X", 0)
+    ent = OB.build_entries_ob(sd, "X", 0, fixture="synthetic")["inner"]
     sch = OB.build_schedule(ent["train_ids"], sd["qy"], sd["qsrc"], 42, 8)
     bb, heads, _ = OB.build_model_ob("exp_001c", "cpu", backbone_kind="tiny", seed=42, n_cls=len(labels))
     cfg = {"arm": "e3_supcon", "init": "exp_001c", "seed": 42, "device": "cpu",
@@ -295,15 +295,16 @@ def t_paths():
 # 11) 双流数据隔离 -----------------------------------------------------------
 def t_stream_isolation():
     sd, g, labels = _tiny()
-    ent = OB.build_entries_ob(sd, "X", 0)
-    guard = OB.OuterGuardOB(forbidden=ent["outer_ids"].tolist())
+    ent = OB.build_entries_ob(sd, "X", 0, fixture="synthetic")["inner"]
+    _out = OB.build_entries_ob(sd, "X", -1, fixture="synthetic")["outer"]
+    guard = OB.OuterGuardOB(forbidden=_out["outer_ids"].tolist())
     guard.check("A", ent["train_ids"][:4].tolist())
     guard.check("B", ent["train_ids"][:4].tolist())
     rep = guard.report()
     hit_a = hit_b = False
     for stream in ("A", "B"):
         try:
-            guard.check(stream, [int(ent["outer_ids"][0])])
+            guard.check(stream, [int(_out["outer_ids"][0])])
         except OB.OptionBError:
             if stream == "A":
                 hit_a = True
@@ -327,6 +328,72 @@ def t_provider():
         {"shape": list(a.shape), "dtype": str(a.dtype), "real_reads": OB.REAL_READ_COUNTER["calls"]})
 
 
+
+# Wave 1 定向正/负测（P0-1 划分 + P0-4.1 权重身份） ---------------------------------
+def t_wave1():
+    from types import SimpleNamespace
+    sd = _sd(n=48)
+    pack = OB.build_entries_ob(sd, "X", -1, fixture="synthetic")
+    ok_out = pack["meta"]
+    neg_missing = False
+    try:
+        bad = dict(pack["outer"])
+        fo = np.asarray(sd["fo"])
+        keep = [i for i in bad["train_ids"].tolist() if str(fo[i]) != "G"]
+        bad["train_ids"] = np.asarray(keep, dtype=np.int64)
+        OB.validate_entry_ob(bad, "X", sd, kind="outer", fixture="synthetic")
+    except OB.OptionBError:
+        neg_missing = True
+    neg_anchor = False
+    try:
+        OB.validate_entry_ob(dict(pack["outer"]), "X", sd, kind="outer", fixture="real")
+    except OB.OptionBError:
+        neg_anchor = True
+    rec("wave1_outer_3_sources_and_fail_closed",
+        ok_out["n_train"] > 0 and len(ok_out["train_sources"]) == 3 and ok_out["n_val"] == 0
+        and neg_missing and neg_anchor,
+        {"train_sources": ok_out["train_sources"], "n_val": ok_out["n_val"],
+         "missing_source_rejected": neg_missing, "wrong_anchor_rejected": neg_anchor})
+
+    inner = OB.build_entries_ob(sd, "X", 0, fixture="synthetic")
+    rec("wave1_inner_sources_2_and_disjoint",
+        len(inner["meta"]["train_sources"]) == 2
+        and inner["inner"]["inner_val"] not in inner["meta"]["train_sources"]
+        and inner["inner"]["C_eval"],
+        {"inner_val": inner["inner"]["inner_val"], "train_sources": inner["meta"]["train_sources"],
+         "n_val": inner["meta"]["n_val"]})
+
+    orig_wb = R.weight_binding
+    called = {"n": 0}
+    def _boom(*a, **k):
+        called["n"] += 1
+        raise AssertionError("合成模式严禁调用 R.weight_binding")
+    R.weight_binding = _boom
+    try:
+        a = SimpleNamespace(device="cpu", max_epochs=0, patience=3)
+        m_syn = OB._mode_cfg(a, stage="smoke", fixture="synthetic", backbone="tiny", is_micro=True)
+    finally:
+        R.weight_binding = orig_wb
+    rec("wave1_synthetic_weight_identity_isolated",
+        called["n"] == 0 and m_syn["weight_name"] == "synthetic_tiny_backbone"
+        and len(m_syn["weight_sha256"]) == 64 and m_syn["synthetic_weight_identity"] is True,
+        {"weight_binding_calls": called["n"], "weight_name": m_syn["weight_name"],
+         "sha_len": len(m_syn["weight_sha256"])})
+
+    orig_wb2 = R.weight_binding
+    R.weight_binding = lambda man, init: {"weight_name": "exp_001c", "weight_sha256": "b" * 64,
+                                          "weight_path": "x"}
+    try:
+        a = SimpleNamespace(device="cpu", max_epochs=0, patience=3)
+        m_real = OB._mode_cfg(a, stage="inner", fixture="real", backbone="real", is_micro=False)
+    finally:
+        R.weight_binding = orig_wb2
+    rec("wave1_real_weight_binding_keys",
+        m_real["weight_name"] == "exp_001c" and m_real["weight_sha256"] == "b" * 64
+        and m_real["synthetic_weight_identity"] is False,
+        {"weight_name": m_real["weight_name"], "sha_prefix": m_real["weight_sha256"][:8],
+         "synthetic_flag": m_real["synthetic_weight_identity"]})
+
 def main() -> int:
     import tempfile
     print("=== EXP022 Option B 生产级纯合成 CPU 单测 ===", flush=True)
@@ -344,7 +411,7 @@ def main() -> int:
         tmp.mkdir(parents=True)
         t_math(); t_dual_match(); t_group(); t_build_interface()
         t_inner_and_matrix(); t_outer(tmp); t_resume(tmp); t_smoke_lock(); t_paths()
-        t_stream_isolation(); t_provider()
+        t_stream_isolation(); t_provider(); t_wave1()
     finally:
         PA.load_real_u8 = orig
         shutil.rmtree(HERE / "_ob_ut", ignore_errors=True)

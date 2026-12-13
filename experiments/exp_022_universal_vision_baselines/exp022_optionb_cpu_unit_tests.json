@@ -124,7 +124,7 @@
   "detail": {
    "n_val": 0,
    "epochs_run": 2,
-   "ckpt_sha": "79bdbedd55c1f8a0",
+   "ckpt_sha": "00d5aabd5fe704cb",
    "ckpt_bytes": 514772
   }
  },
@@ -160,7 +160,7 @@
   "detail": {
    "n_cases": 6,
    "all_rejected": true,
-   "good_root": "/tmp/exp022_optionb_prep2/runs_optionb"
+   "good_root": "/tmp/ob_w1/runs_optionb"
   }
  },
  "both_streams_forbidden_positions_blocked": {
@@ -194,6 +194,46 @@
    ],
    "dtype": "torch.uint8",
    "real_reads": 0
+  }
+ },
+ "wave1_outer_3_sources_and_fail_closed": {
+  "PASS": true,
+  "detail": {
+   "train_sources": [
+    "G",
+    "H",
+    "L"
+   ],
+   "n_val": 0,
+   "missing_source_rejected": true,
+   "wrong_anchor_rejected": true
+  }
+ },
+ "wave1_inner_sources_2_and_disjoint": {
+  "PASS": true,
+  "detail": {
+   "inner_val": "G",
+   "train_sources": [
+    "H",
+    "L"
+   ],
+   "n_val": 12
+  }
+ },
+ "wave1_synthetic_weight_identity_isolated": {
+  "PASS": true,
+  "detail": {
+   "weight_binding_calls": 0,
+   "weight_name": "synthetic_tiny_backbone",
+   "sha_len": 64
+  }
+ },
+ "wave1_real_weight_binding_keys": {
+  "PASS": true,
+  "detail": {
+   "weight_name": "exp_001c",
+   "sha_prefix": "bbbbbbbb",
+   "synthetic_flag": false
   }
  },
  "verdict": "PASS"
