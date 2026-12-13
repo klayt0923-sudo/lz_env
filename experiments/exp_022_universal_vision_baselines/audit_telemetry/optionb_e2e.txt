@@ -1,24 +1,48 @@
-[1_dryrun] rc=0 :: }
-[2_smoke_a] rc=0 :: [optionb] smoke verdict=PASS n_ok=2 arms=['e3_nocontrast', 'e3_supcon']
-[3_smoke_b] rc=0 :: [optionb] smoke verdict=PASS n_ok=2 arms=['e3_nocontrast', 'e3_supcon']
-[4_smoke_lock_neg] rc=4 :: 
-[5_inner] rc=0 :: [optionb] inner done: new=48 total_ok=48 / 48
-[6_select] rc=0 :: [optionb] select: entries=2 errors=0
-[7_outer] rc=0 :: [optionb] outer done: new=2 total_ok=2 / 2
-[8_audit] rc=0 :: }
-{
- "verdict": "PASS",
- "checks": {
-  "chain_all_rc0": true,
-  "smoke_lock_negative_rc4": true,
-  "inner_48": true,
-  "outer_2": true,
-  "selection_24x2_no_errors": true,
-  "audit_pass": true,
-  "cross_process_deterministic": true,
-  "no_real_image_reads": true,
-  "gpu_bytes_zero": true
- },
- "audit_verdict": "PASS",
- "cross_process_max_abs_diff": 0.0
-}
+==============================================================
+EXP022 OptionB · Wave4 P0-7 CLEAN BATCH (strict CPU-only)
+DATE_UTC=2026-12-13T07:48:38Z
+HOST=lhdx-WS-C621E-SAGE-Series
+CWD=/tmp/ob_w4/experiments/exp_022_universal_vision_baselines
+CMD=/home/lhdx/miniconda3/envs/lz_env/bin/python exp022_optionb_e2e_cpu.py
+PYTHON_BIN=/home/lhdx/miniconda3/envs/lz_env/bin/python
+PYTHON_VERSION=Python 3.10.22
+TORCH_VERSION=2.5.1+cu121
+CUDA_AVAILABLE=False
+ENV: CUDA_VISIBLE_DEVICES=[] OMP_NUM_THREADS=4
+SHA256_BEFORE_BEGIN
+  32a34218a0ecbf5a2b0a5cc200469b046dc89537fd51d9cc426783422b9f14ee  exp022_optionb_runner.py
+  c008e859b296d4e5b1c220f6ea61241e3cb5e0c248ef60fac9c17ac52a9787be  test_exp022_optionb_cpu.py
+  bbd37dbe7e3dc1ded137ddf81243567da94883321d9a50ba6e011dc0912b2007  exp022_optionb_e2e_cpu.py
+  15e9c2fe9c319c988912ba1970a2f3a8df42816830c6207bfa0a104441b61afb  exp022_optionb_config.json
+SHA256_BEFORE_END
+RUN_OUTPUT_BEGIN
+[1_dryrun] rc=0 (expect 0) :: }
+[dryrun] n_runs=600 by_stage={'inner': 576, 'outer': 24} by_arm_stage={'e3_nocontrast|inner': 288, 'e3_nocontrast|outer': 12, 'e3_supcon|inner': 288, 'e3_supcon|outer': 12} verdict=PASS
+[2_smoke_a] rc=0 (expect 0) :: [optionb] smoke verdict=PASS n_ok=2 arms=['e3_nocontrast', 'e3_supcon']
+[3_smoke_b] rc=0 (expect 0) :: [optionb] smoke verdict=PASS n_ok=2 arms=['e3_nocontrast', 'e3_supcon']
+[4_smoke_lock_neg] rc=4 (expect 4) :: 
+[5_inner] rc=0 (expect 0) :: [optionb] inner done: new=48 total_ok=48 / 48
+[6_select] rc=0 (expect 0) :: [optionb] select: entries=2 errors=0
+[7_outer] rc=0 (expect 0) :: [optionb] outer done: new=2 total_ok=2 / 2
+[8_isolation_audit] rc=0 (expect 0) :: }
+[x_inner_s42a] rc=0 (expect 0) :: [optionb] inner done: new=2 total_ok=2 / 2
+[x_inner_s42b] rc=0 (expect 0) :: [optionb] inner done: new=2 total_ok=2 / 2
+[x_inner_s43] rc=0 (expect 0) :: [optionb] inner done: new=2 total_ok=2 / 2
+[same_seed] n_tensors=16 max_abs_diff=0.0
+[diff_seed] n_tensors=16 max_abs_diff=0.07410082221031189
+[smoke_same_seed] n_tensors=16 max_abs_diff=0.0
+[9_audit_cuda0_pos] rc=0 (expect 0) :: }
+[10_audit_neg_device_conflict] rc=2 (expect 2) :: }
+[11_audit_neg_single_arm] rc=2 (expect 2) :: }
+
+[E2E] verdict=PASS checks=28 failed=0 same_seed_max_abs_diff=0.0 diff_seed_max_abs_diff=0.07410082221031189 n_tensors_compared=16 reads_all_zero=True gpu_bytes=0
+[E2E] wrote /tmp/ob_w4/experiments/exp_022_universal_vision_baselines/exp022_optionb_e2e.json
+RUN_OUTPUT_END
+ELAPSED_SEC=181
+SHA256_AFTER_BEGIN
+  32a34218a0ecbf5a2b0a5cc200469b046dc89537fd51d9cc426783422b9f14ee  exp022_optionb_runner.py
+  c008e859b296d4e5b1c220f6ea61241e3cb5e0c248ef60fac9c17ac52a9787be  test_exp022_optionb_cpu.py
+  bbd37dbe7e3dc1ded137ddf81243567da94883321d9a50ba6e011dc0912b2007  exp022_optionb_e2e_cpu.py
+  15e9c2fe9c319c988912ba1970a2f3a8df42816830c6207bfa0a104441b61afb  exp022_optionb_config.json
+SHA256_AFTER_END
+EXIT_CODE=0

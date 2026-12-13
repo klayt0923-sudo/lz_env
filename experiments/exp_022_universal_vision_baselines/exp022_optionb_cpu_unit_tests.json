@@ -124,7 +124,7 @@
   "detail": {
    "n_val": 0,
    "epochs_run": 2,
-   "ckpt_sha": "3dd8294fd24a0f50",
+   "ckpt_sha": "d43bf294e86cee12",
    "ckpt_bytes": 514772
   }
  },
@@ -160,7 +160,7 @@
   "detail": {
    "n_cases": 6,
    "all_rejected": true,
-   "good_root": "/tmp/ob_w3d/runs_optionb"
+   "good_root": "/tmp/ob_w4/experiments/exp_022_universal_vision_baselines/runs_optionb"
   }
  },
  "both_streams_forbidden_positions_blocked": {
@@ -313,7 +313,7 @@
   "PASS": true,
   "detail": {
    "stale_rejected": true,
-   "selection_sha": "d9bd879eb5abc051",
+   "selection_sha": "53a391c4dfa8d333",
    "reverified_lr": 0.001,
    "reverified_tau": 1.5
   }

@@ -1,55 +1,416 @@
 {
  "meta": {
-  "arch": "exp022_optionb_e2e_v2",
+  "arch": "exp022_optionb_e2e_v3",
+  "at": "2026-12-13 15:48:42",
+  "python": "3.10.22",
   "cuda_visible_devices": "",
-  "cuda_available": false
+  "sandbox_env": "/tmp/ob_w4/experiments/exp_022_universal_vision_baselines/_ob_e2e",
+  "sandbox_root": "/tmp/ob_w4/experiments/exp_022_universal_vision_baselines/_ob_e2e",
+  "cuda_available": false,
+  "gpu_bytes": 0,
+  "finished_at": "2026-12-13 15:51:43"
  },
- "dryrun_ok": true,
- "smoke_ok": true,
- "smoke_lock_rc4": true,
+ "dryrun": {
+  "rc": 0,
+  "n_runs": 600,
+  "by_stage": {
+   "inner": 576,
+   "outer": 24
+  },
+  "by_arm_stage": {
+   "e3_nocontrast|inner": 288,
+   "e3_nocontrast|outer": 12,
+   "e3_supcon|inner": 288,
+   "e3_supcon|outer": 12
+  },
+  "checks": {
+   "inner_576": true,
+   "outer_24": true,
+   "total_600": true,
+   "arms_two": true,
+   "arm_symmetry": true,
+   "hyper_combos_8": true,
+   "output_isolated": true,
+   "fp32_only": true,
+   "lam_is_1": true,
+   "tau_sim_007": true,
+   "metric_dim_128": true,
+   "shared_lr_grid": true,
+   "no_hardcoded_hours_pass": true
+  },
+  "verdict": "PASS"
+ },
  "n_inner_ok": 48,
  "n_outer_ok": 2,
  "n_selection": 2,
  "selection_errors": 0,
  "audit_verdict": "PASS",
- "audit_checks": {
-  "both_arms_present": true,
-  "n_records": 50,
-  "fold_coverage": true,
-  "device_matches_expected": true,
-  "resource_actual_device_matches": true,
-  "outer_guard_zero_violations_both_streams": true,
-  "ckpt_sha256_on_disk_matches": true,
-  "no_sentinel_in_train_or_val": true,
-  "output_root_isolated": true,
-  "read_only_sha256_identical": true
+ "audit_mode": "cpu_ci",
+ "audit_counts": {
+  "n_ok": 50,
+  "expected_n": 50,
+  "per_arm": {
+   "e3_nocontrast": 25,
+   "e3_supcon": 25
+  },
+  "expected_per_arm": 25,
+  "folds": [
+   "X"
+  ],
+  "expected_folds": [
+   "X"
+  ]
  },
- "cross_process_max_abs_diff": 0.0,
- "n_tensors_compared": 0,
- "same_seed_identical_across_processes": true,
- "steps": [
-  "dry-run",
-  "2_smoke_a",
-  "3_smoke_b",
-  "5_inner",
-  "6_select",
-  "7_outer",
-  "8_audit"
- ],
+ "audit_checks": {
+  "n_ok_exact": true,
+  "both_arms_present": true,
+  "per_arm_balanced": true,
+  "no_duplicate_resume_keys": true,
+  "fold_set_matches": true,
+  "no_sentinel_leak": true,
+  "sentinel_positions_checked": true,
+  "stage_meta_device_matches_expected": true,
+  "records_device_matches_expected": true,
+  "post_write_evidence_unchanged": true
+ },
+ "audit_sentinel": {
+  "violations": 0,
+  "positions_checked": 7200
+ },
  "preds": [
   "ob_e3_nocontrast_s42_X.tsv",
   "ob_e3_supcon_s42_X.tsv"
  ],
+ "cross_process": {
+  "same_seed": {
+   "dirs": [
+    "x_inner_s42a/ckpt",
+    "x_inner_s42b/ckpt"
+   ],
+   "seed": 42,
+   "max_abs_diff": 0.0,
+   "n_tensors_compared": 16,
+   "n_required_checked": 12,
+   "required_tensor_map": {
+    "e3_nocontrast.lora.blocks.11.attn.qkv.lora_A": "e3_nocontrast.lora.blocks.11.attn.qkv.lora_A.default.weight",
+    "e3_nocontrast.lora.blocks.11.attn.qkv.lora_B": "e3_nocontrast.lora.blocks.11.attn.qkv.lora_B.default.weight",
+    "e3_nocontrast.lora.blocks.11.attn.proj.lora_A": "e3_nocontrast.lora.blocks.11.attn.proj.lora_A.default.weight",
+    "e3_nocontrast.lora.blocks.11.attn.proj.lora_B": "e3_nocontrast.lora.blocks.11.attn.proj.lora_B.default.weight",
+    "e3_supcon.lora.blocks.11.attn.qkv.lora_A": "e3_supcon.lora.blocks.11.attn.qkv.lora_A.default.weight",
+    "e3_supcon.lora.blocks.11.attn.qkv.lora_B": "e3_supcon.lora.blocks.11.attn.qkv.lora_B.default.weight",
+    "e3_supcon.lora.blocks.11.attn.proj.lora_A": "e3_supcon.lora.blocks.11.attn.proj.lora_A.default.weight",
+    "e3_supcon.lora.blocks.11.attn.proj.lora_B": "e3_supcon.lora.blocks.11.attn.proj.lora_B.default.weight",
+    "e3_nocontrast.heads.cls.weight": "e3_nocontrast.heads.cls.weight",
+    "e3_nocontrast.heads.metric.weight": "e3_nocontrast.heads.metric.weight",
+    "e3_supcon.heads.cls.weight": "e3_supcon.heads.cls.weight",
+    "e3_supcon.heads.metric.weight": "e3_supcon.heads.metric.weight"
+   },
+   "compared_tensor_names": [
+    "e3_nocontrast.heads.cls.bias",
+    "e3_nocontrast.heads.cls.weight",
+    "e3_nocontrast.heads.metric.bias",
+    "e3_nocontrast.heads.metric.weight",
+    "e3_nocontrast.lora.blocks.11.attn.proj.lora_A.default.weight",
+    "e3_nocontrast.lora.blocks.11.attn.proj.lora_B.default.weight",
+    "e3_nocontrast.lora.blocks.11.attn.qkv.lora_A.default.weight",
+    "e3_nocontrast.lora.blocks.11.attn.qkv.lora_B.default.weight",
+    "e3_supcon.heads.cls.bias",
+    "e3_supcon.heads.cls.weight",
+    "e3_supcon.heads.metric.bias",
+    "e3_supcon.heads.metric.weight",
+    "e3_supcon.lora.blocks.11.attn.proj.lora_A.default.weight",
+    "e3_supcon.lora.blocks.11.attn.proj.lora_B.default.weight",
+    "e3_supcon.lora.blocks.11.attn.qkv.lora_A.default.weight",
+    "e3_supcon.lora.blocks.11.attn.qkv.lora_B.default.weight"
+   ],
+   "per_tensor_max_abs_diff": {
+    "e3_nocontrast.lora.blocks.11.attn.qkv.lora_A.default.weight": 0.0,
+    "e3_nocontrast.lora.blocks.11.attn.qkv.lora_B.default.weight": 0.0,
+    "e3_nocontrast.lora.blocks.11.attn.proj.lora_A.default.weight": 0.0,
+    "e3_nocontrast.lora.blocks.11.attn.proj.lora_B.default.weight": 0.0,
+    "e3_nocontrast.heads.cls.weight": 0.0,
+    "e3_nocontrast.heads.cls.bias": 0.0,
+    "e3_nocontrast.heads.metric.weight": 0.0,
+    "e3_nocontrast.heads.metric.bias": 0.0,
+    "e3_supcon.lora.blocks.11.attn.qkv.lora_A.default.weight": 0.0,
+    "e3_supcon.lora.blocks.11.attn.qkv.lora_B.default.weight": 0.0,
+    "e3_supcon.lora.blocks.11.attn.proj.lora_A.default.weight": 0.0,
+    "e3_supcon.lora.blocks.11.attn.proj.lora_B.default.weight": 0.0,
+    "e3_supcon.heads.cls.weight": 0.0,
+    "e3_supcon.heads.cls.bias": 0.0,
+    "e3_supcon.heads.metric.weight": 0.0,
+    "e3_supcon.heads.metric.bias": 0.0
+   },
+   "error": null
+  },
+  "diff_seed": {
+   "dirs": [
+    "x_inner_s42a/ckpt",
+    "x_inner_s43/ckpt"
+   ],
+   "seeds": [
+    42,
+    43
+   ],
+   "max_abs_diff": 0.07410082221031189,
+   "n_tensors_compared": 16,
+   "per_tensor_max_abs_diff": {
+    "e3_nocontrast.lora.blocks.11.attn.qkv.lora_A.default.weight": 0.071749567986,
+    "e3_nocontrast.lora.blocks.11.attn.qkv.lora_B.default.weight": 0.002963972278,
+    "e3_nocontrast.lora.blocks.11.attn.proj.lora_A.default.weight": 0.072325758636,
+    "e3_nocontrast.lora.blocks.11.attn.proj.lora_B.default.weight": 0.002973359544,
+    "e3_nocontrast.heads.cls.weight": 0.073957711458,
+    "e3_nocontrast.heads.cls.bias": 0.023856030777,
+    "e3_nocontrast.heads.metric.weight": 0.07175335288,
+    "e3_nocontrast.heads.metric.bias": 0.062026828527,
+    "e3_supcon.lora.blocks.11.attn.qkv.lora_A.default.weight": 0.071453303099,
+    "e3_supcon.lora.blocks.11.attn.qkv.lora_B.default.weight": 0.002987685613,
+    "e3_supcon.lora.blocks.11.attn.proj.lora_A.default.weight": 0.07237623632,
+    "e3_supcon.lora.blocks.11.attn.proj.lora_B.default.weight": 0.002996040042,
+    "e3_supcon.heads.cls.weight": 0.071831971407,
+    "e3_supcon.heads.cls.bias": 0.021713737398,
+    "e3_supcon.heads.metric.weight": 0.07410082221,
+    "e3_supcon.heads.metric.bias": 0.061762493104
+   },
+   "error": null
+  },
+  "smoke_same_seed": {
+   "dirs": [
+    "smoke_a/ckpt",
+    "smoke_b/ckpt"
+   ],
+   "seed": 42,
+   "max_abs_diff": 0.0,
+   "n_tensors_compared": 16,
+   "error": null
+  }
+ },
+ "n_tensors_compared": 16,
+ "same_seed_max_abs_diff": 0.0,
+ "diff_seed_max_abs_diff": 0.07410082221031189,
+ "compared_tensor_names": [
+  "e3_nocontrast.heads.cls.bias",
+  "e3_nocontrast.heads.cls.weight",
+  "e3_nocontrast.heads.metric.bias",
+  "e3_nocontrast.heads.metric.weight",
+  "e3_nocontrast.lora.blocks.11.attn.proj.lora_A.default.weight",
+  "e3_nocontrast.lora.blocks.11.attn.proj.lora_B.default.weight",
+  "e3_nocontrast.lora.blocks.11.attn.qkv.lora_A.default.weight",
+  "e3_nocontrast.lora.blocks.11.attn.qkv.lora_B.default.weight",
+  "e3_supcon.heads.cls.bias",
+  "e3_supcon.heads.cls.weight",
+  "e3_supcon.heads.metric.bias",
+  "e3_supcon.heads.metric.weight",
+  "e3_supcon.lora.blocks.11.attn.proj.lora_A.default.weight",
+  "e3_supcon.lora.blocks.11.attn.proj.lora_B.default.weight",
+  "e3_supcon.lora.blocks.11.attn.qkv.lora_A.default.weight",
+  "e3_supcon.lora.blocks.11.attn.qkv.lora_B.default.weight"
+ ],
+ "per_tensor_max_abs_diff": {
+  "e3_nocontrast.lora.blocks.11.attn.qkv.lora_A.default.weight": 0.0,
+  "e3_nocontrast.lora.blocks.11.attn.qkv.lora_B.default.weight": 0.0,
+  "e3_nocontrast.lora.blocks.11.attn.proj.lora_A.default.weight": 0.0,
+  "e3_nocontrast.lora.blocks.11.attn.proj.lora_B.default.weight": 0.0,
+  "e3_nocontrast.heads.cls.weight": 0.0,
+  "e3_nocontrast.heads.cls.bias": 0.0,
+  "e3_nocontrast.heads.metric.weight": 0.0,
+  "e3_nocontrast.heads.metric.bias": 0.0,
+  "e3_supcon.lora.blocks.11.attn.qkv.lora_A.default.weight": 0.0,
+  "e3_supcon.lora.blocks.11.attn.qkv.lora_B.default.weight": 0.0,
+  "e3_supcon.lora.blocks.11.attn.proj.lora_A.default.weight": 0.0,
+  "e3_supcon.lora.blocks.11.attn.proj.lora_B.default.weight": 0.0,
+  "e3_supcon.heads.cls.weight": 0.0,
+  "e3_supcon.heads.cls.bias": 0.0,
+  "e3_supcon.heads.metric.weight": 0.0,
+  "e3_supcon.heads.metric.bias": 0.0
+ },
+ "reads": {
+  "aggregate": {
+   "real_image_reads": 0,
+   "real_split_reads": 0,
+   "real_weight_reads": 0,
+   "blocked_real_read_attempts": 0,
+   "guard_installed_all": true
+  },
+  "per_process": {
+   "1_dryrun": {
+    "real_image_reads": 0,
+    "real_split_reads": 0,
+    "real_weight_reads": 0,
+    "blocked_real_read_attempts": 0,
+    "guard_installed": true
+   },
+   "2_smoke_a": {
+    "real_image_reads": 0,
+    "real_split_reads": 0,
+    "real_weight_reads": 0,
+    "blocked_real_read_attempts": 0,
+    "guard_installed": true
+   },
+   "3_smoke_b": {
+    "real_image_reads": 0,
+    "real_split_reads": 0,
+    "real_weight_reads": 0,
+    "blocked_real_read_attempts": 0,
+    "guard_installed": true
+   },
+   "4_smoke_lock_neg": {
+    "real_image_reads": 0,
+    "real_split_reads": 0,
+    "real_weight_reads": 0,
+    "blocked_real_read_attempts": 0,
+    "guard_installed": true
+   },
+   "5_inner": {
+    "real_image_reads": 0,
+    "real_split_reads": 0,
+    "real_weight_reads": 0,
+    "blocked_real_read_attempts": 0,
+    "guard_installed": true
+   },
+   "6_select": {
+    "real_image_reads": 0,
+    "real_split_reads": 0,
+    "real_weight_reads": 0,
+    "blocked_real_read_attempts": 0,
+    "guard_installed": true
+   },
+   "7_outer": {
+    "real_image_reads": 0,
+    "real_split_reads": 0,
+    "real_weight_reads": 0,
+    "blocked_real_read_attempts": 0,
+    "guard_installed": true
+   },
+   "8_isolation_audit": {
+    "real_image_reads": 0,
+    "real_split_reads": 0,
+    "real_weight_reads": 0,
+    "blocked_real_read_attempts": 0,
+    "guard_installed": true
+   },
+   "x_inner_s42a": {
+    "real_image_reads": 0,
+    "real_split_reads": 0,
+    "real_weight_reads": 0,
+    "blocked_real_read_attempts": 0,
+    "guard_installed": true
+   },
+   "x_inner_s42b": {
+    "real_image_reads": 0,
+    "real_split_reads": 0,
+    "real_weight_reads": 0,
+    "blocked_real_read_attempts": 0,
+    "guard_installed": true
+   },
+   "x_inner_s43": {
+    "real_image_reads": 0,
+    "real_split_reads": 0,
+    "real_weight_reads": 0,
+    "blocked_real_read_attempts": 0,
+    "guard_installed": true
+   },
+   "9_audit_cuda0_pos": {
+    "real_image_reads": 0,
+    "real_split_reads": 0,
+    "real_weight_reads": 0,
+    "blocked_real_read_attempts": 0,
+    "guard_installed": true
+   },
+   "10_audit_neg_device_conflict": {
+    "real_image_reads": 0,
+    "real_split_reads": 0,
+    "real_weight_reads": 0,
+    "blocked_real_read_attempts": 0,
+    "guard_installed": true
+   },
+   "11_audit_neg_single_arm": {
+    "real_image_reads": 0,
+    "real_split_reads": 0,
+    "real_weight_reads": 0,
+    "blocked_real_read_attempts": 0,
+    "guard_installed": true
+   }
+  },
+  "files": [
+   "1_dryrun.reads.json",
+   "2_smoke_a.reads.json",
+   "3_smoke_b.reads.json",
+   "4_smoke_lock_neg.reads.json",
+   "5_inner.reads.json",
+   "6_select.reads.json",
+   "7_outer.reads.json",
+   "8_isolation_audit.reads.json",
+   "x_inner_s42a.reads.json",
+   "x_inner_s42b.reads.json",
+   "x_inner_s43.reads.json",
+   "9_audit_cuda0_pos.reads.json",
+   "10_audit_neg_device_conflict.reads.json",
+   "11_audit_neg_single_arm.reads.json"
+  ],
+  "missing": [],
+  "n_files": 14,
+  "n_expected": 14,
+  "reads_all_zero": true,
+  "note": "全部计数取自子进程 EXP022_OB_READS_OUT 落盘文件真实聚合"
+ },
+ "reads_all_zero": true,
+ "production_dirs_written": [],
+ "artifact_paths_n": 6,
+ "gpu_bytes": 0,
  "checks": {
-  "chain_all_rc0": true,
+  "dryrun_rc0": true,
+  "dryrun_600": true,
+  "dryrun_inner_576_outer_24": true,
+  "dryrun_two_arms_symmetric": true,
+  "smoke_two_independent_ok": true,
   "smoke_lock_negative_rc4": true,
-  "inner_48": true,
-  "outer_2": true,
-  "selection_24x2_no_errors": true,
+  "inner_48_both_arms": true,
+  "outer_2_both_arms": true,
+  "selection_2_no_errors": true,
   "audit_pass": true,
-  "cross_process_deterministic": true,
-  "no_real_image_reads": true,
-  "gpu_bytes_zero": true
+  "audit_no_sentinel_leak": true,
+  "audit_post_write_evidence_unchanged": true,
+  "preds_two_arms_present": true,
+  "same_seed_zero_diff": true,
+  "n_tensors_compared_ge_12": true,
+  "diff_seed_positive": true,
+  "smoke_same_seed_zero_diff": true,
+  "audit_cuda0_simulated_pass": true,
+  "audit_neg_device_conflict_fail": true,
+  "audit_neg_single_arm_fail": true,
+  "reads_files_all_present": true,
+  "reads_guard_installed_all": true,
+  "reads_all_zero": true,
+  "zero_production_dir_writes": true,
+  "all_artifacts_inside_sandbox": true,
+  "gpu_bytes_zero": true,
+  "cuda_unavailable": true,
+  "chain_all_rc0": true
+ },
+ "steps": [
+  "dry-run",
+  "smoke",
+  "inner",
+  "select",
+  "outer",
+  "isolation-audit"
+ ],
+ "rcs": {
+  "1_dryrun": 0,
+  "2_smoke_a": 0,
+  "3_smoke_b": 0,
+  "4_smoke_lock_neg": 4,
+  "5_inner": 0,
+  "6_select": 0,
+  "7_outer": 0,
+  "8_isolation_audit": 0,
+  "x_inner_s42a": 0,
+  "x_inner_s42b": 0,
+  "x_inner_s43": 0,
+  "9_audit_cuda0_pos": 0,
+  "10_audit_neg_device_conflict": 2,
+  "11_audit_neg_single_arm": 2
  },
  "verdict": "PASS"
 }

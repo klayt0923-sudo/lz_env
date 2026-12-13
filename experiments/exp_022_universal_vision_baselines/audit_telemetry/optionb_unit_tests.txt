@@ -1,3 +1,21 @@
+==============================================================
+EXP022 OptionB · Wave4 P0-7 CLEAN BATCH (strict CPU-only)
+DATE_UTC=2026-12-13T07:48:24Z
+HOST=lhdx-WS-C621E-SAGE-Series
+CWD=/tmp/ob_w4/experiments/exp_022_universal_vision_baselines
+CMD=/home/lhdx/miniconda3/envs/lz_env/bin/python test_exp022_optionb_cpu.py
+PYTHON_BIN=/home/lhdx/miniconda3/envs/lz_env/bin/python
+PYTHON_VERSION=Python 3.10.22
+TORCH_VERSION=2.5.1+cu121
+CUDA_AVAILABLE=False
+ENV: CUDA_VISIBLE_DEVICES=[] OMP_NUM_THREADS=4
+SHA256_BEFORE_BEGIN
+  32a34218a0ecbf5a2b0a5cc200469b046dc89537fd51d9cc426783422b9f14ee  exp022_optionb_runner.py
+  c008e859b296d4e5b1c220f6ea61241e3cb5e0c248ef60fac9c17ac52a9787be  test_exp022_optionb_cpu.py
+  bbd37dbe7e3dc1ded137ddf81243567da94883321d9a50ba6e011dc0912b2007  exp022_optionb_e2e_cpu.py
+  15e9c2fe9c319c988912ba1970a2f3a8df42816830c6207bfa0a104441b61afb  exp022_optionb_config.json
+SHA256_BEFORE_END
+RUN_OUTPUT_BEGIN
 === EXP022 Option B 生产级纯合成 CPU 单测 ===
   [PASS] math_bs_forward_grad -> {"tau0_bitwise_ce": true, "tau1": 2.318454, "grad_finite": true}
   [PASS] math_supcon_closed_form_and_no_pos -> {"loss": 0.17492166, "ref": 0.17492166, "no_pos_loss": 0.0, "no_pos_grad_finite": true}
@@ -9,12 +27,143 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
   [PASS] build_unpacks_tuple_and_concat_single_forward -> {"fa": [4, 768], "logits": [4, 118], "metric": [4, 128], "l2_normalized": 1.0, "mount": {"n_trainable_tensors": 4, "lora_trainable_params": 24576}}
   [PASS] inner_early_stop_and_rollback -> {"epochs_run": 2, "restored_best": true, "best_epoch": 1, "n_lora": 4, "aux": {"n_pos_pairs": 1336, "n_neg_pairs": 4480, "n_aux_batches": 6, "no_pos_batches": 0, "no_pos_batch_ratio": 0.0, "valid_anchor_ratio_mean": 1.0}}
   [PASS] selection_matrix_24_records_fail_closed -> {"n_records": 24, "tau*": 1.5, "lr*": 0.001, "best_epoch": 2, "incomplete_matrix_rejected": true}
-  [PASS] outer_zero_val_ckpt_reload -> {"n_val": 0, "epochs_run": 2, "ckpt_sha": "5981747b5814d77a", "ckpt_bytes": 514772}
-  [FAIL] resume_key_device_and_fingerprint_isolation -> {"n_done": 2, "key_len": 13, "cpu_hit": true, "cuda_miss": false}
+  [PASS] outer_zero_val_ckpt_reload -> {"n_val": 0, "epochs_run": 2, "ckpt_sha": "d43bf294e86cee12", "ckpt_bytes": 514772}
+  [PASS] resume_key_device_and_fingerprint_isolation -> {"n_done": 2, "key_len": 13, "cpu_hit": true, "cuda_miss": false}
   [PASS] smoke_lock_rejects_all_overrides -> {"bs_override": true, "patience_zero": true, "max_epochs_3": true, "n_train": true, "n_val": true, "seed_43": true, "fold_G": true, "tau_0": true, "limit": true, "micro_on_cuda": true, "micro_prod": true, "micro_no_root": true, "prod_with_r
-  [PASS] output_path_escape_rejected -> {"n_cases": 6, "all_rejected": true, "good_root": "/tmp/exp022_optionb_prep2/runs_optionb"}
+  [PASS] output_path_escape_rejected -> {"n_cases": 6, "all_rejected": true, "good_root": "/tmp/ob_w4/experiments/exp_022_universal_vision_baselines/runs_optionb"}
   [PASS] both_streams_forbidden_positions_blocked -> {"stream_a_blocked": true, "stream_b_blocked": true, "report": {"forbidden_n": 48, "checked_batches": 2, "violations": 0, "positions_by_stream": {"A": 4, "B": 4, "VAL": 0}, "forbidden_streams": ["A", "B"]}}
   [PASS] synthetic_provider_deterministic_zero_real_reads -> {"shape": [2, 224, 224], "dtype": "torch.uint8", "real_reads": 0}
+  [PASS] wave1_outer_3_sources_and_fail_closed -> {"train_sources": ["G", "H", "L"], "n_val": 0, "missing_source_rejected": true, "wrong_anchor_rejected": true}
+  [PASS] wave1_inner_sources_2_and_disjoint -> {"inner_val": "G", "train_sources": ["H", "L"], "n_val": 12}
+  [PASS] wave1_synthetic_weight_identity_isolated -> {"weight_binding_calls": 0, "weight_name": "synthetic_tiny_backbone", "sha_len": 64}
+  [PASS] wave1_real_weight_binding_keys -> {"weight_name": "exp_001c", "sha_prefix": "bbbbbbbb", "synthetic_flag": false}
+  [PASS] wave2_provider_aware_predict -> {"n": 8, "pred_head": [2, 2, 2, 2]}
+  [PASS] wave2_negative_2_real_read_blocked -> {"blocked": {"R.predict_positions": true, "PA.load_real_u8": true, "np.load(IMG_CACHE)": true}, "reads": {"real_image_reads": 2, "real_split_reads": 1, "real_weight_reads": 0, "blocked_real_read_attempts": 3, "guard_installed": true}}
+  [PASS] wave2_recursive_compare_same_and_diff -> {"n_tensors": 12, "max_same": 0.0, "max_diff": 3.9949, "names_head": ["e3_nocontrast.heads.cls.weight", "e3_nocontrast.heads.metric.weight", "e3_nocontrast.lora.blocks.11.attn.proj.lora_A"]}
+  [PASS] wave2_negative_3_zero_tensor_rejected -> {"raised": true}
+  [PASS] wave3_exact_24_matrix_ok -> {"n": 24, "combos": 8, "lr*": 0.001, "tau*": 1.5, "best_epoch": 2}
+  [PASS] wave3_negative_4_wrong_grid_rejected -> {"raised": true}
+  [PASS] wave3_negative_5_mixed_device_rejected -> {"mixed_rejected": true, "prod_mode_devices": ["cuda:0"]}
+  [PASS] wave3_negative_6_stale_selection_rejected -> {"stale_rejected": true, "selection_sha": "53a391c4dfa8d333", "reverified_lr": 0.001, "reverified_tau": 1.5}
+  [PASS] wave3b_negative_7a_ckpt_tamper_rejected -> {"hit_before": true, "hit_after_tamper": false}
+  [PASS] wave3b_negative_7b_preds_tamper_and_missing -> {"ok": true, "after_tamper": false, "after_delete": false}
+  [PASS] wave3b_negative_7d_duplicate_ok_rejected -> {"raised": true}
+  [PASS] wave3b_p05_1_smoke_rejects_synthetic_tiny -> {"synthetic_rejected": true, "tiny_rejected": true}
+  [PASS] wave3b_p05_2_env_override_rejected -> {"rejected": true}
+  [PASS] wave3b_p05_5_max_epochs_normalized -> {"production": 8, "smoke": 1}
+  [PASS] wave3c_smoke_env_override_blocked -> {"rejected": true}
+  [PASS] wave3c_formal_inner_outer_entry_and_count_guards -> {"entry_rejects": {"cpu": true, "synthetic": true, "tiny": true, "limit": true}, "ci_prod_root_rejected": true, "insufficient_count_rejected": true}
+  [PASS] wave3c_check_root_strict_abs_whitelist -> {"forged_runs_optionb_rejected": true, "forged_smoke_rejected": true, "sandbox_allowed": true}
+  [PASS] wave3c_cpu_ci_stratified_truncation_and_p13_strict -> {"n_train": 12, "n_val": 6, "bs": 2, "trunc_sources": ["G", "H", "L", "X"], "lora": {"qkv": {"grad": 0.329403, "delta": 0.16529572}, "proj": {"grad": 0.392964, "delta": 0.17036405}}}
+{
+ "verdict": "PASS",
+ "mode": "cpu_ci",
+ "counts": {
+  "n_ok": 2,
+  "expected_n": 2,
+  "per_arm": {
+   "e3_nocontrast": 1,
+   "e3_supcon": 1
+  },
+  "expected_per_arm": 1,
+  "folds": [
+   "X"
+  ],
+  "expected_folds": [
+   "X"
+  ]
+ },
+ "checks": {
+  "n_ok_exact": true,
+  "both_arms_present": true,
+  "per_arm_balanced": true,
+  "no_duplicate_resume_keys": true,
+  "fold_set_matches": true,
+  "no_sentinel_leak": true,
+  "sentinel_positions_checked": true,
+  "stage_meta_device_matches_expected": true,
+  "records_device_matches_expected": true,
+  "post_write_evidence_unchanged": true
+ },
+ "post_write_evidence_unchanged": true
+}
+  [PASS] wave3d_readonly_post_write_sha_and_no_overwrite -> {"rc": 0, "post_write_unchanged": true, "n_evidence": 2}
+  [PASS] wave3d_report_no_overwrite_rejected -> {"rejected": true}
+{
+ "verdict": "FAIL",
+ "mode": "cpu_ci",
+ "counts": {
+  "n_ok": 1,
+  "expected_n": 2,
+  "per_arm": {
+   "e3_supcon": 1
+  },
+  "expected_per_arm": 1,
+  "folds": [
+   "X"
+  ],
+  "expected_folds": [
+   "X"
+  ]
+ },
+ "checks": {
+  "n_ok_exact": false,
+  "both_arms_present": false,
+  "per_arm_balanced": true,
+  "no_duplicate_resume_keys": true,
+  "fold_set_matches": true,
+  "no_sentinel_leak": true,
+  "sentinel_positions_checked": true,
+  "stage_meta_device_matches_expected": true,
+  "records_device_matches_expected": true,
+  "post_write_evidence_unchanged": true
+ },
+ "post_write_evidence_unchanged": true
+}
+  [PASS] wave3d_negative_8_incomplete_dual_arm_rejected -> {"rc": 2}
+{
+ "verdict": "FAIL",
+ "mode": "cpu_ci",
+ "counts": {
+  "n_ok": 2,
+  "expected_n": 2,
+  "per_arm": {
+   "e3_nocontrast": 1,
+   "e3_supcon": 1
+  },
+  "expected_per_arm": 1,
+  "folds": [
+   "X"
+  ],
+  "expected_folds": [
+   "X"
+  ]
+ },
+ "checks": {
+  "n_ok_exact": true,
+  "both_arms_present": true,
+  "per_arm_balanced": true,
+  "no_duplicate_resume_keys": true,
+  "fold_set_matches": true,
+  "no_sentinel_leak": true,
+  "sentinel_positions_checked": true,
+  "stage_meta_device_matches_expected": false,
+  "records_device_matches_expected": false,
+  "post_write_evidence_unchanged": true
+ },
+ "post_write_evidence_unchanged": true
+}
+  [PASS] wave3d_device_conflict_fails -> {"rc": 2}
+  [PASS] wave3d_fold_set_and_mode_counts_boolean_gates -> {"counts": {"n_ok": 2, "expected_n": 2, "per_arm": {"e3_nocontrast": 1, "e3_supcon": 1}, "expected_per_arm": 1, "folds": ["X"], "expected_folds": ["X"]}, "fold_ok": true, "device_conflict_detected": true}
+  [PASS] wave3d_physical_sentinel_pos_and_neg -> {"violations": 0, "positions_checked": 288}
 
-14/15 PASS | VERDICT=FAIL | real_image_reads=0 | gpu_bytes=0
-  FAIL: resume_key_device_and_fingerprint_isolation {"n_done": 2, "key_len": 13, "cpu_hit": true, "cuda_miss": false}
+43/43 PASS | VERDICT=PASS | real_image_reads=0 | gpu_bytes=0
+RUN_OUTPUT_END
+ELAPSED_SEC=9
+SHA256_AFTER_BEGIN
+  32a34218a0ecbf5a2b0a5cc200469b046dc89537fd51d9cc426783422b9f14ee  exp022_optionb_runner.py
+  c008e859b296d4e5b1c220f6ea61241e3cb5e0c248ef60fac9c17ac52a9787be  test_exp022_optionb_cpu.py
+  bbd37dbe7e3dc1ded137ddf81243567da94883321d9a50ba6e011dc0912b2007  exp022_optionb_e2e_cpu.py
+  15e9c2fe9c319c988912ba1970a2f3a8df42816830c6207bfa0a104441b61afb  exp022_optionb_config.json
+SHA256_AFTER_END
+EXIT_CODE=0

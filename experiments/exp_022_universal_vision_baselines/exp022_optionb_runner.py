@@ -126,6 +126,18 @@ def ensure_dirs(dirs: dict) -> dict:
     return dirs
 
 
+def ci_root(is_ci: bool) -> Path:
+    """CPU-CI 沙箱路由（Wave4/P0-7）：`--cpu-ci-micro-slice` 时 inner/select/outer 的输出根
+    切到 `EXP022_OB_SANDBOX_ROOT`（该值已由 `assert_mode_entry` 校验为 HERE 内独立沙箱，
+    且 `_check_root` 再次走权威白名单）。**生产路径（is_ci=False）永远 OUT_ROOT，零行为变化**。
+    """
+    if is_ci:
+        sb = os.environ.get("EXP022_OB_SANDBOX_ROOT")
+        if sb:
+            return Path(sb).resolve()
+    return OUT_ROOT
+
+
 # --------------------------------------------------------------------------- #
 # 协议指纹（P1-5）
 # --------------------------------------------------------------------------- #
@@ -832,8 +844,37 @@ def select_inner_params_ob(records, arm, seed, init, fold, n_rounds=3, cfg=None,
             "global_consistency": cons}
 
 
+def inner_jsonl_digest(dirs: dict) -> str | None:
+    """P0-4.4/P0-7：**Inner 记录摘要**（只取 `stage=inner` 的 JSONL 行，规范化后 sha256）。
+
+    不用整文件 sha256：Outer 阶段会往同一个 `runs.jsonl` 追加自己的记录，整文件哈希在
+    「Outer 第一条记录落盘后」即自我失效，导致第二条 Outer 起全部被判「陈旧」而崩溃
+    （Wave4 实跑复现：`selection.json 与当前 Inner runs.jsonl 哈希不符`）。
+    只摘要 Inner 记录后：Inner 的任何新增/改写/删除仍会改变摘要（防陈旧/防篡改），
+    而 Outer 的正常追加不再误伤。
+    """
+    p = Path(dirs["jsonl"])
+    if not p.exists():
+        return None
+    h, n = hashlib.sha256(), 0
+    for line in p.read_text(encoding="utf-8").splitlines():
+        s = line.strip()
+        if not s:
+            continue
+        try:
+            rec = json.loads(s)
+        except json.JSONDecodeError:
+            continue
+        if str(rec.get("stage")) != "inner":
+            continue
+        h.update(json.dumps(rec, sort_keys=True, ensure_ascii=False).encode("utf-8"))
+        h.update(b"\n")
+        n += 1
+    return h.hexdigest() if n else None
+
+
 def write_selection_ob(dirs: dict, records: list, cfg: dict, mode: str | None = None) -> dict:
-    """P0-4.4：selection.json 绑定协议指纹 + 当前 Inner JSONL SHA256。"""
+    """P0-4.4：selection.json 绑定协议指纹 + 当前 Inner 记录摘要。"""
     sels = {}
     for arm in cfg["arms"]:
         for seed in cfg["seeds"]:
@@ -847,8 +888,8 @@ def write_selection_ob(dirs: dict, records: list, cfg: dict, mode: str | None = 
     doc = {"meta": {"arch": ARCH_TAG_OB + "_selection", "at": time.strftime("%F %T"),
                     "n_entries": len(sels), "protocol_fingerprint": protocol_fingerprint(),
                     "protocol_hash": protocol_hash(),
-                    "inner_jsonl_sha256": (R.sha256_file(dirs["jsonl"])
-                                           if Path(dirs["jsonl"]).exists() else None)},
+                    "inner_jsonl_digest_scheme": "inner_records_v2",
+                    "inner_jsonl_sha256": inner_jsonl_digest(dirs)},
            "selections": sels}
     guard_ob(dirs["selection"], dirs["root"]).write_text(
         json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
@@ -865,9 +906,9 @@ def resolve_outer_selection_ob(dirs: dict, arm: str, seed: int, fold: str) -> di
     if meta.get("protocol_hash") != protocol_hash() or \
             (meta.get("protocol_fingerprint") or {}) != protocol_fingerprint():
         raise R.InnerSelectionError("selection.json 协议指纹与当前不一致（陈旧或被篡改）")
-    cur = R.sha256_file(dirs["jsonl"]) if Path(dirs["jsonl"]).exists() else None
+    cur = inner_jsonl_digest(dirs)
     if not cur or meta.get("inner_jsonl_sha256") != cur:
-        raise R.InnerSelectionError("selection.json 与当前 Inner runs.jsonl 哈希不符（陈旧）")
+        raise R.InnerSelectionError("selection.json 与当前 Inner 记录摘要不符（陈旧）")
     k = f"{arm}|s{seed}|{fold}"
     stored = (doc.get("selections") or {}).get(k)
     if not stored:
@@ -1052,9 +1093,21 @@ def compare_checkpoints_ob(dir_a, dir_b, expect_same: bool = True) -> dict:
             per[f"{arm}.{k}"] = float((ka[k].float() - kb[k].float()).abs().max())
     need = [f"{a_}.lora.{t}" for a_ in ARMS for t in LORA_TENSORS] + \
            [f"{a_}.heads.{h}" for a_ in ARMS for h in ("cls.weight", "metric.weight")]
-    missing = [n for n in need if n not in per]
+    # P0-3/P0-7：逻辑必需张量 → **真实键唯一匹配**。peft 注入后的真名形如
+    # `{arm}.lora.blocks.11.attn.qkv.lora_A.default.weight`（含适配器名与 `.weight`），
+    # 因此先精确匹配（兼容单测的合成键），再退化为「同臂同组 + 逻辑名包含」匹配；
+    # 命中数必须恰为 1，既杜绝空集合/零张量假通过，也杜绝张量名字漂移导致的静默漏比。
+    matched, missing = {}, []
+    for logical in need:
+        arm_, grp_, name_ = logical.split(".", 2)
+        hit = [logical] if logical in per else \
+            [k for k in per if k.startswith(f"{arm_}.{grp_}.") and name_ in k]
+        if len(hit) != 1:
+            missing.append(f"{logical}（命中 {len(hit)}）")
+            continue
+        matched[logical] = hit[0]
     if missing:
-        raise OptionBError(f"必需张量未参与比较：{missing[:4]}")
+        raise OptionBError(f"必需张量未唯一匹配：{missing[:4]}")
     worst = max(per.values())
     if expect_same and worst != 0.0:
         raise OptionBError(f"同种子复现不一致：max_abs_diff={worst}")
@@ -1063,7 +1116,7 @@ def compare_checkpoints_ob(dir_a, dir_b, expect_same: bool = True) -> dict:
     return {"n_tensors_compared": len(per), "compared_tensor_names": sorted(per),
             "per_tensor_max_abs_diff": {k: round(v, 12) for k, v in per.items()},
             "max_abs_diff": worst, "expect_same": bool(expect_same),
-            "n_required_checked": len(need)}
+            "n_required_checked": len(need), "required_tensor_map": matched}
 
 
 # --------------------------------------------------------------------------- #
@@ -1343,7 +1396,7 @@ def stage_inner(a) -> int:
     is_ci = assert_mode_entry(a, "inner")
     guard_config_override(production=not is_ci)
     cfg = load_config()
-    dirs = ensure_dirs(ob_dirs(OUT_ROOT))
+    dirs = ensure_dirs(ob_dirs(ci_root(is_ci)))
     mode = _mode_cfg(a, stage="inner", fixture=a.fixture, backbone=a.backbone, is_micro=False)
     sd = load_dataset(a.fixture, a.n_synth, seed=0)
     gcodes, labels = group_codes(sd), list(sd["labels"])
@@ -1380,7 +1433,7 @@ def stage_inner(a) -> int:
 
 def stage_select(a) -> int:
     cfg = load_config()
-    dirs = ob_dirs(OUT_ROOT)
+    dirs = ob_dirs(ci_root(bool(a.cpu_ci_micro_slice)))
     recs = R.load_records(dirs["jsonl"]) if dirs["jsonl"].exists() else []
     if not recs:
         raise R.InnerSelectionError("runs.jsonl 为空：无法选参（须先跑 --stage inner）")
@@ -1396,7 +1449,7 @@ def stage_outer(a) -> int:
     is_ci = assert_mode_entry(a, "outer")
     guard_config_override(production=not is_ci)
     cfg = load_config()
-    dirs = ensure_dirs(ob_dirs(OUT_ROOT))
+    dirs = ensure_dirs(ob_dirs(ci_root(is_ci)))
     mode = _mode_cfg(a, stage="outer", fixture=a.fixture, backbone=a.backbone, is_micro=False)
     sd = load_dataset(a.fixture, a.n_synth, seed=0)
     gcodes, labels = group_codes(sd), list(sd["labels"])
@@ -1501,21 +1554,29 @@ def stage_isolation_audit(a) -> int:
         meta = json.loads(Path(dirs["stage_meta"]).read_text(encoding="utf-8"))
         meta_dev = meta.get("device")
     expected = a.expected_device or meta_dev
-    # #1 物理哨兵化
+    # #1 物理哨兵化（P0-6/P0-7：每条记录**独立**哨兵化，兼容 inner/smoke/outer 混合记录）
+    #   ① 旧实现直接取 `pack["outer"]["outer_ids"]`，而 inner/smoke 记录该键为 None → 崩溃；
+    #   ② 旧实现把哨兵写在**共享**数组上并跨记录累积，多折审计会跨折串味（false positive）。
     sd = load_dataset(fixture, a.n_synth, seed=0)
-    qy_sent = np.array(sd["qy"], copy=True)
+    qy_base = np.asarray(sd["qy"])
     S = int(PA.SENTINEL_LABEL)
+    _outer_cache: dict = {}
     viol, checked = 0, 0
     for r in ok:
-        pack = build_entries_ob(sd, str(r["outer_fold"]), int(r.get("inner_round", 0)) if r.get("inner_round", -1) >= 0 else -1, fixture=fixture)
-        outer_ids = np.asarray(pack["outer"]["outer_ids"], dtype=np.int64)
-        qy_sent[outer_ids] = S
+        fold = str(r["outer_fold"])
+        _raw = r.get("inner_round", -1)
+        rnd = int(_raw) if (_raw is not None and int(_raw) >= 0) else -1
+        pack = build_entries_ob(sd, fold, rnd, fixture=fixture)
         ent = pack["inner"] if pack.get("inner") else pack["outer"]
+        if fold not in _outer_cache:
+            _outer_cache[fold] = build_entries_ob(sd, fold, -1, fixture=fixture)["outer"]
+        sent = np.array(qy_base, copy=True)
+        sent[np.asarray(_outer_cache[fold]["outer_ids"], dtype=np.int64)] = S
         pos = np.concatenate([np.asarray(ent.get("train_ids", []), dtype=np.int64),
                               np.asarray(ent.get("val_ids", []), dtype=np.int64)])
         checked += int(pos.size)
         if pos.size:
-            viol += int(np.sum(qy_sent[pos] == S))
+            viol += int(np.sum(sent[pos] == S))
     checks = {
         "n_ok_exact": (len(ok) == int(want_n)) if mode != "cpu_ci" else (len(ok) == int(want_n)),
         "both_arms_present": set(arms) == set(ARMS),

@@ -1,3 +1,21 @@
+==============================================================
+EXP022 OptionB · Wave4 P0-7 CLEAN BATCH (strict CPU-only)
+DATE_UTC=2026-12-13T07:48:18Z
+HOST=lhdx-WS-C621E-SAGE-Series
+CWD=/tmp/ob_w4/experiments/exp_022_universal_vision_baselines
+CMD=/home/lhdx/miniconda3/envs/lz_env/bin/python exp022_optionb_runner.py --stage dry-run
+PYTHON_BIN=/home/lhdx/miniconda3/envs/lz_env/bin/python
+PYTHON_VERSION=Python 3.10.22
+TORCH_VERSION=2.5.1+cu121
+CUDA_AVAILABLE=False
+ENV: CUDA_VISIBLE_DEVICES=[] OMP_NUM_THREADS=4
+SHA256_BEFORE_BEGIN
+  32a34218a0ecbf5a2b0a5cc200469b046dc89537fd51d9cc426783422b9f14ee  exp022_optionb_runner.py
+  c008e859b296d4e5b1c220f6ea61241e3cb5e0c248ef60fac9c17ac52a9787be  test_exp022_optionb_cpu.py
+  bbd37dbe7e3dc1ded137ddf81243567da94883321d9a50ba6e011dc0912b2007  exp022_optionb_e2e_cpu.py
+  15e9c2fe9c319c988912ba1970a2f3a8df42816830c6207bfa0a104441b61afb  exp022_optionb_config.json
+SHA256_BEFORE_END
+RUN_OUTPUT_BEGIN
 {
  "n_runs": 600,
  "by_stage": {
@@ -28,3 +46,12 @@
  },
  "verdict": "PASS"
 }
+RUN_OUTPUT_END
+ELAPSED_SEC=2
+SHA256_AFTER_BEGIN
+  32a34218a0ecbf5a2b0a5cc200469b046dc89537fd51d9cc426783422b9f14ee  exp022_optionb_runner.py
+  c008e859b296d4e5b1c220f6ea61241e3cb5e0c248ef60fac9c17ac52a9787be  test_exp022_optionb_cpu.py
+  bbd37dbe7e3dc1ded137ddf81243567da94883321d9a50ba6e011dc0912b2007  exp022_optionb_e2e_cpu.py
+  15e9c2fe9c319c988912ba1970a2f3a8df42816830c6207bfa0a104441b61afb  exp022_optionb_config.json
+SHA256_AFTER_END
+EXIT_CODE=0
