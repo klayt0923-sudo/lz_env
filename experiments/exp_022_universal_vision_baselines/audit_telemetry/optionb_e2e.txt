@@ -1,8 +1,9 @@
 ==============================================================
-EXP022 OptionB · Wave 5b FINAL CLEAN REGRESSION (strict CPU-only)
-DATE_UTC=2026-12-13T09:25:22Z
+EXP022 OptionB · Wave 5.1 FINAL CLEAN REGRESSION (strict CPU-only)
+DATE_UTC=2026-12-13T10:02:41Z
 HOST=lhdx-WS-C621E-SAGE-Series
-CWD=/tmp/ob_w5b/experiments/exp_022_universal_vision_baselines
+CWD=/tmp/ob_w51/experiments/exp_022_universal_vision_baselines
+TAG=e2e
 CMD=/home/lhdx/miniconda3/envs/lz_env/bin/python exp022_optionb_e2e_cpu.py
 PYTHON_BIN=/home/lhdx/miniconda3/envs/lz_env/bin/python
 PYTHON_VERSION=Python 3.10.22
@@ -10,9 +11,9 @@ TORCH_VERSION=2.5.1+cu121
 CUDA_AVAILABLE=False
 ENV: CUDA_VISIBLE_DEVICES=[] OMP_NUM_THREADS=4
 SHA256_BEFORE_BEGIN
-  ca69268b09b04e3be32898095cf73f986fcbec8d0a0c1a02f1adbd7dbfa9cd14  exp022_optionb_runner.py
-  6c29b672690b5129760a6ed75843fc8ffbc5d4e3dc9fc8ed3490b2ef53d5e47f  test_exp022_optionb_cpu.py
-  21ae31046fcda0c6c3e7fdd282da32f94be4ee44e06b11cc76665c5077a6ac21  exp022_optionb_e2e_cpu.py
+  9c5ef977dac2a04b040e78ad9aa02d9b2b14dde0b27e129f187d4839e1eb7907  exp022_optionb_runner.py
+  35a7b47f94921cdbfa92caaafd196c9b1c004a52cae4c70e18588a592a86bd8f  test_exp022_optionb_cpu.py
+  676c1f3ce45de68c1b2039fcd7eaaf4218c8c21660f2e96708c598de30b42d71  exp022_optionb_e2e_cpu.py
   15e9c2fe9c319c988912ba1970a2f3a8df42816830c6207bfa0a104441b61afb  exp022_optionb_config.json
 SHA256_BEFORE_END
 RUN_OUTPUT_BEGIN
@@ -36,13 +37,13 @@ RUN_OUTPUT_BEGIN
 [11_audit_neg_single_arm] rc=2 (expect 2) :: }
 
 [E2E] verdict=PASS checks=28 failed=0 same_seed_max_abs_diff=0.0 diff_seed_max_abs_diff=0.07410082221031189 n_tensors_compared=16 reads_all_zero=True gpu_bytes=0
-[E2E] wrote /tmp/ob_w5b/experiments/exp_022_universal_vision_baselines/exp022_optionb_e2e.json
+[E2E] wrote /tmp/ob_w51/experiments/exp_022_universal_vision_baselines/exp022_optionb_e2e.json
 RUN_OUTPUT_END
-ELAPSED_SEC=189
+ELAPSED_SEC=187
 SHA256_AFTER_BEGIN
-  ca69268b09b04e3be32898095cf73f986fcbec8d0a0c1a02f1adbd7dbfa9cd14  exp022_optionb_runner.py
-  6c29b672690b5129760a6ed75843fc8ffbc5d4e3dc9fc8ed3490b2ef53d5e47f  test_exp022_optionb_cpu.py
-  21ae31046fcda0c6c3e7fdd282da32f94be4ee44e06b11cc76665c5077a6ac21  exp022_optionb_e2e_cpu.py
+  9c5ef977dac2a04b040e78ad9aa02d9b2b14dde0b27e129f187d4839e1eb7907  exp022_optionb_runner.py
+  35a7b47f94921cdbfa92caaafd196c9b1c004a52cae4c70e18588a592a86bd8f  test_exp022_optionb_cpu.py
+  676c1f3ce45de68c1b2039fcd7eaaf4218c8c21660f2e96708c598de30b42d71  exp022_optionb_e2e_cpu.py
   15e9c2fe9c319c988912ba1970a2f3a8df42816830c6207bfa0a104441b61afb  exp022_optionb_config.json
 SHA256_AFTER_END
 EXIT_CODE=0

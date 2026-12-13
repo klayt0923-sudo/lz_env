@@ -1,8 +1,9 @@
 ==============================================================
-EXP022 OptionB · Wave 5b FINAL CLEAN REGRESSION (strict CPU-only)
-DATE_UTC=2026-12-13T09:25:02Z
+EXP022 OptionB · Wave 5.1 FINAL CLEAN REGRESSION (strict CPU-only)
+DATE_UTC=2026-12-13T10:02:05Z
 HOST=lhdx-WS-C621E-SAGE-Series
-CWD=/tmp/ob_w5b/experiments/exp_022_universal_vision_baselines
+CWD=/tmp/ob_w51/experiments/exp_022_universal_vision_baselines
+TAG=unit
 CMD=/home/lhdx/miniconda3/envs/lz_env/bin/python test_exp022_optionb_cpu.py
 PYTHON_BIN=/home/lhdx/miniconda3/envs/lz_env/bin/python
 PYTHON_VERSION=Python 3.10.22
@@ -10,9 +11,9 @@ TORCH_VERSION=2.5.1+cu121
 CUDA_AVAILABLE=False
 ENV: CUDA_VISIBLE_DEVICES=[] OMP_NUM_THREADS=4
 SHA256_BEFORE_BEGIN
-  ca69268b09b04e3be32898095cf73f986fcbec8d0a0c1a02f1adbd7dbfa9cd14  exp022_optionb_runner.py
-  6c29b672690b5129760a6ed75843fc8ffbc5d4e3dc9fc8ed3490b2ef53d5e47f  test_exp022_optionb_cpu.py
-  21ae31046fcda0c6c3e7fdd282da32f94be4ee44e06b11cc76665c5077a6ac21  exp022_optionb_e2e_cpu.py
+  9c5ef977dac2a04b040e78ad9aa02d9b2b14dde0b27e129f187d4839e1eb7907  exp022_optionb_runner.py
+  35a7b47f94921cdbfa92caaafd196c9b1c004a52cae4c70e18588a592a86bd8f  test_exp022_optionb_cpu.py
+  676c1f3ce45de68c1b2039fcd7eaaf4218c8c21660f2e96708c598de30b42d71  exp022_optionb_e2e_cpu.py
   15e9c2fe9c319c988912ba1970a2f3a8df42816830c6207bfa0a104441b61afb  exp022_optionb_config.json
 SHA256_BEFORE_END
 RUN_OUTPUT_BEGIN
@@ -27,10 +28,10 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
   [PASS] build_unpacks_tuple_and_concat_single_forward -> {"fa": [4, 768], "logits": [4, 118], "metric": [4, 128], "l2_normalized": 1.0, "mount": {"n_trainable_tensors": 4, "lora_trainable_params": 24576}}
   [PASS] inner_early_stop_and_rollback -> {"epochs_run": 2, "restored_best": true, "best_epoch": 1, "n_lora": 4, "aux": {"n_pos_pairs": 1336, "n_neg_pairs": 4480, "n_aux_batches": 6, "no_pos_batches": 0, "no_pos_batch_ratio": 0.0, "valid_anchor_ratio_mean": 1.0}}
   [PASS] selection_matrix_24_records_fail_closed -> {"n_records": 24, "tau*": 1.5, "lr*": 0.001, "best_epoch": 2, "incomplete_matrix_rejected": true}
-  [PASS] outer_zero_val_ckpt_reload -> {"n_val": 0, "epochs_run": 2, "ckpt_sha": "853d077540fbcf6b", "ckpt_bytes": 515096}
+  [PASS] outer_zero_val_ckpt_reload -> {"n_val": 0, "epochs_run": 2, "ckpt_sha": "a7e1cad4936ed020", "ckpt_bytes": 515096}
   [PASS] resume_key_device_and_fingerprint_isolation -> {"n_done": 2, "key_len": 13, "cpu_hit": true, "cuda_miss": false}
   [PASS] smoke_lock_rejects_all_overrides -> {"bs_override": true, "patience_zero": true, "max_epochs_3": true, "n_train": true, "n_val": true, "seed_43": true, "fold_G": true, "tau_0": true, "limit": true, "micro_on_cuda": true, "micro_prod": true, "micro_no_root": true, "prod_with_r
-  [PASS] output_path_escape_rejected -> {"n_cases": 6, "all_rejected": true, "good_root": "/tmp/ob_w5b/experiments/exp_022_universal_vision_baselines/runs_optionb"}
+  [PASS] output_path_escape_rejected -> {"n_cases": 6, "all_rejected": true, "good_root": "/tmp/ob_w51/experiments/exp_022_universal_vision_baselines/runs_optionb"}
   [PASS] both_streams_forbidden_positions_blocked -> {"stream_a_blocked": true, "stream_b_blocked": true, "report": {"forbidden_n": 48, "checked_batches": 2, "violations": 0, "positions_by_stream": {"A": 4, "B": 4, "VAL": 0}, "forbidden_streams": ["A", "B"]}}
   [PASS] synthetic_provider_deterministic_zero_real_reads -> {"shape": [2, 224, 224], "dtype": "torch.uint8", "real_reads": 0}
   [PASS] wave1_outer_3_sources_and_fail_closed -> {"train_sources": ["G", "H", "L"], "n_val": 0, "missing_source_rejected": true, "wrong_anchor_rejected": true}
@@ -44,7 +45,7 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
   [PASS] wave3_exact_24_matrix_ok -> {"n": 24, "combos": 8, "lr*": 0.001, "tau*": 1.5, "best_epoch": 2}
   [PASS] wave3_negative_4_wrong_grid_rejected -> {"raised": true}
   [PASS] wave3_negative_5_mixed_device_rejected -> {"mixed_rejected": true, "prod_mode_devices": ["cuda:0"]}
-  [PASS] wave3_negative_6_stale_selection_rejected -> {"stale_rejected": true, "selection_sha": "b3d26f7e13c26d8a", "reverified_lr": 0.001, "reverified_tau": 1.5}
+  [PASS] wave3_negative_6_stale_selection_rejected -> {"stale_rejected": true, "selection_sha": "b13479a601a298e2", "reverified_lr": 0.001, "reverified_tau": 1.5}
   [PASS] wave3b_negative_7a_ckpt_tamper_rejected -> {"hit_before": true, "hit_after_tamper": false}
   [PASS] wave3b_negative_7b_preds_tamper_and_missing -> {"ok": true, "after_tamper": false, "after_delete": false}
   [PASS] wave3b_negative_7d_duplicate_ok_rejected -> {"raised": true}
@@ -106,6 +107,7 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
   "required_preds_present": true,
   "required_preds_sha256_matches": true,
   "protocol_hash_matches": true,
+  "all_record_artifacts_valid": true,
   "post_write_evidence_unchanged": true
  },
  "post_write_evidence_unchanged": true
@@ -162,6 +164,7 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
   "required_preds_present": true,
   "required_preds_sha256_matches": true,
   "protocol_hash_matches": true,
+  "all_record_artifacts_valid": true,
   "post_write_evidence_unchanged": true
  },
  "post_write_evidence_unchanged": true
@@ -218,6 +221,7 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
   "required_preds_present": true,
   "required_preds_sha256_matches": true,
   "protocol_hash_matches": true,
+  "all_record_artifacts_valid": true,
   "post_write_evidence_unchanged": true
  },
  "post_write_evidence_unchanged": true
@@ -281,11 +285,12 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
   "required_preds_present": true,
   "required_preds_sha256_matches": true,
   "protocol_hash_matches": true,
+  "all_record_artifacts_valid": true,
   "post_write_evidence_unchanged": true
  },
  "post_write_evidence_unchanged": true
 }
-  [PASS] wave41_m3_smoke_audit_pass_with_two_valid_ckpt -> {"rc": 0, "ckpt_seen": 2, "checks_ok": 20, "checks_total": 20}
+  [PASS] wave41_m3_smoke_audit_pass_with_two_valid_ckpt -> {"rc": 0, "ckpt_seen": 2, "checks_ok": 21, "checks_total": 21}
 {
  "verdict": "FAIL",
  "mode": "smoke",
@@ -314,8 +319,8 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
    "resource_seen": 2,
    "protocol_hash_ok_n": 2,
    "artifact_errors": [
-    "smoke: ckpt 文件不存在 /tmp/ob_w5b/experiments/exp_022_universal_vision_baselines/_ob_ut/m3_missing/runs_optionb_smoke_ut/ckpt/absent_e3_nocontrast.pt",
-    "smoke: ckpt 文件不存在 /tmp/ob_w5b/experiments/exp_022_universal_vision_baselines/_ob_ut/m3_missing/runs_optionb_smoke_ut/ckpt/absent_e3_supcon.pt"
+    "smoke: ckpt 文件不存在 /tmp/ob_w51/experiments/exp_022_universal_vision_baselines/_ob_ut/m3_missing/runs_optionb_smoke_ut/ckpt/absent_e3_nocontrast.pt",
+    "smoke: ckpt 文件不存在 /tmp/ob_w51/experiments/exp_022_universal_vision_baselines/_ob_ut/m3_missing/runs_optionb_smoke_ut/ckpt/absent_e3_supcon.pt"
    ],
    "rule": "per-record stage: inner 默认无 / outer 必有 ckpt+preds / smoke 必有 ckpt"
   }
@@ -340,6 +345,7 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
   "required_preds_present": true,
   "required_preds_sha256_matches": true,
   "protocol_hash_matches": true,
+  "all_record_artifacts_valid": false,
   "post_write_evidence_unchanged": true
  },
  "post_write_evidence_unchanged": true
@@ -372,10 +378,10 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
    "resource_seen": 2,
    "protocol_hash_ok_n": 2,
    "artifact_errors": [
-    "smoke: ckpt 字节数不符 1046 != 1040",
-    "smoke: ckpt SHA256 不匹配 /tmp/ob_w5b/experiments/exp_022_universal_vision_baselines/_ob_ut/m3_tamper/runs_optionb_smoke_ut/ckpt/smoke_e3_nocontrast.pt",
-    "smoke: ckpt 字节数不符 966 != 960",
-    "smoke: ckpt SHA256 不匹配 /tmp/ob_w5b/experiments/exp_022_universal_vision_baselines/_ob_ut/m3_tamper/runs_optionb_smoke_ut/ckpt/smoke_e3_supcon.pt"
+    "smoke: ckpt 字节数不符 1558 != 1552",
+    "smoke: ckpt SHA256 不匹配 /tmp/ob_w51/experiments/exp_022_universal_vision_baselines/_ob_ut/m3_tamper/runs_optionb_smoke_ut/ckpt/smoke_e3_nocontrast.pt",
+    "smoke: ckpt 字节数不符 1542 != 1536",
+    "smoke: ckpt SHA256 不匹配 /tmp/ob_w51/experiments/exp_022_universal_vision_baselines/_ob_ut/m3_tamper/runs_optionb_smoke_ut/ckpt/smoke_e3_supcon.pt"
    ],
    "rule": "per-record stage: inner 默认无 / outer 必有 ckpt+preds / smoke 必有 ckpt"
   }
@@ -400,6 +406,7 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
   "required_preds_present": true,
   "required_preds_sha256_matches": true,
   "protocol_hash_matches": true,
+  "all_record_artifacts_valid": false,
   "post_write_evidence_unchanged": true
  },
  "post_write_evidence_unchanged": true
@@ -456,6 +463,7 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
   "required_preds_present": true,
   "required_preds_sha256_matches": true,
   "protocol_hash_matches": true,
+  "all_record_artifacts_valid": true,
   "post_write_evidence_unchanged": true
  },
  "post_write_evidence_unchanged": true
@@ -511,6 +519,7 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
   "required_preds_present": true,
   "required_preds_sha256_matches": true,
   "protocol_hash_matches": true,
+  "all_record_artifacts_valid": true,
   "post_write_evidence_unchanged": true
  },
  "post_write_evidence_unchanged": true
@@ -566,6 +575,7 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
   "required_preds_present": true,
   "required_preds_sha256_matches": true,
   "protocol_hash_matches": true,
+  "all_record_artifacts_valid": true,
   "post_write_evidence_unchanged": true
  },
  "post_write_evidence_unchanged": true
@@ -621,6 +631,7 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
   "required_preds_present": true,
   "required_preds_sha256_matches": true,
   "protocol_hash_matches": false,
+  "all_record_artifacts_valid": true,
   "post_write_evidence_unchanged": true
  },
  "post_write_evidence_unchanged": true
@@ -708,46 +719,45 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
   "required_preds_present": false,
   "required_preds_sha256_matches": false,
   "protocol_hash_matches": true,
+  "all_record_artifacts_valid": false,
   "post_write_evidence_unchanged": true
  },
  "post_write_evidence_unchanged": true
 }
   [PASS] wave41_m3_negative_formal_outer_requires_preds -> {"mode": "outer", "rc": 2, "preds": false, "ckpt": true, "ckpt_sha": true}
-[optionb] inner 1/48 e3_nocontrast s42 X r0 hyper={'lr_head': 0.0005, 'tau': 0.0} score=0.8771 ep=1 wall=1.0s
-[optionb] inner 2/48 e3_nocontrast s42 X r0 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.556 ep=1 wall=1.0s
-[optionb] inner 3/48 e3_nocontrast s42 X r0 hyper={'lr_head': 0.0005, 'tau': 1.0} score=0.5467 ep=1 wall=1.0s
-[optionb] inner 10/48 e3_nocontrast s42 X r1 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.2664 ep=1 wall=1.0s
-[optionb] inner 20/48 e3_nocontrast s42 X r2 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.0462 ep=1 wall=1.0s
-[optionb] inner 30/48 e3_supcon s42 X r0 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.7137 ep=1 wall=1.0s
-[optionb] inner 40/48 e3_supcon s42 X r1 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.2776 ep=1 wall=1.0s
+[optionb] inner 1/48 e3_nocontrast s42 X r0 hyper={'lr_head': 0.0005, 'tau': 0.0} score=0.4827 ep=1 wall=0.001s
+[optionb] inner 2/48 e3_nocontrast s42 X r0 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.0391 ep=1 wall=0.001s
+[optionb] inner 3/48 e3_nocontrast s42 X r0 hyper={'lr_head': 0.0005, 'tau': 1.0} score=0.3277 ep=1 wall=0.001s
+[optionb] inner 10/48 e3_nocontrast s42 X r1 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.4122 ep=1 wall=0.001s
+[optionb] inner 20/48 e3_nocontrast s42 X r2 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.3561 ep=1 wall=0.001s
+[optionb] inner 30/48 e3_supcon s42 X r0 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.1431 ep=1 wall=0.001s
+[optionb] inner 40/48 e3_supcon s42 X r1 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.4659 ep=1 wall=0.001s
 [optionb] inner done: new=48 total_ok=48 / 48
-[optionb] inner 1/26 e3_nocontrast s42 X r0 hyper={'lr_head': 0.0005, 'tau': 0.0} score=0.8771 ep=1 wall=1.0s
-[optionb] inner 2/26 e3_nocontrast s42 X r0 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.556 ep=1 wall=1.0s
-[optionb] inner 3/26 e3_nocontrast s42 X r0 hyper={'lr_head': 0.0005, 'tau': 1.0} score=0.5467 ep=1 wall=1.0s
-[optionb] inner 10/26 e3_nocontrast s42 X r1 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.2664 ep=1 wall=1.0s
-[optionb] inner 20/26 e3_nocontrast s42 X r2 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.0462 ep=1 wall=1.0s
+[optionb] inner 1/26 e3_nocontrast s42 X r0 hyper={'lr_head': 0.0005, 'tau': 0.0} score=0.4827 ep=1 wall=0.001s
+[optionb] inner 2/26 e3_nocontrast s42 X r0 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.0391 ep=1 wall=0.001s
+[optionb] inner 3/26 e3_nocontrast s42 X r0 hyper={'lr_head': 0.0005, 'tau': 1.0} score=0.3277 ep=1 wall=0.001s
+[optionb] inner 10/26 e3_nocontrast s42 X r1 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.4122 ep=1 wall=0.001s
+[optionb] inner 20/26 e3_nocontrast s42 X r2 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.3561 ep=1 wall=0.001s
 [optionb] inner done: new=26 total_ok=26 / 26
-[optionb] inner 27/48 e3_supcon s42 X r0 hyper={'lr_head': 0.0005, 'tau': 1.0} score=0.4721 ep=1 wall=1.0s
-[optionb] inner 28/48 e3_supcon s42 X r0 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.3477 ep=1 wall=1.0s
-[optionb] inner 29/48 e3_supcon s42 X r0 hyper={'lr_head': 0.001, 'tau': 0.0} score=0.7882 ep=1 wall=1.0s
-[optionb] inner 30/48 e3_supcon s42 X r0 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.7137 ep=1 wall=1.0s
-[optionb] inner 40/48 e3_supcon s42 X r1 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.2776 ep=1 wall=1.0s
+[optionb] inner 27/48 e3_supcon s42 X r0 hyper={'lr_head': 0.0005, 'tau': 1.0} score=0.3649 ep=1 wall=0.001s
+[optionb] inner 28/48 e3_supcon s42 X r0 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.6802 ep=1 wall=0.001s
+[optionb] inner 29/48 e3_supcon s42 X r0 hyper={'lr_head': 0.001, 'tau': 0.0} score=0.6846 ep=1 wall=0.001s
+[optionb] inner 30/48 e3_supcon s42 X r0 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.1431 ep=1 wall=0.001s
+[optionb] inner 40/48 e3_supcon s42 X r1 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.4659 ep=1 wall=0.001s
 [optionb] inner done: new=22 total_ok=48 / 48
   [PASS] wave5b_1_window_equivalence -> {"n_full": 48, "n_paused": 48, "same_ids": true, "same_results": true}
 [optionb] inner done: new=0 total_ok=48 / 48
   [PASS] wave5b_2_resume_no_duplicate -> {"n_after_rerun": 48}
 [optionb] inner done: new=0 total_ok=48 / 48
-  [PASS] wave5b_3_orphan_quarantine_and_rerun -> {"quarantined": ["20261213T172515__orphan.partial"], "orphan_removed": true}
-[optionb] 预算门禁暂停（window_budget）：{"now": 1797153915.9402385, "window_deadline": 1797153916.936686, "buffer_sec": 1800.0, "est_next_sec": 900.0, "cumulative_used": 0.0, "budget_sec": 306000.0, "remaining_window": 1.0}
-[optionb] inner done: new=0 total_ok=0 / 48
+  [PASS] wave5b_3_orphan_quarantine_and_rerun -> {"quarantined": ["20261213T180221__orphan.partial"], "orphan_removed": true}
+[optionb] 预算门禁暂停（window_budget）：{"now": 1797156141.6887107, "window_deadline": 1797156142.683896, "buffer_sec": 1800.0, "est_next_sec": 1035.0, "cumulative_used": 0.0, "budget_sec": 306000.0, "remaining_window": 1.0}
 [optionb] STOP_REASON=window_budget（干净暂停，正常退出 0）
-[optionb] 预算门禁暂停（cumulative_budget）：{"now": 1797153915.9741292, "window_deadline": null, "buffer_sec": 1800.0, "est_next_sec": 900.0, "cumulative_used": 0.0, "budget_sec": 1.0, "remaining_budget": 1.0}
-[optionb] inner done: new=0 total_ok=0 / 48
+[optionb] 预算门禁暂停（cumulative_budget）：{"now": 1797156141.7024357, "window_deadline": null, "buffer_sec": 1800.0, "est_next_sec": 1035.0, "cumulative_used": 0.0, "budget_sec": 1.0, "remaining_budget": 1.0}
 [optionb] STOP_REASON=cumulative_budget（干净暂停，正常退出 0）
   [PASS] wave5b_13_window_budget_pause -> {"rc": 0, "n_runs": 0, "stop_reason": "window_budget"}
   [PASS] wave5b_14_cumulative_budget_pause -> {"rc": 0, "stop_reason": "cumulative_budget", "budget_h": 0.0}
   [PASS] wave5b_4_resume_preflight_fail_closed -> {"clean_ok": true, "missing_rejected": true, "tamper_rejected": true}
-  [PASS] wave5b_5_ckpt_name_collision_free -> {"name1": "ob_inner_e3_supcon_exp_001c_s42_X_r0_e4145a65857f36bf.pt", "name2": "ob_inner_e3_supcon_exp_001c_s42_X_r0_a158e033458dc7a6.pt"}
+  [PASS] wave5b_5_ckpt_name_collision_free -> {"name1": "ob_inner_e3_supcon_exp_001c_s42_X_r0_1e712caadaf50166.pt", "name2": "ob_inner_e3_supcon_exp_001c_s42_X_r0_f86c6a0a71c118cb.pt"}
   [PASS] wave5b_6_stage_meta_drift_rejected -> {"clean_pass": true, "runner_or_matrix_drift_rejected": true}
   [PASS] wave5b_7_env_weight_drift_rejected -> {"weight_or_dep_drift_rejected": true}
   [PASS] wave5b_8_identity_gate_rejects_unexpected -> {"n_matrix": 2, "clean_pass": true, "unexpected_rejected": true}
@@ -809,6 +819,7 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
   "required_preds_present": true,
   "required_preds_sha256_matches": true,
   "protocol_hash_matches": true,
+  "all_record_artifacts_valid": true,
   "post_write_evidence_unchanged": true
  },
  "post_write_evidence_unchanged": true
@@ -896,6 +907,7 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
   "required_preds_present": true,
   "required_preds_sha256_matches": true,
   "protocol_hash_matches": true,
+  "all_record_artifacts_valid": false,
   "post_write_evidence_unchanged": true
  },
  "post_write_evidence_unchanged": true
@@ -903,14 +915,189 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
   [PASS] wave5b_11_outer_missing_ckpt_fails_audit -> {"rc": 2, "n_records": 24, "ckpt_flag": false, "preds_flag": true}
   [PASS] wave5b_12_single_writer_lock_rejects_second -> {"second_writer_rejected": true, "solo_acquire_ok": true}
   [PASS] wave5b_15_cross_process_reproducibility -> {"cross_process_state_hash_equal": true, "n_tensors": 16, "same": 0.0, "diff": 0.07210457}
+  [PASS] wave51_1_outer_preflight_576_0_pass -> {"n_inner": 576, "n_outer": 0, "expected_inner": 576}
+  [PASS] wave51_2_outer_preflight_576_12_pass -> {"n_inner": 576, "n_outer": 12, "stage": "outer"}
+  [PASS] wave51_3_outer_preflight_575_0_fail -> {"incomplete_inner_rejected": true}
+  [PASS] wave51_4_outer_preflight_576_1_unexpected_fail -> {"unexpected_outer_rejected": true}
+  [PASS] wave51_5_drift_torch_version_fail -> {"clean_pass": true, "torch_drift_rejected": true, "weight_drift_rejected": true}
+  [PASS] wave51_6_drift_cuda_mapping_fail -> {"cuda_visible_devices_drift_rejected": true, "device_map_drift_rejected": true}
+  [PASS] wave51_7_drift_image_cache_fingerprint_fail -> {"image_cache_fingerprint": "2f7b72eb56976602", "drift_rejected": true}
+  [PASS] wave51_8_drift_physical_gpu_identity_fail -> {"gpu_uuid": "GPU-a87d1cf6-3035-b47b-b", "drift_rejected": true}
+  [PASS] wave51_9_drift_cumulative_budget_cap_fail -> {"budget_hard_max": 306000.0, "drift_rejected": true}
+[optionb] inner 1/2 e3_nocontrast s42 X r0 hyper={'lr_head': 0.001, 'tau': 1.0} score=0.7169 ep=1 wall=0.001s
+[optionb] inner 2/2 e3_supcon s42 X r0 hyper={'lr_head': 0.001, 'tau': 1.0} score=0.6482 ep=1 wall=0.001s
+[optionb] inner done: new=2 total_ok=2 / 2
+  [PASS] wave51_10_recover_tmp_ckpt_quarantine_and_rerun_same_seed -> {"n_moved": 1, "quarantined": ["20261213T180231__ob_inner_e3_supcon_exp_001c_s42_X_r0_f8a534a29382b9ae.pt.tmp"], "rc_rerun": 0, "same_seed_artifact_ok": true, "n_records": 2}
+  [PASS] wave51_11_recover_committed_ckpt_missing_preds -> {"n_moved": 1, "archived_ckpt": true, "quarantined": ["20261213T180231__ob_outer_e3_supcon_exp_001c_s42_X_r-1_c753884ea3d60501.pt"], "rerun_ok": true}
+  [PASS] wave51_12_recover_both_artifacts_without_jsonl -> {"n_moved": 2, "n_quarantined": 2, "rerun_ok": true, "n_jsonl": 1}
+  [PASS] wave51_13_failed_and_interrupted_counted_in_budget -> {"ledger_used_sec": 180.0, "cumulative_used_sec": 180.012, "open_after": 1}
+  [PASS] wave51_14_budget_out_of_range_rejected -> {"rejects": {"zero": true, "over": true, "nan": true, "inf": true, "small_buffer": true, "no_deadline": true}, "clean_lock_ok": true, "window_ctx_rejected": true}
+  [PASS] wave51_15_corrupt_jsonl_rejected -> {"strict_reader": true, "preflight": true, "stage_complete": true}
+[optionb] inner 1/576 e3_nocontrast s42 X r0 hyper={'lr_head': 0.0005, 'tau': 0.0} score=0.215 ep=1 wall=10.0s
+[optionb] inner 2/576 e3_nocontrast s42 X r0 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.922 ep=1 wall=10.0s
+[optionb] inner 3/576 e3_nocontrast s42 X r0 hyper={'lr_head': 0.0005, 'tau': 1.0} score=0.405 ep=1 wall=10.0s
+[optionb] inner 10/576 e3_nocontrast s42 X r1 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.35 ep=1 wall=10.0s
+[optionb] inner 20/576 e3_nocontrast s42 X r2 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.154 ep=1 wall=10.0s
+[optionb] inner 30/576 e3_nocontrast s42 G r0 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.715 ep=1 wall=10.0s
+[optionb] inner 40/576 e3_nocontrast s42 G r1 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.135 ep=1 wall=10.0s
+[optionb] inner 50/576 e3_nocontrast s42 H r0 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.95 ep=1 wall=10.0s
+[optionb] inner 60/576 e3_nocontrast s42 H r1 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.997 ep=1 wall=10.0s
+[optionb] inner 70/576 e3_nocontrast s42 H r2 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.44 ep=1 wall=10.0s
+[optionb] inner 80/576 e3_nocontrast s42 L r0 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.53 ep=1 wall=10.0s
+[optionb] inner 90/576 e3_nocontrast s42 L r2 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.241 ep=1 wall=10.0s
+[optionb] inner 100/576 e3_nocontrast s43 X r0 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.683 ep=1 wall=10.0s
+[optionb] 预算门禁暂停（cumulative_budget）：{"now": 1797156152.018959, "window_deadline": 1797163351.3859541, "buffer_sec": 1800.0, "est_next_sec": 11.5, "cumulative_used": 1090.0, "budget_sec": 1100.0, "remaining_budget": 10.0}
+[optionb] STOP_REASON=cumulative_budget（干净暂停，正常退出 0）
+[optionb] inner 110/576 e3_nocontrast s43 X r1 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.679 ep=1 wall=10.0s
+[optionb] inner 111/576 e3_nocontrast s43 X r1 hyper={'lr_head': 0.001, 'tau': 1.0} score=0.083 ep=1 wall=10.0s
+[optionb] inner 112/576 e3_nocontrast s43 X r1 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.786 ep=1 wall=10.0s
+[optionb] inner 120/576 e3_nocontrast s43 X r2 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.11 ep=1 wall=10.0s
+[optionb] inner 130/576 e3_nocontrast s43 G r1 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.848 ep=1 wall=10.0s
+[optionb] inner 140/576 e3_nocontrast s43 G r2 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.235 ep=1 wall=10.0s
+[optionb] inner 150/576 e3_nocontrast s43 H r0 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.762 ep=1 wall=10.0s
+[optionb] inner 160/576 e3_nocontrast s43 H r1 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.397 ep=1 wall=10.0s
+[optionb] inner 170/576 e3_nocontrast s43 L r0 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.533 ep=1 wall=10.0s
+[optionb] inner 180/576 e3_nocontrast s43 L r1 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.105 ep=1 wall=10.0s
+[optionb] inner 190/576 e3_nocontrast s43 L r2 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.935 ep=1 wall=10.0s
+[optionb] inner 200/576 e3_nocontrast s44 X r0 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.05 ep=1 wall=10.0s
+[optionb] inner 210/576 e3_nocontrast s44 X r2 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.969 ep=1 wall=10.0s
+[optionb] inner 220/576 e3_nocontrast s44 G r0 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.744 ep=1 wall=10.0s
+[optionb] inner 230/576 e3_nocontrast s44 G r1 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.499 ep=1 wall=10.0s
+[optionb] inner 240/576 e3_nocontrast s44 G r2 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.547 ep=1 wall=10.0s
+[optionb] inner 250/576 e3_nocontrast s44 H r1 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.074 ep=1 wall=10.0s
+[optionb] inner 260/576 e3_nocontrast s44 H r2 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.682 ep=1 wall=10.0s
+[optionb] inner 270/576 e3_nocontrast s44 L r0 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.755 ep=1 wall=10.0s
+[optionb] inner 280/576 e3_nocontrast s44 L r1 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.765 ep=1 wall=10.0s
+[optionb] inner 290/576 e3_supcon s42 X r0 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.149 ep=1 wall=10.0s
+[optionb] inner 300/576 e3_supcon s42 X r1 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.402 ep=1 wall=10.0s
+[optionb] inner 310/576 e3_supcon s42 X r2 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.783 ep=1 wall=10.0s
+[optionb] inner 320/576 e3_supcon s42 G r0 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.251 ep=1 wall=10.0s
+[optionb] inner 330/576 e3_supcon s42 G r2 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.844 ep=1 wall=10.0s
+[optionb] inner 340/576 e3_supcon s42 H r0 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.786 ep=1 wall=10.0s
+[optionb] inner 350/576 e3_supcon s42 H r1 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.706 ep=1 wall=10.0s
+[optionb] inner 360/576 e3_supcon s42 H r2 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.181 ep=1 wall=10.0s
+[optionb] inner 370/576 e3_supcon s42 L r1 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.38 ep=1 wall=10.0s
+[optionb] inner 380/576 e3_supcon s42 L r2 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.276 ep=1 wall=10.0s
+[optionb] inner 390/576 e3_supcon s43 X r0 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.616 ep=1 wall=10.0s
+[optionb] inner 400/576 e3_supcon s43 X r1 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.989 ep=1 wall=10.0s
+[optionb] inner 410/576 e3_supcon s43 G r0 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.347 ep=1 wall=10.0s
+[optionb] inner 420/576 e3_supcon s43 G r1 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.205 ep=1 wall=10.0s
+[optionb] inner 430/576 e3_supcon s43 G r2 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.337 ep=1 wall=10.0s
+[optionb] inner 440/576 e3_supcon s43 H r0 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.635 ep=1 wall=10.0s
+[optionb] inner 450/576 e3_supcon s43 H r2 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.757 ep=1 wall=10.0s
+[optionb] inner 460/576 e3_supcon s43 L r0 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.853 ep=1 wall=10.0s
+[optionb] inner 470/576 e3_supcon s43 L r1 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.874 ep=1 wall=10.0s
+[optionb] inner 480/576 e3_supcon s43 L r2 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.819 ep=1 wall=10.0s
+[optionb] inner 490/576 e3_supcon s44 X r1 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.593 ep=1 wall=10.0s
+[optionb] inner 500/576 e3_supcon s44 X r2 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.917 ep=1 wall=10.0s
+[optionb] inner 510/576 e3_supcon s44 G r0 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.441 ep=1 wall=10.0s
+[optionb] inner 520/576 e3_supcon s44 G r1 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.263 ep=1 wall=10.0s
+[optionb] inner 530/576 e3_supcon s44 H r0 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.633 ep=1 wall=10.0s
+[optionb] inner 540/576 e3_supcon s44 H r1 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.772 ep=1 wall=10.0s
+[optionb] inner 550/576 e3_supcon s44 H r2 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.762 ep=1 wall=10.0s
+[optionb] inner 560/576 e3_supcon s44 L r0 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.575 ep=1 wall=10.0s
+[optionb] inner 570/576 e3_supcon s44 L r2 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.814 ep=1 wall=10.0s
+[optionb] inner done: new=467 total_ok=576 / 576
+[optionb] select: entries=24 errors=0
+[optionb] outer e3_nocontrast s42 X ep=1 ckpt=18be97ddda1c90e9 preds=b9e12c05891a4f17 wall=10.009s infer=0.009s
+[optionb] outer e3_nocontrast s42 G ep=1 ckpt=9e742bd18ec511ab preds=d2a3c5b067ae7e02 wall=10.013s infer=0.013s
+[optionb] outer e3_nocontrast s42 H ep=1 ckpt=e67298c02624e563 preds=5036c52fecf6dca6 wall=10.012s infer=0.012s
+[optionb] outer e3_nocontrast s42 L ep=1 ckpt=af9da38fbd2c0224 preds=99e1d98d7ad0afd5 wall=10.015s infer=0.015s
+[optionb] outer e3_nocontrast s43 X ep=1 ckpt=9066929955c61753 preds=b9e12c05891a4f17 wall=10.021s infer=0.021s
+[optionb] outer e3_nocontrast s43 G ep=1 ckpt=ea57a5dd4788b5a6 preds=d2a3c5b067ae7e02 wall=10.013s infer=0.013s
+[optionb] outer e3_nocontrast s43 H ep=1 ckpt=8900f31cd255cb2e preds=5036c52fecf6dca6 wall=10.012s infer=0.012s
+[optionb] outer e3_nocontrast s43 L ep=1 ckpt=c0ea420f8f7b223e preds=99e1d98d7ad0afd5 wall=10.016s infer=0.016s
+[optionb] outer e3_nocontrast s44 X ep=1 ckpt=6aab515e77c1b19b preds=b9e12c05891a4f17 wall=10.009s infer=0.009s
+[optionb] outer e3_nocontrast s44 G ep=1 ckpt=6d18b71540df3bd8 preds=d2a3c5b067ae7e02 wall=10.013s infer=0.013s
+[optionb] outer e3_nocontrast s44 H ep=1 ckpt=ac1dd8aae933f621 preds=5036c52fecf6dca6 wall=10.011s infer=0.011s
+[optionb] outer e3_nocontrast s44 L ep=1 ckpt=206d1cfd24d02541 preds=99e1d98d7ad0afd5 wall=10.016s infer=0.016s
+[optionb] outer e3_supcon s42 X ep=1 ckpt=e044ade9979a72f3 preds=b9e12c05891a4f17 wall=10.02s infer=0.02s
+[optionb] outer e3_supcon s42 G ep=1 ckpt=df9de3a8411462d7 preds=d2a3c5b067ae7e02 wall=10.014s infer=0.014s
+[optionb] outer e3_supcon s42 H ep=1 ckpt=bcf95d893561596f preds=5036c52fecf6dca6 wall=10.012s infer=0.012s
+[optionb] outer e3_supcon s42 L ep=1 ckpt=d5f2fe372dd5d871 preds=99e1d98d7ad0afd5 wall=10.016s infer=0.016s
+[optionb] outer e3_supcon s43 X ep=1 ckpt=020991d116f01500 preds=b9e12c05891a4f17 wall=10.009s infer=0.009s
+[optionb] outer e3_supcon s43 G ep=1 ckpt=5db2a1632fccf7bf preds=d2a3c5b067ae7e02 wall=10.013s infer=0.013s
+[optionb] outer e3_supcon s43 H ep=1 ckpt=b4cb97832b3aad92 preds=5036c52fecf6dca6 wall=10.012s infer=0.012s
+[optionb] outer e3_supcon s43 L ep=1 ckpt=365c6423bc63912e preds=99e1d98d7ad0afd5 wall=10.015s infer=0.015s
+[optionb] outer e3_supcon s44 X ep=1 ckpt=7db1ba9d792ab3b7 preds=b9e12c05891a4f17 wall=10.008s infer=0.008s
+[optionb] outer e3_supcon s44 G ep=1 ckpt=e9ce73d8ad0c89fd preds=d2a3c5b067ae7e02 wall=10.027s infer=0.027s
+[optionb] outer e3_supcon s44 H ep=1 ckpt=4003cc6308f27a4b preds=5036c52fecf6dca6 wall=10.013s infer=0.013s
+[optionb] outer e3_supcon s44 L ep=1 ckpt=e860332a60462e63 preds=99e1d98d7ad0afd5 wall=10.016s infer=0.016s
+[optionb] outer done: new=24 total_ok=24 / 24
+{
+ "verdict": "PASS",
+ "mode": "full",
+ "counts": {
+  "n_ok": 600,
+  "expected_n": 600,
+  "per_arm": {
+   "e3_nocontrast": 300,
+   "e3_supcon": 300
+  },
+  "expected_per_arm": 300,
+  "folds": [
+   "G",
+   "H",
+   "L",
+   "X"
+  ],
+  "expected_folds": [
+   "G",
+   "H",
+   "L",
+   "X"
+  ],
+  "artifacts": {
+   "ckpt_seen": 24,
+   "ckpt_present_n": 24,
+   "ckpt_sha_ok_n": 24,
+   "preds_seen": 24,
+   "preds_present_n": 24,
+   "preds_sha_ok_n": 24,
+   "outer_guard_seen": 600,
+   "resource_seen": 600,
+   "protocol_hash_ok_n": 600,
+   "artifact_errors": [],
+   "rule": "per-record stage: inner 默认无 / outer 必有 ckpt+preds / smoke 必有 ckpt"
+  }
+ },
+ "checks": {
+  "n_ok_exact": true,
+  "both_arms_present": true,
+  "per_arm_balanced": true,
+  "no_duplicate_resume_keys": true,
+  "fold_set_matches": true,
+  "no_sentinel_leak": true,
+  "sentinel_positions_checked": true,
+  "stage_meta_present": true,
+  "stage_meta_device_matches_expected": true,
+  "records_device_matches_expected": true,
+  "resource_actual_device_matches": true,
+  "outer_guard_zero_violations": true,
+  "both_streams_checked": true,
+  "required_ckpt_present": true,
+  "required_ckpt_sha256_matches": true,
+  "smoke_two_valid_ckpt": true,
+  "required_preds_present": true,
+  "required_preds_sha256_matches": true,
+  "protocol_hash_matches": true,
+  "all_record_artifacts_valid": true,
+  "full_identity_576_24": true,
+  "full_outer_hparams_match_selection": true,
+  "full_preds_rows_match_fold": true,
+  "post_write_evidence_unchanged": true
+ },
+ "post_write_evidence_unchanged": true
+}
+  [PASS] wave51_16_formal_production_contract_e2e -> {"rc": {"inner_w1": 0, "inner_w2": 0, "select": 0, "outer": 0, "audit": 0}, "state_w1": "PAUSED_CUMULATIVE_BUDGET", "n_inner_after_w1": 109, "state_w2": "INNER_COMPLETE", "n_inner": 576, "state_out": "OUTER_COMPLETE", "n_outer": 24, "audit_
 
-67/67 PASS | VERDICT=PASS | real_image_reads=0 | gpu_bytes=0
+83/83 PASS | VERDICT=PASS | real_image_reads=0 | gpu_bytes=0
 RUN_OUTPUT_END
-ELAPSED_SEC=16
+ELAPSED_SEC=31
 SHA256_AFTER_BEGIN
-  ca69268b09b04e3be32898095cf73f986fcbec8d0a0c1a02f1adbd7dbfa9cd14  exp022_optionb_runner.py
-  6c29b672690b5129760a6ed75843fc8ffbc5d4e3dc9fc8ed3490b2ef53d5e47f  test_exp022_optionb_cpu.py
-  21ae31046fcda0c6c3e7fdd282da32f94be4ee44e06b11cc76665c5077a6ac21  exp022_optionb_e2e_cpu.py
+  9c5ef977dac2a04b040e78ad9aa02d9b2b14dde0b27e129f187d4839e1eb7907  exp022_optionb_runner.py
+  35a7b47f94921cdbfa92caaafd196c9b1c004a52cae4c70e18588a592a86bd8f  test_exp022_optionb_cpu.py
+  676c1f3ce45de68c1b2039fcd7eaaf4218c8c21660f2e96708c598de30b42d71  exp022_optionb_e2e_cpu.py
   15e9c2fe9c319c988912ba1970a2f3a8df42816830c6207bfa0a104441b61afb  exp022_optionb_config.json
 SHA256_AFTER_END
 EXIT_CODE=0

@@ -31,15 +31,23 @@ Smoke 总墙钟 124 s（含主干加载/权重复核/落盘），两臂各 1 epo
 **修正口径（本附录采用）**
 
 ```
-t_train_only      = 58.761 / 1.684           ≈ 34.9 s    # 去掉 val 的训练单轮
+t_train_only      = 58.761 / 1.684           ≈ 34.9 s    # 去掉 val 的训练单轮（**派生值，非独立实测**）
 inner  = 576 × 8  × 58.761                   ≈ 75.2 h
-outer  =  24 × 7  × 34.9                     ≈  1.6 h
+outer  =  24 × 7  × 62.5                     ≈  2.92 h   # 外折定轮 7 epoch（选参 best_epoch 上限口径）
 build  ≈ 600 × 12 s                          ≈  2.0 h    # 仅构建/校验/落盘，与上两项不重叠
 -------------------------------------------------------------
-合计   ≈ 78.8 h  ~  80.6 h（含 5 折回滚/早停波动与 I/O 抖动上界）
+合计   ≈ 80.1 h   （单点估计）
 ```
 
-**结论：修正粗估 ≈ 80.6 h**（区间 78.8–81.5 h）。
+**口径声明（必须与上表一并阅读）**
+
+1. `34.9 s` 是由 `58.761 / 1.684` **推算**出来的，**不是独立实测**的单轮耗时；
+2. `40.6%（2426/(2426+3548)）` 与 `1.792×` 都是**样本量比**（验证集与训练集样本数之比），
+   **不是时间比**，不能直接当成 GPU 上的耗时比例使用；
+3. `outer` 使用保守单轮口径 `62.5 s/epoch`：`24 × 7 × 62.5 s ≈ 2.92 h`；
+4. 早停/最优权重回滚按 **4 个外折** 计（原文"5 折回滚"为笔误，已更正）；
+5. 本附录只给**单点粗估 ≈ 80.1 h**，**不再给出任何上界**（原"78.8–81.5 h 上界"已删除：
+   以样本量比外推不足以支撑真上界，任何"上界"都会把未实测的假设包装成实测结论）。
 
 ## 3. 批准的预算与门禁
 
@@ -48,26 +56,39 @@ build  ≈ 600 × 12 s                          ≈  2.0 h    # 仅构建/校验
 | **累计预算上限** | **306000 s = 85.0 h** | `--cumulative-budget-sec`（默认 306000） |
 | **预警线** | **270000 s = 75.0 h** | `BUDGET_WARN_SEC`，超线打 `⚠` 日志但继续 |
 | **窗口缓冲** | **1800 s = 30 min** | `--window-buffer-sec`（默认 1800） |
-| 单窗口上限 | `--window-max-sec` 或 `--window-deadline-ts` | 二者取一，`None` 表示不限 |
+| 单窗口上限 | `--window-max-sec` 或 `--window-deadline-ts` | 二者取一；**正式必须给出有限截止**（禁止无限窗口） |
 | 暂停语义 | **干净暂停 + 正常退出 0** | `stop_reason = "window_budget" \| "cumulative_budget"` |
-| 预算核算口径 | 累计 `timing_breakdown.wall_sec` 之和（**含失败/中断**，不含自然日等待） | `cumulative_used_sec()` |
+| 预算核算口径 | **持久化尝试账本**实际消耗（`RUN_COMMIT/RUN_FAIL/RUN_INTERRUPTED` 的 `wall_sec`；未终结 `RUN_START` 按流逝时间计费并以「保守估计×1.5」封顶；**含失败/中断/重启**，不含自然日等待） | `cumulative_used_sec()` / `ledger_usage_sec()` |
+| 正式硬锁 | `0 < 累计预算 <= 306000 s`、`窗口缓冲 >= 1800 s`、窗口截止必须可解析为有限时刻 | `assert_budget_lock()` |
 
 门禁判定（每条 run 启动前）：`now + buffer + est_next > window_deadline` → 暂停；
-`cumulative_used + est_next > 85h` → 暂停。`est_next` 取同阶段已成功记录 `wall_sec` 的中位数（缺省 900 s）。
+`cumulative_used + est_next > 85h` → 暂停。`est_next` 取同阶段（优先同臂）已成功记录的
+**`max(最大值, P90) × 1.15`**（**弃中位数**：中位数会系统性低估重尾分布的长 run）。
+暂停时持久化阶段状态 `PAUSED_WINDOW / PAUSED_CUMULATIVE_BUDGET`，正常退出 0；
+`window_history.jsonl` 的"完成"条目只在 `assert_stage_complete()` 通过之后追加
+（暂停条目即时追加，保留暂停原因）。
 
 ## 4. 跨预约窗口 Run-Level 断点续跑
 
 1. **以 run 为最小恢复单元**（13 元 `resume_key`：stage/arm/init/seed/fold/round/hyperparams/
    max_epochs/weight_sha256/split_version/device/is_cpu_ci_micro/protocol_hash）；
 2. **`stage_meta.json` 首启冻结、跨窗口只校验不覆盖**（runner/base_runner/生产 `stage1_v2.py` 原始字节/
-   配置 + 任务矩阵指纹/split manifest/`exp_001c`/方案 B 源码 SHA256 + 依赖版本 + 设备映射 + fp32）；
-   任一漂移 → `assert_stage_meta_frozen()` **Fail-Closed 拒恢复**；
+   配置 + 任务矩阵指纹/split manifest/`exp_001c` 与权重清单 SHA256/方案 B 源码 SHA256 +
+   **图像缓存路径/字节数/指纹** + 依赖版本 + 设备映射 + **物理 GPU UUID/PCI Bus** + fp32 +
+   累计/预警/缓冲预算）；
+   任一字段漂移 → `assert_stage_meta_frozen()` **Fail-Closed 拒恢复**；正式入口另需
+   `CUDA_VISIBLE_DEVICES=0` 且为授权 GPU0（`assert_formal_gpu_lock()`）；
 3. **`window_history.jsonl` 只追加**：window_id、起止/退出时刻、新增与累计成功数、本窗口与累计耗时、
    `stop_reason`、退出码、源码/配置/账本 SHA256；
-4. **恢复预检 Fail-Closed**：矩阵归属、13 元键、产物完整（存在/非空/字节数/SHA256/根目录内/ckpt 身份）、
-   无重复 `ok`、无 CPU-CI 与 Smoke 混入、设备一致；
-5. **单写入者锁 + 原子提交**：`fcntl.flock` 拒绝并发写入；产物 tmp → `os.replace`；
-   孤立 `.tmp/.partial` 归档 `quarantine/`，**绝不追加第二条同键 `ok`**；
+4. **跨阶段恢复预检 Fail-Closed**：严格读 JSONL（损坏/截断立即报错）、原始账本先判
+   （非 `inner/outer` 或异 arch 直接拒，禁先过滤）、逐记录按**其自身 stage** 核验矩阵归属、
+   产物完整（存在/非空/字节数/SHA256/根目录内/**ckpt 完整内嵌身份**）、无重复 `ok`、无 CPU-CI
+   与 Smoke 混入、设备一致；阶段门槛：`Inner` 只允许合法 Inner，`Select/Outer` 要求完整
+   576 条 Inner，`Outer` 允许 0..24 条合法 Outer；
+5. **单写入者锁 + 原子提交 + 事务恢复**：`fcntl.flock` 拒绝并发写入（`inner/select/outer`
+   全部持锁，`select` 另需 `INNER_COMPLETE` 状态）；产物 tmp → `os.replace`；
+   基于 `RUN_START/RUN_COMMIT` 归档**已正式重命名但无成功记录**的孤立 `.pt/.tsv`
+   与孤立 `.tmp/.partial` 到 `quarantine/`，**绝不覆盖已提交成功产物、绝不追加第二条同键 `ok`**；
 6. **30 分钟缓冲规则**：窗口结束前保留 1800 s，杜绝"跑到一半被回收"导致的半写状态。
 
 ## 5. 协议零改动声明

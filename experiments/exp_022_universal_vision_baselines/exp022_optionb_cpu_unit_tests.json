@@ -124,7 +124,7 @@
   "detail": {
    "n_val": 0,
    "epochs_run": 2,
-   "ckpt_sha": "853d077540fbcf6b",
+   "ckpt_sha": "a7e1cad4936ed020",
    "ckpt_bytes": 515096
   }
  },
@@ -160,7 +160,7 @@
   "detail": {
    "n_cases": 6,
    "all_rejected": true,
-   "good_root": "/tmp/ob_w5b/experiments/exp_022_universal_vision_baselines/runs_optionb"
+   "good_root": "/tmp/ob_w51/experiments/exp_022_universal_vision_baselines/runs_optionb"
   }
  },
  "both_streams_forbidden_positions_blocked": {
@@ -313,7 +313,7 @@
   "PASS": true,
   "detail": {
    "stale_rejected": true,
-   "selection_sha": "b3d26f7e13c26d8a",
+   "selection_sha": "b13479a601a298e2",
    "reverified_lr": 0.001,
    "reverified_tau": 1.5
   }
@@ -527,8 +527,8 @@
   "detail": {
    "rc": 0,
    "ckpt_seen": 2,
-   "checks_ok": 20,
-   "checks_total": 20
+   "checks_ok": 21,
+   "checks_total": 21
   }
  },
  "wave41_m3_negative_ckpt_missing_and_tampered_rejected": {
@@ -578,7 +578,7 @@
   "PASS": true,
   "detail": {
    "quarantined": [
-    "20261213T172515__orphan.partial"
+    "20261213T180221__orphan.partial"
    ],
    "orphan_removed": true
   }
@@ -610,8 +610,8 @@
  "wave5b_5_ckpt_name_collision_free": {
   "PASS": true,
   "detail": {
-   "name1": "ob_inner_e3_supcon_exp_001c_s42_X_r0_e4145a65857f36bf.pt",
-   "name2": "ob_inner_e3_supcon_exp_001c_s42_X_r0_a158e033458dc7a6.pt"
+   "name1": "ob_inner_e3_supcon_exp_001c_s42_X_r0_1e712caadaf50166.pt",
+   "name2": "ob_inner_e3_supcon_exp_001c_s42_X_r0_f86c6a0a71c118cb.pt"
   }
  },
  "wave5b_6_stage_meta_drift_rejected": {
@@ -673,6 +673,157 @@
    "n_tensors": 16,
    "same": 0.0,
    "diff": 0.07210457
+  }
+ },
+ "wave51_1_outer_preflight_576_0_pass": {
+  "PASS": true,
+  "detail": {
+   "n_inner": 576,
+   "n_outer": 0,
+   "expected_inner": 576
+  }
+ },
+ "wave51_2_outer_preflight_576_12_pass": {
+  "PASS": true,
+  "detail": {
+   "n_inner": 576,
+   "n_outer": 12,
+   "stage": "outer"
+  }
+ },
+ "wave51_3_outer_preflight_575_0_fail": {
+  "PASS": true,
+  "detail": {
+   "incomplete_inner_rejected": true
+  }
+ },
+ "wave51_4_outer_preflight_576_1_unexpected_fail": {
+  "PASS": true,
+  "detail": {
+   "unexpected_outer_rejected": true
+  }
+ },
+ "wave51_5_drift_torch_version_fail": {
+  "PASS": true,
+  "detail": {
+   "clean_pass": true,
+   "torch_drift_rejected": true,
+   "weight_drift_rejected": true
+  }
+ },
+ "wave51_6_drift_cuda_mapping_fail": {
+  "PASS": true,
+  "detail": {
+   "cuda_visible_devices_drift_rejected": true,
+   "device_map_drift_rejected": true
+  }
+ },
+ "wave51_7_drift_image_cache_fingerprint_fail": {
+  "PASS": true,
+  "detail": {
+   "image_cache_fingerprint": "2f7b72eb56976602",
+   "drift_rejected": true
+  }
+ },
+ "wave51_8_drift_physical_gpu_identity_fail": {
+  "PASS": true,
+  "detail": {
+   "gpu_uuid": "GPU-a87d1cf6-3035-b47b-b",
+   "drift_rejected": true
+  }
+ },
+ "wave51_9_drift_cumulative_budget_cap_fail": {
+  "PASS": true,
+  "detail": {
+   "budget_hard_max": 306000.0,
+   "drift_rejected": true
+  }
+ },
+ "wave51_10_recover_tmp_ckpt_quarantine_and_rerun_same_seed": {
+  "PASS": true,
+  "detail": {
+   "n_moved": 1,
+   "quarantined": [
+    "20261213T180231__ob_inner_e3_supcon_exp_001c_s42_X_r0_f8a534a29382b9ae.pt.tmp"
+   ],
+   "rc_rerun": 0,
+   "same_seed_artifact_ok": true,
+   "n_records": 2
+  }
+ },
+ "wave51_11_recover_committed_ckpt_missing_preds": {
+  "PASS": true,
+  "detail": {
+   "n_moved": 1,
+   "archived_ckpt": true,
+   "quarantined": [
+    "20261213T180231__ob_outer_e3_supcon_exp_001c_s42_X_r-1_c753884ea3d60501.pt"
+   ],
+   "rerun_ok": true
+  }
+ },
+ "wave51_12_recover_both_artifacts_without_jsonl": {
+  "PASS": true,
+  "detail": {
+   "n_moved": 2,
+   "n_quarantined": 2,
+   "rerun_ok": true,
+   "n_jsonl": 1
+  }
+ },
+ "wave51_13_failed_and_interrupted_counted_in_budget": {
+  "PASS": true,
+  "detail": {
+   "ledger_used_sec": 180.0,
+   "cumulative_used_sec": 180.012,
+   "open_after": 1
+  }
+ },
+ "wave51_14_budget_out_of_range_rejected": {
+  "PASS": true,
+  "detail": {
+   "rejects": {
+    "zero": true,
+    "over": true,
+    "nan": true,
+    "inf": true,
+    "small_buffer": true,
+    "no_deadline": true
+   },
+   "clean_lock_ok": true,
+   "window_ctx_rejected": true
+  }
+ },
+ "wave51_15_corrupt_jsonl_rejected": {
+  "PASS": true,
+  "detail": {
+   "strict_reader": true,
+   "preflight": true,
+   "stage_complete": true
+  }
+ },
+ "wave51_16_formal_production_contract_e2e": {
+  "PASS": true,
+  "detail": {
+   "rc": {
+    "inner_w1": 0,
+    "inner_w2": 0,
+    "select": 0,
+    "outer": 0,
+    "audit": 0
+   },
+   "state_w1": "PAUSED_CUMULATIVE_BUDGET",
+   "n_inner_after_w1": 109,
+   "state_w2": "INNER_COMPLETE",
+   "n_inner": 576,
+   "state_out": "OUTER_COMPLETE",
+   "n_outer": 24,
+   "audit_verdict": "PASS",
+   "audit_mode": "full",
+   "n_ok": 600,
+   "n_selection": 24,
+   "window_entries": 3,
+   "failed_checks": []
   }
  },
  "verdict": "PASS"

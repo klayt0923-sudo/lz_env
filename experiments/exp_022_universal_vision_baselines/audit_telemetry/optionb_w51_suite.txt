@@ -1,0 +1,11 @@
+==============================================================
+EXP022 OptionB · Wave 5.1 SUITE CROSS-CHECK (strict CPU-only)
+[dryrun] EXIT_CODE=0 elapsed=2s FAIL_tags=0 sha_files=4 before==after=True
+[unit] EXIT_CODE=0 elapsed=31s FAIL_tags=0 sha_files=4 before==after=True
+[e2e] EXIT_CODE=0 elapsed=187s FAIL_tags=0 sha_files=4 before==after=True
+SHA256_CONSISTENT_PAIRS=24/24
+[json] dryrun: n_runs=600 by_stage={'inner': 576, 'outer': 24} verdict=PASS
+[json] unit: 83/83 PASS verdict=PASS (txt: 83/83 PASS PASS)
+[json] e2e: verdict=PASS checks=28 failed=0
+UNIT_TOTAL=83 (expect 83)
+SUITE_VERDICT=PASS
