@@ -1,85 +1,36 @@
 ==============================================================
-EXP022 E4 (PSRG) · PURE-CPU PREP EVIDENCE (dry-run + 14 tests)
-DATE_UTC=2026-12-13T14:03:08Z
+EXP022 E4 (+RC-SupCon) · PURE-CPU PREP EVIDENCE (dry-run 288 + 26 tests)
+DATE_UTC=2026-12-13T14:31:30Z
 HOST=lhdx-WS-C621E-SAGE-Series
-CWD=/tmp/e4_cpu/experiments/exp_022_universal_vision_baselines
+CWD=/tmp/e4_rc/experiments/exp_022_universal_vision_baselines
 PYTHON_BIN=/home/lhdx/miniconda3/envs/lz_env/bin/python
 PYTHON_VERSION=Python 3.10.22
 TORCH_VERSION=2.5.1+cu121
 CUDA_AVAILABLE=False
 ENV: CUDA_VISIBLE_DEVICES=[] OMP_NUM_THREADS=4
-SPEC_VERSION=exp022_e4_psrg_v1.0
+SPEC_VERSION=exp022_e4_psrg_v1.1 (RC-SupCon addendum v1.0)
+JSON_STRICT=allow_nan=False
 --- HEAD ---
 SHA256_BEGIN
-  f7c8fc0c7dada330dcdbfcb3434f895cbead6c73b925644ca66ef8b0c323b916  EXP022_E4_PSRG_SPEC_v1.0.md
-  9f7812d4e28cb675928cf57cd50b0c9c6dab7eb865ac109f087e0b73563dd6de  exp022_e4_config.json
-  89bfb26624fa7e2769b07a9ffb6041cda8c844b29f15171a75dc296b15037bf8  exp022_e4_psrg.py
-  82eee32a523ce9fa476e82b7d64a2f7523f37c995a2b75362f0e98fc0db39242  exp022_e4_runner.py
-  a1984977c707d60a306bdf648c72cb5de365d006199834de896d6db34ad592bd  test_exp022_e4_cpu.py
+  9c1836daaaeff9a47a6bb639bbd2c0adf677d85324dc53b628df9cd72cb1fc63  EXP022_E4_PSRG_SPEC_v1.0.md
+  742dbe565875dd43cd871370e3bcf038a78bf459e528a3e05264a27fe313a377  EXP022_E4_RC_SUPCON_ADDENDUM_v1.0.md
+  678ab42b3aed5e3c48e98aef0898f1d96c5fd48942e5c80915f672a1f1fe6e0b  exp022_e4_config.json
+  4ee3564aedb5d09642ddb2bb71684a3d6c30f5da398ca07dcd447d382cc428b2  exp022_e4_psrg.py
+  5b3847c0098c2272ea35d8dc0637ee6ce3194810f9bfd4d34bb203fc875eda70  exp022_e4_rc_supcon.py
+  0d7935961dbf53cea603333e74b30c24b98864bc70c1bccea2927347736d0e80  exp022_e4_runner.py
+  503259268c1ba1bb42c356979669ba79abd91b9a25445ff046f2c72e4b52acdb  test_exp022_e4_cpu.py
   8e6600a86a069ea3b0e047983f6638cd6ef87ec64fe284212b4c160af1175d94  exp022_optionb_runner.py
   b0c287dbfbe8404dccfa1388f1ad57b92ab76d913445ba45448ac94ccda29661  exp022_runner.py
   ac014fe75f7a8f8b98ced38da3b9a23c831240d46cd1cc29539b32941656aebb  exp022_pixel_augment.py
   15e9c2fe9c319c988912ba1970a2f3a8df42816830c6207bfa0a104441b61afb  exp022_optionb_config.json
 SHA256_END
 FROZEN_UNCHANGED=YES
---- 1) DRY-RUN (expect 240 runs) ---
-{
- "n_runs": 240,
- "by_stage": {
-  "inner": 180,
-  "outer": 60
- },
- "per_arm": {
-  "e4_attn_ce": 48,
-  "e4_attn_supcon": 48,
-  "e4_psrg_ce": 48,
-  "e4_psrg_supcon": 48,
-  "e4_edge_supcon": 48
- },
- "pooling_param_report": {
-  "mean": 0,
-  "simple": 769,
-  "psrg": 771,
-  "edge": 2,
-  "locked": {
-   "mean": 0,
-   "simple": 769,
-   "psrg": 771,
-   "edge": 2
-  },
-  "match": true
- },
- "checks": {
-  "n_runs_240": true,
-  "arms_5": true,
-  "arm_order_locked": true,
-  "per_arm_48": true,
-  "inner_36_per_arm": true,
-  "outer_12_per_arm": true,
-  "inner_180_outer_60": true,
-  "core_192_edge_48": true,
-  "inner_grid_4x3x3": true,
-  "one_inherited_hyper_combo": true,
-  "inherit_map_complete": true,
-  "fp32_only": true,
-  "lam_is_1": true,
-  "tau_sim_007": true,
-  "metric_dim_128": true,
-  "bs32_maxepochs8_patience3": true,
-  "min_delta_0001": true,
-  "namespaces_e4_isolated": true,
-  "tokens_256_no_cls": true,
-  "pool_param_counts_locked": true,
-  "pooling_spec_locked": true,
-  "protocol_isolated_from_optionb": true,
-  "n_params_0_769_771_2": true
- },
- "verdict": "PASS"
-}
+--- 1) DRY-RUN (expect 288 runs) ---
+{"n_runs": 288, "by_stage": {"inner": 216, "outer": 72}, "per_arm": {"e4_attn_ce": 48, "e4_attn_supcon": 48, "e4_psrg_ce": 48, "e4_psrg_supcon": 48, "e4_psrg_rc_supcon": 48, "e4_edge_supcon": 48}, "pooling_param_report": {"mean": 0, "simple": 769, "psrg": 771, "edge": 2, "locked": {"mean": 0, "simple": 769, "psrg": 771, "edge": 2}, "match": true}, "checks": {"n_runs_288": true, "arms_6": true, "arm_order_locked": true, "per_arm_48": true, "inner_36_per_arm": true, "outer_12_per_arm": true, "inner_216_outer_72": true, "core_240_edge_48": true, "rc_arm_locked": true, "inner_grid_4x3x3": true, "one_inherited_hyper_combo": true, "inherit_map_complete": true, "fp32_only": true, "lam_is_1": true, "tau_sim_007": true, "metric_dim_128": true, "bs32_maxepochs8_patience3": true, "min_delta_0001": true, "namespaces_e4_isolated": true, "tokens_256_no_cls": true, "pool_param_counts_locked": true, "pooling_spec_locked": true, "protocol_isolated_from_optionb": true, "n_params_0_769_771_2": true}, "verdict": "PASS"}
 DRYRUN_EXIT_CODE=0
 
---- 2) UNIT TESTS (14 items) ---
-=== EXP022 E4 PSRG 纯 CPU 合成测试（14 项）===
+--- 2) UNIT TESTS (26 items: 14 原 + RC-01..RC-12) ---
+=== EXP022 E4 PSRG + RC-SupCon 纯 CPU 合成测试（26 项）===
 The installed version of bitsandbytes was compiled without GPU support. 8-bit optimizers, 8-bit multiplication, and GPU quantization are unavailable.
   [PASS] e4_1_mean_pooling_strict_equivalence -> {"bitwise_equal_h_mean": true, "n_params": 0, "tokens": 256, "equals_optionb_patch_mean": true, "forbid_cls": true, "aux_mode": "mean"}
   [PASS] e4_2_token_pixel_alignment_256 -> {"n_tokens": 256, "grid": 16, "patch": 14, "max_abs_err_vs_manual_patch_loop": 1.4901161193847656e-08, "probe_index": 55, "moved_shape": [16, 16]}
@@ -87,31 +38,49 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
   [PASS] e4_4_grayscale_inversion_polarity_invariant -> {"d_energy": 1.4901161193847656e-08, "d_phi": 1.1920928955078125e-07, "d_eta": 1.1920928955078125e-07, "d_score": 1.1920928955078125e-07}
   [PASS] e4_5_stroke_local_edge_response -> {"bar_patch_col": 7, "top16_cols": [7], "bar_col_min_phi": 0.941173, "other_cols_max_phi": 0.0, "contrast_ratio": 941173136234.283}
   [PASS] e4_6_isolation_penalty_formula -> {"d_local_mean_vs_ref": 1.1920928955078125e-07, "d_eta_vs_ref": 1.1920928955078125e-07, "isolated_center_eta": 0.9, "neighbor_eta_zero": true, "edge_cell_valid_neighbors": 5, "edge_cell_mean": 0.16, "inner_cell_valid_neighbors": 8, "inner_cell_mean": 0.1}
-  [PASS] e4_7_score_structure_fusion_params_have_valid_grads -> {"modes": {"simple": {"n_params": 769, "all_valid": true, "a": NaN, "c": NaN, "alpha": 0.1}, "psrg": {"n_params": 771, "all_valid": true, "a": 1.0, "c": 0.5, "alpha": 0.1}, "edge": {"n_params": 2, "all_valid": true, "a": 1.0, "c": NaN, "alpha": 0.1}}, "init_lo
+  [PASS] e4_7_score_structure_fusion_params_have_valid_grads -> {"modes": {"simple": {"n_params": 769, "all_valid": true, "a": null, "c": null, "alpha": 0.1}, "psrg": {"n_params": 771, "all_valid": true, "a": 1.0, "c": 0.5, "alpha": 0.1}, "edge": {"n_params": 2, "all_valid": true, "a": 1.0, "c": null, "alpha": 0.1}}, "a_c_
   [PASS] e4_8_param_counts_exact -> {"counts": {"mean": 0, "simple": 769, "psrg": 771, "edge": 2}, "locked": {"mean": 0, "simple": 769, "psrg": 771, "edge": 2}, "names": {"mean": [], "simple": ["theta_alpha", "u"], "psrg": ["theta_a", "theta_alpha", "theta_c", "u"], "edge": ["theta_a", "theta_al
   [PASS] e4_9_shared_augment_no_extra_rng -> {"augmented_inputs_bitwise_equal": true, "generator_state_unchanged_by_prior": true, "prior_deterministic": true, "tokens": [8, 256, 768]}
   [PASS] e4_10_dual_stream_single_concat_forward -> {"backbone_forward_calls": 2, "head_forward_calls": 2, "concat_batch": 8, "n_batches": 2, "pool_params_updated": true, "pool_params": ["u", "theta_alpha"]}
-  [PASS] e4_11_pooling_head_ckpt_full_roundtrip -> {"bitwise_identical": true, "ckpt_bytes": 522926, "sha256": "aaf09139b0025560", "identity_errors": [], "missing_pool_state_rejected": true, "pool_state_params": 771, "pool_spec_mode": "psrg", "mount": 4}
+  [PASS] e4_11_pooling_head_ckpt_full_roundtrip -> {"bitwise_identical": true, "ckpt_bytes": 522926, "sha256": "e9019314391b9856", "identity_errors": [], "missing_pool_state_rejected": true, "pool_state_params": 771, "pool_spec_mode": "psrg", "mount": 4}
   [PASS] e4_12_deterministic_inference_no_random -> {"same_predictions": true, "rng_state_unchanged": true, "forward_bitwise_identical": true, "eval_mode": true, "n": 8}
   [PASS] e4_13_no_pixel_branch_equals_simpleattn -> {"same_u": true, "bitwise_identical": true, "attention_identical": true, "pixel_on_differs": true, "max_abs_diff": 0.0002496819943189621}
-  [PASS] e4_14_ledger_output_protocol_isolation -> {"namespaces": ["runs_e4", "runs_e4_smoke"], "protocol_hash": "c9cf4e168c0738f9593a3e985e38dd0f", "protocol_differs_from_optionb": true, "path_rejects": {"optionb_runs": true, "optionb_smoke": true, "batch1": true, "smoke": true, "sealed_exp020": true}, "own_d
+  [PASS] e4_14_ledger_output_protocol_isolation -> {"namespaces": ["runs_e4", "runs_e4_smoke"], "protocol_hash": "ba42b69d5e8c1af52461febf098cb412", "protocol_differs_from_optionb": true, "path_rejects": {"optionb_runs": true, "optionb_smoke": true, "batch1": true, "smoke": true, "sealed_exp020": true}, "own_d
+  [PASS] rc_01_phi_minus_eta_equals_min_phi_m -> {"max_abs_diff": 0.0, "isolated_fraction": 0.449219, "isolated_branch_max_err": 0.0, "non_isolated_branch_max_err": 0.0}
+  [PASS] rc_02_reliability_in_unit_interval_finite -> {"per_input": {"random": {"min": 0.49222946, "max": 0.49358553, "finite": true, "in_unit_interval": true}, "constant": {"min": 0.0, "max": 0.0, "finite": true, "in_unit_interval": true}, "saturated": {"min": 0.0, "max": 0.0, "finite": true, "in_unit_interval":
+  [PASS] rc_03_constant_q_equals_frozen_l_supcon -> {"l_supcon": 4.2454381, "l_rc_last_q": 4.24543858, "n_pos": 20, "n_neg": 20, "q_values_checked": [0.0, 0.5, 0.9]}
+  [PASS] rc_04_stop_grad_blocks_q_branch_keeps_psrg_metric -> {"q_branch_max_grad": null, "pooling_u_max_grad": 0.4463631809, "pooling_alpha_max_grad": 0.0012063396, "metric_head_max_grad": 2.4583230019, "q_requires_grad_before": true}
+  [PASS] rc_05_low_reliability_anchor_downweighted -> {"loss_vs_ref": 7.416e-08, "low_q_anchor_grad_norm_uniform_q": 4.63893016, "low_q_anchor_grad_norm_mixed_q": 2.30224907, "kappa_monotone_with_q": true, "ess_ratio_uniform": 1.0, "ess_ratio_mixed": 0.73391}
+  [PASS] rc_06_low_reliability_positive_downweighted -> {"pi_ratio_observed": 2.505167, "pi_ratio_expected_sqrt_rho": 2.505167, "loss_vs_ref": 4.12208e-07, "positive_weight_off_ignores_q": 0.0}
+  [PASS] rc_07_single_positive_anchor_still_downweighted -> {"loss_q_high": 1.08303857, "loss_q_low": 0.37652463, "loss_anchor_weight_off_low": 1.08303857, "loss_anchor_weight_off_high": 1.08303857, "kappa_min_high_q": 0.25, "kappa_min_low_q": 0.05043478, "pi_all_single": true}
+  [PASS] rc_08_no_valid_positive_differentiable_zero -> {"loss": 0.0, "requires_grad": true, "grad_all_zero": true, "n_valid_anchors": 0, "no_pos_batch": 1.0}
+  [PASS] rc_09_same_group_always_excluded -> {"same_group_only_loss": 0.0, "same_pos": 0, "same_neg": 24, "same_neg_expected": 24, "mixed_pos": 12, "mixed_pos_expected": 12, "mixed_neg": 12, "mixed_neg_expected": 12}
+  [PASS] rc_10_stream_b_alignment -> {"rc_l_aux_first_A_flip": 3.647663831711, "rc_l_aux_first_A_orig": 3.647663831711, "delta_rc_loss": 0.0, "rc_q_first_flip": 0.49422032, "rc_q_first_orig": 0.49422032, "delta_q": 0.0, "l_main_first_flip": 0.6833109856, "l_main_first_orig": 0.6833126545, "l_main
+  [PASS] rc_11_psrg_rc_param_count_771 -> {"arm": "e4_psrg_rc_supcon", "pool_mode": "psrg", "aux_kind": "rc_supcon", "n_pooling_params": 771, "locked": 771, "config_wired": true}
+  [PASS] rc_12_lora_pooling_metric_real_updates -> {"n_lora_tensors": 4, "lora_grad_delta": {"qkv": {"grad": 1.220123, "delta": 0.11125074}, "proj": {"grad": 0.748833, "delta": 0.11561549}}, "pooling_updated": true, "n_pooling_params": 771, "metric_head_delta": 0.47766426, "cls_head_delta": 0.05776856, "rc_los
 
-14/14 PASS | VERDICT=PASS | real_image_reads=0 | gpu_bytes=0 | pool_params={'mean': 0, 'simple': 769, 'psrg': 771, 'edge': 2}
+26/26 PASS | VERDICT=PASS | real_image_reads=0 | gpu_bytes=0 | pool_params={'mean': 0, 'simple': 769, 'psrg': 771, 'edge': 2}
 UNIT_EXIT_CODE=0
-ELAPSED_SEC=8
+
+--- 3) STRICT JSON CHECK ---
+STRICT_JSON_OK=True nan_tokens=[] tests=26/26 verdict=PASS
+STRICT_JSON_EXIT_CODE=0
+ELAPSED_SEC=9
 --- TAIL ---
 SHA256_BEGIN
-  f7c8fc0c7dada330dcdbfcb3434f895cbead6c73b925644ca66ef8b0c323b916  EXP022_E4_PSRG_SPEC_v1.0.md
-  9f7812d4e28cb675928cf57cd50b0c9c6dab7eb865ac109f087e0b73563dd6de  exp022_e4_config.json
-  89bfb26624fa7e2769b07a9ffb6041cda8c844b29f15171a75dc296b15037bf8  exp022_e4_psrg.py
-  82eee32a523ce9fa476e82b7d64a2f7523f37c995a2b75362f0e98fc0db39242  exp022_e4_runner.py
-  a1984977c707d60a306bdf648c72cb5de365d006199834de896d6db34ad592bd  test_exp022_e4_cpu.py
+  9c1836daaaeff9a47a6bb639bbd2c0adf677d85324dc53b628df9cd72cb1fc63  EXP022_E4_PSRG_SPEC_v1.0.md
+  742dbe565875dd43cd871370e3bcf038a78bf459e528a3e05264a27fe313a377  EXP022_E4_RC_SUPCON_ADDENDUM_v1.0.md
+  678ab42b3aed5e3c48e98aef0898f1d96c5fd48942e5c80915f672a1f1fe6e0b  exp022_e4_config.json
+  4ee3564aedb5d09642ddb2bb71684a3d6c30f5da398ca07dcd447d382cc428b2  exp022_e4_psrg.py
+  5b3847c0098c2272ea35d8dc0637ee6ce3194810f9bfd4d34bb203fc875eda70  exp022_e4_rc_supcon.py
+  0d7935961dbf53cea603333e74b30c24b98864bc70c1bccea2927347736d0e80  exp022_e4_runner.py
+  503259268c1ba1bb42c356979669ba79abd91b9a25445ff046f2c72e4b52acdb  test_exp022_e4_cpu.py
   8e6600a86a069ea3b0e047983f6638cd6ef87ec64fe284212b4c160af1175d94  exp022_optionb_runner.py
   b0c287dbfbe8404dccfa1388f1ad57b92ab76d913445ba45448ac94ccda29661  exp022_runner.py
   ac014fe75f7a8f8b98ced38da3b9a23c831240d46cd1cc29539b32941656aebb  exp022_pixel_augment.py
   15e9c2fe9c319c988912ba1970a2f3a8df42816830c6207bfa0a104441b61afb  exp022_optionb_config.json
 SHA256_END
 FROZEN_UNCHANGED=YES
-NEW_FILES_COUNT=5
+NEW_FILES_COUNT=7
 EXISTING_FILES_MODIFIED=0
 EXIT_CODE=0

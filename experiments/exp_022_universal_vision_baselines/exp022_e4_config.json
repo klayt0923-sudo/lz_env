@@ -3,18 +3,20 @@
  "suite": "e4",
  "spec": "EXP022_E4_PSRG_SPEC_v1.0.md",
  "spec_version": "exp022_e4_psrg_v1.0",
+ "addendum": "EXP022_E4_RC_SUPCON_ADDENDUM_v1.0.md",
  "base": {
   "experiment": "EXP022 Option B（E3-SupCon / E3-noContrast 匹配对照）",
   "branch": "feat/exp022-optionb-sota-prep",
   "commit": "ed09cbb",
-  "purpose": "**只替换 token 汇聚头**（Mean / SimpleAttn / PSRG / Edge-only）；主损失、双流采样、增强、LoRA、早停、选参、外层推理全部沿用 Option B，保证可比",
+  "purpose": "**只替换 token 汇聚头 / Stream B 辅助损失的权重口径**（Mean / SimpleAttn / PSRG / Edge-only / PSRG-RC）；主损失、双流采样、增强、LoRA、早停、选参、外层推理全部沿用 Option B，保证可比",
   "unchanged": [
    "L_BS(τ) 主损失与 λ·L_aux（λ=1.0）",
    "双流 concat 单次前向与共享 schedule_hash",
    "exp022_pixel_augment 方案 B 增强（归一化后不 clamp）",
    "LoRA r=8/alpha=16/dropout=0.05，target=qkv+proj",
    "max_epochs=8 / patience=3 / min_delta=0.001 / monitor=inner_C_eval_macro_f1",
-   "FP32 ONLY、resume_key 13 元 + 协议指纹"
+   "FP32 ONLY、resume_key 13 元 + 协议指纹",
+   "冻结的 OB.l_supcon（RC 为**新增**实现，绝不改动该文件）"
   ]
  },
  "init": "exp_001c",
@@ -23,13 +25,15 @@
   "e4_attn_supcon",
   "e4_psrg_ce",
   "e4_psrg_supcon",
+  "e4_psrg_rc_supcon",
   "e4_edge_supcon"
  ],
  "core_arms": [
   "e4_attn_ce",
   "e4_attn_supcon",
   "e4_psrg_ce",
-  "e4_psrg_supcon"
+  "e4_psrg_supcon",
+  "e4_psrg_rc_supcon"
  ],
  "edge_only_arms": [
   "e4_edge_supcon"
@@ -39,6 +43,7 @@
   "e4_attn_supcon": "simple",
   "e4_psrg_ce": "psrg",
   "e4_psrg_supcon": "psrg",
+  "e4_psrg_rc_supcon": "psrg",
   "e4_edge_supcon": "edge"
  },
  "arm_aux": {
@@ -46,6 +51,7 @@
   "e4_attn_supcon": "supcon",
   "e4_psrg_ce": "ce",
   "e4_psrg_supcon": "supcon",
+  "e4_psrg_rc_supcon": "rc_supcon",
   "e4_edge_supcon": "supcon"
  },
  "sources": [
@@ -70,7 +76,8 @@
   "main_loss": "bs",
   "aux_loss": {
    "ce": "CE(cls_head(f_B), y_B)",
-   "supcon": "SupCon(z_B), T=0.07, metric_dim=128"
+   "supcon": "SupCon(z_B), T=0.07, metric_dim=128（冻结 OB.l_supcon）",
+   "rc_supcon": "RC-SupCon(z_B, q_B)：双层可靠性归一化（锚 κ + 正样本 π，可靠性 stop-grad），T=0.07, eps_q=0.1"
   },
   "loss": "l_main + lambda * l_aux",
   "lambda": 1.0,
@@ -121,10 +128,11 @@
    "energy": "E_i = sqrt((1/196) * Σ_{p∈patch_i}(Gx²+Gy²) + eps²) - eps",
    "phi": "phi_i = E_i / (E_i + mean(E) + eps)",
    "isolation": "m_i = valid-8-neighborhood mean(phi)（边界只算有效邻居，非周期）；eta_i = max(0, phi_i - m_i)",
+   "phi_minus_eta": "phi_i - eta_i = min(phi_i, m_i)（恒等式，RC-01 逐点核验）",
    "semantic": "psi_i = u^T LN0(h_i)，u∈R^768 ~ N(0, 0.01²)，LN0 无仿射",
    "psrg_score": "r_i = psi_i + a*phi_i - c*eta_i，a=softplus(theta_a)，c=softplus(theta_c)",
-   "simple_score": "r_i = psi_i",
-   "edge_score": "r_i = a*phi_i",
+   "simple_score": "r_i = psi_i（**无 a/c 参数**：遥测字段 a/c 一律 `null`，禁止 NaN）",
+   "edge_score": "r_i = a*phi_i（**无 c 参数**：c = `null`）",
    "tau_p": 1.0,
    "a0": 1.0,
    "c0": 0.5,
@@ -132,6 +140,7 @@
    "u_init_std": 0.01,
    "fusion": "h_out = (1-alpha)*mean_i(h_i) + alpha*Σ_i Softmax(r/tau_p)_i * h_i，alpha=sigmoid(theta_alpha)",
    "no_extra_rng": "像素先验为纯确定性算子，**不消耗任何 generator**",
+   "a_c_missing_is_null": true,
    "param_lock": {
     "mean": 0,
     "simple": 769,
@@ -145,6 +154,28 @@
     "edge": "theta_a(1) + theta_alpha(1)"
    }
   },
+  "rc_supcon": {
+   "module": "exp022_e4_rc_supcon.py",
+   "version": "exp022_e4_rc_supcon_v1.0",
+   "name": "Reliability-Calibrated SupCon（双层可靠性归一化 SupCon）",
+   "reliability_proxy": "Structure-Support Reliability Proxy",
+   "q": "q_i = Σ_j w_ij (phi_j - eta_j) = Σ_j w_ij min(phi_j, m_j) ∈ [0,1)",
+   "rho": "rho_i = eps_q + (1-eps_q) * sg(q_i)，sg = stop-gradient，eps_q = 0.1",
+   "q_source": "stream_b（q_b = q[na:]，Stream A 的 BS 主损失不变）",
+   "positive_weight": "pi_ip = sqrt(rho_p) / Σ_{k∈P(i)} sqrt(rho_k)",
+   "anchor_weight": "kappa_i = rho_i / Σ_{j∈A} rho_j",
+   "loss": "L_rc = Σ_{i∈A} kappa_i * ( - Σ_{p∈P(i)} pi_ip * log_softmax_{P∪N}(sim_ip) )",
+   "mask": "pos = same_y & ~same_g & ~eye; neg = ~same_y & ~same_g & ~eye; valid = pos | neg（与 l_supcon 完全一致）",
+   "no_pos_batch": "无合法正样本 ⇒ kappa = 0 ⇒ 返回可微 0",
+   "degenerate_equivalence": "常量 q ⇒ pi 与 kappa 退化为均匀 ⇒ 与冻结 OB.l_supcon() 等价（RC-03）",
+   "stop_grad": true,
+   "temperature": 0.07,
+   "eps_q": 0.1,
+   "anchor_weight_on": true,
+   "positive_weight_on": true,
+   "param_lock": 771,
+   "note": "只作为 Stream B 辅助损失的**权重口径**；不新增可训练参数，PSRG 参数量仍 771"
+  },
   "selection": {
    "mode": "A+（两层选参）",
    "inherit_from": "runs_optionb/selection.json（Option B 正式选参产物）",
@@ -153,6 +184,7 @@
     "e4_attn_supcon": "e3_supcon",
     "e4_psrg_ce": "e3_nocontrast",
     "e4_psrg_supcon": "e3_supcon",
+    "e4_psrg_rc_supcon": "e3_supcon",
     "e4_edge_supcon": "e3_supcon"
    },
    "inherit_fields": [
@@ -161,27 +193,61 @@
    ],
    "epoch_selection": "独立 3-round Inner epoch 选择：按 (arm, seed, fold) 的 3 条 Inner 记录 inner_val 曲线取 epoch 均值最大者（max_epochs=8, patience=3, min_delta=0.001）",
    "epoch_selection_source": "inner_jsonl（**不继承** Option B 的 best_epoch）",
+   "boundary": "A+ 的继承只到 (lr_head, tau) 与配对基准选择；**epoch 与可靠性权重一律独立**，不得反向影响 Option B 的选参",
    "fail_closed": true
   },
   "stats": {
-   "tail_class": {
-    "definition": "单来源尾类：对给定 (outer_fold, inner_round)，类 c ∈ C_train 的**来源支撑集大小 == 1**（即该类样本只来自一个来源）即为尾类",
-    "source_rule": "只从 Inner train 的 C_train 判定，**绝不读取 Outer 测试标签**",
-    "reporting": "head / tail 两组分别报 macro-F1 与支持数；尾类集合按 (fold, inner_round) 冻结进 selection.json"
+   "buckets": {
+    "scheme": "stage1_v2.frozen_buckets（EXP020 冻结；**只读**）",
+    "names": [
+     "head",
+     "medium",
+     "tail"
+    ],
+    "freeze_rule": "桶归属在数据冻结时一次性确定并写入 selection.json，评测期间**不得重算**（禁止按测试集重分桶）",
+    "computed_from": "Inner train 的类别支持（**绝不读取 Outer 测试标签**）"
+   },
+   "source_coverage": {
+    "basis": "current_outer_train",
+    "definition": "类 c 在**当前 Outer Train Query** 中出现的不同来源数：0=Unseen，1=Single-source，>=2=Multi-source",
+    "reporting": "逐类报告覆盖度与支持数；覆盖度分布（0/1/>=2）作为表级统计",
+    "no_test_peeking": true
+   },
+   "single_source_tail": {
+    "definition": "Single-source ∩ Tail（Single-source 依据当前 Outer Train 覆盖度，Tail 依据冻结桶）",
+    "reporting": "单独一列报 macro-F1 与支持数；**不并入** head/tail 主表"
+   },
+   "unseen": {
+    "definition": "当前 Outer Train 支持数为 0 的类（仅可能出现在评测集中）",
+    "reporting": "**单独报告**（支持数与命中率），不并入 macro-F1、不静默丢弃"
    },
    "bootstrap": {
-    "method": "按类分层的配对 bootstrap（每次重采样保持类别分布）",
+    "method": "Group-Cluster 配对 Bootstrap（cluster = qgrp；同组样本整体重采样，保持组内相关结构）",
+    "n_resamples": 10000,
+    "cluster": "qgrp",
+    "paired": true,
+    "pairing_rule": "(outer_fold, seed) 成对，同一重采样索引同时作用于 E4 臂与其配对的 Option B 臂",
     "statistic": "Δmacro-F1 = E4 臂 − 配对 Option B 臂（同 fold、同 seed）",
-    "n_resamples": 2000,
     "ci": "95% percentile",
     "seed": 20261213,
-    "pairing": "(outer_fold, seed) 成对，禁止跨种子混合",
+    "multiple_comparison": {
+     "method": "holm",
+     "family": "全部 (arm × bucket) 对比（head/medium/tail/single-source-tail/unseen 各桶与总体）",
+     "alpha": 0.05,
+     "note": "Holm 逐步校正，报告校正后 p 与是否拒绝原假设"
+    },
     "report": [
      "mean Δ",
      "95% CI",
+     "Holm 校正后 p",
      "per-source macro-F1",
-     "tail/head 分组 Δ"
+     "tail/head/single-source-tail/unseen 分组 Δ"
     ]
+   },
+   "per_seed": {
+    "rule": "**逐种子独立计算与报告**（Δ 与 CI 都在单种子内完成）；**禁止跨种子拼接/池化**",
+    "seed_pooling": "none",
+    "aggregation": "如需汇总，只能对**已算好的逐种子点估计**做均值±范围报告，且必须显式标注 n=3 种子"
    }
   }
  },
@@ -203,22 +269,26 @@
   "outer_runs_per_arm": 12,
   "note": "Inner 只有 1 个超参组合（lr_head/tau 由 A+ 继承 Option B），4 折 × 3 种子 × 3 轮 = 36；Outer 4 折 × 3 种子 = 12"
  },
- "n_runs": 240,
+ "n_runs": 288,
  "by_stage": {
-  "inner": 180,
-  "outer": 60,
+  "inner": 216,
+  "outer": 72,
   "inference": 0
  },
  "n_runs_per_arm": {
   "inner": 36,
   "outer": 12
  },
- "matrix_note": "3×2 + Edge-only = 240 runs：核心 4 臂 × 48 = 192（attn/psrg × ce/supcon），Edge-only 1 臂 × 48 = 48",
+ "matrix_note": "6 臂 × 48 = 288 runs：核心 5 臂（attn/psrg/psrg_rc × ce/supcon）= 240，Edge-only 1 臂 = 48",
  "budget": {
-  "note": "E4 只替换汇聚头，单 run 成本与 Option B 同量级；具体窗口预算在 Gate E4-C 按 Option B 实测速率校准后冻结",
+  "note": "E4 只替换汇聚头与 Stream B 辅助损失权重，单 run 成本与 Option B 同量级；窗口预算在 GPU 阶段按 Option B 实测速率校准后冻结",
   "cumulative_budget_sec": 306000,
   "warn_sec": 270000,
   "window_buffer_sec": 1800
+ },
+ "json_strict": {
+  "allow_nan": false,
+  "note": "所有落盘 JSON 强制 json.dumps(..., allow_nan=False)；缺失值一律 null，禁止 NaN/Inf"
  },
  "governance": {
   "independent_module": true,

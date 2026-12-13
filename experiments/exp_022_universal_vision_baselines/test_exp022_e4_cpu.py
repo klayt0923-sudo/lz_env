@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import shutil
 import sys
@@ -247,8 +248,11 @@ def t7_grads_valid_init():
     rec("e4_7_score_structure_fusion_params_have_valid_grads",
         all(v["all_valid"] for v in out.values()) and inits_ok,
         {"modes": {k: {"n_params": v["n_params"], "all_valid": v["all_valid"],
-                       "a": round(v["a"], 6), "c": round(v["c"], 6),
+                       "a": (None if v["a"] is None else round(v["a"], 6)),
+                       "c": (None if v["c"] is None else round(v["c"], 6)),
                        "alpha": round(v["alpha"], 6)} for k, v in out.items()},
+         "a_c_missing_is_null": all(out[m]["a"] is None for m in ("simple",))
+         and all(out[m]["c"] is None for m in ("simple", "edge")),
          "init_locked": inits_ok})
 
 
@@ -511,8 +515,398 @@ def t14_isolation(tmp):
          "outer_without_ckpt_rejected": dirty_ok})
 
 
+
+# =====================================================================================
+# RC-SupCon：RC-01..RC-12（双层可靠性归一化）
+# =====================================================================================
+import exp022_e4_rc_supcon as RC                                  # noqa: E402
+
+
+def _rc_ref(z, y, g, q, *, temperature=0.07, eps_q=0.1, anchor_weight=True,
+            positive_weight=True):
+    """**独立参考实现**（float64 循环版）：只用于交叉验证 RC 的公式，不复用其代码。"""
+    z64 = z.detach().double()
+    n = int(z64.shape[0])
+    yy = [int(v) for v in y.tolist()]
+    gg = [int(v) for v in g.tolist()]
+    qq = [float(v) for v in q.detach().double().tolist()]
+    rho = [eps_q + (1.0 - eps_q) * max(0.0, min(1.0, v)) for v in qq]
+    sim = (z64 @ z64.t()) / float(temperature)
+    li, kappa, pi_all = [], [], []
+    for i in range(n):
+        P = [j for j in range(n) if yy[j] == yy[i] and gg[j] != gg[i] and j != i]
+        N = [j for j in range(n) if yy[j] != yy[i] and gg[j] != gg[i] and j != i]
+        if not P:
+            li.append(torch.zeros((), dtype=torch.float64))
+            kappa.append(0.0)
+            pi_all.append({})
+            continue
+        idx = sorted(P + N)
+        s_i = sim[i, idx]
+        logp = s_i - torch.logsumexp(s_i, dim=0)
+        pos_of = {j: k for k, j in enumerate(idx)}
+        if positive_weight:
+            w = [math.sqrt(rho[j]) for j in P]
+            tot = sum(w)
+            pi = {j: w[k] / tot for k, j in enumerate(P)}
+        else:
+            pi = {j: 1.0 / len(P) for j in P}
+        li.append(-sum(pi[j] * logp[pos_of[j]] for j in P))
+        kappa.append(rho[i] if anchor_weight else 1.0)
+        pi_all.append(pi)
+    ksum = sum(kappa)
+    if ksum > 0:
+        loss = sum((k / ksum) * l for k, l in zip(kappa, li))
+        kappa_n = [k / ksum for k in kappa]
+    else:
+        loss = sum(l * 0.0 for l in li)
+        kappa_n = [0.0] * n
+    return loss, kappa_n, pi_all
+
+
+def _mk_batch(n=8, seed=0):
+    """可用的 y/g 组合：保证存在 same-y-diff-g 正样本对与 diff-y 负样本对。"""
+    torch.manual_seed(seed)
+    y = torch.tensor([0, 0, 0, 1, 1, 1, 0, 1])[:n]
+    g = torch.tensor([0, 1, 2, 0, 1, 2, 0, 0])[:n]
+    z = F.normalize(torch.randn(n, 16, generator=torch.Generator().manual_seed(seed)), dim=-1)
+    return z, y, g
+
+
+def rc_01_phi_minus_eta_identity():
+    x01 = _x01(b=1, seed=101)
+    x01[:, :, :, 60:74] = 1.0                              # 造几条结构
+    pri = P.pixel_prior(x01)
+    lhs = pri["phi"] - pri["eta"]
+    rhs = torch.minimum(pri["phi"], pri["local_mean"])
+    d = float((lhs - rhs).abs().max())
+    frac_isolated = float((pri["phi"] > pri["local_mean"]).float().mean())
+    # 逐点：isolated ⇒ φ−η == m；否则 == φ
+    iso = pri["phi"] > pri["local_mean"]
+    ok_iso = float((lhs[iso] - pri["local_mean"][iso]).abs().max()) if bool(iso.any()) else 0.0
+    ok_non = float((lhs[~iso] - pri["phi"][~iso]).abs().max()) if bool((~iso).any()) else 0.0
+    rec("rc_01_phi_minus_eta_equals_min_phi_m",
+        d < 1e-7 and ok_iso < 1e-7 and ok_non < 1e-7,
+        {"max_abs_diff": d, "isolated_fraction": round(frac_isolated, 6),
+         "isolated_branch_max_err": ok_iso, "non_isolated_branch_max_err": ok_non})
+
+
+def rc_02_reliability_range():
+    outs = {}
+    ok = True
+    for tag, x01 in (("random", _x01(b=2, seed=102)),
+                     ("constant", torch.full((2, 3, P.IMG, P.IMG), 0.37)),
+                     ("saturated", torch.ones(2, 3, P.IMG, P.IMG)),
+                     ("inverted", 1.0 - _x01(b=2, seed=103))):
+        h = _h(seed=104)
+        head = P.PoolingHead("psrg", seed=3)
+        pooled, aux = head(h, x01)
+        q = RC.structure_support_reliability(aux["attn"], aux["phi"], aux["eta"])
+        fin = bool(torch.isfinite(q).all())
+        rng = float(q.min()) >= 0.0 and float(q.max()) < 1.0
+        outs[tag] = {"min": round(float(q.min()), 8), "max": round(float(q.max()), 8),
+                     "finite": fin, "in_unit_interval": bool(rng)}
+        ok &= fin and rng
+    rho = RC.RC_LOCK["eps_q"] + (1 - RC.RC_LOCK["eps_q"]) * torch.tensor([0.0, 0.5, 0.999])
+    rec("rc_02_reliability_in_unit_interval_finite",
+        ok and float(rho.min()) > 0.0 and float(rho.max()) <= 1.0,
+        {"per_input": outs, "rho": [round(float(v), 6) for v in rho],
+         "eps_q": RC.RC_LOCK["eps_q"]})
+
+
+def rc_03_constant_q_equals_frozen_supcon():
+    z, y, g = _mk_batch(8, seed=105)
+    z1 = z.clone().requires_grad_(True)
+    z2 = z.clone().requires_grad_(True)
+    l_ob, d_ob = OB.l_supcon(z1, y, g, 0.07)
+    g_ob = torch.autograd.grad(l_ob, z1)[0]
+    for qc in (0.0, 0.5, 0.9):
+        l_rc, d_rc = RC.rc_supcon(z2, y, g, torch.full((8,), qc), temperature=0.07)
+        g_rc = torch.autograd.grad(l_rc, z2, retain_graph=True)[0]
+        dl = abs(float(l_ob) - float(l_rc))
+        dg = float((g_ob - g_rc).abs().max())
+        assert dl < 1e-6 and dg < 1e-6, f"constant q={qc}: dloss={dl} dgrad={dg}"
+    rec("rc_03_constant_q_equals_frozen_l_supcon",
+        abs(float(l_ob) - float(l_rc)) < 1e-6 and d_ob["n_pos_pairs"] == d_rc["n_pos_pairs"]
+        and d_ob["n_neg_pairs"] == d_rc["n_neg_pairs"]
+        and d_rc["stop_grad_on_reliability"] is True,
+        {"l_supcon": round(float(l_ob), 8), "l_rc_last_q": round(float(l_rc), 8),
+         "n_pos": d_rc["n_pos_pairs"], "n_neg": d_rc["n_neg_pairs"],
+         "q_values_checked": [0.0, 0.5, 0.9]})
+
+
+def rc_04_stop_grad_blocks_q_branch():
+    tokens, x01 = _h(b=8, seed=106), _x01(b=8, seed=107)
+    head = P.PoolingHead("psrg", seed=9)
+    pooled, aux = head(tokens, x01)                                # [8, 768]
+    q_raw = RC.structure_support_reliability(aux["attn"], aux["phi"], aux["eta"])   # [8]
+    leaf = torch.tensor(0.0, requires_grad=True)
+    q = (0.1 + 0.8 * torch.sigmoid(leaf)) + 0.0 * q_raw           # [8]，经 leaf 的梯度路径
+    metric = torch.nn.Linear(P.DIM, 16)
+    z = F.normalize(metric(pooled), dim=-1)
+    z, y, g = z, torch.tensor([0, 0, 0, 1, 1, 1, 0, 1]), torch.tensor([0, 1, 2, 0, 1, 2, 0, 0])
+    l_rc, d_rc = RC.rc_supcon(z, y, g, q, temperature=0.07)
+    l_pool = (pooled ** 2).sum() * 1e-3
+    (l_rc + l_pool).backward()
+    leaf_grad = None if leaf.grad is None else float(leaf.grad.abs().max())
+    u_grad = float(head.u.grad.abs().max()) if head.u.grad is not None else 0.0
+    alpha_grad = (float(head.theta_alpha.grad.abs().max())
+                  if head.theta_alpha.grad is not None else 0.0)
+    metric_grad = float(metric.weight.grad.abs().max()) if metric.weight.grad is not None else 0.0
+    rec("rc_04_stop_grad_blocks_q_branch_keeps_psrg_metric",
+        (leaf_grad is None or leaf_grad == 0.0) and u_grad > 0 and alpha_grad > 0
+        and metric_grad > 0 and d_rc["stop_grad_on_reliability"] is True,
+        {"q_branch_max_grad": leaf_grad, "pooling_u_max_grad": round(u_grad, 10),
+         "pooling_alpha_max_grad": round(alpha_grad, 10),
+         "metric_head_max_grad": round(metric_grad, 10),
+         "q_requires_grad_before": bool(q.requires_grad)})
+
+
+def rc_05_low_reliability_anchor_downweighted():
+    z, y, g = _mk_batch(8, seed=108)
+    q_hi = torch.full((8,), 0.95)
+    q_mix = torch.tensor([0.95, 0.95, 0.05, 0.95, 0.05, 0.95, 0.95, 0.05])
+    z1, z2 = z.clone().requires_grad_(True), z.clone().requires_grad_(True)
+    l_hi, d_hi = RC.rc_supcon(z1, y, g, q_hi)
+    l_mix, d_mix = RC.rc_supcon(z2, y, g, q_mix)
+    ref_loss, kappa_ref, _pi = _rc_ref(z, y, g, q_mix)
+    g_hi = torch.autograd.grad(l_hi, z1)[0]
+    g_mix = torch.autograd.grad(l_mix, z2)[0]
+    # 低可靠性 Anchor（q=0.05）梯度范数严格小于高可靠性的同批对照
+    low = [i for i in range(8) if float(q_mix[i]) < 0.5]
+    n_lo_hi = sum(float(g_hi[i].norm()) for i in low) / len(low)
+    n_lo_mix = sum(float(g_mix[i].norm()) for i in low) / len(low)
+    kappa_ok = all(kappa_ref[i] < kappa_ref[j]
+                   for i in low for j in range(8) if float(q_mix[j]) > 0.5)
+    rec("rc_05_low_reliability_anchor_downweighted",
+        float((l_mix - ref_loss).abs()) < 1e-6 and n_lo_mix < n_lo_hi and kappa_ok
+        and d_mix["ess_anchor_ratio"] < d_hi["ess_anchor_ratio"],
+        {"loss_vs_ref": round(float((l_mix - ref_loss).abs()), 12),
+         "low_q_anchor_grad_norm_uniform_q": round(n_lo_hi, 8),
+         "low_q_anchor_grad_norm_mixed_q": round(n_lo_mix, 8),
+         "kappa_monotone_with_q": kappa_ok,
+         "ess_ratio_uniform": d_hi["ess_anchor_ratio"],
+         "ess_ratio_mixed": d_mix["ess_anchor_ratio"]})
+
+
+def rc_06_low_reliability_positive_downweighted():
+    # 单个 Anchor 的两个正样本：q 差 100 倍 ⇒ π 比 == sqrt(ρ 比)
+    z = F.normalize(torch.randn(6, 16, generator=torch.Generator().manual_seed(109)), dim=-1)
+    # y = [0,0,0,1,1,1], g = [0,1,2,0,1,2]：anchor 0 的正样本 = {1, 2}（恰 2 个）
+    y = torch.tensor([0, 0, 0, 1, 1, 1])
+    g = torch.tensor([0, 1, 2, 0, 1, 2])
+    q = torch.tensor([0.9, 0.9, 0.05, 0.9, 0.9, 0.9])
+    loss, diag = RC.rc_supcon(z, y, g, q)
+    _l, kappa, pi = _rc_ref(z, y, g, q)
+    eps = RC.RC_LOCK["eps_q"]
+    rho = [eps + (1 - eps) * float(v) for v in q]
+    p_of_0 = pi[0]                                     # anchor 0 的两个正样本 {1, 2}
+    assert len(p_of_0) == 2, f"RC-06 需要 2 个正样本，实得 {len(p_of_0)}"
+    ratio_obs = max(float(v) for v in p_of_0.values()) / min(float(v) for v in p_of_0.values())
+    ratio_exp = math.sqrt(max(rho[1], rho[2]) / min(rho[1], rho[2]))
+    # 关闭正样本层 ⇒ q 完全不影响损失
+    l_off = RC.rc_supcon(z, y, g, q, positive_weight=False, anchor_weight=False)[0]
+    l_off2 = RC.rc_supcon(z, y, g, torch.full((6,), 0.5),
+                          positive_weight=False, anchor_weight=False)[0]
+    rec("rc_06_low_reliability_positive_downweighted",
+        abs(ratio_obs - ratio_exp) < 1e-6 and abs(float((loss - _l).abs())) < 1e-6
+        and abs(float(l_off) - float(l_off2)) < 1e-9 and ratio_obs > 1.0,
+        {"pi_ratio_observed": round(ratio_obs, 6), "pi_ratio_expected_sqrt_rho": round(ratio_exp, 6),
+         "loss_vs_ref": round(float((loss - _l).abs()), 12),
+         "positive_weight_off_ignores_q": round(abs(float(l_off) - float(l_off2)), 12)})
+
+
+def rc_07_single_positive_anchor_still_downweighted():
+    z = F.normalize(torch.randn(4, 16, generator=torch.Generator().manual_seed(110)), dim=-1)
+    y = torch.tensor([0, 0, 1, 1])
+    g = torch.tensor([0, 1, 0, 1])                     # 每个 Anchor 恰好 1 个正样本
+    q_hi = torch.full((4,), 0.9)
+    q_low = torch.tensor([0.05, 0.9, 0.9, 0.9])
+    l_hi, d_hi = RC.rc_supcon(z, y, g, q_hi)
+    l_low, d_low = RC.rc_supcon(z, y, g, q_low)
+    l_off = RC.rc_supcon(z, y, g, q_low, anchor_weight=False)[0]
+    l_off2 = RC.rc_supcon(z, y, g, q_hi, anchor_weight=False)[0]
+    pi_all_one = all(len(v) == 1 for v in _rc_ref(z, y, g, q_low)[2] if v)
+    rec("rc_07_single_positive_anchor_still_downweighted",
+        bool(l_low < l_hi) and abs(float(l_off) - float(l_off2)) < 1e-9 and pi_all_one
+        and d_low["kappa"]["min"] < d_hi["kappa"]["min"],
+        {"loss_q_high": round(float(l_hi), 8), "loss_q_low": round(float(l_low), 8),
+         "loss_anchor_weight_off_low": round(float(l_off), 8),
+         "loss_anchor_weight_off_high": round(float(l_off2), 8),
+         "kappa_min_high_q": d_hi["kappa"]["min"], "kappa_min_low_q": d_low["kappa"]["min"],
+         "pi_all_single": pi_all_one})
+
+
+def rc_08_no_valid_positive_differentiable_zero():
+    z = F.normalize(torch.randn(6, 16, generator=torch.Generator().manual_seed(111)),
+                    dim=-1).requires_grad_(True)
+    y = torch.arange(6)                                # 全类唯一 ⇒ 无 same-y 对
+    g = torch.zeros(6, dtype=torch.long)
+    loss, diag = RC.rc_supcon(z, y, g, torch.full((6,), 0.7))
+    loss.backward()
+    grad_zero = bool((z.grad.abs() < 1e-12).all())
+    rec("rc_08_no_valid_positive_differentiable_zero",
+        float(loss) == 0.0 and loss.requires_grad and grad_zero
+        and diag["n_valid_anchors"] == 0 and diag["no_pos_batch"] == 1.0,
+        {"loss": float(loss), "requires_grad": bool(loss.requires_grad),
+         "grad_all_zero": grad_zero, "n_valid_anchors": diag["n_valid_anchors"],
+         "no_pos_batch": diag["no_pos_batch"]})
+
+
+def rc_09_same_group_always_excluded():
+    z = F.normalize(torch.randn(6, 16, generator=torch.Generator().manual_seed(112)), dim=-1)
+    # 同组同类：y=[0,0,1,1,2,2], g=[0,0,1,1,2,2] ⇒ 所有 same-y 对都同组
+    y_same = torch.tensor([0, 0, 1, 1, 2, 2])
+    g_same = torch.tensor([0, 0, 1, 1, 2, 2])
+    l_same, d_same = RC.rc_supcon(z, y_same, g_same, torch.full((6,), 0.6))
+    # 混合：另有跨组同类对
+    y_mix = torch.tensor([0, 0, 0, 1, 1, 1])
+    g_mix = torch.tensor([0, 1, 2, 0, 1, 2])
+    l_mix, d_mix = RC.rc_supcon(z, y_mix, g_mix, torch.full((6,), 0.6))
+    # 解析计数：每个 i 的正样本数 = (同 y 且异 g 的个数)
+    n_pos_exp = sum(int(((y_mix == y_mix[i]) & (g_mix != g_mix[i])).sum()) for i in range(6))
+    n_neg_exp = sum(int(((y_mix != y_mix[i]) & (g_mix != g_mix[i])).sum()) for i in range(6))
+    n_neg_same_exp = sum(int(((y_same != y_same[i]) & (g_same != g_same[i])).sum())
+                         for i in range(6))
+    rec("rc_09_same_group_always_excluded",
+        float(l_same) == 0.0 and d_same["n_pos_pairs"] == 0
+        and d_same["n_neg_pairs"] == n_neg_same_exp
+        and d_mix["n_pos_pairs"] == n_pos_exp and d_mix["n_neg_pairs"] == n_neg_exp,
+        {"same_group_only_loss": float(l_same), "same_pos": d_same["n_pos_pairs"],
+         "same_neg": d_same["n_neg_pairs"], "same_neg_expected": n_neg_same_exp,
+         "mixed_pos": d_mix["n_pos_pairs"],
+         "mixed_pos_expected": n_pos_exp, "mixed_neg": d_mix["n_neg_pairs"],
+         "mixed_neg_expected": n_neg_exp})
+
+
+class _ProvFlipA:
+    """只在 **Stream A 位置** 上扰动像素的 provider（用于验证 q 只取 Stream B）。"""
+
+    def __init__(self, base, a_positions, flip: bool):
+        self.base = base
+        self.a = set(int(p) for p in a_positions)
+        self.flip = bool(flip)
+
+    def __call__(self, positions):
+        u8 = self.base(positions)
+        if self.flip:
+            for k, p in enumerate(np.asarray(positions).tolist()):
+                if int(p) in self.a:
+                    u8[k] = torch.flip(u8[k], dims=[-1])
+        return u8
+
+
+def rc_10_stream_b_alignment():
+    sd = {"qy": np.array([0, 1, 0, 1, 0, 1, 0, 1], dtype=np.int64), "n": 8,
+          "qgrp": np.array([f"g{i}" for i in range(8)]), "qsrc": np.array(["s"] * 8),
+          "fo": np.array(["X"] * 8), "qry": np.arange(8), "labels": [0, 1],
+          "y_img": np.array([0, 1, 0, 1, 0, 1, 0, 1]), "fixture": "synthetic"}
+    base = OB.make_provider("synthetic", sd, 0)
+    # 两个 batch 都用 A={0..3}、B={4..7}：保证扰动恒只落在 Stream A，且 LoRA-A 在第二批有梯度
+    pairs = [(np.arange(0, 4), np.arange(4, 8))] * 2
+    schedule = {"train_pos": np.arange(8), "schedule_hash": "sched-rc10",
+                "epochs": [{"epoch": 1, "pairs": pairs, "n_batches": 2, "batch_id_hash": "h"}]}
+    cfg = {"arm": "e4_psrg_rc_supcon", "seed": 42, "device": "cpu", "bs": 32,
+           "max_epochs": 1, "patience": 3, "min_delta": 1e-3, "augment": True,
+           "hyperparams": {"lr_head": 1e-3, "tau": 1.0}}
+    outs = []
+    for flip in (False, True):
+        bb, heads, _m = P.build_model_e4("exp_001c", "cpu", "e4_psrg_rc_supcon",
+                                         backbone_kind="tiny", seed=31, n_cls=2)
+        prov = _ProvFlipA(base, np.arange(0, 4), flip)
+        o = E4.train_arm_e4(cfg, bb, heads, schedule, prov, sd, np.arange(8), [0, 1],
+                            guard=None, va_pos=None)
+        outs.append(o)
+    rc0, rc1 = outs[0]["lora_diag"]["rc"], outs[1]["lora_diag"]["rc"]
+    # 首 batch 归因：A 侧扰动**不得**影响 Stream B 的 RC 损失与 q
+    l_main0 = float(outs[0]["lora_diag"]["first_l_main"])
+    l_main1 = float(outs[1]["lora_diag"]["first_l_main"])
+    d_aux = abs(rc0["l_aux_first"] - rc1["l_aux_first"])
+    d_q = abs(rc0["q_first"] - rc1["q_first"])
+    rec("rc_10_stream_b_alignment",
+        rc0 is not None and d_aux < 1e-12 and d_q < 1e-12
+        and abs(l_main0 - l_main1) > 1e-8
+        and rc0["q_n"] == 4 and rc0["q_source"] == "stream_b",
+        {"rc_l_aux_first_A_flip": rc0["l_aux_first"],
+         "rc_l_aux_first_A_orig": rc1["l_aux_first"], "delta_rc_loss": d_aux,
+         "rc_q_first_flip": rc0["q_first"], "rc_q_first_orig": rc1["q_first"],
+         "delta_q": d_q, "l_main_first_flip": round(l_main0, 10),
+         "l_main_first_orig": round(l_main1, 10),
+         "l_main_first_delta": abs(l_main0 - l_main1),
+         "q_n": rc0["q_n"], "q_source": rc0["q_source"]})
+
+
+def rc_11_psrg_rc_param_count():
+    arm = "e4_psrg_rc_supcon"
+    spec_ok = P.ARM_SPECS.get(arm) == ("psrg", "rc_supcon")
+    bb, heads, meta = P.build_model_e4("exp_001c", "cpu", arm, backbone_kind="tiny",
+                                       seed=41, n_cls=6)
+    n = int(meta["n_pooling_params"])
+    cfg = E4.load_config_e4()
+    cfg_ok = (arm in cfg["arms"] and cfg["arm_aux"].get(arm) == "rc_supcon"
+              and cfg["arm_pooling"].get(arm) == "psrg")
+    rec("rc_11_psrg_rc_param_count_771",
+        spec_ok and n == 771 == P.POOL_PARAM_COUNTS["psrg"] and cfg_ok
+        and heads.n_pooling_params() == 771,
+        {"arm": arm, "pool_mode": P.ARM_SPECS[arm][0], "aux_kind": P.ARM_SPECS[arm][1],
+         "n_pooling_params": n, "locked": P.POOL_PARAM_COUNTS["psrg"], "config_wired": cfg_ok})
+
+
+def rc_12_lora_pooling_metric_real_updates():
+    sd = {"qy": np.array([0, 1, 0, 1, 0, 1, 0, 1], dtype=np.int64), "n": 8,
+          "qgrp": np.array([f"g{i}" for i in range(8)]), "qsrc": np.array(["s"] * 8),
+          "fo": np.array(["X"] * 8), "qry": np.arange(8), "labels": [0, 1],
+          "y_img": np.array([0, 1, 0, 1, 0, 1, 0, 1]), "fixture": "synthetic"}
+    prov = OB.make_provider("synthetic", sd, 0)
+    pairs = [(np.arange(0, 4), np.arange(4, 8)), (np.arange(4, 8), np.arange(0, 4))]
+    schedule = {"train_pos": np.arange(8), "schedule_hash": "sched-rc12",
+                "epochs": [{"epoch": 1, "pairs": pairs, "n_batches": 2, "batch_id_hash": "h"}]}
+    cfg = {"arm": "e4_psrg_rc_supcon", "seed": 43, "device": "cpu", "bs": 32,
+           "max_epochs": 1, "patience": 3, "min_delta": 1e-3, "augment": True,
+           "hyperparams": {"lr_head": 1e-3, "tau": 1.0}}
+    bb, heads, _m = P.build_model_e4("exp_001c", "cpu", "e4_psrg_rc_supcon",
+                                     backbone_kind="tiny", seed=37, n_cls=2)
+    o = E4.train_arm_e4(cfg, bb, heads, schedule, prov, sd, np.arange(8), [0, 1],
+                        guard=None, va_pos=None)
+    d = o["lora_diag"]
+    lora_ok = (d["n_lora_tensors"] == 4
+               and all(v["grad_mean"] > 0 and v["delta_norm"] > 0
+                       for v in d["lora_tensors"].values()))
+    pool_ok = d["pool_all_updated"] is True and d["n_pooling_params"] == 771
+    metric_delta = float(d["head_param_delta_norm"].get("metric.weight", 0.0))
+    cls_delta = float(d["head_param_delta_norm"].get("cls.weight", 0.0))
+    rc_diag = d["rc"]
+    rec("rc_12_lora_pooling_metric_real_updates",
+        lora_ok and pool_ok and metric_delta > 0 and cls_delta > 0
+        and rc_diag is not None and rc_diag["stop_grad_on_reliability"] is True
+        and rc_diag["version"] == RC.RC_VERSION,
+        {"n_lora_tensors": d["n_lora_tensors"],
+         "lora_grad_delta": {k.split(".")[-2]: {"grad": v["grad_mean"],
+                                                "delta": v["delta_norm"]}
+                             for k, v in d["lora_tensors"].items()},
+         "pooling_updated": d["pool_all_updated"], "n_pooling_params": d["n_pooling_params"],
+         "metric_head_delta": metric_delta, "cls_head_delta": cls_delta,
+         "rc_loss_mean": rc_diag["l_aux_mean"], "rc_ess_ratio": rc_diag["ess_anchor_ratio_mean"],
+         "rc_stop_grad": rc_diag["stop_grad_on_reliability"]})
+
+
+def t_rc_all():
+    rc_01_phi_minus_eta_identity()
+    rc_02_reliability_range()
+    rc_03_constant_q_equals_frozen_supcon()
+    rc_04_stop_grad_blocks_q_branch()
+    rc_05_low_reliability_anchor_downweighted()
+    rc_06_low_reliability_positive_downweighted()
+    rc_07_single_positive_anchor_still_downweighted()
+    rc_08_no_valid_positive_differentiable_zero()
+    rc_09_same_group_always_excluded()
+    rc_10_stream_b_alignment()
+    rc_11_psrg_rc_param_count()
+    rc_12_lora_pooling_metric_real_updates()
+
+
 def main() -> int:
-    print("=== EXP022 E4 PSRG 纯 CPU 合成测试（14 项）===", flush=True)
+    print("=== EXP022 E4 PSRG + RC-SupCon 纯 CPU 合成测试（26 项）===", flush=True)
     torch.set_num_threads(4)
     res["meta"]["cuda_available"] = bool(torch.cuda.is_available())
     assert res["meta"]["cuda_available"] is False, "E4 测试禁止 CUDA"
@@ -540,6 +934,7 @@ def main() -> int:
         t12_deterministic_inference()
         t13_no_pixel_equals_simple()
         t14_isolation(tmp)
+        t_rc_all()
     finally:
         PA.load_real_u8 = orig_read
         shutil.rmtree(tmp, ignore_errors=True)
@@ -548,8 +943,10 @@ def main() -> int:
     res["pooling_param_report"] = P.param_report()
     n = sum(1 for v in res.values() if isinstance(v, dict) and "PASS" in v)
     nok = sum(1 for v in res.values() if isinstance(v, dict) and v.get("PASS"))
-    res["verdict"] = "PASS" if (nok == n == 14 and res["meta"]["real_image_reads"] == 0) else "FAIL"
-    OUT.write_text(json.dumps(res, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    res["verdict"] = "PASS" if (nok == n == 26 and res["meta"]["real_image_reads"] == 0) else "FAIL"
+    res["meta"]["json_strict"] = {"allow_nan": False, "n_tests": n}
+    OUT.write_text(json.dumps(res, ensure_ascii=False, indent=1, allow_nan=False) + "\n",
+                   encoding="utf-8")
     print(f"\n{nok}/{n} PASS | VERDICT={res['verdict']} | "
           f"real_image_reads={res['meta']['real_image_reads']} | "
           f"gpu_bytes={res['meta']['gpu_bytes']} | "

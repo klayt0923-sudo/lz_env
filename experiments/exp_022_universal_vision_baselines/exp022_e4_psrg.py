@@ -55,10 +55,12 @@ IMG = GRID * PATCH                        # 224
 EPS_PRIOR = 1e-6
 POOL_MODES = ("mean", "simple", "psrg", "edge")
 # 臂 → (汇聚模式, Stream B 辅助损失)
+# `rc_supcon` = 双层可靠性归一化 SupCon（exp022_e4_rc_supcon.py；**不改** OB.l_supcon）
 ARM_SPECS = {"e4_attn_ce": ("simple", "ce"),
              "e4_attn_supcon": ("simple", "supcon"),
              "e4_psrg_ce": ("psrg", "ce"),
              "e4_psrg_supcon": ("psrg", "supcon"),
+             "e4_psrg_rc_supcon": ("psrg", "rc_supcon"),
              "e4_edge_supcon": ("edge", "supcon")}
 E4_ARMS = tuple(ARM_SPECS)
 POOL_LOCK = {"tau_p": 1.0, "a0": 1.0, "c0": 0.5, "alpha0": 0.1,
@@ -172,13 +174,14 @@ class PoolingHead(torch.nn.Module):
     def alpha_tensor(self):
         return torch.sigmoid(self.theta_alpha) if hasattr(self, "theta_alpha") else None
 
-    def a_value(self) -> float:
+    # 缺失即 `None`（JSON `null`）；**绝不返回 NaN**（落盘统一 allow_nan=False）
+    def a_value(self):
         t = self.a_tensor()
-        return float("nan") if t is None else float(t.detach())
+        return None if t is None else float(t.detach())
 
-    def c_value(self) -> float:
+    def c_value(self):
         t = self.c_tensor()
-        return float("nan") if t is None else float(t.detach())
+        return None if t is None else float(t.detach())
 
     def alpha_value(self) -> float:
         t = self.alpha_tensor()

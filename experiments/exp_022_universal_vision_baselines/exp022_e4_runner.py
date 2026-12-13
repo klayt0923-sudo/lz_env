@@ -32,6 +32,7 @@ import torch                                                      # noqa: E402
 import torch.nn.functional as F                                   # noqa: E402
 
 import exp022_e4_psrg as P                                        # noqa: E402
+import exp022_e4_rc_supcon as RC                                  # noqa: E402
 import exp022_optionb_runner as OB                                # noqa: E402
 import exp022_pixel_augment as PA                                 # noqa: E402
 import exp022_runner as R                                         # noqa: E402
@@ -349,17 +350,37 @@ def train_arm_e4(cfg, backbone, heads, schedule, provider, sd, gcodes, labels, *
                 lg_b, z_b = lg_all[na:], (None if z_all is None else z_all[na:])
                 y_b = torch.as_tensor(R.pos_to_index([int(qy[p]) for p in pb_], labels),
                                       device=lg_b.device)
+                g_b = torch.as_tensor([int(gcodes[p]) for p in pb_], device=lg_b.device)
                 if aux_kind == "supcon":
-                    g_b = torch.as_tensor([int(gcodes[p]) for p in pb_], device=lg_b.device)
                     l_aux, d = OB.l_supcon(z_b, y_b, g_b, tau_sim)
                     agg["n_pos"] += int(d["n_pos_pairs"])
                     agg["n_neg"] += int(d["n_neg_pairs"])
                     agg["ratio"] += float(d["valid_anchor_ratio"])
                     agg["no_pos"] += int(d["no_pos_batch"] > 0)
+                elif aux_kind == "rc_supcon":
+                    # RC-SupCon：可靠性**仅取 Stream B**（q_b = q[na:]）；Stream A 的 BS 主损失不变
+                    q_all = RC.structure_support_reliability(_aux["attn"], _aux["phi"],
+                                                             _aux["eta"])
+                    q_b = q_all[na:]
+                    l_aux, d = RC.rc_supcon(z_b, y_b, g_b, q_b, temperature=tau_sim,
+                                            eps_q=RC.RC_LOCK["eps_q"])
+                    agg["n_pos"] += int(d["n_pos_pairs"])
+                    agg["n_neg"] += int(d["n_neg_pairs"])
+                    agg["ratio"] += float(d["valid_anchor_ratio"])
+                    agg["no_pos"] += int(d["no_pos_batch"] > 0)
+                    agg["rc_loss"] = agg.get("rc_loss", 0.0) + float(d["loss"])
+                    agg["rc_ess"] = agg.get("rc_ess", 0.0) + float(d["ess_anchor_ratio"])
+                    agg["rc_q"] = agg.get("rc_q", 0.0) + float(d["q"]["mean"])
+                    agg["rc_q_n"] = int(q_b.numel())
+                    if "rc_aux_first" not in agg:
+                        agg["rc_aux_first"] = float(l_aux.detach())
+                        agg["rc_q_first"] = float(q_b.mean())
                 else:
                     l_aux = F.cross_entropy(lg_b.float(), y_b)
                 agg["n_aux"] += 1
             loss = l_main + lam * l_aux
+            if "first_l_main" not in agg:            # 首个 batch 的遥测（不受后续更新污染）
+                agg["first_l_main"] = float(l_main.detach())
             opt.zero_grad(set_to_none=True)
             loss.backward()
             for n, p in backbone.named_parameters():
@@ -442,8 +463,21 @@ def train_arm_e4(cfg, backbone, heads, schedule, provider, sd, gcodes, labels, *
             "n_pooling_params": int(sum(p.numel() for p in heads.pool.parameters())),
             "pool_alpha": heads.pool.alpha_value(), "pool_a": heads.pool.a_value(),
             "pool_c": heads.pool.c_value(), "augment": do_aug,
+            "rc": ({"n_batches": int(agg["n_aux"]),
+                    "l_aux_mean": round(float(agg.get("rc_loss", 0.0)) / max(agg["n_aux"], 1), 8),
+                    "ess_anchor_ratio_mean": round(float(agg.get("rc_ess", 0.0))
+                                                   / max(agg["n_aux"], 1), 6),
+                    "q_mean": round(float(agg.get("rc_q", 0.0)) / max(agg["n_aux"], 1), 8),
+                    "q_first": round(float(agg.get("rc_q_first", 0.0)), 8),
+                    "l_aux_first": round(float(agg.get("rc_aux_first", 0.0)), 12),
+                    "q_source": "stream_b", "q_n": int(agg.get("rc_q_n", 0)),
+                    "eps_q": float(RC.RC_LOCK["eps_q"]), "temperature": float(tau_sim),
+                    "anchor_weight": True, "positive_weight": True,
+                    "stop_grad_on_reliability": True, "version": RC.RC_VERSION}
+                   if aux_kind == "rc_supcon" else None),
             "dual_view_independent_generators": True,
-            "n_train_batches_per_epoch": n_batches, "n_aux_batches": int(agg["n_aux"])}
+            "n_train_batches_per_epoch": n_batches, "n_aux_batches": int(agg["n_aux"]),
+            "first_l_main": float(agg.get("first_l_main", 0.0))}
     aux = {"n_pos_pairs": int(agg["n_pos"]), "n_neg_pairs": int(agg["n_neg"]),
            "n_aux_batches": int(agg["n_aux"]), "no_pos_batches": int(agg["no_pos"]),
            "no_pos_batch_ratio": round(agg["no_pos"] / max(agg["n_aux"], 1), 6),
@@ -556,13 +590,39 @@ def run_one_e4(rec_base: dict, *, dirs: dict, mode_cfg: dict, fixture: str,
 # --------------------------------------------------------------------------- #
 # 事务 / 账本 / 产物核验（复用 Option B 实现，零改动原文件）
 # --------------------------------------------------------------------------- #
+def strict_json(obj) -> str:
+    """**严格 JSON**：`allow_nan=False`（NaN/Inf 一律拒写，缺失一律用 null）。"""
+    return json.dumps(obj, ensure_ascii=False, allow_nan=False)
+
+
+def atomic_write_json_e4(path, doc) -> dict:
+    return OB.atomic_write_bytes(Path(path), (strict_json(doc) + "\n").encode("utf-8"))
+
+
 def append_record_e4(dirs: dict, rec: dict) -> dict:
-    """正式成功记录：**durable 追加**（flush + fsync，复用 OB.append_jsonl_durable）。"""
-    return OB.append_jsonl_durable(dirs["jsonl"], rec)
+    """正式成功记录：**durable 追加**（flush + fsync）+ **严格 JSON**。"""
+    p = Path(dirs["jsonl"])
+    p.parent.mkdir(parents=True, exist_ok=True)
+    line = strict_json(rec) + "\n"
+    with p.open("a", encoding="utf-8") as f:
+        f.write(line)
+        f.flush()
+        os.fsync(f.fileno())
+    return {"path": str(p), "bytes": len(line.encode("utf-8")), "ts": round(time.time(), 6)}
 
 
 def ledger_event_e4(dirs: dict, event: str, **fields) -> dict:
-    return OB.ledger_append(dirs, event, suite="e4", **fields)
+    """E4 账本事件（durable + 严格 JSON；沿用 OB 的路径与字段约定）。"""
+    ent = {"event": str(event), "ts": round(time.time(), 6),
+           "at": time.strftime("%F %T"), "pid": os.getpid(), "suite": "e4"}
+    ent.update({k: v for k, v in fields.items() if v is not None})
+    p = Path(dirs["root"]) / OB.LEDGER_NAME
+    p.parent.mkdir(parents=True, exist_ok=True)
+    with p.open("a", encoding="utf-8") as f:
+        f.write(strict_json(ent) + "\n")
+        f.flush()
+        os.fsync(f.fileno())
+    return ent
 
 
 def verify_record_artifacts_e4(rec: dict, root=None) -> dict:
@@ -760,15 +820,21 @@ def stage_dry_run() -> int:
     edge = list(cfg.get("edge_only_arms", []))
     pr = param_report_e4()
     checks = {
-        "n_runs_240": len(runs) == 240,
-        "arms_5": set(cfg["arms"]) == set(E4_ARMS),
+        "n_runs_288": len(runs) == 288,
+        "arms_6": set(cfg["arms"]) == set(E4_ARMS) and len(cfg["arms"]) == 6,
         "arm_order_locked": list(cfg["arms"]) == list(E4_ARMS),
-        "per_arm_48": all(v == 48 for v in bud["per_arm"].values()) and len(bud["per_arm"]) == 5,
+        "per_arm_48": all(v == 48 for v in bud["per_arm"].values()) and len(bud["per_arm"]) == 6,
         "inner_36_per_arm": all(bud["by_arm_stage"].get(f"{a}|inner") == 36 for a in E4_ARMS),
         "outer_12_per_arm": all(bud["by_arm_stage"].get(f"{a}|outer") == 12 for a in E4_ARMS),
-        "inner_180_outer_60": len(inner) == 180 and len(outer) == 60,
-        "core_192_edge_48": len([r for r in runs if r["arm"] in core]) == 192
+        "inner_216_outer_72": len(inner) == 216 and len(outer) == 72,
+        "core_240_edge_48": len([r for r in runs if r["arm"] in core]) == 240
         and len([r for r in runs if r["arm"] in edge]) == 48,
+        "rc_arm_locked": (cfg["arm_pooling"].get("e4_psrg_rc_supcon") == "psrg"
+                          and cfg["arm_aux"].get("e4_psrg_rc_supcon") == "rc_supcon"
+                          and P.POOL_PARAM_COUNTS["psrg"] == 771
+                          and str(cfg["protocol"]["stats"]["bootstrap"]["n_resamples"]) == "10000"
+                          and cfg["protocol"]["stats"]["bootstrap"]["multiple_comparison"]
+                          ["method"] == "holm"),
         "inner_grid_4x3x3": (len({r["outer_fold"] for r in inner}),
                              len({r["seed"] for r in inner}),
                              len({r["inner_round"] for r in inner})) == (4, 3, 3),
@@ -813,12 +879,10 @@ def stage_dry_run() -> int:
            "hyper_placeholder_note":
            "Inner 的 lr_head/tau 由 A+ 继承 Option B 的 selection.json（placeholder，dry-run 不假装已知）"}
     man["verdict"] = "PASS" if all(checks.values()) else "FAIL"
-    (HERE / "exp022_e4_dryrun_manifest.json").write_text(
-        json.dumps(man, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(json.dumps({"n_runs": man["n_runs"], "by_stage": man["by_stage"],
-                      "per_arm": man["per_arm"], "pooling_param_report": pr,
-                      "checks": checks, "verdict": man["verdict"]},
-                     ensure_ascii=False, indent=1))
+    atomic_write_json_e4(HERE / "exp022_e4_dryrun_manifest.json", man)
+    print(strict_json({"n_runs": man["n_runs"], "by_stage": man["by_stage"],
+                       "per_arm": man["per_arm"], "pooling_param_report": pr,
+                       "checks": checks, "verdict": man["verdict"]}))
     return 0 if man["verdict"] == "PASS" else 2
 
 
@@ -828,7 +892,7 @@ def main() -> int:
                     choices=["dry-run", "inner", "select", "outer", "params"])
     a = ap.parse_args()
     if a.stage == "params":
-        print(json.dumps(param_report_e4(), ensure_ascii=False, indent=1))
+        print(strict_json(param_report_e4()))
         return 0
     if a.stage == "dry-run":
         return stage_dry_run()
