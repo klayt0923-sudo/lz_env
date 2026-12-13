@@ -74,6 +74,11 @@ def is_within(p, root) -> bool:
     return pr == rt or pr.is_relative_to(rt)
 
 
+def is_hex64(s) -> bool:
+    s = str(s or "")
+    return len(s) == 64 and all(c in "0123456789abcdefABCDEF" for c in s)
+
+
 def assert_not_sealed_ob(p) -> None:
     pr = Path(p).resolve()
     for s in SEALED:
@@ -582,6 +587,7 @@ def train_arm(cfg, backbone, heads, schedule, provider, sd, gcodes, labels, *,
     gnorm, hgrad = defaultdict(list), defaultdict(list)
     gen_a, gen_b = R.make_generator(int(cfg["seed"]) + 9001, dev), R.make_generator(int(cfg["seed"]) + 9002, dev)
     es = R.EarlyStopper(patience, min_delta)
+    _val_sec = {"sec": 0.0}                     # F2 分段时间遥测（仅计时，不改任何数学）
     best_state, best_epoch, stopped = None, 0, False
     curve, ep_hashes = [], []
     agg = {"n_pos": 0, "n_neg": 0, "ratio": 0.0, "n_aux": 0, "no_pos": 0}
@@ -628,12 +634,14 @@ def train_arm(cfg, backbone, heads, schedule, provider, sd, gcodes, labels, *,
             tot[2] += float(l_aux.detach()); nb += 1
             hashes.append(batch_id_hash([pa_], [pb_]))
         score = mb = None
+        _tv0 = time.perf_counter()
         if va_pos is not None and len(va_pos):
             if guard is not None:
                 guard.check("VAL", list(va_pos))
             pv = predict_positions_ob(backbone, heads, provider, va_pos, labels, dev)
             score, mb = R._score_block(pv["pred_real_ids"], qy[va_pos], np.asarray(labels),
                                        buckets or {}, c_eval)
+        _val_sec["sec"] += time.perf_counter() - _tv0
         curve.append({"epoch": ep, "loss": round(tot[0] / max(nb, 1), 6),
                       "l_main": round(tot[1] / max(nb, 1), 6),
                       "l_aux": round(tot[2] / max(nb, 1), 6), "score": score,
@@ -691,7 +699,7 @@ def train_arm(cfg, backbone, heads, schedule, provider, sd, gcodes, labels, *,
             "monitor": R.EARLY_STOP["monitor"] if va_pos is not None else "none(outer_fixed_rounds)",
             "n_train": int(len(schedule["train_pos"])),
             "n_val": int(0 if va_pos is None else len(va_pos)),
-            "state": best_state, "lora_diag": diag, "aux_diag": aux,
+            "state": best_state, "lora_diag": diag, "aux_diag": aux, "val_sec": round(_val_sec["sec"], 3),
             "batch_id_hashes": ep_hashes, "schedule_hash": schedule["schedule_hash"],
             "stopped_early": bool(stopped),
             "outer_guard": guard.report() if guard is not None else None}
@@ -715,27 +723,153 @@ def record_base(cfg_like: dict, *, stage: str, arm: str, seed: int, fold: str, r
             "backbone": mode.get("backbone", "real"), "precision": "fp32"}
 
 
-def _artifacts_ok(r: dict) -> bool:
-    """记录声明的 ckpt / preds 必须存在、非空且 SHA256 逐位匹配。"""
-    for key in ("ckpt", "preds"):
-        d = r.get(key) or {}
+def canonical_run_identity(rec: dict) -> str:
+    """run 的 canonical 身份锚点（64 位十六进制）。
+
+    同一 run 的 ckpt / preds / record 共用该锚点（Wave5a/F1），替代旧 `_hyper_key[:8]`
+    以避免不同 hyperparams 但同前缀导致的文件名碰撞。
+    """
+    payload = {
+        "stage": str(rec.get("stage")), "arm": str(rec.get("arm")),
+        "init": str(rec.get("init")), "seed": int(rec.get("seed", -1)),
+        "outer_fold": str(rec.get("outer_fold")), "inner_round": int(rec.get("inner_round", -1)),
+        "hyperparams": json.dumps(rec.get("hyperparams") or {}, sort_keys=True, ensure_ascii=False),
+        "max_epochs": int(rec.get("max_epochs", 0)),
+        "weight_sha256": str(rec.get("weight_sha256") or ""),
+        "split_version": str(rec.get("split_version") or ""),
+        "device": str(rec.get("device") or ""),
+        "is_cpu_ci_micro": bool(rec.get("is_cpu_ci_micro") or False),
+        "protocol_hash": str(rec.get("protocol_hash") or ""),
+    }
+    return hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+
+IDENTITY_HEX = 16
+
+
+def task_identity(rec: dict) -> str:
+    """**任务身份**（预登记矩阵用：不含运行期 weight/device/protocol 字段）。"""
+    payload = {
+        "stage": str(rec.get("stage")), "arm": str(rec.get("arm")),
+        "init": str(rec.get("init")), "seed": int(rec.get("seed", -1)),
+        "outer_fold": str(rec.get("outer_fold")), "inner_round": int(rec.get("inner_round", -1)),
+        "hyperparams": json.dumps(rec.get("hyperparams") or {}, sort_keys=True, ensure_ascii=False),
+        "max_epochs": int(rec.get("max_epochs", 0)),
+    }
+    return hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+
+def task_matrix_fingerprint(cfg: dict, stage: str | None = None) -> str:
+    """预登记任务矩阵指纹（可按 stage 限定）。"""
+    ids = sorted(task_identity(r) for r in enumerate_runs_ob(cfg)
+                 if stage is None or str(r.get("stage")) == str(stage))
+    return hashlib.sha256("\n".join(ids).encode()).hexdigest()
+
+
+def artifact_ckpt_name(rec: dict) -> str:
+    return (f"ob_{rec['stage']}_{rec['arm']}_{rec['init']}_s{int(rec['seed'])}_"
+            f"{rec['outer_fold']}_r{int(rec['inner_round'])}_"
+            f"{canonical_run_identity(rec)[:IDENTITY_HEX]}.pt")
+
+
+def artifact_preds_name(rec: dict) -> str:
+    return (f"ob_outer_{rec['arm']}_s{int(rec['seed'])}_"
+            f"{rec['outer_fold']}_{canonical_run_identity(rec)[:IDENTITY_HEX]}.tsv")
+
+
+def artifact_spec(stage: str) -> dict:
+    """逐记录 stage 判定必需产物（F1）：inner 默认无；outer 必须 ckpt+preds；smoke 必须 ckpt。"""
+    st = str(stage)
+    return {"ckpt_required": st in ("outer", "smoke"), "preds_required": st == "outer"}
+
+
+def verify_record_artifacts(rec: dict, root=None) -> dict:
+    """统一产物核验：存在 / 非空 / 字节数 / SHA256 / 根目录内（防逃逸）/ ckpt 身份一致。"""
+    st = str(rec.get("stage"))
+    spec = artifact_spec(st)
+    out = {"stage": st, "ok": True, "errors": [],
+           "ckpt_required": spec["ckpt_required"], "preds_required": spec["preds_required"],
+           "ckpt": {}, "preds": {}}
+    root_p = None
+    if root is not None:
+        try:
+            root_p = Path(root).resolve()
+        except OSError:
+            root_p = None
+    for key, required in (("ckpt", spec["ckpt_required"]), ("preds", spec["preds_required"])):
+        d = rec.get(key)
+        d = d if isinstance(d, dict) else {}
         alt = key.rstrip("s")
-        path = d.get("path") or r.get(f"{key}_path") or r.get(f"{alt}_path")
-        sha = d.get("sha256") or r.get(f"{key}_sha256") or r.get(f"{alt}_sha256")
+        path = d.get("path") or rec.get(f"{key}_path") or rec.get(f"{alt}_path")
+        sha = d.get("sha256") or rec.get(f"{key}_sha256") or rec.get(f"{alt}_sha256")
+        info = {"declared": bool(path or sha), "required": bool(required),
+                "path": str(path) if path else None, "sha256": str(sha) if sha else None}
         if not path and not sha:
+            if required:
+                out["errors"].append(f"{st}: 缺少必需的 {key} 产物")
+                out["ok"] = False
+            out[key] = info
             continue
+        ok = True
         if not path or not sha:
-            return False
+            out["errors"].append(f"{st}: {key} 声明不完整（path 与 sha256 必须同时提供）")
+            out[key] = dict(info, ok=False)
+            out["ok"] = False
+            continue
         p = Path(str(path))
-        if not p.exists() or not p.is_file() or p.stat().st_size == 0:
-            return False
-        if R.sha256_file(p) != str(sha):
-            return False
-    return True
+        if not p.is_file():
+            out["errors"].append(f"{st}: {key} 文件不存在 {path}")
+            ok = False
+        else:
+            size = p.stat().st_size
+            info["bytes_on_disk"] = int(size)
+            info["present"] = bool(size > 0)
+            decl_bytes = d.get("bytes") or rec.get(f"{key}_bytes")
+            if size <= 0:
+                out["errors"].append(f"{st}: {key} 为空文件 {path}")
+                ok = False
+            if decl_bytes is not None and int(decl_bytes) != int(size):
+                out["errors"].append(f"{st}: {key} 字节数不符 {size} != {decl_bytes}")
+                ok = False
+            got = R.sha256_file(p)
+            info["sha256_recomputed"] = got
+            info["sha_ok"] = bool(got == str(sha))
+            if got != str(sha):
+                out["errors"].append(f"{st}: {key} SHA256 不匹配 {path}")
+                ok = False
+            if root_p is not None:
+                rp = p.resolve()
+                if not (rp == root_p or rp.is_relative_to(root_p)):
+                    out["errors"].append(f"{st}: {key} 越出运行根目录 {rp}")
+                    ok = False
+        info["ok"] = bool(ok)
+        out[key] = info
+        out["ok"] = out["ok"] and ok
+    if st == "outer" and out.get("ckpt", {}).get("ok"):
+        try:
+            payload = R.load_ckpt(Path(str(out["ckpt"]["path"])))
+            cfg_in = payload.get("config") or {}
+            for k in ("stage", "arm", "init", "seed", "outer_fold", "inner_round"):
+                if k in cfg_in and str(cfg_in[k]) != str(rec.get(k)):
+                    out["errors"].append(f"ckpt 内嵌配置 {k} 不一致：{cfg_in[k]} != {rec.get(k)}")
+            if isinstance(cfg_in.get("hyperparams"), dict) and \
+                    json.dumps(cfg_in["hyperparams"], sort_keys=True) != \
+                    json.dumps(rec.get("hyperparams") or {}, sort_keys=True):
+                out["errors"].append("ckpt 内嵌 hyperparams 与记录不一致")
+        except Exception as e:                                        # noqa: BLE001
+            out["errors"].append(f"ckpt 反序列化失败：{type(e).__name__}: {e}")
+    if out["errors"]:
+        out["ok"] = False
+    return out
 
 
-def load_done_ob(jsonl: Path) -> set:
-    """P0-4.5：全产物校验（ckpt+preds 存在/SHA256）+ 同一 13 元键重复 ok 立即 Fail-Closed。"""
+def _artifacts_ok(r: dict, root=None) -> bool:
+    """记录声明的 ckpt / preds 必须存在、非空、字节数/SHA256 匹配且不越界（F1 统一内核）。"""
+    return bool(verify_record_artifacts(dict(r), root).get("ok"))
+
+
+def load_done_ob(jsonl: Path, root=None) -> set:
+    """P0-4.5 / F1：全产物校验（按 stage 判定必需产物）+ 同一 13 元键重复 ok 立即 Fail-Closed。"""
     if not Path(jsonl).exists():
         return set()
     seen, out = {}, set()
@@ -751,9 +885,298 @@ def load_done_ob(jsonl: Path) -> set:
         if k in seen:
             raise OptionBError(f"重复 status=ok 记录（同一 13 元恢复键）：{str(k)[:120]}")
         seen[k] = r
-        if _artifacts_ok(r):
+        if _artifacts_ok(r, root):
             out.add(k)
     return out
+
+
+# --------------------------------------------------------------------------- #
+# Wave5a · F2：原子提交 / 隔离区 / 单写入者锁 / 双层预算 / 正式 stage_meta
+# --------------------------------------------------------------------------- #
+CUMULATIVE_BUDGET_SEC = 306000.0      # 85h
+WINDOW_BUFFER_SEC = 1800.0            # 30min 缓冲
+BUDGET_WARN_SEC = 270000.0            # 75h 预警
+STOP_WINDOW = "window_budget"
+STOP_CUMULATIVE = "cumulative_budget"
+LOCK_NAME = ".optionb_write.lock"
+WINDOW_HISTORY = "window_history.jsonl"
+STAGE_META_VERSION = "exp022_optionb_stage_meta_v2"
+
+
+def atomic_write_bytes(dst: Path, data: bytes) -> dict:
+    """原子落盘：写临时文件 → 校验非空与 SHA256 → `os.replace` 重命名。"""
+    dst = Path(dst)
+    tmp = dst.with_name(dst.name + ".tmp")
+    tmp.write_bytes(data)
+    size = int(tmp.stat().st_size)
+    if size <= 0:
+        tmp.unlink(missing_ok=True)
+        raise OptionBError(f"原子写产物为空：{dst}")
+    sha = hashlib.sha256(data).hexdigest()
+    os.replace(tmp, dst)
+    return {"bytes": size, "sha256": sha}
+
+
+def quarantine_orphans(dirs: dict) -> list:
+    """恢复时把孤立临时文件/未完成事务移入 quarantine/（绝不覆盖、绝不追加第二条同键 ok）。"""
+    qroot = Path(dirs["root"]) / "quarantine"
+    moved = []
+    for sub in ("ckpt", "preds"):
+        d = Path(dirs[sub])
+        if not d.is_dir():
+            continue
+        for f in sorted(list(d.glob("*.tmp")) + list(d.glob("*.partial"))):
+            qroot.mkdir(parents=True, exist_ok=True)
+            tgt = qroot / f"{time.strftime('%Y%m%dT%H%M%S')}__{f.name}"
+            try:
+                os.replace(f, tgt)
+                moved.append(str(tgt))
+            except OSError:
+                continue
+    return moved
+
+
+class single_writer_lock:
+    """正式输出根的单写入者文件锁（fcntl.flock，非阻塞；第二写入者立即失败）。"""
+
+    def __init__(self, root) -> None:
+        self.root = Path(root)
+        self.path = self.root / LOCK_NAME
+        self.fh = None
+        self.acquired = False
+
+    def __enter__(self):
+        self.root.mkdir(parents=True, exist_ok=True)
+        self.fh = self.path.open("a+", encoding="utf-8")
+        try:
+            import fcntl
+            fcntl.flock(self.fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            self.acquired = True
+        except ImportError:                                            # 非 POSIX：退化为无锁
+            self.acquired = False
+        except OSError as e:
+            self.fh.close()
+            self.fh = None
+            raise OptionBError(f"输出根已被另一写入进程锁定：{self.path}（{e}）")
+        if self.fh is not None:
+            self.fh.seek(0)
+            self.fh.truncate()
+            self.fh.write(json.dumps({"pid": os.getpid(), "at": time.strftime("%F %T"),
+                                      "acquired": self.acquired}, ensure_ascii=False) + "\n")
+            self.fh.flush()
+        return self
+
+    def __exit__(self, *exc) -> None:
+        if self.fh is None:
+            return
+        try:
+            if self.acquired:
+                import fcntl
+                fcntl.flock(self.fh.fileno(), fcntl.LOCK_UN)
+        except Exception:                                              # noqa: BLE001
+            pass
+        self.fh.close()
+        self.fh = None
+
+
+def cumulative_used_sec(records: list) -> float:
+    """累计实际运行耗时（含失败/中断；不含自然日等待）——取 record.timing_breakdown.wall_sec。"""
+    total = 0.0
+    for r in records:
+        tb = r.get("timing_breakdown") or {}
+        v = tb.get("wall_sec")
+        if v is None:
+            v = r.get("seconds")
+        if v is not None and math.isfinite(float(v)):
+            total += max(0.0, float(v))
+    return total
+
+
+def estimate_run_sec(records: list, stage: str, default: float = 900.0) -> float:
+    """保守单 run 耗时估计：取同阶段已成功记录 wall_sec 的中位数，缺省 900s。"""
+    vals = []
+    for r in records:
+        if str(r.get("stage")) != str(stage) or r.get("status") != "ok":
+            continue
+        tb = r.get("timing_breakdown") or {}
+        v = tb.get("wall_sec", r.get("seconds"))
+        if v is not None and math.isfinite(float(v)) and float(v) > 0:
+            vals.append(float(v))
+    if not vals:
+        return float(default)
+    vals.sort()
+    return float(vals[len(vals) // 2])
+
+
+def budget_decision(*, cumulative_used: float, window_start_ts: float,
+                    window_deadline_ts: float | None, window_max_sec: float | None,
+                    buffer_sec: float, budget_sec: float, est_next_sec: float) -> tuple:
+    """双层预算门禁：返回 (可以继续?, stop_reason, 诊断)。"""
+    now = time.time()
+    deadline = None
+    if window_deadline_ts:
+        deadline = float(window_deadline_ts)
+    elif window_max_sec:
+        deadline = float(window_start_ts) + float(window_max_sec)
+    diag = {"now": now, "window_deadline": deadline, "buffer_sec": float(buffer_sec),
+            "est_next_sec": float(est_next_sec), "cumulative_used": float(cumulative_used),
+            "budget_sec": float(budget_sec)}
+    if deadline is not None and now + float(buffer_sec) + float(est_next_sec) > deadline:
+        diag["remaining_window"] = round(deadline - now, 1)
+        return False, STOP_WINDOW, diag
+    if float(cumulative_used) + float(est_next_sec) > float(budget_sec):
+        diag["remaining_budget"] = round(float(budget_sec) - float(cumulative_used), 1)
+        return False, STOP_CUMULATIVE, diag
+    return True, "", diag
+
+
+def _dep_versions() -> dict:
+    import platform
+    v = {"python": platform.python_version(), "torch": str(torch.__version__),
+         "cuda_torch": str(torch.version.cuda)}
+    for m in ("peft", "numpy", "transformers"):
+        try:
+            v[m] = str(getattr(__import__(m), "__version__", "?"))
+        except Exception:                                              # noqa: BLE001
+            v[m] = "MISSING"
+    return v
+
+
+def _stage1_v2_sha() -> str:
+    """实际生产 `stage1_v2.py` 原始字节 SHA256（不做 BOM 规范化）。"""
+    import stage1_v2 as S1
+    return R.sha256_file(Path(S1.__file__).resolve())
+
+
+def build_formal_stage_meta(cfg: dict, mode: dict, window_id: str) -> dict:
+    """F2：首次正式启动时冻结的 stage_meta（跨窗口绝不覆盖）。"""
+    man = json.loads((HERE / "exp022_weights_manifest.json").read_text(encoding="utf-8"))
+    wb = R.weight_binding(man, cfg["init"])
+    split_manifest = Path(getattr(R, "E20", HERE)) / "exp020_split_manifest.json"
+    return {
+        "meta": {"arch": STAGE_META_VERSION, "mode": "batch_optionb_formal",
+                 "frozen_at": time.strftime("%F %T"), "window_id": str(window_id),
+                 "note": "首次正式启动冻结；跨窗口只校验不覆盖（F2）"},
+        "runner": {"sha256": R.sha256_file(Path(__file__).resolve()),
+                   "base_runner_sha256": R.sha256_file(HERE / "exp022_runner.py"),
+                   "pixel_augment_sha256": R.sha256_file(HERE / "exp022_pixel_augment.py"),
+                   "stage1_v2_sha256_raw": _stage1_v2_sha()},
+        "config": {"path": str(active_config_path()),
+                   "sha256": R.sha256_file(active_config_path()),
+                   "task_matrix_inner": task_matrix_fingerprint(cfg, "inner"),
+                   "task_matrix_outer": task_matrix_fingerprint(cfg, "outer"),
+                   "n_inner_runs": len([r for r in enumerate_runs_ob(cfg) if r["stage"] == "inner"]),
+                   "n_outer_runs": len([r for r in enumerate_runs_ob(cfg) if r["stage"] == "outer"])},
+        "assets": {"split_manifest_sha256": R.sha256_file(split_manifest)
+                   if Path(split_manifest).is_file() else None,
+                   "weight_name": str(wb.get("weight_name")),
+                   "weight_sha256": str(wb.get("weight_sha256")),
+                   "split_version": str(R.SPLIT_VERSION)},
+        "env": {"deps": _dep_versions(),
+                "cuda_available": bool(torch.cuda.is_available()),
+                "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES", "<unset>"),
+                "device_map": {"runner_device": mode.get("device"),
+                               "cuda_device_count": int(torch.cuda.device_count())
+                               if torch.cuda.is_available() else 0},
+                "precision": "fp32",
+                "bs": int(mode.get("bs") or LOCK_OB["bs"]),
+                "max_epochs": int(mode.get("max_epochs") or LOCK_OB["epochs"]),
+                "patience": int(mode.get("patience") or 3)},
+        "protocol": {"hash": protocol_hash(), "fingerprint": protocol_fingerprint(),
+                     "resume_key_arity": 13},
+        "budget": {"cumulative_budget_sec": float(CUMULATIVE_BUDGET_SEC),
+                   "cumulative_budget_h": round(CUMULATIVE_BUDGET_SEC / 3600, 2),
+                   "warn_sec": float(BUDGET_WARN_SEC)},
+    }
+
+
+def assert_stage_meta_frozen(doc: dict, cfg: dict, mode: dict) -> None:
+    """F2 Fail-Closed：恢复时核验 stage_meta 与当前代码/配置/权重/环境逐位一致。"""
+    cur = build_formal_stage_meta(cfg, mode, doc.get("meta", {}).get("window_id", ""))
+    errs = []
+    for sec, keys in (("runner", ("sha256", "base_runner_sha256", "pixel_augment_sha256",
+                                  "stage1_v2_sha256_raw")),
+                      ("config", ("sha256", "task_matrix_inner", "task_matrix_outer",
+                                  "n_inner_runs", "n_outer_runs")),
+                      ("assets", ("weight_sha256", "split_version", "split_manifest_sha256")),
+                      ("protocol", ("hash",))):
+        old, new = doc.get(sec) or {}, cur.get(sec) or {}
+        for k in keys:
+            if str(old.get(k)) != str(new.get(k)):
+                errs.append(f"{sec}.{k}: {str(old.get(k))[:16]}!={str(new.get(k))[:16]}")
+    if errs:
+        raise OptionBError("stage_meta 与当前代码/配置/权重/环境不一致（拒绝恢复）：" + "; ".join(errs[:6]))
+
+
+def ensure_formal_stage_meta(dirs: dict, cfg: dict, mode: dict, window_id: str) -> dict:
+    """首次创建（原子写）；已存在则只校验、绝不覆盖。"""
+    p = Path(dirs["stage_meta"])
+    if p.exists():
+        doc = json.loads(p.read_text(encoding="utf-8"))
+        if str((doc.get("meta") or {}).get("arch")) != STAGE_META_VERSION:
+            raise OptionBError(f"stage_meta 版本不符（拒绝复用旧格式）：{p}")
+        assert_stage_meta_frozen(doc, cfg, mode)
+        return doc
+    doc = build_formal_stage_meta(cfg, mode, window_id)
+    atomic_write_bytes(p, (json.dumps(doc, ensure_ascii=False, indent=1) + "\n").encode("utf-8"))
+    return doc
+
+
+def append_window_history(dirs: dict, entry: dict) -> None:
+    """F2：只追加的 window_history.jsonl。"""
+    p = Path(dirs["root"]) / WINDOW_HISTORY
+    line = json.dumps(entry, ensure_ascii=False, sort_keys=True)
+    with p.open("a", encoding="utf-8") as f:
+        f.write(line + "\n")
+        f.flush()
+        os.fsync(f.fileno())
+
+
+def load_window_history(dirs: dict) -> list:
+    p = Path(dirs["root"]) / WINDOW_HISTORY
+    if not p.exists():
+        return []
+    out = []
+    for ln in p.read_text(encoding="utf-8").splitlines():
+        s = ln.strip()
+        if not s:
+            continue
+        try:
+            out.append(json.loads(s))
+        except json.JSONDecodeError:
+            continue
+    return out
+
+
+def resume_preflight(dirs: dict, cfg: dict, mode: dict, stage: str) -> dict:
+    """F2 Fail-Closed 恢复预检：矩阵归属 / 13 元键 / 产物完整 / 无重复 / 无 CI-Smoke 混入 / 设备一致。"""
+    jsonl = Path(dirs["jsonl"])
+    recs = R.load_records(jsonl) if jsonl.exists() else []
+    ok = [r for r in recs if r.get("status") == "ok" and r.get("arch") == ARCH_TAG_OB]
+    expected = {task_identity(r) for r in enumerate_runs_ob(cfg) if str(r["stage"]) == str(stage)}
+    errs = []
+    seen = set()
+    for r in ok:
+        if bool(r.get("is_cpu_ci_micro")):
+            errs.append(f"CPU-CI 记录混入正式账本：{r.get('arm')}")
+        if str(r.get("stage")) not in ("inner", "outer"):
+            continue
+        k = resume_key_ob(dict(r))
+        if k in seen:
+            errs.append(f"重复 ok 记录：{str(k)[:80]}")
+        seen.add(k)
+        if task_identity(dict(r)) not in expected:
+            errs.append(f"记录不属于预登记矩阵：{r.get('stage')}/{r.get('arm')}/s{r.get('seed')}"
+                        f"/{r.get('outer_fold')}/r{r.get('inner_round')}")
+        v = verify_record_artifacts(dict(r), dirs["root"])
+        if not v["ok"]:
+            errs.append(f"产物不完整：{v['errors'][:2]}")
+        if str(r.get("device")) != str(mode.get("device")):
+            errs.append(f"设备不一致：{r.get('device')} != {mode.get('device')}")
+    if errs:
+        raise OptionBError("恢复预检失败（Fail-Closed）：" + "; ".join(errs[:6]))
+    return {"n_records": len(recs), "n_ok": len(ok), "n_expected_for_stage": len(expected),
+            "quarantined": quarantine_orphans(dirs)}
 
 
 def _grid_expect(cfg: dict, n_rounds: int = 3) -> set:
@@ -798,12 +1221,18 @@ def _check_global_consistency(own: list, mode: str) -> dict:
             "max_epochs": sorted(me), "protocol_hash": sorted(ph)[0], "n_global_checked": len(own)}
 
 
+def selection_mode(cfg: dict) -> str:
+    """F3：选参执行模式由**当前配置**决定（sources>=4 且 seeds>=3 ⇒ production），
+    不再信任 selection.json 里记录的 mode 字段。"""
+    return "production" if (len(cfg.get("sources", [])) >= 4
+                            and len(cfg.get("seeds", [])) >= 3) else "cpu_ci"
+
+
 def select_inner_params_ob(records, arm, seed, init, fold, n_rounds=3, cfg=None,
                            mode: str | None = None) -> dict:
     """P0-4.2/4.3：精确 8×3 候选矩阵 + inner_val 映射 + 24 条全局一致性。"""
     cfg = cfg or load_config()
-    mode = mode or ("production" if cfg.get("init") and OUT_ROOT.name == "runs_optionb"
-                    and len(cfg.get("sources", [])) == 4 else "cpu_ci")
+    mode = mode or selection_mode(cfg)
     own = [r for r in records
            if r.get("status") == "ok" and r.get("stage") == "inner"
            and r.get("arch") == ARCH_TAG_OB and r.get("arm") == arm
@@ -904,15 +1333,23 @@ def write_selection_ob(dirs: dict, records: list, cfg: dict, mode: str | None = 
                     "n_entries": len(sels), "protocol_fingerprint": protocol_fingerprint(),
                     "protocol_hash": protocol_hash(),
                     "inner_jsonl_digest_scheme": "inner_records_v2",
-                    "inner_jsonl_sha256": inner_jsonl_digest(dirs)},
+                    "inner_jsonl_sha256": inner_jsonl_digest(dirs),
+                    "mode": selection_mode(cfg), "resume_key_arity": 13,
+                    "task_matrix_inner": task_matrix_fingerprint(cfg, "inner"),
+                    "task_matrix_outer": task_matrix_fingerprint(cfg, "outer")},
            "selections": sels}
     guard_ob(dirs["selection"], dirs["root"]).write_text(
         json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return doc
 
 
-def resolve_outer_selection_ob(dirs: dict, arm: str, seed: int, fold: str) -> dict:
-    """P0-4.4：Outer 启动前重验 selection.json（哈希 + 从当前 JSONL 重新推导逐一比对）。"""
+def resolve_outer_selection_ob(dirs: dict, arm: str, seed: int, fold: str,
+                               mode: str | None = None) -> dict:
+    """P0-4.4 / F3：Outer 启动前重验 selection.json（哈希 + 重推导逐一比对）。
+
+    `mode` 由**当前调用参数**决定（`stage_outer` 传入自身的正式/CI 模式）；
+    缺省时才退回 `selection_mode(cfg)`——**绝不**采用 selection.json 自述的 mode。
+    """
     p = Path(dirs["selection"])
     if not p.exists():
         raise R.InnerSelectionError(f"selection.json 不存在（须先跑 --stage select）：{p}")
@@ -932,8 +1369,11 @@ def resolve_outer_selection_ob(dirs: dict, arm: str, seed: int, fold: str) -> di
         raise R.InnerSelectionError(f"selection 条目为错误：{k} -> {stored['error']}")
     cfg = load_config()
     recs = R.load_records(dirs["jsonl"])
-    fresh = select_inner_params_ob(recs, arm, seed, cfg["init"], fold,
-                                  mode=str(stored.get("mode") or "production"))
+    # F3：重推导模式由**当前调用参数**决定，**不再信任** selection.json 声明的 mode
+    use_mode = str(mode or selection_mode(cfg))
+    fresh = select_inner_params_ob(recs, arm, seed, cfg["init"], fold, mode=use_mode)
+    if str(meta.get("task_matrix_inner")) != task_matrix_fingerprint(cfg, "inner"):
+        raise R.InnerSelectionError("selection.json 任务矩阵指纹与当前 Inner 矩阵不一致（陈旧）")
     for kk in ("lr_head", "tau", "best_epoch"):
         if abs(float(fresh[kk]) - float(stored[kk])) > 1e-12:
             raise R.InnerSelectionError(
@@ -1253,6 +1693,7 @@ def run_one(rec_base: dict, *, keys: dict, dirs: dict, mode_cfg: dict, fixture: 
     """单条 run。`split` / `idx` **必须由调用方注入**（Smoke 单折隔离 / 正式全折），
     注入后 `build_entries_ob` 直接复用，**禁止**在内部重新重建全折划分（M2 隔离契约）。"""
     import stage1_v2 as S1
+    _T0 = time.perf_counter()                      # F2 分段计时起点（仅计时，不改数学）
     is_outer = rec_base["stage"] == "outer"
     _pack = build_entries_ob(sd, rec_base["outer_fold"], rec_base["inner_round"],
                              fixture=fixture, idx=idx, split=split)
@@ -1270,14 +1711,17 @@ def run_one(rec_base: dict, *, keys: dict, dirs: dict, mode_cfg: dict, fixture: 
                          int(rec_base["seed"]), max(1, ex_epochs),
                          bs=int(mode_cfg.get("bs") or LOCK_OB["bs"]))
     guard = OuterGuardOB(forbidden=list(_guard_ent["outer_ids"]), tag=rec_base["arm"])
+    _T_entries = time.perf_counter()
     with R.ResourceTelemetry(mode_cfg["device"]) as tel:
         backbone, heads, bmeta = build_model_ob(rec_base["init"], mode_cfg["device"],
                                                backbone_kind, seed=int(rec_base["seed"]),
                                                n_cls=len(labels))
+        _T_build = time.perf_counter()
         out = train_arm({**rec_base, **mode_cfg, "augment": True, "device": mode_cfg["device"]},
                         backbone, heads, sch, provider, sd, gcodes, labels,
                         guard=guard, va_pos=(None if is_outer else ent["val_ids"]),
                         buckets={}, c_eval=(list(ent["C_eval"]) or None))
+        _T_train = time.perf_counter()
         res = tel.stop()
     rec = dict(rec_base)
     rec.update({"status": "ok", "n_train": out["n_train"], "n_val": out["n_val"],
@@ -1295,24 +1739,57 @@ def run_one(rec_base: dict, *, keys: dict, dirs: dict, mode_cfg: dict, fixture: 
                 "augment_impl": "exp022_pixel_augment.pixel_augment",
                 "device": res.get("actual_device") or mode_cfg["device"]})
     if save_ckpt:
-        ck = Path(dirs["ckpt"]) / (f"ob_{rec['stage']}_{rec['arm']}_{rec['init']}_s{rec['seed']}"
-                                  f"_{rec['outer_fold']}_r{rec['inner_round']}_"
-                                  f"{R._hyper_key(rec['hyperparams'])[:8]}.pt")
-        ck = guard_ob(ck, dirs["root"])
+        # F1：文件名用 canonical run identity 的 16 位摘要（禁止 _hyper_key[:8] 前缀碰撞）
+        ck = guard_ob(Path(dirs["ckpt"]) / artifact_ckpt_name(rec), dirs["root"])
         payload = {"state": out["state"], "lora_r": LOCK_OB["lora_r"],
                    "heads_metric": True, "config": {k: rec[k] for k in
                                                     ("stage", "arm", "init", "seed", "outer_fold",
                                                      "inner_round", "hyperparams", "max_epochs",
                                                      "weight_sha256", "protocol_hash")},
                    "best_epoch": out["best_epoch"], "augment": True,
-                   "split_version": R.SPLIT_VERSION}
-        info = R.save_ckpt(ck, payload)
+                   "split_version": R.SPLIT_VERSION,
+                   "run_identity": canonical_run_identity(rec)}
+        if ck.exists():                                        # 禁止覆盖非同身份产物
+            try:
+                old = R.load_ckpt(ck)
+                same = str(old.get("run_identity") or "") == canonical_run_identity(rec)
+            except Exception:                                  # noqa: BLE001
+                same = False
+            if not same:
+                raise OptionBError(f"目标 ckpt 已存在且身份不同（拒绝覆盖）：{ck}")
+        _ts = time.perf_counter()
+        tmp_ck = ck.with_name(ck.name + ".tmp")                # F2：原子提交（tmp → replace）
+        info = R.save_ckpt(tmp_ck, payload)
+        if not tmp_ck.is_file() or tmp_ck.stat().st_size <= 0:
+            raise OptionBError(f"checkpoint 临时产物为空：{tmp_ck}")
+        os.replace(tmp_ck, ck)
         rec["ckpt"] = {"path": str(ck), "bytes": ck.stat().st_size,
-                       "sha256": R.sha256_file(ck), "save_info": info}
+                       "sha256": R.sha256_file(ck), "save_info": info,
+                       "run_identity": canonical_run_identity(rec)}
         rec["ckpt_path"], rec["ckpt_sha256"] = rec["ckpt"]["path"], rec["ckpt"]["sha256"]
         R.load_ckpt(ck)                                        # 重载校验
         if R.sha256_file(ck) != rec["ckpt"]["sha256"]:
             raise OptionBError("checkpoint 落盘后 SHA256 不一致")
+        tb = dict(rec.get("timing_breakdown") or {})
+        tb["save_sec"] = round(time.perf_counter() - _ts, 3)
+        rec["timing_breakdown"] = tb
+        tb = dict(rec.get("timing_breakdown") or {})
+        tb["save_sec"] = round(time.perf_counter() - _ts, 3)
+        rec["timing_breakdown"] = tb
+    rec["run_identity"] = canonical_run_identity(rec)
+    _val_sec = float(out.get("val_sec") or 0.0)
+    tb = dict(rec.get("timing_breakdown") or {})
+    tb.update({
+        "entries_schedule_sec": round(_T_entries - _T0, 3),
+        "build_sec": round(_T_build - _T_entries, 3),
+        "train_sec": round(max(0.0, (_T_train - _T_build) - _val_sec), 3),
+        "val_sec": round(_val_sec, 3),
+        "save_sec": float(tb.get("save_sec", 0.0)),
+        "infer_sec": float(tb.get("infer_sec", 0.0)),
+        "wall_sec": round(time.perf_counter() - _T0, 3),
+        "note": "train_sec 已扣除 val_sec（无重复计费）；infer_sec 由 stage_outer 回填",
+    })
+    rec["timing_breakdown"] = tb
     return rec
 
 
@@ -1460,8 +1937,8 @@ def norm_max_epochs(raw, *, smoke: bool = False) -> int:
     return 1 if smoke else int(LOCK_OB["epochs"])
 
 
-def assert_mode_entry(a, stage: str) -> bool:
-    """P0-5 #3：双向模式入口严锁（正式 vs CPU-CI）。"""
+def assert_mode_entry(a, stage: str, cfg: dict | None = None) -> bool:
+    """P0-5 #3 / Wave5a F3：双向模式入口严锁（正式 vs CPU-CI）+ 正式参数与资产硬锁。"""
     is_ci = bool(a.cpu_ci_micro_slice)
     root = Path(os.environ.get("EXP022_OB_SANDBOX_ROOT") or "").resolve() \
         if os.environ.get("EXP022_OB_SANDBOX_ROOT") else None
@@ -1473,20 +1950,50 @@ def assert_mode_entry(a, stage: str) -> bool:
         if root is None or not is_within(root, Path(HERE).resolve()) \
                 or root in (Path(OUT_ROOT).resolve(), Path(SMOKE_ROOT).resolve()):
             raise OptionBError(f"CPU-CI 输出根必须是 HERE 内独立沙箱，实得 {root}")
-    else:
-        if R.resolve_device(a.device) != "cuda:0":
-            raise OptionBError(f"正式 {stage} 锁定 cuda:0，实得 {a.device}")
-        if a.fixture != "real" or a.backbone != "real":
-            raise OptionBError(f"正式 {stage} 必须 real 数据/主干")
-        if int(a.limit or 0) > 0:
-            raise OptionBError(f"正式 {stage} 禁止 --limit")
-        if root is not None or Path(OUT_ROOT).resolve() != Path(OUT_ROOT).resolve():
-            pass
+        return is_ci
+    # ---- 正式模式：参数 / 协议 / 资产硬锁（F3） ----
+    cfg = cfg if cfg is not None else load_config()
+    errs = []
+    if R.resolve_device(a.device) != "cuda:0":
+        errs.append(f"正式 {stage} 锁定 cuda:0，实得 {a.device}")
+    if a.fixture != "real" or a.backbone != "real":
+        errs.append(f"正式 {stage} 必须 real 数据/主干（fixture={a.fixture}, backbone={a.backbone}）")
+    if int(a.limit or 0) > 0:
+        errs.append(f"正式 {stage} 禁止 --limit")
+    me = norm_max_epochs(getattr(a, "max_epochs", 0))
+    if int(me) != int(LOCK_OB["epochs"]):
+        errs.append(f"正式 {stage} 锁定 max_epochs={LOCK_OB['epochs']}，实得 {me}")
+    pat = int(getattr(a, "patience", 3) or 3)
+    if pat != int(R.EARLY_STOP["patience"]):
+        errs.append(f"正式 {stage} 锁定 patience={R.EARLY_STOP['patience']}，实得 {pat}")
+    prec = str(((cfg.get("protocol") or {}).get("precision")) or "")
+    if prec != "fp32":
+        errs.append(f"正式 {stage} 锁定 precision=fp32，配置实得 {prec!r}")
+    try:
+        smp = Path(getattr(R, "E20", HERE)) / "exp020_split_manifest.json"
+        if smp.is_file():
+            _m = json.loads(smp.read_text(encoding="utf-8"))
+            _sv = str((_m.get("meta") or {}).get("split_version") or _m.get("split_version") or "")
+            if _sv and _sv != str(R.SPLIT_VERSION):
+                errs.append(f"正式 {stage} split_version 不符：{_sv} != {R.SPLIT_VERSION}")
+    except Exception as e:                                              # noqa: BLE001
+        errs.append(f"正式 {stage} split manifest 读取失败：{type(e).__name__}")
+    try:
+        man = json.loads((HERE / "exp022_weights_manifest.json").read_text(encoding="utf-8"))
+        wb = R.weight_binding(man, cfg["init"])
+        want_sha = str(wb.get("weight_sha256") or "")
+        if not is_hex64(want_sha):
+            errs.append(f"正式 {stage} 权重 SHA256 非法：{want_sha!r}")
+    except Exception as e:                                              # noqa: BLE001
+        errs.append(f"正式 {stage} 权重绑定失败：{type(e).__name__}: {e}")
+    if errs:
+        raise OptionBError("正式入口硬锁拒绝：" + "; ".join(errs[:6]))
     return is_ci
 
 
-def assert_stage_complete(dirs: dict, stage: str, *, want: int, per_arm: int | None) -> int:
-    """终态精确计数：去重 13 元键的成功记录数必须达标，否则抛错。"""
+def assert_stage_complete(dirs: dict, stage: str, *, want: int, per_arm: int | None,
+                          cfg: dict | None = None, strict_identity: bool | None = None) -> int:
+    """终态精确计数 +（F3）预登记任务身份集合精确比对：missing / unexpected / duplicate 必须全 0。"""
     recs = R.load_records(dirs["jsonl"]) if Path(dirs["jsonl"]).exists() else []
     ok, keys = [], set()
     for r in recs:
@@ -1504,48 +2011,140 @@ def assert_stage_complete(dirs: dict, stage: str, *, want: int, per_arm: int | N
         raise OptionBError(f"{stage} 双臂不齐：{dict(arms)}")
     if per_arm is not None and any(v != int(per_arm) for v in arms.values()):
         raise OptionBError(f"{stage} 每臂计数 {dict(arms)} != {per_arm}")
+    strict = strict_identity
+    if strict is None:
+        strict = per_arm is not None or int(want) >= 24
+    if cfg is not None and strict:
+        expected = {task_identity(r) for r in enumerate_runs_ob(cfg) if str(r["stage"]) == str(stage)}
+        actual = {task_identity(dict(r)) for r in ok}
+        missing, unexpected = expected - actual, actual - expected
+        if not expected:
+            raise OptionBError(f"{stage} 预登记矩阵为空（拒绝空集合假通过）")
+        if missing or unexpected:
+            raise OptionBError(f"{stage} 任务身份集合不符：missing={len(missing)} "
+                               f"unexpected={len(unexpected)}（要求双 0）")
+        if len(actual) != len(ok):
+            raise OptionBError(f"{stage} 任务身份存在重复：{len(actual)} != {len(ok)}")
     return len(ok)
 
 
+def _window_ctx(a) -> dict:
+    """F2 窗口上下文（截止时间 / 窗口上限 / 缓冲 / 累计预算）。"""
+    dl = float(getattr(a, "window_deadline_ts", 0) or 0)
+    mx = float(getattr(a, "window_max_sec", 0) or 0)
+    buf = float(getattr(a, "window_buffer_sec", WINDOW_BUFFER_SEC) or WINDOW_BUFFER_SEC)
+    bud = float(getattr(a, "cumulative_budget_sec", CUMULATIVE_BUDGET_SEC) or CUMULATIVE_BUDGET_SEC)
+    wid = str(getattr(a, "window_id", "") or "") or time.strftime("W%Y%m%dT%H%M%S")
+    return {"window_id": wid, "window_start_ts": time.time(),
+            "window_deadline_ts": dl or None, "window_max_sec": mx or None,
+            "buffer_sec": buf, "budget_sec": bud}
+
+
+def _ledger_ok(dirs: dict) -> list:
+    p = Path(dirs["jsonl"])
+    if not p.exists():
+        return []
+    return [r for r in R.load_records(p) if r.get("status") == "ok"]
+
+
+def _append_window(dirs: dict, *, stage: str, ctx: dict, n_before: int, n_new: int,
+                   stop_reason: str, exit_code: int, t_start: float, pre: dict) -> dict:
+    recs = _ledger_ok(dirs)
+    used = cumulative_used_sec(recs)
+    jsonl = Path(dirs["jsonl"])
+    entry = {"window_id": ctx["window_id"], "stage": stage,
+             "window_start_ts": round(ctx["window_start_ts"], 3),
+             "window_start": time.strftime("%F %T", time.localtime(ctx["window_start_ts"])),
+             "window_end": time.strftime("%F %T"), "exit_at": round(time.time(), 3),
+             "n_ok_before": int(n_before), "n_new": int(n_new), "n_ok_cumulative": len(recs),
+             "window_elapsed_sec": round(time.time() - ctx["window_start_ts"], 1),
+             "window_busy_sec": round(time.time() - t_start, 1),
+             "cumulative_used_sec": round(used, 1), "cumulative_used_h": round(used / 3600, 3),
+             "cumulative_budget_sec": ctx["budget_sec"],
+             "cumulative_budget_h": round(ctx["budget_sec"] / 3600, 2),
+             "remaining_budget_h": round((ctx["budget_sec"] - used) / 3600, 2),
+             "stop_reason": stop_reason or "stage_complete", "exit_code": int(exit_code),
+             "window_deadline_ts": ctx["window_deadline_ts"],
+             "window_max_sec": ctx["window_max_sec"], "buffer_sec": ctx["buffer_sec"],
+             "sha": {"runner": R.sha256_file(Path(__file__).resolve()),
+                     "config": R.sha256_file(active_config_path()),
+                     "jsonl": R.sha256_file(jsonl) if jsonl.exists() else None},
+             "preflight": {k: v for k, v in (pre or {}).items()
+                           if k in ("formal", "n_prior_windows")}}
+    append_window_history(dirs, entry)
+    return entry
+
+
 def stage_inner(a) -> int:
-    is_ci = assert_mode_entry(a, "inner")
-    guard_config_override(production=not is_ci)
+    guard_config_override(production=not bool(a.cpu_ci_micro_slice))
     cfg = load_config()
+    is_ci = assert_mode_entry(a, "inner", cfg)
     dirs = ensure_dirs(ob_dirs(ci_root(is_ci)))
     mode = _mode_cfg(a, stage="inner", fixture=a.fixture, backbone=a.backbone, is_micro=False)
-    sd = load_dataset(a.fixture, a.n_synth, seed=0)
-    split, idx = make_split_ob(sd, a.fixture)          # 每阶段只重建一次，run_one 复用（禁逐 run 重建）
-    gcodes, labels = group_codes(sd), list(sd["labels"])
-    provider = make_provider(a.fixture, sd, seed=0)
-    runs = [r for r in enumerate_runs_ob(cfg) if r["stage"] == "inner"]
-    runs = runs[:int(a.limit)] if a.limit else runs
-    done = load_done_ob(dirs["jsonl"])
-    n_new = 0
-    for i, r in enumerate(runs, 1):
-        base = record_base(cfg, stage="inner", arm=r["arm"], seed=r["seed"], fold=r["outer_fold"],
-                           rnd=r["inner_round"], hyper=r["hyperparams"], mode=mode,
-                           device=mode["device"])
-        if resume_key_ob(base) in done:
-            continue
-        rec = run_one(base, keys={}, dirs=dirs, mode_cfg=mode, fixture=a.fixture,
-                      backbone_kind=a.backbone, provider=provider, sd=sd, gcodes=gcodes,
-                      labels=labels, save_ckpt=bool(a.save_inner_ckpt),
-                      split=split, idx=idx)
-        R.append_jsonl(dirs["jsonl"], rec)
-        n_new += 1
-        if i % 10 == 0 or n_new <= 3:
-            print(f"[optionb] inner {i}/{len(runs)} {r['arm']} s{r['seed']} {r['outer_fold']} "
-                  f"r{r['inner_round']} hyper={r['hyperparams']} score={rec['score']} "
-                  f"ep={rec['epochs_run']}", flush=True)
-    recs = R.load_records(dirs["jsonl"])
-    ok_inner = [r for r in recs if r.get("stage") == "inner" and r.get("status") == "ok"]
-    want = len(runs)
-    if is_ci:
-        assert_stage_complete(dirs, "inner", want=want, per_arm=None)
-    else:
-        assert_stage_complete(dirs, "inner", want=576, per_arm=288)
-    print(f"[optionb] inner done: new={n_new} total_ok={len(ok_inner)} / {want}")
-    return 0
+    ctx = _window_ctx(a)
+    with single_writer_lock(dirs["root"]):
+        pre = {"formal": not is_ci,
+               "n_prior_windows": len(load_window_history(dirs))}
+        if not is_ci:
+            pre["stage_meta"] = ensure_formal_stage_meta(dirs, cfg, mode, ctx["window_id"])
+            pre["resume"] = resume_preflight(dirs, cfg, mode, "inner")
+        t_start = time.time()
+        sd = load_dataset(a.fixture, a.n_synth, seed=0)
+        split, idx = make_split_ob(sd, a.fixture)      # 每阶段只重建一次，run_one 复用（禁逐 run 重建）
+        gcodes, labels = group_codes(sd), list(sd["labels"])
+        provider = make_provider(a.fixture, sd, seed=0)
+        runs = [r for r in enumerate_runs_ob(cfg) if r["stage"] == "inner"]
+        runs = runs[:int(a.limit)] if a.limit else runs
+        done = load_done_ob(dirs["jsonl"], dirs["root"])
+        n_before, n_new, stop_reason = len(done), 0, ""
+        for i, r in enumerate(runs, 1):
+            base = record_base(cfg, stage="inner", arm=r["arm"], seed=r["seed"],
+                               fold=r["outer_fold"], rnd=r["inner_round"],
+                               hyper=r["hyperparams"], mode=mode, device=mode["device"])
+            if resume_key_ob(base) in done:
+                continue
+            recs_now = _ledger_ok(dirs)
+            used = cumulative_used_sec(recs_now)
+            go, reason, diag = budget_decision(
+                cumulative_used=used, window_start_ts=ctx["window_start_ts"],
+                window_deadline_ts=ctx["window_deadline_ts"],
+                window_max_sec=ctx["window_max_sec"], buffer_sec=ctx["buffer_sec"],
+                budget_sec=ctx["budget_sec"],
+                est_next_sec=estimate_run_sec(recs_now, "inner"))
+            if not go:
+                stop_reason = reason
+                print(f"[optionb] 预算门禁暂停（{reason}）："
+                      f"{json.dumps(diag, ensure_ascii=False)[:260]}", flush=True)
+                break
+            if used >= BUDGET_WARN_SEC:
+                print(f"[optionb] ⚠ 累计已用 {used / 3600:.2f}h ≥ 75h 预警线", flush=True)
+            rec = run_one(base, keys={}, dirs=dirs, mode_cfg=mode, fixture=a.fixture,
+                          backbone_kind=a.backbone, provider=provider, sd=sd, gcodes=gcodes,
+                          labels=labels, save_ckpt=bool(a.save_inner_ckpt),
+                          split=split, idx=idx)
+            R.append_jsonl(dirs["jsonl"], rec)
+            done.add(resume_key_ob(rec))
+            n_new += 1
+            if i % 10 == 0 or n_new <= 3:
+                print(f"[optionb] inner {i}/{len(runs)} {r['arm']} s{r['seed']} {r['outer_fold']} "
+                      f"r{r['inner_round']} hyper={r['hyperparams']} score={rec['score']} "
+                      f"ep={rec['epochs_run']} wall={rec['timing_breakdown']['wall_sec']}s", flush=True)
+        _append_window(dirs, stage="inner", ctx=ctx, n_before=n_before, n_new=n_new,
+                       stop_reason=stop_reason, exit_code=0, t_start=t_start, pre=pre)
+        recs = R.load_records(dirs["jsonl"])
+        ok_inner = [r for r in recs if r.get("stage") == "inner" and r.get("status") == "ok"]
+        want = len(runs)
+        print(f"[optionb] inner done: new={n_new} total_ok={len(ok_inner)} / {want}", flush=True)
+        if stop_reason:
+            print(f"[optionb] STOP_REASON={stop_reason}（干净暂停，正常退出 0）", flush=True)
+            return 0
+        if is_ci:
+            assert_stage_complete(dirs, "inner", want=want, per_arm=None, cfg=cfg,
+                                  strict_identity=False)
+        else:
+            assert_stage_complete(dirs, "inner", want=576, per_arm=288, cfg=cfg,
+                                  strict_identity=True)
+        return 0
 
 
 def stage_select(a) -> int:
@@ -1563,60 +2162,100 @@ def stage_select(a) -> int:
 
 
 def stage_outer(a) -> int:
-    is_ci = assert_mode_entry(a, "outer")
-    guard_config_override(production=not is_ci)
+    guard_config_override(production=not bool(a.cpu_ci_micro_slice))
     cfg = load_config()
+    is_ci = assert_mode_entry(a, "outer", cfg)
     dirs = ensure_dirs(ob_dirs(ci_root(is_ci)))
     mode = _mode_cfg(a, stage="outer", fixture=a.fixture, backbone=a.backbone, is_micro=False)
-    sd = load_dataset(a.fixture, a.n_synth, seed=0)
-    split, idx = make_split_ob(sd, a.fixture)          # 每阶段只重建一次，run_one 复用
-    gcodes, labels = group_codes(sd), list(sd["labels"])
-    provider = make_provider(a.fixture, sd, seed=0)
-    runs = [r for r in enumerate_runs_ob(cfg) if r["stage"] == "outer"]
-    runs = runs[:int(a.limit)] if a.limit else runs
-    done = load_done_ob(dirs["jsonl"])
-    n_new = 0
-    for r in runs:
-        sel = resolve_outer_selection_ob(dirs, r["arm"], r["seed"], r["outer_fold"])
-        hp = {"lr_head": float(sel["lr_head"]), "tau": float(sel["tau"]),
-              "from_inner_selection": True}
-        m = dict(mode, max_epochs=int(sel["best_epoch"]))
-        base = record_base(cfg, stage="outer", arm=r["arm"], seed=r["seed"],
-                           fold=r["outer_fold"], rnd=-1, hyper=hp, mode=m, device=m["device"])
-        if resume_key_ob(base) in done:
-            continue
-        rec = run_one(base, keys={}, dirs=dirs, mode_cfg=m, fixture=a.fixture,
-                      backbone_kind=a.backbone, provider=provider, sd=sd, gcodes=gcodes,
-                      labels=labels, save_ckpt=True, split=split, idx=idx)
-        # 重载 ckpt 后做外层推理（零验证、零标签）
-        ck = R.load_ckpt(Path(rec["ckpt"]["path"]))
-        bb, heads, _ = build_model_ob(rec["init"], m["device"], a.backbone,
-                                     seed=int(rec["seed"]), n_cls=len(labels))
-        R._restore_state(bb, heads, ck["state"])
-        ent = build_entries_ob(sd, rec["outer_fold"], -1, fixture=a.fixture,
-                               idx=idx, split=split)["outer"]
-        pv = predict_positions_ob(bb, heads, provider, ent["outer_ids"], labels, m["device"])
-        p = guard_ob(Path(dirs["preds"]) / (f"ob_{rec['arm']}_s{rec['seed']}_{rec['outer_fold']}.tsv"),
-                     dirs["root"])
-        qy_arr = np.asarray(sd["qy"])
-        with p.open("w", encoding="utf-8", newline="\n") as f:
-            f.write("pos\tpred_index\tpred_real_id\ttrue_real_id\n")
+    ctx = _window_ctx(a)
+    with single_writer_lock(dirs["root"]):
+        pre = {"formal": not is_ci, "n_prior_windows": len(load_window_history(dirs))}
+        if not is_ci:
+            pre["stage_meta"] = ensure_formal_stage_meta(dirs, cfg, mode, ctx["window_id"])
+            pre["resume"] = resume_preflight(dirs, cfg, mode, "outer")
+        t_start = time.time()
+        sd = load_dataset(a.fixture, a.n_synth, seed=0)
+        split, idx = make_split_ob(sd, a.fixture)      # 每阶段只重建一次，run_one 复用
+        gcodes, labels = group_codes(sd), list(sd["labels"])
+        provider = make_provider(a.fixture, sd, seed=0)
+        runs = [r for r in enumerate_runs_ob(cfg) if r["stage"] == "outer"]
+        runs = runs[:int(a.limit)] if a.limit else runs
+        done = load_done_ob(dirs["jsonl"], dirs["root"])
+        n_before, n_new, stop_reason = len(done), 0, ""
+        for r in runs:
+            sel = resolve_outer_selection_ob(dirs, r["arm"], r["seed"], r["outer_fold"],
+                                             mode=("cpu_ci" if is_ci else "production"))
+            hp = {"lr_head": float(sel["lr_head"]), "tau": float(sel["tau"]),
+                  "from_inner_selection": True}
+            m = dict(mode, max_epochs=int(sel["best_epoch"]))
+            base = record_base(cfg, stage="outer", arm=r["arm"], seed=r["seed"],
+                               fold=r["outer_fold"], rnd=-1, hyper=hp, mode=m, device=m["device"])
+            if resume_key_ob(base) in done:
+                continue
+            recs_now = _ledger_ok(dirs)
+            used = cumulative_used_sec(recs_now)
+            go, reason, diag = budget_decision(
+                cumulative_used=used, window_start_ts=ctx["window_start_ts"],
+                window_deadline_ts=ctx["window_deadline_ts"],
+                window_max_sec=ctx["window_max_sec"], buffer_sec=ctx["buffer_sec"],
+                budget_sec=ctx["budget_sec"],
+                est_next_sec=estimate_run_sec(recs_now, "outer"))
+            if not go:
+                stop_reason = reason
+                print(f"[optionb] 预算门禁暂停（{reason}）："
+                      f"{json.dumps(diag, ensure_ascii=False)[:260]}", flush=True)
+                break
+            if used >= BUDGET_WARN_SEC:
+                print(f"[optionb] ⚠ 累计已用 {used / 3600:.2f}h ≥ 75h 预警线", flush=True)
+            rec = run_one(base, keys={}, dirs=dirs, mode_cfg=m, fixture=a.fixture,
+                          backbone_kind=a.backbone, provider=provider, sd=sd, gcodes=gcodes,
+                          labels=labels, save_ckpt=True, split=split, idx=idx)
+            # 重载 ckpt 后做外层推理（零验证、零标签）
+            ck = R.load_ckpt(Path(rec["ckpt"]["path"]))
+            bb, heads, _ = build_model_ob(rec["init"], m["device"], a.backbone,
+                                         seed=int(rec["seed"]), n_cls=len(labels))
+            R._restore_state(bb, heads, ck["state"])
+            ent = build_entries_ob(sd, rec["outer_fold"], -1, fixture=a.fixture,
+                                   idx=idx, split=split)["outer"]
+            pv = predict_positions_ob(bb, heads, provider, ent["outer_ids"], labels, m["device"])
+            p = guard_ob(Path(dirs["preds"]) / artifact_preds_name(rec), dirs["root"])
+            qy_arr = np.asarray(sd["qy"])
+            _ti = time.perf_counter()
+            lines_buf = ["pos\tpred_index\tpred_real_id\ttrue_real_id"]
             for pos, pi, pr in zip(ent["outer_ids"].tolist(), pv["pred_index"], pv["pred_real_ids"]):
-                f.write(f"{pos}\t{int(pi)}\t{int(pr)}\t{int(qy_arr[int(pos)])}\n")
-        rec["preds"] = {"path": str(p), "bytes": p.stat().st_size, "sha256": R.sha256_file(p),
-                        "n": int(len(ent["outer_ids"]))}
-        rec["pred_path"], rec["pred_sha256"] = rec["preds"]["path"], rec["preds"]["sha256"]
-        R.append_jsonl(dirs["jsonl"], rec)
-        n_new += 1
-        print(f"[optionb] outer {r['arm']} s{r['seed']} {r['outer_fold']} "
-              f"ep={rec['epochs_run']} ckpt={rec['ckpt']['sha256'][:16]} "
-              f"preds={rec['preds']['sha256'][:16]}", flush=True)
-    if is_ci:
-        assert_stage_complete(dirs, "outer", want=len(runs), per_arm=None)
-    else:
-        assert_stage_complete(dirs, "outer", want=24, per_arm=12)
-    ok = [r for r in R.load_records(dirs["jsonl"]) if r.get("stage") == "outer" and r.get("status") == "ok"]
-    print(f"[optionb] outer done: new={n_new} total_ok={len(ok)} / {len(runs)}")
+                lines_buf.append(f"{pos}\t{int(pi)}\t{int(pr)}\t{int(qy_arr[int(pos)])}")
+            blob = ("\n".join(lines_buf) + "\n").encode("utf-8")   # F2：原子提交（tmp → replace）
+            info_p = atomic_write_bytes(p, blob)
+            rec["preds"] = {"path": str(p), "bytes": info_p["bytes"], "sha256": info_p["sha256"],
+                            "n": int(len(ent["outer_ids"]))}
+            rec["pred_path"], rec["pred_sha256"] = rec["preds"]["path"], rec["preds"]["sha256"]
+            _tb = dict(rec.get("timing_breakdown") or {})
+            _tb["infer_sec"] = round(time.perf_counter() - _ti, 3)
+            _tb["wall_sec"] = round(float(_tb.get("wall_sec", 0.0)) + _tb["infer_sec"], 3)
+            rec["timing_breakdown"] = _tb
+            rec["run_identity"] = canonical_run_identity(rec)
+            R.append_jsonl(dirs["jsonl"], rec)
+            done.add(resume_key_ob(rec))
+            n_new += 1
+            print(f"[optionb] outer {r['arm']} s{r['seed']} {r['outer_fold']} "
+                  f"ep={rec['epochs_run']} ckpt={rec['ckpt']['sha256'][:16]} "
+                  f"preds={rec['preds']['sha256'][:16]} "
+                  f"wall={rec['timing_breakdown']['wall_sec']}s", flush=True)
+        _append_window(dirs, stage="outer", ctx=ctx, n_before=n_before, n_new=n_new,
+                       stop_reason=stop_reason, exit_code=0, t_start=t_start, pre=pre)
+        if stop_reason:
+            print(f"[optionb] STOP_REASON={stop_reason}（干净暂停，正常退出 0）", flush=True)
+            return 0
+        if is_ci:
+            assert_stage_complete(dirs, "outer", want=len(runs), per_arm=None, cfg=cfg,
+                                  strict_identity=False)
+        else:
+            assert_stage_complete(dirs, "outer", want=24, per_arm=12, cfg=cfg,
+                                  strict_identity=True)
+        ok = [r for r in R.load_records(dirs["jsonl"])
+              if r.get("stage") == "outer" and r.get("status") == "ok"]
+        print(f"[optionb] outer done: new={n_new} total_ok={len(ok)} / {len(runs)}")
+        return 0
     return 0
 
 
@@ -1701,44 +2340,32 @@ def stage_isolation_audit(a) -> int:
         checked += int(pos.size)
         if pos.size:
             viol += int(np.sum(sent[pos] == S))
-    # #2 M3：记录级产物与闸门硬核验（真读 ckpt/preds 的 SHA256、外层闸门、设备、协议指纹）
-    need_ckpt_modes, need_pred_modes = {"smoke", "full"}, {"outer", "full"}
+    # #2 M3/F1：逐记录（按 stage）产物硬核验 + 外层闸门 / 设备 / 协议指纹
     ckpt_present = ckpt_sha = preds_present = preds_sha = True
     og_zero = streams_ok = res_dev_ok = proto_ok = True
     art = {"ckpt_seen": 0, "ckpt_present_n": 0, "ckpt_sha_ok_n": 0,
            "preds_seen": 0, "preds_present_n": 0, "preds_sha_ok_n": 0,
            "outer_guard_seen": 0, "resource_seen": 0, "protocol_hash_ok_n": 0,
-           "ckpt_required_modes": sorted(need_ckpt_modes),
-           "preds_required_modes": sorted(need_pred_modes)}
-
-    def _artifact(rec_key: str) -> tuple:
-        d = r.get(rec_key) or {}
-        if not isinstance(d, dict) or not d.get("path"):
-            return False, False
-        p = Path(str(d["path"]))
-        ok_present = bool(p.is_file() and p.stat().st_size > 0)
-        ok_sha = bool(ok_present and R.sha256_file(p) == str(d.get("sha256") or ""))
-        return ok_present, ok_sha
-
+           "artifact_errors": [],
+           "rule": "per-record stage: inner 默认无 / outer 必有 ckpt+preds / smoke 必有 ckpt"}
     for r in ok:
-        p_present, p_sha = _artifact("ckpt")
-        if isinstance((r.get("ckpt") or {}), dict) and (r.get("ckpt") or {}).get("path"):
+        v = verify_record_artifacts(dict(r), dirs["root"])
+        if v["errors"]:
+            art["artifact_errors"].extend(v["errors"][:2])
+        ck_i = v.get("ckpt") or {}
+        pr_i = v.get("preds") or {}
+        if ck_i.get("declared") or ck_i.get("required"):
             art["ckpt_seen"] += 1
-            art["ckpt_present_n"] += int(p_present)
-            art["ckpt_sha_ok_n"] += int(p_sha)
-            ckpt_present &= p_present
-            ckpt_sha &= p_sha
-        elif mode in need_ckpt_modes:
-            ckpt_present = ckpt_sha = False
-        q_present, q_sha = _artifact("preds")
-        if isinstance((r.get("preds") or {}), dict) and (r.get("preds") or {}).get("path"):
+            art["ckpt_present_n"] += int(bool(ck_i.get("present")))
+            art["ckpt_sha_ok_n"] += int(bool(ck_i.get("sha_ok")))
+        if pr_i.get("declared") or pr_i.get("required"):
             art["preds_seen"] += 1
-            art["preds_present_n"] += int(q_present)
-            art["preds_sha_ok_n"] += int(q_sha)
-            preds_present &= q_present
-            preds_sha &= q_sha
-        elif mode in need_pred_modes:
-            preds_present = preds_sha = False
+            art["preds_present_n"] += int(bool(pr_i.get("present")))
+            art["preds_sha_ok_n"] += int(bool(pr_i.get("sha_ok")))
+        ckpt_present &= bool(ck_i.get("present") or not v["ckpt_required"])
+        ckpt_sha &= bool(ck_i.get("sha_ok") or not v["ckpt_required"])
+        preds_present &= bool(pr_i.get("present") or not v["preds_required"])
+        preds_sha &= bool(pr_i.get("sha_ok") or not v["preds_required"])
         og = r.get("outer_guard")
         if isinstance(og, dict):
             art["outer_guard_seen"] += 1
@@ -1846,6 +2473,12 @@ def main() -> int:
     ap.add_argument("--cleanup", action="store_true", default=False)
     ap.add_argument("--report-out", default=None)
     ap.add_argument("--overwrite-report", action="store_true", default=False)
+    # Wave5a/F2：跨窗口断点续跑的双层预算门禁
+    ap.add_argument("--window-id", default="")
+    ap.add_argument("--window-deadline-ts", type=float, default=0.0)
+    ap.add_argument("--window-max-sec", type=float, default=0.0)
+    ap.add_argument("--window-buffer-sec", type=float, default=WINDOW_BUFFER_SEC)
+    ap.add_argument("--cumulative-budget-sec", type=float, default=CUMULATIVE_BUDGET_SEC)
     a = ap.parse_args()
     if a.fixture == "synthetic" or a.backbone == "tiny":
         install_real_read_guard()

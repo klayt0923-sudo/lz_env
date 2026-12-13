@@ -521,12 +521,12 @@ def t_wave3(tmp):
         R.append_jsonl(dirs["jsonl"], r)
     cfg = OB.load_config()
     doc = OB.write_selection_ob(dirs, R.load_records(dirs["jsonl"]), cfg, mode="cpu_ci")
-    first = OB.resolve_outer_selection_ob(dirs, "e3_supcon", 42, "X")
+    first = OB.resolve_outer_selection_ob(dirs, "e3_supcon", 42, "X", mode="cpu_ci")
     with dirs["jsonl"].open("a", encoding="utf-8") as f:      # 负测 #6：JSONL 变更 ⇒ 哈希失配
         f.write(json.dumps(dict(recs[0], score=0.99)) + "\n")
     n6 = False
     try:
-        OB.resolve_outer_selection_ob(dirs, "e3_supcon", 42, "X")
+        OB.resolve_outer_selection_ob(dirs, "e3_supcon", 42, "X", mode="cpu_ci")
     except R.InnerSelectionError:
         n6 = True
     rec("wave3_negative_6_stale_selection_rejected",
@@ -562,9 +562,14 @@ def t_wave3b(tmp):
     dirs2 = OB.ensure_dirs(OB.ob_dirs(d2))
     pred2 = dirs2["preds"] / "o.tsv"
     pred2.write_text("pos\tpred\n0\t1\n", encoding="utf-8")
+    # Wave5a/F1：outer 记录必须同时具备有效 ckpt + preds
+    ck2 = dirs2["ckpt"] / "o_outer.pt"
+    R.save_ckpt(OB.guard_ob(ck2, dirs2["root"]),
+                {"state": {"lora": {}, "heads": {}}, "config": {"arm": "e3_supcon"}, "lora_r": 8})
     orec = dict(base, stage="outer", inner_round=-1, max_epochs=8,
-                pred_path=str(pred2), pred_sha256=R.sha256_file(pred2))
-    orec.pop("ckpt")
+                pred_path=str(pred2), pred_sha256=R.sha256_file(pred2),
+                ckpt={"path": str(ck2), "bytes": ck2.stat().st_size,
+                      "sha256": R.sha256_file(ck2)})
     R.append_jsonl(dirs2["jsonl"], orec)
     k_o = OB.resume_key_ob(orec)
     d_ok = OB.load_done_ob(dirs2["jsonl"])
@@ -741,10 +746,15 @@ def t_wave3c(tmp):
 # Wave 3d 定向（P0-6 四项 + 负测 #8） ------------------------------------------------
 def _mk_ob_dir(tmp, name, arms=("e3_nocontrast", "e3_supcon"), n_per_arm=12,
                stage="outer", folds=("X",), device="cuda:0", fixture="synthetic",
-               with_ckpt=False, guard_violations=0, guard_streams=("A", "B"),
+               with_ckpt=None, with_preds=None, guard_violations=0, guard_streams=("A", "B"),
                with_stage_meta=True):
+    """审计夹具。Wave5a/F1：outer 记录默认必须带 ckpt+preds（可用 with_* 覆盖）。"""
     root = tmp / name / "runs_optionb"
     dirs = OB.ensure_dirs(OB.ob_dirs(root))
+    if with_ckpt is None:
+        with_ckpt = (stage == "outer")
+    if with_preds is None:
+        with_preds = (stage == "outer")
     for arm in arms:
         for i in range(n_per_arm):
             fold = folds[i % len(folds)]
@@ -766,9 +776,21 @@ def _mk_ob_dir(tmp, name, arms=("e3_nocontrast", "e3_supcon"), n_per_arm=12,
                 ck = dirs["ckpt"] / f"{arm}_{fold}_{i}.pt"
                 R.save_ckpt(OB.guard_ob(ck, dirs["root"]),
                             {"state": {"lora": {}, "heads": {}},
-                             "config": {"arm": arm}, "lora_r": 8})
+                             "config": {"arm": arm, "stage": stage, "seed": 42,
+                                        "outer_fold": fold, "inner_round": rec["inner_round"],
+                                        "hyperparams": rec["hyperparams"]},
+                             "lora_r": 8})
                 rec["ckpt"] = {"path": str(ck), "bytes": ck.stat().st_size,
                                "sha256": R.sha256_file(ck)}
+                rec["ckpt_path"], rec["ckpt_sha256"] = rec["ckpt"]["path"], rec["ckpt"]["sha256"]
+            if with_preds:
+                pf = dirs["preds"] / f"{arm}_{fold}_{i}.tsv"
+                pf.write_text("pos\tpred_index\tpred_real_id\ttrue_real_id\n0\t1\t2\t2\n",
+                              encoding="utf-8")
+                rec["preds"] = {"path": str(pf), "bytes": pf.stat().st_size,
+                                "sha256": R.sha256_file(pf), "n": 1}
+                rec["pred_path"] = rec["preds"]["path"]
+                rec["pred_sha256"] = rec["preds"]["sha256"]
             R.append_jsonl(dirs["jsonl"], rec)
     if with_stage_meta:
         (dirs["root"] / "stage_meta.json").write_text(
@@ -1098,7 +1120,8 @@ def t_wave41(tmp):
     _os.environ["EXP022_OB_CONFIG"] = str(p4)
     try:
         d_o = _mk_ob_dir(tmp, "m3_outer_preds", n_per_arm=12,
-                         folds=("X", "G", "H", "L"), device="cpu", with_ckpt=True)
+                         folds=("X", "G", "H", "L"), device="cpu", with_ckpt=True,
+                         with_preds=False)
         rc_o = OB.stage_isolation_audit(_A(d_o["root"], "cpu", d_o["root"] / "r.json"))
         doc_o = json.loads((d_o["root"] / "r.json").read_text(encoding="utf-8"))
     finally:
