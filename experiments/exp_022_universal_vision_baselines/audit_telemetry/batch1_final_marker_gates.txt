@@ -1,0 +1,74 @@
+SECTION 1: BATCH1_COMPLETE.marker (verbatim)
+BATCH1_COMPLETE
+start_ts=1796998988
+end_ts=1797151554
+wall_hours=42.380
+inner=504
+outer=48
+inference=2
+total=554
+
+SECTION 2: batch1_driver.log 尾部 14 行
+[gate:outer] selection.json exists=True preds_tsv=48
+[gate] PASS
+[2026-12-13 16:43:44] [elapsed=152436s / 42.34h] GATE2 outer rc=0
+[2026-12-13 16:43:44] [elapsed=152436s / 42.34h] STAGE3 zeroshot START (expect 2 runs: zh/en)
+[batch1] clip@zh logits=[115, 118] device=cuda:0 n=9331 (61.0s)
+[batch1] clip@en logits=[115, 118] device=cuda:0 n=9331 (62.6s)
+[batch1] 完成 2 条 | JSONL=/home/lhdx/r08/exp022/runs_batch1/runs.jsonl | device=cuda:0 gpu_bytes=8519680
+[2026-12-13 16:45:54] [elapsed=152566s / 42.38h] STAGE3 zeroshot process DONE (elapsed_h=42.379)
+[gate:final] records=554 ok=554 elapsed_h=42.38 cap_h=45.0
+[gate:final] inner=504 outer=48 inference=2 total=554 (expect 504/48/2/554)
+[gate:final] BATCH1_COMPLETE.marker written (wall_hours=42.380)
+[gate] PASS
+[2026-12-13 16:45:54] [elapsed=152566s / 42.38h] GATE3 final rc=0
+[2026-12-13 16:45:54] [elapsed=152566s / 42.38h] === BATCH1 COMPLETE (554 runs) ; Batch 2 / Option B 仍 FROZEN，未触发 ===
+
+SECTION 3: batch1_driver.log GATE lines
+[gate:inner] records=504 ok=504 elapsed_h=37.35 cap_h=43.0
+[gate:inner] stage=inner distinct_ok_keys=504 expected=504
+[gate:inner] device!=cuda:0: 0 ; is_cpu_ci_micro!=False: 0
+[gate:inner] selection_groups=48 verified=48 failed=0
+[gate:inner] selection.json entries=48 errors=0
+[gate] PASS
+[2026-12-13 11:44:00] [elapsed=134452s / 37.35h] GATE1 inner rc=0 (0=pass 1=fail 2=budget_pause)
+[gate:outer] records=552 ok=552 elapsed_h=42.34 cap_h=44.5
+[gate:outer] stage=outer distinct_ok_keys=48 expected=48
+[gate:outer] device!=cuda:0: 0 ; is_cpu_ci_micro!=False: 0
+[gate:outer] selection.json exists=True preds_tsv=48
+[gate] PASS
+[2026-12-13 16:43:44] [elapsed=152436s / 42.34h] GATE2 outer rc=0
+[gate:final] records=554 ok=554 elapsed_h=42.38 cap_h=45.0
+[gate:final] inner=504 outer=48 inference=2 total=554 (expect 504/48/2/554)
+[gate:final] BATCH1_COMPLETE.marker written (wall_hours=42.380)
+[gate] PASS
+[2026-12-13 16:45:54] [elapsed=152566s / 42.38h] GATE3 final rc=0
+
+SECTION 4: post_run_nvidia_smi.txt
+Sun Dec 13 16:45:54 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 595.112.07             Driver Version: 595.112.07     CUDA Version: 13.2     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce RTX 3090        Off |   00000000:AF:00.0 Off |                  N/A |
+| 99%   80C    P2            162W /  350W |      61MiB /  24576MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+|   1  NVIDIA GeForce RTX 3090        Off |   00000000:D8:00.0 Off |                  N/A |
+| 46%   50C    P8             29W /  350W |      15MiB /  24576MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    0   N/A  N/A            1874      G   /usr/lib/xorg/Xorg                       26MiB |
+|    0   N/A  N/A            1977      G   /usr/bin/gnome-shell                     10MiB |
+|    1   N/A  N/A            1874      G   /usr/lib/xorg/Xorg                        4MiB |
++-----------------------------------------------------------------------------------------+
+
