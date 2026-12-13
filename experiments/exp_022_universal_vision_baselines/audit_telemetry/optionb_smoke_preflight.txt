@@ -1,0 +1,71 @@
+================================================================================================
+EXP022 Option B · GPU Smoke 最终 7 项现场预检（严格只读 / 纯 CPU）
+================================================================================================
+时间=2026-12-13 17:00:43  主机=lhdx-WS-C621E-SAGE-Series
+独立工作区=/home/lhdx/r08/exp022_optionb/exp_022_universal_vision_baselines
+Batch 1 树=/home/lhdx/r08/exp022/runs_batch1（只读）
+
+[1] S1 · Batch 1 精确任务身份核验（只读）
+    冻结枚举（exp022_runner.enumerate_runs）= 554 条；config.n_runs=554；runs.jsonl 实际=554 条
+    Missing runs = 0   Unexpected runs = 0   Duplicate runs = 0
+    status=ok 计数 = 554
+    48 条 Outer 的 (lr, tau*, best_epoch) 由 Inner 独立重推导：一致=48/48 不一致=0
+    重推导分布：lr_head=[0.0005, 0.001]  tau*=['1.0', '1.5', 'None']  best_epoch=[5, 6, 7, 8]
+
+[2] S2 · Batch 1 原始证据只读归档清单（不复制、不提交大文件）
+    核心文件 8 份（3.7 MiB）；ckpt 192 份/70.5 MiB；preds 50 份/9.75 MiB
+    清单 vs runs.jsonl 声明：ckpt 192/192 匹配，preds 48/48 匹配
+    清单落盘：/home/lhdx/r08/exp022_optionb/exp_022_universal_vision_baselines/audit_telemetry/batch1_s1_s2_archive_manifest.json
+
+[3] GPU0 进程检查（nvidia-smi + ps）
+    nvidia-smi 进程表（GPU0/1）= ['|    0   N/A  N/A            1874      G   /usr/lib/xorg/Xorg                       26MiB |', '|    0   N/A  N/A            1977      G   /usr/bin/gnome-shell                     10MiB |', '|    1   N/A  N/A            1874      G   /usr/lib/xorg/Xorg                        4MiB |']
+    非图形进程 = NONE
+    ps 训练类进程 = NONE
+
+[4] GPU0 显存 / 温度 / 功耗 / P-State 稳定空闲检查
+    第 1 次采样：mem=61MiB temp=50C fan=42% power=21.19W pstate=P8 util=0%
+    第 2 次采样：mem=61MiB temp=49C fan=42% power=20.53W pstate=P8 util=0%
+    判定：mem<=2048=True  temp<=65=True  P8=True  util0=True  power<=60W=True
+    与收官时刻（80C/162W/P2）对比：已回落 → YES
+
+[5] 独立工作区与冻结资产 SHA256 核验
+    OK  exp022_optionb_runner.py: 173bfd4719562bb9… == 173bfd4719562bb9…
+    OK  exp022_runner.py: b0c287dbfbe8404d… == b0c287dbfbe8404d…
+    OK  exp022_pixel_augment.py: ac014fe75f7a8f8b… == ac014fe75f7a8f8b…
+    OK  exp022_optionb_config.json: 15e9c2fe9c319c98… == 15e9c2fe9c319c98…
+    OK  exp022_weights_manifest.json: 7bb018d93a7e2514… == 7bb018d93a7e2514…
+    exp_001c 权重：/home/lhdx/data/LZ/repo/checkpoints/exp_001c/A0_80_full_s42/best_val_macro_f1.pt
+      bytes=1045490655 sha256=bdd0f1e723a5f477… manifest=bdd0f1e723a5f477… 一致=True
+    冻结依赖 stage1_v2.py（生产 /home/lhdx/r08/exp020，与 Batch 1 同一路径）：
+      prod sha256=44832d464b68d527… bytes=68409
+      repo sha256=af25d975b17457bb… bytes=68404
+      差异特征：prod 含 UTF-8 BOM=True repo 含 BOM=False 行数 1361/1360 → 去 BOM+去尾空行后逐字节相等=True
+      → 仅 BOM/尾空行的字节级差异（Python 语义等价），且与 Batch 1 使用同一生产拷贝
+
+[5b] 隔离契约 CPU 演练（真实划分，只读；与 GPU Smoke 完全同一代码路径）
+    smoke_split_isolated(X) → outer_x=2728 sentinel=-999999 train=3548 val=2426 inner_val=G contract=PASS
+    build_entries_ob(inner r0)：n_train=3548 n_val=2426 sources=['H', 'L'] C_train=117 C_eval=116
+    build_entries_ob(outer)：n_train=5957 n_val=0 sources=['G', 'H', 'L'] outer_ids=2728
+
+[6] 目标 runs_optionb_smoke/ 空目录确认
+    /home/lhdx/r08/exp022_optionb/exp_022_universal_vision_baselines/runs_optionb_smoke exists=False children=0 → 全新可写
+
+[7] GPU 预约窗口与耗时估算（基于 Batch 1 真实单轮耗时）
+    Batch 1 inner 单轮均值=266.75s/8epoch → 33.3s/epoch
+    Smoke = 2 臂 × 1 epoch ≈ 67s 计算 + ~90s 加载/落盘 ≈ 2.6 min；当前 GPU0 全空 → 窗口充足
+
+================================================================================================
+  PASS  S1_task_identity
+  PASS  S1_selection_rederived_48
+  PASS  S2_archive_manifest
+  PASS  gpu_no_residual_process
+  PASS  gpu0_idle_recovered
+  PASS  workspace_files_match_082bf10
+  PASS  exp001c_weight_sha_ok
+  PASS  stage1_v2_prod_equivalent_repo
+  PASS  isolation_contract_dryrun
+  PASS  smoke_dir_fresh
+  PASS  window_sufficient
+
+PREFLIGHT_VERDICT=PASS  (11/11)
+================================================================================================

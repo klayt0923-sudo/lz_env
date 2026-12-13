@@ -1,0 +1,100 @@
+================================================================================================
+EXP022 Option B · 一次性 GPU Smoke · 12 项交付证据
+================================================================================================
+时间=2026-12-13 17:04:36  主机=lhdx-WS-C621E-SAGE-Series
+Smoke EXIT_CODE=0  elapsed=124s   Audit EXIT_CODE=0
+
+[1] 完整 stdout/stderr 与退出码
+    optionb_smoke_run.txt: 6645B sha256=147a4a36a6db267e…
+    optionb_smoke_audit.txt: 2262B sha256=a48815dd05deae19…
+    optionb_smoke_preflight.txt: 4554B sha256=58c6577301222edd…
+    optionb_smoke_smi_loop.csv: 7050B sha256=f331298dbace50bb…
+    smoke rc=0  audit rc=0  → 均 0 = True
+
+[2] runs_optionb_smoke/runs.jsonl 记录
+    条数=2 status=ok=2 arms=['e3_nocontrast', 'e3_supcon']
+    e3_nocontrast & e3_supcon 齐备=True
+
+[3] stage_meta.json（含真实 smoke_isolation 哨兵契约）
+    mode=production_smoke device=cuda:0 fixture=real backbone=real
+    smoke_isolation: fold=X sentinel=-999999 outer_x=2728 train=3548 val=2426 inner_val=G contract=PASS
+    全部标签哨兵化=True outer_train=5957 inner_val_sources=['G', 'H', 'L']
+    与预期契约(2728/-999999/3548/2426/G) 逐项一致=True
+
+[4] 2 份 Checkpoint 磁盘实时 SHA256 vs 记录
+    e3_nocontrast  ob_smoke_e3_nocontrast_exp_001c_s42_X_r0_{"lr_hea.pt bytes=908600 match=True
+      record=24a0849fc9b031b6e5b625d194b9b33c…
+      recomputed=24a0849fc9b031b6e5b625d194b9b33c…
+    e3_supcon      ob_smoke_e3_supcon_exp_001c_s42_X_r0_{"lr_hea.pt bytes=908488 match=True
+      record=0f88476fa49951499646dff1a138ec03…
+      recomputed=0f88476fa49951499646dff1a138ec03…
+
+[5] 两臂各 4 个 LoRA 张量：有限非零梯度与参数更新量
+    e3_nocontrast  n_lora=4 frozen_with_grad=0 all_updated=True
+      blocks.11.attn.qkv.lora_A              grad=8.822070e-01 delta=1.281616e+00 ok=True
+      blocks.11.attn.qkv.lora_B              grad=2.383119e+00 delta=1.912661e+00 ok=True
+      blocks.11.attn.proj.lora_A             grad=6.604660e-01 delta=1.165890e+00 ok=True
+      blocks.11.attn.proj.lora_B             grad=2.391301e+00 delta=9.089088e-01 ok=True
+    e3_supcon      n_lora=4 frozen_with_grad=0 all_updated=True
+      blocks.11.attn.qkv.lora_A              grad=8.393460e-01 delta=1.045218e+00 ok=True
+      blocks.11.attn.qkv.lora_B              grad=1.812633e+00 delta=1.621881e+00 ok=True
+      blocks.11.attn.proj.lora_A             grad=6.710740e-01 delta=9.271765e-01 ok=True
+      blocks.11.attn.proj.lora_B             grad=1.465186e+00 delta=8.561644e-01 ok=True
+
+[6] 分类头 / metric head 梯度证明
+    e3_nocontrast  cls.weight=5.728752 metric.weight=None → cls_ok=True metric_ok=True（nocontrast 预期无）
+    e3_supcon      cls.weight=3.429955 metric.weight=2.609677 → cls_ok=True metric_ok=True（supcon 应>0）
+
+[7] 两臂 schedule_hash 与逐 epoch batch hashes
+    schedule_hash（两臂）=['985bc3a654ef4520c5f1e2a0…', '985bc3a654ef4520c5f1e2a0…']  相同=True
+    epoch batch_id_hashes（两臂）=[['5502a6a7d7807369…'], ['5502a6a7d7807369…']]  相同=True
+
+[8] 采样量与双流前向规模（单流 bs=32 vs concat 合计）
+    e3_nocontrast  n_train=3548 n_val=2426 bs=32 batches≈111 guard_batches=223
+      stream A 总位置=3548 stream B 总位置=3552 → 每批 concat 单次前向=63.964 样本（单流 32 + 配对 32.0 ≈ 64）
+      aux: pos_pairs=0 neg_pairs=0 n_aux_batches=111 no_pos_batches=0 no_pos_ratio=0.0 anchor_ratio=0.0
+    e3_supcon      n_train=3548 n_val=2426 bs=32 batches≈111 guard_batches=223
+      stream A 总位置=3548 stream B 总位置=3552 → 每批 concat 单次前向=63.964 样本（单流 32 + 配对 32.0 ≈ 64）
+      aux: pos_pairs=10296 neg_pairs=99456 n_aux_batches=111 no_pos_batches=0 no_pos_ratio=0.0 anchor_ratio=1.0
+
+[9] 单轮真实耗时与峰值显存（上限 22528 MiB）
+    e3_nocontrast  seconds=None train_window=50.194s peak_alloc=1327.2MiB peak_reserved=1718.0MiB dev=cuda:0 <上限=True
+    e3_supcon      seconds=None train_window=67.328s peak_alloc=1328.9MiB peak_reserved=1718.0MiB dev=cuda:0 <上限=True
+
+[10] 完整 isolation_audit_report.json
+    verdict=PASS mode=smoke checks=20 全 True=True
+    counts={"n_ok": 2, "expected_n": 2, "per_arm": {"e3_nocontrast": 1, "e3_supcon": 1}, "expected_per_arm": 1, "folds": ["X"], "expected_folds": ["X"], "artifacts": {"ckpt_seen": 2, "ckpt_present_n": 2, "ckpt_sha_ok_n": 2, "preds_
+    sentinel={"violations": 0, "positions_checked": 11948}
+    sha_before==sha_after=True
+
+[11] 启动前/后 nvidia-smi 与零污染证明
+    启动前 GPU0（preflight 采样）={"index": 0, "mem_used_mib": 61, "mem_total_mib": 24576, "temp_c": 49, "fan_pct": 42, "power_w": 20.53, "pstate": "P8", "util_pct": 0}
+    实时 GPU 状态=0, 61 MiB, 52, 23.11 W, P8, 0 %
+1, 15 MiB, 50, 19.39 W, P8, 0 %
+    Batch1 runs.jsonl sha256 前=731e2a0e1f8dd07b9b082125… 后=731e2a0e1f8dd07b9b082125… 未变=True
+    工作区顶层条目=['audit_telemetry', 'exp022_optionb_config.json', 'exp022_optionb_runner.py', 'exp022_pixel_augment.py', 'exp022_runner.py', 'exp022_weights_manifest.json', 'runs_optionb_smoke']
+    预期外条目（污染）=NONE
+
+[12] 基于真实双流 FP32 单轮耗时的 600 runs 预算重校准
+    每臂 1 epoch（训练+内层评估）实测均值=58.8s（两臂 [50.2, 67.3]）
+    eval 占比=0.68（n_val 2426 / n_train 3548）→ Outer 无评估单轮≈34.9s
+    600 runs = 576 inner × 8ep + 24 outer × 7ep + 每 run 15s 构建开销
+    预估 inner=75.21h outer=1.63h 开销=2.50h 合计=79.34h（Batch 1 实测 42.38h / 552 runs 参照；Option B 双流每轮≈2× 单流）
+    预算上限 45.0h：⚠ 超出 34.3h → 需 GPT 重定预算或缩减网格
+
+================================================================================================
+  PASS  1_stdout_stderr_exit
+  PASS  2_two_ok_records
+  PASS  3_stage_meta_isolation
+  PASS  4_ckpt_sha256
+  PASS  5_lora_grad_delta
+  PASS  6_head_grads
+  PASS  7_schedule_identity
+  PASS  8_sampling
+  PASS  9_perf_vram
+  PASS  10_isolation_audit_20
+  PASS  11_smi_and_zero_pollution
+  PASS  12_budget_recalibration
+
+SMOKE_DELIVERABLES_VERDICT=PASS (12/12)
+================================================================================================

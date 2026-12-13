@@ -1,0 +1,84 @@
+==================================================================
+EXP022 Option B · 一次性 GPU Smoke（授权次数=1）
+DATE_UTC=2026-12-13T09:01:08Z
+HOST=lhdx-WS-C621E-SAGE-Series
+CWD=/home/lhdx/r08/exp022_optionb/exp_022_universal_vision_baselines
+CMD=python exp022_optionb_runner.py --stage smoke --device cuda:0 --fixture real --backbone real --seed 42 --fold X --inner-val G --n-train 0 --n-val 0 --bs 32 --max-epochs 1 --patience 3
+ENV: CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=4   EXP022_OB_CONFIG=<unset> EXP022_OB_SANDBOX_ROOT=<unset>
+PYTHON_BIN=/home/lhdx/miniconda3/envs/lz_env/bin/python
+PYTHON_VERSION=Python 3.10.22
+SHA256 exp022_optionb_runner.py=173bfd4719562bb93d212d6d687c1a96127cde16bc8ae80cba036f3daae9c585
+SHA256 exp022_optionb_config.json=15e9c2fe9c319c988912ba1970a2f3a8df42816830c6207bfa0a104441b61afb
+RUNS_OPTIONB_SMOKE_EXISTS_BEFORE=no
+------------------------------------------------------------------
+--- nvidia-smi BEFORE ---
+Sun Dec 13 17:01:08 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 595.112.07             Driver Version: 595.112.07     CUDA Version: 13.2     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce RTX 3090        Off |   00000000:AF:00.0 Off |                  N/A |
+| 42%   49C    P8             20W /  350W |      61MiB /  24576MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+|   1  NVIDIA GeForce RTX 3090        Off |   00000000:D8:00.0 Off |                  N/A |
+| 41%   49C    P8             19W /  350W |      15MiB /  24576MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    0   N/A  N/A            1874      G   /usr/lib/xorg/Xorg                       26MiB |
+|    0   N/A  N/A            1977      G   /usr/bin/gnome-shell                     10MiB |
+|    1   N/A  N/A            1874      G   /usr/lib/xorg/Xorg                        4MiB |
++-----------------------------------------------------------------------------------------+
+--- SMI LOOP BEGIN (2s) ---
+/home/lhdx/data/LZ/torch_home/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:51: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/home/lhdx/data/LZ/torch_home/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:33: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/home/lhdx/data/LZ/torch_home/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:40: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+[backbone] 使用本地仓库缓存：/home/lhdx/data/LZ/torch_home/hub/facebookresearch_dinov2_main
+[backbone] registers=0（非 registers 变体），patch tokens 期望 256
+[model] exp_001c 权重载入完成 epoch=14 sha256=bdd0f1e723a5f477
+[optionb] smoke e3_nocontrast ok score=0.773471 ep=1/1 dev=cuda:0 peak=1391657472
+[optionb] smoke e3_supcon ok score=0.737877 ep=1/1 dev=cuda:0 peak=1393477120
+[optionb] smoke verdict=PASS n_ok=2 arms=['e3_nocontrast', 'e3_supcon']
+--- SMI LOOP END ---
+--- nvidia-smi AFTER ---
+Sun Dec 13 17:03:15 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 595.112.07             Driver Version: 595.112.07     CUDA Version: 13.2     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce RTX 3090        Off |   00000000:AF:00.0 Off |                  N/A |
+|100%   72C    P3            119W /  350W |      61MiB /  24576MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+|   1  NVIDIA GeForce RTX 3090        Off |   00000000:D8:00.0 Off |                  N/A |
+| 41%   50C    P8             19W /  350W |      15MiB /  24576MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    0   N/A  N/A            1874      G   /usr/lib/xorg/Xorg                       26MiB |
+|    0   N/A  N/A            1977      G   /usr/bin/gnome-shell                     10MiB |
+|    1   N/A  N/A            1874      G   /usr/lib/xorg/Xorg                        4MiB |
++-----------------------------------------------------------------------------------------+
+ELAPSED_SEC=124
+RUNS_OPTIONB_SMOKE_EXISTS_AFTER=yes
+EXIT_CODE=0

@@ -1,0 +1,76 @@
+==================================================================
+EXP022 Option B · Smoke 后独立 CPU 隔离审计（只读，无 --cleanup/--overwrite-report）
+DATE_UTC=2026-12-13T09:03:40Z
+HOST=lhdx-WS-C621E-SAGE-Series
+CWD=/home/lhdx/r08/exp022_optionb/exp_022_universal_vision_baselines
+CMD=python exp022_optionb_runner.py --stage isolation-audit --fixture real --prod-root runs_optionb_smoke --expected-device cuda:0 --report-out runs_optionb_smoke/isolation_audit_report.json
+ENV: CUDA_VISIBLE_DEVICES='' OMP_NUM_THREADS=4
+PYTHON_BIN=/home/lhdx/miniconda3/envs/lz_env/bin/python
+SHA256 exp022_optionb_runner.py=173bfd4719562bb93d212d6d687c1a96127cde16bc8ae80cba036f3daae9c585
+SHA256 exp022_optionb_config.json=15e9c2fe9c319c988912ba1970a2f3a8df42816830c6207bfa0a104441b61afb
+REPORT_EXISTS_BEFORE=no
+------------------------------------------------------------------
+{
+ "verdict": "PASS",
+ "mode": "smoke",
+ "counts": {
+  "n_ok": 2,
+  "expected_n": 2,
+  "per_arm": {
+   "e3_nocontrast": 1,
+   "e3_supcon": 1
+  },
+  "expected_per_arm": 1,
+  "folds": [
+   "X"
+  ],
+  "expected_folds": [
+   "X"
+  ],
+  "artifacts": {
+   "ckpt_seen": 2,
+   "ckpt_present_n": 2,
+   "ckpt_sha_ok_n": 2,
+   "preds_seen": 0,
+   "preds_present_n": 0,
+   "preds_sha_ok_n": 0,
+   "outer_guard_seen": 2,
+   "resource_seen": 2,
+   "protocol_hash_ok_n": 2,
+   "ckpt_required_modes": [
+    "full",
+    "smoke"
+   ],
+   "preds_required_modes": [
+    "full",
+    "outer"
+   ]
+  }
+ },
+ "checks": {
+  "n_ok_exact": true,
+  "both_arms_present": true,
+  "per_arm_balanced": true,
+  "no_duplicate_resume_keys": true,
+  "fold_set_matches": true,
+  "no_sentinel_leak": true,
+  "sentinel_positions_checked": true,
+  "stage_meta_present": true,
+  "stage_meta_device_matches_expected": true,
+  "records_device_matches_expected": true,
+  "resource_actual_device_matches": true,
+  "outer_guard_zero_violations": true,
+  "both_streams_checked": true,
+  "required_ckpt_present": true,
+  "required_ckpt_sha256_matches": true,
+  "smoke_two_valid_ckpt": true,
+  "required_preds_present": true,
+  "required_preds_sha256_matches": true,
+  "protocol_hash_matches": true,
+  "post_write_evidence_unchanged": true
+ },
+ "post_write_evidence_unchanged": true
+}
+ELAPSED_SEC=2
+REPORT_EXISTS_AFTER=yes
+EXIT_CODE=0
