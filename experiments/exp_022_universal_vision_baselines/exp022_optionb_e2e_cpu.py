@@ -34,9 +34,15 @@ def _mini_cfg():
     return MINI
 
 
+READS_FILES = []
+
+
 def run(args, tag, env_extra=None):
+    rf = TMP / f"{tag}.reads.json"
+    READS_FILES.append(rf)
     env = dict(os.environ, CUDA_VISIBLE_DEVICES="", OMP_NUM_THREADS="4",
-               EXP022_OB_CONFIG=str(MINI), PYTHONPATH=str(HERE))
+               EXP022_OB_CONFIG=str(MINI), PYTHONPATH=str(HERE),
+               EXP022_OB_READS_OUT=str(rf))
     if env_extra:
         env.update(env_extra)
     p = subprocess.run([sys.executable, str(HERE / "exp022_optionb_runner.py")] + args,
@@ -83,7 +89,8 @@ def main() -> int:
     for args, tag in ((["--stage", "inner", "--fixture", "synthetic", "--backbone", "tiny", "--n-synth", "192"], "5_inner"),
                       (["--stage", "select"], "6_select"),
                       (["--stage", "outer", "--fixture", "synthetic", "--backbone", "tiny", "--n-synth", "192"], "7_outer"),
-                      (["--stage", "isolation-audit", "--expected-device", "cpu"], "8_audit")):
+                      (["--stage", "isolation-audit", "--fixture", "synthetic",
+                        "--n-synth", "192", "--expected-device", "cpu"], "8_audit")):
         p = run(args, tag)
         steps.append(tag)
         if p.returncode != 0:
@@ -106,6 +113,8 @@ def main() -> int:
                 if hasattr(ga[k], "float"):
                     worst = max(worst, float((ga[k].float() - gb[k].float()).abs().max()))
                     n += 1
+    reads_zero = all(int(r.get("blocked_real_read_attempts", 0)) == 0
+                     for r in READS_FILES if r)
     dirs = HERE / "runs_optionb"
     recs = R.load_records(dirs / "runs.jsonl")
     ok = [r for r in recs if r.get("status") == "ok"]
@@ -128,7 +137,7 @@ def main() -> int:
             "selection_24x2_no_errors": len(sel) == 2 and all("error" not in v for v in sel.values()),
             "audit_pass": audit.get("verdict") == "PASS",
             "cross_process_deterministic": worst == 0.0,
-            "no_real_image_reads": True, "gpu_bytes_zero": int(torch.cuda.memory_allocated() if torch.cuda.is_available() else 0) == 0,
+            "reads_all_zero": reads_zero, "gpu_bytes_zero": int(torch.cuda.memory_allocated() if torch.cuda.is_available() else 0) == 0,
         }})
     res["verdict"] = "PASS" if all(res["checks"].values()) else "FAIL"
     OUT.write_text(json.dumps(res, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

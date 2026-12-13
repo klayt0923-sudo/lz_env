@@ -124,7 +124,7 @@
   "detail": {
    "n_val": 0,
    "epochs_run": 2,
-   "ckpt_sha": "00d5aabd5fe704cb",
+   "ckpt_sha": "2f8edb019fef5b2d",
    "ckpt_bytes": 514772
   }
  },
@@ -160,7 +160,7 @@
   "detail": {
    "n_cases": 6,
    "all_rejected": true,
-   "good_root": "/tmp/ob_w1/runs_optionb"
+   "good_root": "/tmp/ob_w2/runs_optionb"
   }
  },
  "both_streams_forbidden_positions_blocked": {
@@ -234,6 +234,54 @@
    "weight_name": "exp_001c",
    "sha_prefix": "bbbbbbbb",
    "synthetic_flag": false
+  }
+ },
+ "wave2_provider_aware_predict": {
+  "PASS": true,
+  "detail": {
+   "n": 8,
+   "pred_head": [
+    2,
+    2,
+    2,
+    2
+   ]
+  }
+ },
+ "wave2_negative_2_real_read_blocked": {
+  "PASS": true,
+  "detail": {
+   "blocked": {
+    "R.predict_positions": true,
+    "PA.load_real_u8": true,
+    "np.load(IMG_CACHE)": true
+   },
+   "reads": {
+    "real_image_reads": 2,
+    "real_split_reads": 1,
+    "real_weight_reads": 0,
+    "blocked_real_read_attempts": 3,
+    "guard_installed": true
+   }
+  }
+ },
+ "wave2_recursive_compare_same_and_diff": {
+  "PASS": true,
+  "detail": {
+   "n_tensors": 12,
+   "max_same": 0.0,
+   "max_diff": 3.9949,
+   "names_head": [
+    "e3_nocontrast.heads.cls.weight",
+    "e3_nocontrast.heads.metric.weight",
+    "e3_nocontrast.lora.blocks.11.attn.proj.lora_A"
+   ]
+  }
+ },
+ "wave2_negative_3_zero_tensor_rejected": {
+  "PASS": true,
+  "detail": {
+   "raised": true
   }
  },
  "verdict": "PASS"

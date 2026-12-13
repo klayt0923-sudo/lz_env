@@ -394,6 +394,70 @@ def t_wave1():
         {"weight_name": m_real["weight_name"], "sha_prefix": m_real["weight_sha256"][:8],
          "synthetic_flag": m_real["synthetic_weight_identity"]})
 
+
+# Wave 2 定向正/负测（P0-2 provider-aware + P0-3 递归比较） ---------------------------
+def t_wave2(tmp):
+    sd, g, labels = _tiny(n=192)
+    bb, heads, _ = OB.build_model_ob("exp_001c", "cpu", backbone_kind="tiny", seed=42,
+                                     n_cls=len(labels))
+    prov = OB.make_provider("synthetic", sd, 0)
+    out = OB.predict_positions_ob(bb, heads, prov, np.arange(8), labels, "cpu")
+    rec("wave2_provider_aware_predict",
+        out["n"] == 8 and out["provider_aware"] is True and out["augment"] is False
+        and set(int(v) for v in out["pred_real_ids"]) <= set(labels),
+        {"n": out["n"], "pred_head": out["pred_real_ids"][:4]})
+
+    OB.install_real_read_guard()
+    neg = {}
+    import stage1_v2 as _S1
+    for tag, fn in (("R.predict_positions", lambda: R.predict_positions(bb, heads, np.arange(4), labels, "cpu")),
+                    ("PA.load_real_u8", lambda: PA.load_real_u8(np.arange(4))),
+                    ("np.load(IMG_CACHE)", lambda: np.load(str(_S1.IMG_CACHE), mmap_mode="r"))):
+        try:
+            fn(); neg[tag] = False
+        except Exception:
+            neg[tag] = True
+    rr = OB.reads_report()
+    rec("wave2_negative_2_real_read_blocked",
+        all(neg.values()) and rr["blocked_real_read_attempts"] >= 3
+        and rr["real_image_reads"] >= 2 and rr["real_split_reads"] >= 1,
+        {"blocked": neg, "reads": rr})
+
+    sub = tmp / "ck"
+    for d in ("a", "b", "c", "empty"):
+        (sub / d).mkdir(parents=True, exist_ok=True)
+
+    def _save(d, scale, arms=OB.ARMS):
+        torch.manual_seed(1000)
+        for arm in arms:
+            payload = {"state": {"lora": {t_: (torch.randn(4, 4) * scale) for t_ in OB.LORA_TENSORS},
+                                 "heads": {"cls.weight": torch.randn(6, 8) * scale,
+                                           "metric.weight": torch.randn(128, 8) * scale}},
+                       "config": {"arm": arm, "seed": 42}, "lora_r": 8,
+                       "heads_metric": True, "best_epoch": 1}
+            R.save_ckpt(OB.guard_ob(d / f"{arm}.pt", tmp), payload)
+    _save(sub / "a", 1.0); _save(sub / "b", 1.0); _save(sub / "c", 2.0)
+    same = OB.compare_checkpoints_ob(sub / "a", sub / "b", expect_same=True)
+    diff = OB.compare_checkpoints_ob(sub / "a", sub / "c", expect_same=False)
+    rec("wave2_recursive_compare_same_and_diff",
+        same["n_tensors_compared"] >= 12 and same["max_abs_diff"] == 0.0
+        and diff["max_abs_diff"] > 0.0
+        and any("qkv.lora_A" in n for n in same["compared_tensor_names"])
+        and any("heads.metric.weight" in n for n in same["compared_tensor_names"]),
+        {"n_tensors": same["n_tensors_compared"], "max_same": same["max_abs_diff"],
+         "max_diff": round(diff["max_abs_diff"], 4),
+         "names_head": same["compared_tensor_names"][:3]})
+
+    for arm in OB.ARMS:
+        R.save_ckpt(OB.guard_ob(sub / "empty" / f"{arm}.pt", tmp),
+                    {"state": {"lora": {}, "heads": {}}, "config": {"arm": arm}, "lora_r": 8})
+    ok_neg = False
+    try:
+        OB.compare_checkpoints_ob(sub / "empty", sub / "empty", expect_same=True)
+    except OB.OptionBError:
+        ok_neg = True
+    rec("wave2_negative_3_zero_tensor_rejected", ok_neg, {"raised": ok_neg})
+
 def main() -> int:
     import tempfile
     print("=== EXP022 Option B 生产级纯合成 CPU 单测 ===", flush=True)
@@ -411,7 +475,7 @@ def main() -> int:
         tmp.mkdir(parents=True)
         t_math(); t_dual_match(); t_group(); t_build_interface()
         t_inner_and_matrix(); t_outer(tmp); t_resume(tmp); t_smoke_lock(); t_paths()
-        t_stream_isolation(); t_provider(); t_wave1()
+        t_stream_isolation(); t_provider(); t_wave1(); t_wave2(tmp)
     finally:
         PA.load_real_u8 = orig
         shutil.rmtree(HERE / "_ob_ut", ignore_errors=True)

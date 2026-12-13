@@ -600,7 +600,7 @@ def train_arm(cfg, backbone, heads, schedule, provider, sd, gcodes, labels, *,
         if va_pos is not None and len(va_pos):
             if guard is not None:
                 guard.check("VAL", list(va_pos))
-            pv = R.predict_positions(backbone, heads, np.asarray(va_pos), labels, dev)
+            pv = predict_positions_ob(backbone, heads, provider, va_pos, labels, dev)
             score, mb = R._score_block(pv["pred_real_ids"], qy[va_pos], np.asarray(labels),
                                        buckets or {}, c_eval)
         curve.append({"epoch": ep, "loss": round(tot[0] / max(nb, 1), 6),
@@ -853,6 +853,126 @@ def assert_smoke_lock_ob(opts: dict, cfg: dict) -> dict:
             "root": (str(Path(root).resolve()) if micro else "runs_optionb_smoke")}
 
 
+
+# --------------------------------------------------------------------------- #
+# P0-2：运行时真读拦截器 + provider-aware 推理；P0-3：递归 Checkpoint 比较
+# --------------------------------------------------------------------------- #
+REAL_READS = {"real_image_reads": 0, "real_split_reads": 0, "real_weight_reads": 0,
+              "blocked_real_read_attempts": 0}
+_GUARD = {"installed": False}
+
+
+def install_real_read_guard() -> dict:
+    if _GUARD["installed"]:
+        return REAL_READS
+
+    def _block(tag):
+        def _f(*a, **k):
+            REAL_READS[tag] += 1
+            REAL_READS["blocked_real_read_attempts"] += 1
+            raise OptionBError(f"FORBIDDEN: real data read blocked ({tag})")
+        return _f
+
+    import stage1_v2 as S1
+    img_cache = str(S1.IMG_CACHE)
+    PA.load_real_u8 = _block("real_image_reads")
+    R.predict_positions = _block("real_image_reads")
+    R.extract_features_eval = _block("real_image_reads")
+    R._patches_mean = _block("real_image_reads")
+    R.weight_binding = _block("real_weight_reads")
+    orig_np_load = np.load
+
+    def _np_load(file, *a, **k):
+        sp = str(file)
+        if img_cache in sp or sp.endswith("stage1_v2_split.npz") or "manifest" in sp:
+            REAL_READS["real_split_reads"] += 1
+            REAL_READS["blocked_real_read_attempts"] += 1
+            raise OptionBError(f"FORBIDDEN: real np.load blocked ({sp})")
+        return orig_np_load(file, *a, **k)
+
+    np.load = _np_load
+    _GUARD["installed"] = True
+
+    import atexit
+    def _dump():
+        out = os.environ.get("EXP022_OB_READS_OUT")
+        if out:
+            Path(out).write_text(json.dumps(reads_report(), ensure_ascii=False) + "\n",
+                                 encoding="utf-8")
+    atexit.register(_dump)
+    return REAL_READS
+
+
+def reads_report() -> dict:
+    return dict(REAL_READS, guard_installed=_GUARD["installed"])
+
+
+def predict_positions_ob(backbone, heads, provider, positions, labels, device="cpu", bs=32) -> dict:
+    """provider-aware 推理：eval + no_grad + 无增强前处理（契约与冻结 predict_positions 一致）。"""
+    positions = np.asarray(positions, dtype=np.int64)
+    backbone.eval()
+    heads.eval()
+    idx = []
+    with torch.no_grad():
+        for s0 in range(0, len(positions), int(bs)):
+            x = PA.to_model_input(provider(positions[s0:s0 + int(bs)]), device, None)
+            f = backbone(x, return_patches=True)["patches"].mean(1)
+            idx.extend(heads(f.float().to(device))[0].argmax(1).tolist())
+    return {"pred_index": [int(i) for i in idx], "pred_real_ids": R.to_real_ids(idx, labels),
+            "n": len(idx), "provider_aware": True, "augment": False}
+
+
+def compare_checkpoints_ob(dir_a, dir_b, expect_same: bool = True) -> dict:
+    def _collect(state, prefix=""):
+        out = {}
+        for k, v in state.items():
+            name = f"{prefix}{k}"
+            if isinstance(v, dict):
+                out.update(_collect(v, name + "."))
+            elif torch.is_tensor(v):
+                out[name] = v
+        return out
+
+    def _load(d):
+        cks = sorted(Path(d).glob("*.pt"))
+        if len(cks) != 2:
+            raise OptionBError(f"Checkpoint 数量 {len(cks)} != 2（双臂须齐全）：{d}")
+        per_arm = {}
+        for x in cks:
+            ck = R.load_ckpt(x)
+            per_arm[ck.get("config", {}).get("arm")] = _collect(ck["state"])
+        if sorted(per_arm) != sorted(ARMS):
+            raise OptionBError(f"Checkpoint 臂名 {sorted(per_arm)} != {sorted(ARMS)}")
+        return per_arm
+
+    a, b = _load(dir_a), _load(dir_b)
+    per = {}
+    for arm in ARMS:
+        ka, kb = a[arm], b[arm]
+        if set(ka) != set(kb):
+            raise OptionBError(f"{arm} 张量键集合不一致：{sorted(set(ka) ^ set(kb))[:5]}")
+        if not ka:
+            raise OptionBError(f"{arm} 张量数为 0：拒绝空集合假通过")
+        for k in ka:
+            if ka[k].shape != kb[k].shape or ka[k].dtype != kb[k].dtype:
+                raise OptionBError(f"{arm}.{k} shape/dtype 不一致")
+            per[f"{arm}.{k}"] = float((ka[k].float() - kb[k].float()).abs().max())
+    need = [f"{a_}.lora.{t}" for a_ in ARMS for t in LORA_TENSORS] + \
+           [f"{a_}.heads.{h}" for a_ in ARMS for h in ("cls.weight", "metric.weight")]
+    missing = [n for n in need if n not in per]
+    if missing:
+        raise OptionBError(f"必需张量未参与比较：{missing[:4]}")
+    worst = max(per.values())
+    if expect_same and worst != 0.0:
+        raise OptionBError(f"同种子复现不一致：max_abs_diff={worst}")
+    if (not expect_same) and worst == 0.0:
+        raise OptionBError("异种子应存在差异，但 max_abs_diff == 0.0")
+    return {"n_tensors_compared": len(per), "compared_tensor_names": sorted(per),
+            "per_tensor_max_abs_diff": {k: round(v, 12) for k, v in per.items()},
+            "max_abs_diff": worst, "expect_same": bool(expect_same),
+            "n_required_checked": len(need)}
+
+
 # --------------------------------------------------------------------------- #
 # 单条 run 执行
 # --------------------------------------------------------------------------- #
@@ -1101,7 +1221,7 @@ def stage_outer(a) -> int:
                                      seed=int(rec["seed"]), n_cls=len(labels))
         R._restore_state(bb, heads, ck["state"])
         ent = build_entries_ob(sd, rec["outer_fold"], -1, fixture=a.fixture)["outer"]
-        pv = R.predict_positions(bb, heads, ent["outer_ids"], labels, m["device"])
+        pv = predict_positions_ob(bb, heads, provider, ent["outer_ids"], labels, m["device"])
         p = guard_ob(Path(dirs["preds"]) / (f"ob_{rec['arm']}_s{rec['seed']}_{rec['outer_fold']}.tsv"),
                      dirs["root"])
         qy_arr = np.asarray(sd["qy"])
@@ -1209,6 +1329,8 @@ def main() -> int:
     ap.add_argument("--expected-device", default=None)
     ap.add_argument("--cleanup", action="store_true", default=False)
     a = ap.parse_args()
+    if a.fixture == "synthetic" or a.backbone == "tiny":
+        install_real_read_guard()
     if a.stage == "dry-run":
         return stage_dry_run()
     if a.stage == "smoke":
