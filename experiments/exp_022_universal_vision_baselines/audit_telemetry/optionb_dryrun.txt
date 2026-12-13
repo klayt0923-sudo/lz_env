@@ -1,8 +1,8 @@
 ==============================================================
-EXP022 OptionB · Wave 5.1 FINAL CLEAN REGRESSION (strict CPU-only)
-DATE_UTC=2026-12-13T10:01:58Z
+EXP022 OptionB · Wave 5.2 FINAL CLEAN REGRESSION (strict CPU-only)
+DATE_UTC=2026-12-13T10:30:07Z
 HOST=lhdx-WS-C621E-SAGE-Series
-CWD=/tmp/ob_w51/experiments/exp_022_universal_vision_baselines
+CWD=/tmp/ob_w52/experiments/exp_022_universal_vision_baselines
 TAG=dryrun
 CMD=/home/lhdx/miniconda3/envs/lz_env/bin/python exp022_optionb_runner.py --stage dry-run
 PYTHON_BIN=/home/lhdx/miniconda3/envs/lz_env/bin/python
@@ -11,8 +11,8 @@ TORCH_VERSION=2.5.1+cu121
 CUDA_AVAILABLE=False
 ENV: CUDA_VISIBLE_DEVICES=[] OMP_NUM_THREADS=4
 SHA256_BEFORE_BEGIN
-  9c5ef977dac2a04b040e78ad9aa02d9b2b14dde0b27e129f187d4839e1eb7907  exp022_optionb_runner.py
-  35a7b47f94921cdbfa92caaafd196c9b1c004a52cae4c70e18588a592a86bd8f  test_exp022_optionb_cpu.py
+  8e6600a86a069ea3b0e047983f6638cd6ef87ec64fe284212b4c160af1175d94  exp022_optionb_runner.py
+  5b1232cbc7fba58d5c9e633ea98abc28d23827b2ff3b3815f2b9e5b36b164ea9  test_exp022_optionb_cpu.py
   676c1f3ce45de68c1b2039fcd7eaaf4218c8c21660f2e96708c598de30b42d71  exp022_optionb_e2e_cpu.py
   15e9c2fe9c319c988912ba1970a2f3a8df42816830c6207bfa0a104441b61afb  exp022_optionb_config.json
 SHA256_BEFORE_END
@@ -50,8 +50,8 @@ RUN_OUTPUT_BEGIN
 RUN_OUTPUT_END
 ELAPSED_SEC=2
 SHA256_AFTER_BEGIN
-  9c5ef977dac2a04b040e78ad9aa02d9b2b14dde0b27e129f187d4839e1eb7907  exp022_optionb_runner.py
-  35a7b47f94921cdbfa92caaafd196c9b1c004a52cae4c70e18588a592a86bd8f  test_exp022_optionb_cpu.py
+  8e6600a86a069ea3b0e047983f6638cd6ef87ec64fe284212b4c160af1175d94  exp022_optionb_runner.py
+  5b1232cbc7fba58d5c9e633ea98abc28d23827b2ff3b3815f2b9e5b36b164ea9  test_exp022_optionb_cpu.py
   676c1f3ce45de68c1b2039fcd7eaaf4218c8c21660f2e96708c598de30b42d71  exp022_optionb_e2e_cpu.py
   15e9c2fe9c319c988912ba1970a2f3a8df42816830c6207bfa0a104441b61afb  exp022_optionb_config.json
 SHA256_AFTER_END

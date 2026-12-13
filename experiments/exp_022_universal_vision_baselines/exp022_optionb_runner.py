@@ -29,6 +29,7 @@ import math
 import os
 import sys
 import time
+import uuid
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -64,6 +65,10 @@ class OptionBError(RuntimeError):
 
 class SmokeLockErrorOB(RuntimeError):
     pass
+
+
+class BudgetUncertainError(OptionBError):
+    """W5.2-T3：历史会话无可信心跳/退出记录 ⇒ 预算无法核定（Fail-Closed，需人工确认）。"""
 
 
 # --------------------------------------------------------------------------- #
@@ -947,16 +952,131 @@ def load_records_strict(jsonl: Path) -> list:
     return out
 
 
-def load_done_ob(jsonl: Path, root=None) -> set:
-    """P0-4.5 / F1：全产物校验（按 stage 判定必需产物）+ 同一 13 元键重复 ok 立即 Fail-Closed。"""
+def _record_consistency_errors(r: dict, expect: dict | None) -> list:
+    """W5.2-7.2：恢复记录与**当前运行**的一致性（协议/权重/设备/数据规模/curve 分数）。
+
+    `expect` 为空时至少校验「协议指纹 + 分数有限」——**禁止静默跳过旧协议记录**；
+    提供 `expect` 时额外逐条校验权重 SHA256、设备、precision、fixture/主干、
+    split_version、CPU-CI 标记、数据规模（n_train/n_val 存在且合法；real 的 Outer
+    必须等于 `OUTER_TRAIN_ANCHOR`；CPU-CI 切片须等于声明的截断规模）与 curve 有限分数。
+    """
+    errs = []
+    cur_ph = protocol_hash()
+    rec_ph = str(r.get("protocol_hash") or "")
+    if rec_ph != cur_ph:
+        errs.append(f"protocol_hash 与当前协议不一致：{rec_ph[:12]!r} != {cur_ph[:12]!r}")
+    exp = dict(expect or {})
+    st = str(r.get("stage"))
+    if exp:
+        for k, label in (("weight_sha256", "权重 SHA256"), ("device", "设备"),
+                         ("precision", "precision"), ("fixture", "数据 fixture"),
+                         ("backbone", "主干")):
+            if exp.get(k) is None:
+                continue
+            got = str(r.get(k))
+            if k == "precision" and not got:
+                got = "fp32"                       # record_base 恒定写 fp32
+            if got != str(exp[k]):
+                errs.append(f"{label} 不一致：{got!r} != {exp[k]!r}")
+        if exp.get("split_version") is not None:
+            got_sv = str(r.get("split_version") or R.SPLIT_VERSION)
+            if got_sv != str(exp["split_version"]):
+                errs.append(f"split_version 不一致：{got_sv!r} != {exp['split_version']!r}")
+        if exp.get("is_cpu_ci_micro") is not None:
+            if bool(r.get("is_cpu_ci_micro")) != bool(exp["is_cpu_ci_micro"]):
+                errs.append(f"CPU-CI 标记不一致：{r.get('is_cpu_ci_micro')!r} != "
+                            f"{exp['is_cpu_ci_micro']!r}")
+    ntr, nva = r.get("n_train"), r.get("n_val")
+    if exp or ntr is not None or nva is not None:
+        itr = iva = None
+        try:
+            itr = int(ntr)
+        except (TypeError, ValueError):
+            if exp:
+                errs.append(f"数据规模字段缺失/非法：n_train={ntr!r}")
+        try:
+            iva = int(nva)
+        except (TypeError, ValueError):
+            if exp:
+                errs.append(f"数据规模字段缺失/非法：n_val={nva!r}")
+        if itr is not None and iva is not None:
+            if itr <= 0:
+                errs.append(f"n_train 必须 > 0：{itr}")
+            if iva < 0:
+                errs.append(f"n_val 必须 >= 0：{iva}")
+            if st == "outer" and iva != 0:
+                errs.append(f"Outer 必须零验证集：n_val={iva}")
+            if exp and str(exp.get("fixture")) == "real":
+                fold = str(r.get("outer_fold"))
+                anchor = OUTER_TRAIN_ANCHOR.get(fold)
+                if st == "outer" and anchor is not None and itr != int(anchor):
+                    errs.append(f"Outer {fold} 训练规模 {itr} != 冻结锚定 {anchor}")
+            if exp and exp.get("is_cpu_ci_micro"):
+                if int(exp.get("n_train") or 0) > 0 and itr != int(exp["n_train"]):
+                    errs.append(f"CPU-CI 切片 n_train {itr} != {exp['n_train']}")
+                if int(exp.get("n_val") or 0) > 0 and iva != int(exp["n_val"]):
+                    errs.append(f"CPU-CI 切片 n_val {iva} != {exp['n_val']}")
+    curve = r.get("curve")
+    if curve is not None:
+        if not isinstance(curve, list):
+            errs.append(f"curve 非列表：{type(curve).__name__}")
+        else:
+            for i, c in enumerate(curve):
+                if not isinstance(c, dict):
+                    errs.append(f"curve[{i}] 非对象")
+                    continue
+                sc = c.get("score")
+                if sc is None:
+                    continue
+                try:
+                    fs = float(sc)
+                except (TypeError, ValueError):
+                    errs.append(f"curve[{i}].score 非数值：{sc!r}")
+                    continue
+                if not math.isfinite(fs):
+                    errs.append(f"curve[{i}].score 非有限：{sc!r}")
+    elif exp:
+        errs.append("缺少 curve（早停/选参证据缺失）")
+    sc = r.get("score")
+    if sc is not None:
+        try:
+            fsc = float(sc)
+        except (TypeError, ValueError):
+            errs.append(f"score 非数值：{sc!r}")
+        else:
+            if not math.isfinite(fsc):
+                errs.append(f"score 非有限：{sc!r}")
+            elif not (0.0 <= fsc <= 1.0):
+                errs.append(f"score 越界（须 ∈[0,1]）：{sc!r}")
+    return errs
+
+
+def expect_from_mode(mode: dict | None) -> dict:
+    """把运行模式翻译成 `expect`（供 `resume_preflight` / `load_done_ob` 逐记录校验）。"""
+    m = dict(mode or {})
+    return {"protocol_hash": protocol_hash(),
+            "weight_sha256": m.get("weight_sha256"),
+            "device": m.get("device"),
+            "precision": "fp32",
+            "fixture": m.get("fixture"),
+            "backbone": m.get("backbone"),
+            "split_version": R.SPLIT_VERSION,
+            "is_cpu_ci_micro": m.get("is_cpu_ci_micro"),
+            "n_train": int(m.get("n_train") or 0), "n_val": int(m.get("n_val") or 0)}
+
+
+def load_done_ob(jsonl: Path, root=None, expect: dict | None = None) -> set:
+    """P0-4.5 / F1 / W5.2-7.2：全产物校验 + 逐记录一致性校验 + 13 元键重复即 Fail-Closed。"""
     if not Path(jsonl).exists():
         return set()
     seen, out = {}, set()
     for r in load_records_strict(jsonl):
         if r.get("status") != "ok" or r.get("arch") != ARCH_TAG_OB:
             continue
-        if str(r.get("protocol_hash") or "") != protocol_hash():
-            continue
+        errs = _record_consistency_errors(dict(r), expect)
+        if errs:
+            raise OptionBError("恢复记录与当前运行不一致（Fail-Closed，禁静默跳过）："
+                               + "; ".join(errs[:4]))
         try:
             k = resume_key_ob(dict(r))
         except (KeyError, TypeError, ValueError):
@@ -1011,10 +1131,31 @@ EV_RUN_FAIL = "RUN_FAIL"
 EV_RUN_INTERRUPTED = "RUN_INTERRUPTED"
 EV_QUARANTINE = "QUARANTINE"
 EV_SESSION_END = "SESSION_END"
+EV_HEARTBEAT = "HEARTBEAT"
+# W5.2-T1：`run_identity` 固定，`attempt_id` 每次尝试唯一（账本按 attempt_id 配对）
+# W5.2-T2：成功记录落盘用 Option B 内部 durable 追加（flush + fsync）
+# W5.2-T3：预算按「已闭环会话墙钟 + 当前会话流逝时间」计费
 # 授权 GPU0 物理身份（lab-3090 实测：nvidia-smi --query-gpu=uuid,pci.bus_id,name）
 AUTHORIZED_GPU0 = {"uuid": "GPU-a87d1cf6-3035-b47b-b7b5-9c642b0fc069",
                   "pci_bus_id": "00000000:AF:00.0",
                    "name": "NVIDIA GeForce RTX 3090"}
+
+
+def append_jsonl_durable(jsonl, rec: dict) -> dict:
+    """W5.2-T2：正式成功记录的**持久化**追加（单行 + flush + os.fsync）。
+
+    冻结的 `exp022_runner.py` 不在此改动范围（`R.append_jsonl` 仅 flush、不 fsync），
+    因此 Option B 在内部自备 durable 写：崩溃在「已写 JSONL、未写 RUN_COMMIT」之间时，
+    恢复可凭 `runs.jsonl` 与产物 SHA256 直接补记 commit，**不重跑训练**。
+    """
+    p = Path(jsonl)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    line = json.dumps(rec, ensure_ascii=False) + "\n"
+    with p.open("a", encoding="utf-8") as f:
+        f.write(line)
+        f.flush()
+        os.fsync(f.fileno())
+    return {"path": str(p), "bytes": len(line.encode("utf-8")), "ts": round(time.time(), 6)}
 
 
 def atomic_write_bytes(dst: Path, data: bytes) -> dict:
@@ -1036,6 +1177,36 @@ def atomic_write_bytes(dst: Path, data: bytes) -> dict:
 # --------------------------------------------------------------------------- #
 def ledger_path(dirs: dict) -> Path:
     return Path(dirs["root"]) / LEDGER_NAME
+
+
+_ACTIVE_SESSION: dict = {"session_id": None, "start_ts": None, "stage": ""}
+
+
+def new_attempt_id() -> str:
+    """W5.2-T1：**每次尝试**的唯一 id。`run_identity` 保持固定，重试/崩溃重启各自独立。"""
+    return "att-" + uuid.uuid4().hex
+
+
+def new_session_id() -> str:
+    """W5.2-T3：会话唯一 id（持久化到账本，跨进程可核定墙钟）。"""
+    return "sess-" + uuid.uuid4().hex
+
+
+def current_session_id() -> str:
+    return str(_ACTIVE_SESSION.get("session_id") or "")
+
+
+def _current_session_elapsed(now: float | None = None) -> float:
+    t0 = _ACTIVE_SESSION.get("start_ts")
+    if t0 is None:
+        return 0.0
+    now = time.time() if now is None else float(now)
+    return max(0.0, now - float(t0))
+
+
+def _attempt_key(ev: dict) -> str:
+    """账本配对键：优先 `attempt_id`；无该字段的旧事件退化为 `run_uid`。"""
+    return str(ev.get("attempt_id") or ev.get("run_uid") or "")
 
 
 def ledger_append(dirs: dict, event: str, **fields) -> dict:
@@ -1077,10 +1248,10 @@ def load_ledger(dirs: dict, *, strict: bool = True) -> list:
 
 
 def ledger_usage_sec(dirs: dict, *, est_sec: float = 900.0, now: float | None = None) -> tuple:
-    """按账本实际消耗计费（含失败/中断/重启）；未终结 `RUN_START` 按流逝时间计费。
+    """**run 级遥测**消耗（含失败/中断/重启）；按 `attempt_id` 配对。
 
-    未终结 START 的流逝时间用「保守估计 ×1.5」封顶：既不会因崩溃漏计，也不会把
-    跨自然日的等待时间误算进 85h 预算（账本只记运行期，不记自然日等待）。
+    W5.2-T3 起 85h 预算口径改为会话级（`session_usage_sec()`），本函数仅用于
+    性能遥测/故障诊断（未终结 START 的流逝时间仍以「保守估计 ×1.5」封顶）。
     """
     now = time.time() if now is None else float(now)
     events = load_ledger(dirs, strict=True)
@@ -1088,7 +1259,7 @@ def ledger_usage_sec(dirs: dict, *, est_sec: float = 900.0, now: float | None = 
     cap = max(60.0, float(est_sec) * 1.5)
     for ev in events:
         kind = str(ev.get("event"))
-        uid = str(ev.get("run_uid") or "")
+        uid = _attempt_key(ev)
         if kind == EV_RUN_START:
             open_runs[uid or f"anon@{ev.get('ts')}"] = float(ev.get("ts") or now)
         elif kind in (EV_RUN_COMMIT, EV_RUN_FAIL, EV_RUN_INTERRUPTED):
@@ -1111,28 +1282,159 @@ def ledger_usage_sec(dirs: dict, *, est_sec: float = 900.0, now: float | None = 
 
 
 def ledger_open_run_starts(dirs: dict) -> list:
-    """未终结的 RUN_START 事件（按 run_uid 去重后仍悬空者）。"""
+    """W5.2-T1：未终结的 `RUN_START` 尝试 —— **按 `attempt_id` 配对终态**。
+
+    旧实现按 `run_uid`（= run_identity 摘要）去重：同一任务历史上有过 `RUN_FAIL` 时，
+    后续重试的 `RUN_START` 会被那条历史终态「误判为已闭合」而漏检。现在每次尝试
+    都有独立 `attempt_id`，只有**同一 attempt** 的终态才算闭合。
+    """
     events = load_ledger(dirs, strict=True)
     opened, done = {}, set()
     for ev in events:
-        kind, uid = str(ev.get("event")), str(ev.get("run_uid") or "")
+        kind = str(ev.get("event"))
+        key = _attempt_key(ev)
         if kind == EV_RUN_START:
-            opened[uid] = ev
+            opened.setdefault(key or f"anon@{ev.get('ts')}", ev)
         elif kind in (EV_RUN_COMMIT, EV_RUN_FAIL, EV_RUN_INTERRUPTED):
-            done.add(uid)
-    return [ev for uid, ev in opened.items() if uid not in done]
+            done.add(key)
+    return [ev for key, ev in opened.items() if key not in done]
+
+
+def ledger_session_ids(dirs: dict) -> list:
+    events = load_ledger(dirs, strict=True)
+    out = []
+    for ev in events:
+        sid = str(ev.get("session_id") or "")
+        if sid and sid not in out:
+            out.append(sid)
+    return out
+
+
+def session_usage_sec(dirs: dict, *, est_sec: float = 900.0,
+                      now: float | None = None) -> dict:
+    """W5.2-T3：**会话级**累计计费（85h 预算的唯一口径）。
+
+    * 已闭环会话：`SESSION_END.session_wall_sec`（缺字段则退化为 `end_ts - start_ts`）；
+    * 当前会话：`now - start_ts`（进程内 `_ACTIVE_SESSION` 对应者）；
+    * 旧未闭环会话：`min((最后可信心跳 - start) + est_sec, now - start)`——
+      保守补一次估计 run 的尾巴，且绝不把「自然日等待」算进去（上限为 `now - start`）；
+    * 旧未闭环会话若**除 START 外没有任何可信心跳/退出记录** ⇒ `BudgetUncertainError`
+      （Fail-Closed：预算无法核定，需人工确认保守计费后手工补 `SESSION_END`）。
+
+    Run 级 `wall_sec` **不再**参与预算（仅性能遥测），因此不存在旧的「1350 s 固定截断」。
+    """
+    now = time.time() if now is None else float(now)
+    events = load_ledger(dirs, strict=True)
+    by_sid: dict = {}
+    for ev in events:
+        sid = str(ev.get("session_id") or "")
+        if not sid:
+            continue                                  # 无会话标识的旧遥测事件不参与计费
+        st = by_sid.setdefault(sid, {"session_id": sid, "start": None, "end": None,
+                                     "wall": None, "exit_kind": None, "last_hb": None})
+        try:
+            ts = float(ev.get("ts"))
+        except (TypeError, ValueError):
+            ts = now
+        if not math.isfinite(ts):
+            ts = now
+        kind = str(ev.get("event"))
+        if kind == EV_SESSION_START:
+            if st["start"] is None:
+                st["start"] = ts
+            st["last_hb"] = max(st["last_hb"] or ts, ts)
+            continue
+        st["last_hb"] = max(st["last_hb"] or ts, ts)
+        if kind == EV_SESSION_END:
+            st["end"] = ts
+            st["exit_kind"] = str(ev.get("exit_kind") or "")
+            try:
+                w = ev.get("session_wall_sec")
+                w = None if w is None else float(w)
+            except (TypeError, ValueError):
+                w = None
+            if w is not None and (not math.isfinite(w) or w < 0):
+                w = None
+            st["wall"] = w
+    closed_sec, current_sec, unknown = 0.0, 0.0, []
+    details, adjudicated = [], []
+    active = current_session_id()
+    for sid, st in by_sid.items():
+        if st["end"] is not None:
+            w = st["wall"]
+            if w is None:
+                w = max(0.0, float(st["end"]) - float(st["start"] or st["end"]))
+            closed_sec += w
+            details.append({"session_id": sid, "state": "closed", "wall_sec": round(w, 3),
+                            "exit_kind": st["exit_kind"]})
+            continue
+        if sid == active and st["start"] is not None:
+            cur = max(0.0, now - float(st["start"]))
+            current_sec += cur
+            details.append({"session_id": sid, "state": "current", "wall_sec": round(cur, 3)})
+            continue
+        hb, t0 = st["last_hb"], st["start"]
+        if t0 is None or hb is None or hb <= t0:
+            unknown.append(sid)
+            details.append({"session_id": sid, "state": "unknown_uncertain"})
+            continue
+        w = min((float(hb) - float(t0)) + max(0.0, float(est_sec)),
+                max(0.0, now - float(t0)))
+        closed_sec += w
+        adjudicated.append({"session_id": sid, "wall_sec": round(w, 3),
+                            "basis": "last_heartbeat_plus_estimate"})
+        details.append({"session_id": sid, "state": "adjudicated", "wall_sec": round(w, 3)})
+    out = {"used_sec": round(closed_sec + current_sec, 3),
+           "settled_sec": round(closed_sec, 3), "current_sec": round(current_sec, 3),
+           "n_sessions": len(by_sid), "n_closed": sum(1 for d in details
+                                                      if d["state"] == "closed"),
+           "n_current": sum(1 for d in details if d["state"] == "current"),
+           "n_adjudicated": len(adjudicated), "unknown_sessions": unknown,
+           "details": details, "adjudicated": adjudicated}
+    if unknown:
+        raise BudgetUncertainError(
+            "存在无法核定的历史会话（无心跳/无退出记录）：" + ", ".join(unknown[:3])
+            + "；请人工确认保守计费（补写 SESSION_END 或移除该会话）后重试")
+    return out
+
+
+def _ok_records_by_identity(dirs: dict) -> dict:
+    """成功记录按 run 身份索引（W5.2-T2：恢复时**先协调 `runs.jsonl`**）。"""
+    out: dict = {}
+    p = Path(dirs["jsonl"])
+    if not p.exists():
+        return out
+    for r in load_records_strict(p):
+        if r.get("status") != "ok" or r.get("arch") != ARCH_TAG_OB:
+            continue
+        try:
+            ident = canonical_run_identity(dict(r))
+        except (KeyError, TypeError, ValueError):
+            continue
+        keys = [str(r.get("run_identity") or ""), ident, ident[:24]]
+        for k in keys:
+            if k:
+                out.setdefault(k, r)
+    return out
 
 
 def recover_transactions(dirs: dict) -> dict:
-    """W5.1-5：基于 `RUN_START/RUN_COMMIT` 的事务恢复。
+    """W5.1-5 / W5.2-T2：事务恢复 —— **先协调成功记录，再决定归档**。
 
-    除 `.tmp/.partial` 外，**已正式重命名但无成功记录**的孤立 `.pt/.tsv` 也归档到
-    `quarantine/`（绝不删除、绝不覆盖已提交产物）；返回逐项清单供审计。
+    对每个未闭 `RUN_START` 尝试（按 `attempt_id` 配对）：
+
+    ① `runs.jsonl` 已有该 run 的成功记录、且产物全部有效、仅缺 `RUN_COMMIT`
+       → 补记 `RUN_COMMIT(recovered_commit=True)`，**保留原产物、绝不重跑训练**；
+    ② 成功记录存在但产物缺失/损坏 → **Fail-Closed 保留现场**（不归档、不覆盖、不重跑）；
+    ③ 无成功记录 → 已正式重命名但无成功记录的孤立 `.pt/.tsv` 与 `.tmp/.partial`
+       归档到 `quarantine/`，该尝试以 `RUN_INTERRUPTED` 关闭（同 seed 重跑由恢复键自然触发）。
     """
     qroot = Path(dirs["root"]) / "quarantine"
     qroot.mkdir(parents=True, exist_ok=True)
     stamp = time.strftime("%Y%m%dT%H%M%S")
-    moved, errors = [], []
+    moved, errors, recovered = [], [], []
+    ok_by_id = _ok_records_by_identity(dirs)
+    opens = ledger_open_run_starts(dirs)
 
     def _archive(src: Path, why: str) -> None:
         tgt = qroot / f"{stamp}__{src.name}"
@@ -1146,55 +1448,73 @@ def recover_transactions(dirs: dict) -> dict:
         except OSError as e:                                          # noqa: BLE001
             errors.append(f"{src}: {e}")
 
-    for sub in ("ckpt", "preds"):                      # ① 临时/半写产物
-        d = Path(dirs[sub])
-        if not d.is_dir():
+    # ---- ① / ② / ③：逐尝试协调 ----
+    for ev in opens:
+        match = None
+        for k in (str(ev.get("run_identity") or ""), str(ev.get("run_uid") or ""),
+                  str(ev.get("attempt_id") or "")):
+            if k and k in ok_by_id:
+                match = ok_by_id[k]
+                break
+        if match is not None:
+            v = verify_record_artifacts(dict(match), dirs["root"])
+            if not v["ok"]:
+                errors.append(f"成功记录 {match.get('stage')}/{match.get('arm')}/"
+                              f"s{match.get('seed')} 产物缺失或损坏（Fail-Closed 保留现场）："
+                              f"{v['errors'][:2]}")
+                continue
+            wall = float((match.get("timing_breakdown") or {}).get("wall_sec") or 0.0)
+            ledger_append(dirs, EV_RUN_COMMIT, attempt_id=ev.get("attempt_id"),
+                          run_uid=ev.get("run_uid"), run_identity=ev.get("run_identity"),
+                          session_id=ev.get("session_id"), stage=ev.get("stage"),
+                          arm=ev.get("arm"), seed=ev.get("seed"),
+                          outer_fold=ev.get("outer_fold"), inner_round=ev.get("inner_round"),
+                          wall_sec=round(wall, 3), recovered_commit=True,
+                          ckpt_path=ev.get("ckpt_path"), preds_path=ev.get("preds_path"))
+            recovered.append({"attempt_id": ev.get("attempt_id"), "stage": ev.get("stage"),
+                              "arm": ev.get("arm"), "seed": ev.get("seed"),
+                              "outer_fold": ev.get("outer_fold"),
+                              "retrained": False})
             continue
-        for f in sorted(list(d.glob("*.tmp")) + list(d.glob("*.partial"))):
-            _archive(f, "tmp_or_partial")
-    committed = set()
-    try:
-        for ev in load_ledger(dirs, strict=True):
-            if str(ev.get("event")) == EV_RUN_COMMIT:
-                for k in ("ckpt_path", "preds_path"):
-                    if ev.get(k):
-                        committed.add(str(Path(str(ev[k])).resolve()))
-            elif str(ev.get("event")) == EV_QUARANTINE:
-                for k in ("ckpt_path", "preds_path"):
-                    if ev.get(k):
-                        committed.add(str(Path(str(ev[k])).resolve()))
-    except OptionBError as e:
-        errors.append(str(e))
-    now_ts = time.time()
-    for ev in ledger_open_run_starts(dirs):            # ② 已重命名但无 COMMIT 的孤立产物
-        for key in ("ckpt_path", "preds_path"):
+        for key in ("ckpt_path", "preds_path"):        # ③ 无成功记录：归档孤立产物
             raw = ev.get(key)
             if not raw:
                 continue
             p = Path(str(raw))
             if not p.is_file():
                 continue
-            if str(p.resolve()) in committed:
-                continue
             _archive(p, f"orphan_transaction:{ev.get('stage')}")
-            ledger_append(dirs, EV_QUARANTINE, run_uid=ev.get("run_uid"),
+            ledger_append(dirs, EV_QUARANTINE, attempt_id=ev.get("attempt_id"),
+                          run_uid=ev.get("run_uid"), session_id=ev.get("session_id"),
                           stage=ev.get("stage"), arm=ev.get("arm"), seed=ev.get("seed"),
                           outer_fold=ev.get("outer_fold"), inner_round=ev.get("inner_round"),
                           ckpt_path=ev.get("ckpt_path"), preds_path=ev.get("preds_path"),
                           archived=str(p))
-        # 关闭该次尝试：按流逝时间计一次费（含崩溃/重启，避免被漏计或被重复计费）
+        now_ts = time.time()
         try:
             t0 = float(ev.get("ts") or now_ts)
         except (TypeError, ValueError):
             t0 = now_ts
-        cap = max(60.0, 900.0 * 1.5)
-        ledger_append(dirs, EV_RUN_INTERRUPTED, run_uid=ev.get("run_uid"),
-                      stage=ev.get("stage"), arm=ev.get("arm"), seed=ev.get("seed"),
+        ledger_append(dirs, EV_RUN_INTERRUPTED, attempt_id=ev.get("attempt_id"),
+                      run_uid=ev.get("run_uid"), run_identity=ev.get("run_identity"),
+                      session_id=ev.get("session_id"), stage=ev.get("stage"),
+                      arm=ev.get("arm"), seed=ev.get("seed"),
                       outer_fold=ev.get("outer_fold"), inner_round=ev.get("inner_round"),
-                      wall_sec=round(min(max(0.0, now_ts - t0), cap), 3),
+                      wall_sec=round(max(0.0, now_ts - t0), 3),
                       reason="recovered_open_transaction")
+    if errors:                                          # ②：保留现场，绝不半途归档
+        raise OptionBError("事务恢复失败（Fail-Closed，保留现场）：" + "; ".join(errors[:4]))
+    for sub in ("ckpt", "preds"):                       # ③ 临时/半写产物
+        d = Path(dirs[sub])
+        if not d.is_dir():
+            continue
+        for f in sorted(list(d.glob("*.tmp")) + list(d.glob("*.partial"))):
+            _archive(f, "tmp_or_partial")
     return {"moved": moved, "n_moved": len(moved), "errors": errors,
+            "recovered_commits": recovered, "n_recovered_commit": len(recovered),
             "n_open_transactions": len(ledger_open_run_starts(dirs))}
+
+
 
 
 def quarantine_orphans(dirs: dict) -> list:
@@ -1313,6 +1633,37 @@ def assert_formal_gpu_lock() -> dict:
             "authorized": dict(AUTHORIZED_GPU0)}
 
 
+def assert_formal_asset_lock() -> dict:
+    """W5.2-7.1：正式模式资产硬锁（**只读**，不动图像内容）。
+
+    * 禁止 `EXP022_OB_IMG_CACHE` 覆盖真实图像缓存路径（该变量仅供 CPU-CI 测试）；
+    * `stage1_v2.IMG_CACHE`（真实图像缓存）与 `exp020_split_manifest.json` 必须存在；
+    * 仅 `stat` 取路径/字节数（**不读图像**）；全文件 SHA256 由独立只读预检
+      `exp022_optionb_asset_preflight.py` 提供。
+    """
+    errs = []
+    if os.environ.get("EXP022_OB_IMG_CACHE"):
+        errs.append("正式模式禁止 EXP022_OB_IMG_CACHE 覆盖真实图像缓存路径"
+                    f"（实得 {os.environ.get('EXP022_OB_IMG_CACHE')!r}）")
+    img = None
+    try:
+        import stage1_v2 as S1
+        img = Path(S1.IMG_CACHE)
+    except Exception as e:                                             # noqa: BLE001
+        errs.append(f"stage1_v2.IMG_CACHE 不可解析：{type(e).__name__}: {e}")
+    if img is not None and not img.is_file():
+        errs.append(f"真实图像缓存不存在：{img}")
+    smp = Path(getattr(R, "E20", HERE)) / "exp020_split_manifest.json"
+    if not smp.is_file():
+        errs.append(f"split manifest 不存在：{smp}")
+    if errs:
+        raise OptionBError("正式资产硬锁拒绝：" + "; ".join(errs[:4]))
+    return {"img_cache": str(img), "img_cache_bytes": int(img.stat().st_size),
+            "img_cache_source": "stage1_v2.IMG_CACHE",
+            "split_manifest": str(smp),
+            "split_manifest_bytes": int(smp.stat().st_size)}
+
+
 def image_cache_path(path=None) -> Path | None:
     if path:
         return Path(str(path))
@@ -1398,24 +1749,31 @@ class single_writer_lock:
 
 
 def cumulative_used_sec(records: list | None = None, dirs: dict | None = None) -> float:
-    """累计**实际**运行耗时（含失败/中断/重启；不含自然日等待）。
+    """累计消耗（85h 预算口径）。
 
-    W5.1-2：优先按持久化尝试账本计费（`RUN_COMMIT/RUN_FAIL/RUN_INTERRUPTED` 的 wall_sec，
-    未终结 `RUN_START` 按流逝时间封顶计费）；账本缺失时退化为 record 侧 `wall_sec` 之和。
-    两者取**较大值**（保守计费，绝不低报）。
+    W5.2-T3：**会话级**墙钟（`session_usage_sec()`）是唯一预算口径——「已闭环会话墙钟之和 +
+    当前会话流逝时间」；Run 级 `wall_sec` 仅作性能遥测，**不再**与会话墙钟叠加。
+    无 `dirs` 时退化为 run 级遥测和（仅供诊断，不作预算判定）。
+    历史会话无法核定时抛 `BudgetUncertainError`（Fail-Closed）。
     """
-    rec_total = 0.0
-    for r in (records or []):
-        tb = r.get("timing_breakdown") or {}
-        v = tb.get("wall_sec")
-        if v is None:
-            v = r.get("seconds")
-        if v is not None and math.isfinite(float(v)):
-            rec_total += max(0.0, float(v))
     if dirs is None:
-        return rec_total
-    led_total, has = ledger_usage_sec(dirs, est_sec=estimate_run_sec(records or [], "inner"))
-    return max(rec_total, led_total) if has else rec_total
+        total = 0.0
+        for r in (records or []):
+            tb = r.get("timing_breakdown") or {}
+            v = tb.get("wall_sec")
+            if v is None:
+                v = r.get("seconds")
+            try:
+                fv = float(v)
+            except (TypeError, ValueError):
+                continue
+            if math.isfinite(fv):
+                total += max(0.0, fv)
+        return total
+    info = session_usage_sec(dirs, est_sec=estimate_run_sec(records or [], "inner"))
+    return float(info["used_sec"])
+
+
 
 
 def _p90(vals: list) -> float:
@@ -1738,6 +2096,9 @@ def resume_preflight(dirs: dict, cfg: dict, mode: dict, stage: str) -> dict:
                 errs.append(f"{st} 产物不完整：{v['errors'][:2]}")
             if str(r.get("device")) != str(mode.get("device")):
                 errs.append(f"{st} 设备不一致：{r.get('device')} != {mode.get('device')}")
+            # W5.2-7.2：协议/权重/规模/curve 逐记录一致性（禁止静默跳过旧协议记录）
+            for e in _record_consistency_errors(dict(r), expect_from_mode(mode)):
+                errs.append(f"{st} {e}")
     n_inner, n_outer = len(by_stage["inner"]), len(by_stage["outer"])
     # ---- ③ 阶段门槛 ----
     if stage == "inner" and n_outer:
@@ -2598,6 +2959,11 @@ def assert_mode_entry(a, stage: str, cfg: dict | None = None) -> bool:
             errs.append(f"正式 {stage} 权重非授权 exp_001c：{want_sha[:12]}… != {EXP001C_SHA[:12]}…")
     except Exception as e:                                              # noqa: BLE001
         errs.append(f"正式 {stage} 权重绑定失败：{type(e).__name__}: {e}")
+    if stage in ("inner", "select", "outer"):                           # W5.2-7.1
+        try:
+            assert_formal_asset_lock()
+        except OptionBError as e:
+            errs.append(str(e))
     if errs:
         raise OptionBError("正式入口硬锁拒绝：" + "; ".join(errs[:6]))
     return is_ci
@@ -2715,6 +3081,8 @@ def _append_window(dirs: dict, *, stage: str, ctx: dict, n_before: int, n_new: i
              "window_deadline_ts": ctx["window_deadline_ts"],
              "window_max_sec": ctx["window_max_sec"], "buffer_sec": ctx["buffer_sec"],
              "stage_state": str(state or ""),
+             "session_id": current_session_id() or None,
+             "session_elapsed_sec": round(_current_session_elapsed(), 1),
              "budget_lock": (ctx.get("budget_lock") or {}),
              "sha": {"runner": R.sha256_file(Path(__file__).resolve()),
                      "config": R.sha256_file(active_config_path()),
@@ -2726,22 +3094,34 @@ def _append_window(dirs: dict, *, stage: str, ctx: dict, n_before: int, n_new: i
 
 
 def _session_start(dirs: dict, *, stage: str, ctx: dict, is_ci: bool, mode: dict,
-                   resume_from: str, pre: dict) -> None:
+                   resume_from: str, pre: dict) -> str:
+    """W5.2-T3：开始一个**持久化**会话（唯一 `session_id`，起止墙钟是预算唯一口径）。"""
+    sid = new_session_id()
+    _ACTIVE_SESSION.update({"session_id": sid, "start_ts": float(ctx["window_start_ts"]),
+                            "stage": stage})
     smp = Path(dirs["stage_meta"])
-    ledger_append(dirs, EV_SESSION_START, stage=stage, window_id=ctx["window_id"],
+    ledger_append(dirs, EV_SESSION_START, session_id=sid, stage=stage,
+                  window_id=ctx["window_id"],
+                  session_start_ts=round(float(ctx["window_start_ts"]), 3),
                   formal=(not is_ci), device=mode.get("device"),
                   budget_sec=ctx["budget_sec"], buffer_sec=ctx["buffer_sec"],
                   deadline_ts=ctx["window_deadline_ts"], max_sec=ctx["window_max_sec"],
                   resume_from=(resume_from or None),
                   n_prior_windows=(pre or {}).get("n_prior_windows"),
                   stage_meta_sha256=(R.sha256_file(smp) if smp.is_file() else None))
+    return sid
 
 
 def _session_end(dirs: dict, *, stage: str, ctx: dict, n_new: int, stop_reason: str,
                  state: str, exit_kind: str = "ok") -> None:
-    ledger_append(dirs, EV_SESSION_END, stage=stage, window_id=ctx["window_id"],
-                  n_new=int(n_new), stop_reason=(stop_reason or "stage_complete"),
-                  state=str(state or ""), exit_kind=exit_kind)
+    sid = current_session_id()
+    t0 = _ACTIVE_SESSION.get("start_ts")
+    wall = round(_current_session_elapsed(), 3) if t0 is not None else None
+    ledger_append(dirs, EV_SESSION_END, session_id=(sid or None), stage=stage,
+                  window_id=ctx["window_id"], n_new=int(n_new),
+                  stop_reason=(stop_reason or "stage_complete"),
+                  state=str(state or ""), exit_kind=exit_kind, session_wall_sec=wall)
+    _ACTIVE_SESSION.update({"session_id": None, "start_ts": None})
 
 
 def _require_inner_complete(dirs: dict, cfg: dict, is_ci: bool) -> int:
@@ -2782,20 +3162,35 @@ def stage_inner(a) -> int:
         provider = make_provider(a.fixture, sd, seed=0)
         runs = [r for r in enumerate_runs_ob(cfg) if r["stage"] == "inner"]
         runs = runs[:int(a.limit)] if a.limit else runs
-        done = load_done_ob(dirs["jsonl"], dirs["root"])
+        done = load_done_ob(dirs["jsonl"], dirs["root"], expect=expect_from_mode(mode))
         n_before, n_new, stop_reason = len(done), 0, ""
         _prior = _ledger_ok(dirs)
-        used = cumulative_used_sec(_prior, dirs)          # 账本口径（含失败/中断/重启）
         wins = [{"stage": "inner", "status": "ok", "arm": x.get("arm"),
                  "n_train": x.get("n_train", 0),
                  "timing_breakdown": x.get("timing_breakdown") or {}}
                 for x in _prior if x.get("stage") == "inner"]
+        # W5.2-T3：预算按**会话级**墙钟（已闭环会话 + 当前会话流逝时间）；run 级仅遥测
+        try:
+            _usage = session_usage_sec(dirs, est_sec=estimate_run_sec(_prior, "inner"))
+        except BudgetUncertainError as e:
+            write_stage_state(dirs, S_PAUSED_CUMULATIVE, stage="inner",
+                              window_id=ctx["window_id"],
+                              stop_reason="cumulative_budget_uncertain",
+                              detail=str(e)[:300])
+            _session_end(dirs, stage="inner", ctx=ctx, n_new=0,
+                         stop_reason="cumulative_budget_uncertain",
+                         state=S_PAUSED_CUMULATIVE, exit_kind="budget_uncertain")
+            print(f"[optionb] 预算无法核定（Fail-Closed）：{e}；需人工确认保守计费 → 干净暂停",
+                  flush=True)
+            return 0
+        usage_base = max(0.0, float(_usage["used_sec"]) - float(_usage["current_sec"]))
         for i, r in enumerate(runs, 1):
             base = record_base(cfg, stage="inner", arm=r["arm"], seed=r["seed"],
                                fold=r["outer_fold"], rnd=r["inner_round"],
                                hyper=r["hyperparams"], mode=mode, device=mode["device"])
             if resume_key_ob(base) in done:
                 continue
+            used = usage_base + _current_session_elapsed()
             go, reason, diag = budget_decision(
                 cumulative_used=used, window_start_ts=ctx["window_start_ts"],
                 window_deadline_ts=ctx["window_deadline_ts"],
@@ -2810,19 +3205,24 @@ def stage_inner(a) -> int:
             if used >= BUDGET_WARN_SEC:
                 print(f"[optionb] ⚠ 累计已用 {used / 3600:.2f}h ≥ 75h 预警线", flush=True)
             uid = canonical_run_identity(base)[:24]
+            att = new_attempt_id()
+            sid = current_session_id()
             paths = _run_artifact_paths(base, dirs, save_ckpt=bool(a.save_inner_ckpt))
-            ledger_append(dirs, EV_RUN_START, run_uid=uid, stage="inner", arm=base["arm"],
-                          seed=base["seed"], outer_fold=base["outer_fold"],
-                          inner_round=base["inner_round"], **paths)
+            ledger_append(dirs, EV_RUN_START, attempt_id=att, run_uid=uid, session_id=sid,
+                          run_identity=canonical_run_identity(base),
+                          stage="inner", arm=base["arm"], seed=base["seed"],
+                          outer_fold=base["outer_fold"], inner_round=base["inner_round"],
+                          **paths)
             _t_run = time.time()
             try:
                 rec = run_one(base, keys={}, dirs=dirs, mode_cfg=mode, fixture=a.fixture,
                               backbone_kind=a.backbone, provider=provider, sd=sd, gcodes=gcodes,
                               labels=labels, save_ckpt=bool(a.save_inner_ckpt),
                               split=split, idx=idx)
-                R.append_jsonl(dirs["jsonl"], rec)
+                append_jsonl_durable(dirs["jsonl"], rec)      # W5.2-T2：flush + fsync
             except KeyboardInterrupt:
-                ledger_append(dirs, EV_RUN_INTERRUPTED, run_uid=uid, stage="inner",
+                ledger_append(dirs, EV_RUN_INTERRUPTED, attempt_id=att, run_uid=uid,
+                              session_id=sid, stage="inner",
                               wall_sec=round(time.time() - _t_run, 3), **paths)
                 write_stage_state(dirs, S_PAUSED_WINDOW, stage="inner",
                                   window_id=ctx["window_id"], interrupted=True)
@@ -2831,7 +3231,8 @@ def stage_inner(a) -> int:
                              exit_kind="interrupted")
                 raise
             except BaseException as e:                                     # noqa: BLE001
-                ledger_append(dirs, EV_RUN_FAIL, run_uid=uid, stage="inner",
+                ledger_append(dirs, EV_RUN_FAIL, attempt_id=att, run_uid=uid,
+                              session_id=sid, stage="inner",
                               wall_sec=round(time.time() - _t_run, 3),
                               error=f"{type(e).__name__}: {e}"[:400], **paths)
                 write_stage_state(dirs, S_FAILED, stage="inner", window_id=ctx["window_id"],
@@ -2839,11 +3240,11 @@ def stage_inner(a) -> int:
                 _session_end(dirs, stage="inner", ctx=ctx, n_new=n_new, stop_reason="run_failed",
                              state=S_FAILED, exit_kind="failed")
                 raise
-            ledger_append(dirs, EV_RUN_COMMIT, run_uid=uid, stage="inner",
+            ledger_append(dirs, EV_RUN_COMMIT, attempt_id=att, run_uid=uid, session_id=sid,
+                          stage="inner",
                           wall_sec=float((rec.get("timing_breakdown") or {}).get("wall_sec") or 0.0),
                           **paths)
             _tb_i = rec.get("timing_breakdown") or {}
-            used += max(0.0, float(_tb_i.get("wall_sec") or 0.0))
             wins.append({"stage": "inner", "status": "ok", "arm": rec.get("arm"),
                          "n_train": rec.get("n_train", 0), "timing_breakdown": _tb_i})
             done.add(resume_key_ob(rec))
@@ -2971,14 +3372,27 @@ def stage_outer(a) -> int:
             raise R.InnerSelectionError("Outer 前选参重推导校验失败（Fail-Closed）："
                                         + "; ".join(sel_errs[:4]))
         pre["n_selections_verified"] = len(sels)
-        done = load_done_ob(dirs["jsonl"], dirs["root"])
+        done = load_done_ob(dirs["jsonl"], dirs["root"], expect=expect_from_mode(mode))
         n_before, n_new, stop_reason = len(done), 0, ""
         _prior = _ledger_ok(dirs)
-        used = cumulative_used_sec(_prior, dirs)
         wins = [{"stage": "outer", "status": "ok", "arm": x.get("arm"),
                  "n_train": x.get("n_train", 0),
                  "timing_breakdown": x.get("timing_breakdown") or {}}
                 for x in _prior if x.get("stage") == "outer"]
+        try:                                      # W5.2-T3：会话级预算
+            _usage = session_usage_sec(dirs, est_sec=estimate_run_sec(_prior, "outer"))
+        except BudgetUncertainError as e:
+            write_stage_state(dirs, S_PAUSED_CUMULATIVE, stage="outer",
+                              window_id=ctx["window_id"],
+                              stop_reason="cumulative_budget_uncertain",
+                              detail=str(e)[:300])
+            _session_end(dirs, stage="outer", ctx=ctx, n_new=0,
+                         stop_reason="cumulative_budget_uncertain",
+                         state=S_PAUSED_CUMULATIVE, exit_kind="budget_uncertain")
+            print(f"[optionb] 预算无法核定（Fail-Closed）：{e}；需人工确认保守计费 → 干净暂停",
+                  flush=True)
+            return 0
+        usage_base = max(0.0, float(_usage["used_sec"]) - float(_usage["current_sec"]))
         for r in runs:
             sel = sels[(str(r["arm"]), int(r["seed"]), str(r["outer_fold"]))]
             hp = {"lr_head": float(sel["lr_head"]), "tau": float(sel["tau"]),
@@ -2988,6 +3402,7 @@ def stage_outer(a) -> int:
                                fold=r["outer_fold"], rnd=-1, hyper=hp, mode=m, device=m["device"])
             if resume_key_ob(base) in done:
                 continue
+            used = usage_base + _current_session_elapsed()
             go, reason, diag = budget_decision(
                 cumulative_used=used, window_start_ts=ctx["window_start_ts"],
                 window_deadline_ts=ctx["window_deadline_ts"],
@@ -3002,10 +3417,14 @@ def stage_outer(a) -> int:
             if used >= BUDGET_WARN_SEC:
                 print(f"[optionb] ⚠ 累计已用 {used / 3600:.2f}h ≥ 75h 预警线", flush=True)
             uid = canonical_run_identity(base)[:24]
+            att = new_attempt_id()
+            sid = current_session_id()
             paths = _run_artifact_paths(base, dirs, save_ckpt=True)
-            ledger_append(dirs, EV_RUN_START, run_uid=uid, stage="outer", arm=base["arm"],
-                          seed=base["seed"], outer_fold=base["outer_fold"],
-                          inner_round=base["inner_round"], **paths)
+            ledger_append(dirs, EV_RUN_START, attempt_id=att, run_uid=uid, session_id=sid,
+                          run_identity=canonical_run_identity(base),
+                          stage="outer", arm=base["arm"], seed=base["seed"],
+                          outer_fold=base["outer_fold"], inner_round=base["inner_round"],
+                          **paths)
             _t_run = time.time()
             try:
                 rec = run_one(base, keys={}, dirs=dirs, mode_cfg=m, fixture=a.fixture,
@@ -3037,9 +3456,10 @@ def stage_outer(a) -> int:
                 _tb["wall_sec"] = round(float(_tb.get("wall_sec", 0.0)) + _tb["infer_sec"], 3)
                 rec["timing_breakdown"] = _tb
                 rec["run_identity"] = canonical_run_identity(rec)
-                R.append_jsonl(dirs["jsonl"], rec)
+                append_jsonl_durable(dirs["jsonl"], rec)      # W5.2-T2：flush + fsync
             except KeyboardInterrupt:
-                ledger_append(dirs, EV_RUN_INTERRUPTED, run_uid=uid, stage="outer",
+                ledger_append(dirs, EV_RUN_INTERRUPTED, attempt_id=att, run_uid=uid,
+                              session_id=sid, stage="outer",
                               wall_sec=round(time.time() - _t_run, 3), **paths)
                 write_stage_state(dirs, S_PAUSED_WINDOW, stage="outer",
                                   window_id=ctx["window_id"], interrupted=True)
@@ -3047,7 +3467,8 @@ def stage_outer(a) -> int:
                              state=S_PAUSED_WINDOW, exit_kind="interrupted")
                 raise
             except BaseException as e:                                     # noqa: BLE001
-                ledger_append(dirs, EV_RUN_FAIL, run_uid=uid, stage="outer",
+                ledger_append(dirs, EV_RUN_FAIL, attempt_id=att, run_uid=uid,
+                              session_id=sid, stage="outer",
                               wall_sec=round(time.time() - _t_run, 3),
                               error=f"{type(e).__name__}: {e}"[:400], **paths)
                 write_stage_state(dirs, S_FAILED, stage="outer", window_id=ctx["window_id"],
@@ -3055,9 +3476,9 @@ def stage_outer(a) -> int:
                 _session_end(dirs, stage="outer", ctx=ctx, n_new=n_new, stop_reason="run_failed",
                              state=S_FAILED, exit_kind="failed")
                 raise
-            ledger_append(dirs, EV_RUN_COMMIT, run_uid=uid, stage="outer",
+            ledger_append(dirs, EV_RUN_COMMIT, attempt_id=att, run_uid=uid, session_id=sid,
+                          stage="outer",
                           wall_sec=float(rec["timing_breakdown"]["wall_sec"]), **paths)
-            used += max(0.0, float(rec["timing_breakdown"]["wall_sec"]))
             wins.append({"stage": "outer", "status": "ok", "arm": rec.get("arm"),
                          "n_train": rec.get("n_train", 0),
                          "timing_breakdown": rec["timing_breakdown"]})

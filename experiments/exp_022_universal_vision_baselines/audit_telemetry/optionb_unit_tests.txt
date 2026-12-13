@@ -1,8 +1,8 @@
 ==============================================================
-EXP022 OptionB · Wave 5.1 FINAL CLEAN REGRESSION (strict CPU-only)
-DATE_UTC=2026-12-13T10:02:05Z
+EXP022 OptionB · Wave 5.2 FINAL CLEAN REGRESSION (strict CPU-only)
+DATE_UTC=2026-12-13T10:30:14Z
 HOST=lhdx-WS-C621E-SAGE-Series
-CWD=/tmp/ob_w51/experiments/exp_022_universal_vision_baselines
+CWD=/tmp/ob_w52/experiments/exp_022_universal_vision_baselines
 TAG=unit
 CMD=/home/lhdx/miniconda3/envs/lz_env/bin/python test_exp022_optionb_cpu.py
 PYTHON_BIN=/home/lhdx/miniconda3/envs/lz_env/bin/python
@@ -11,8 +11,8 @@ TORCH_VERSION=2.5.1+cu121
 CUDA_AVAILABLE=False
 ENV: CUDA_VISIBLE_DEVICES=[] OMP_NUM_THREADS=4
 SHA256_BEFORE_BEGIN
-  9c5ef977dac2a04b040e78ad9aa02d9b2b14dde0b27e129f187d4839e1eb7907  exp022_optionb_runner.py
-  35a7b47f94921cdbfa92caaafd196c9b1c004a52cae4c70e18588a592a86bd8f  test_exp022_optionb_cpu.py
+  8e6600a86a069ea3b0e047983f6638cd6ef87ec64fe284212b4c160af1175d94  exp022_optionb_runner.py
+  5b1232cbc7fba58d5c9e633ea98abc28d23827b2ff3b3815f2b9e5b36b164ea9  test_exp022_optionb_cpu.py
   676c1f3ce45de68c1b2039fcd7eaaf4218c8c21660f2e96708c598de30b42d71  exp022_optionb_e2e_cpu.py
   15e9c2fe9c319c988912ba1970a2f3a8df42816830c6207bfa0a104441b61afb  exp022_optionb_config.json
 SHA256_BEFORE_END
@@ -28,10 +28,10 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
   [PASS] build_unpacks_tuple_and_concat_single_forward -> {"fa": [4, 768], "logits": [4, 118], "metric": [4, 128], "l2_normalized": 1.0, "mount": {"n_trainable_tensors": 4, "lora_trainable_params": 24576}}
   [PASS] inner_early_stop_and_rollback -> {"epochs_run": 2, "restored_best": true, "best_epoch": 1, "n_lora": 4, "aux": {"n_pos_pairs": 1336, "n_neg_pairs": 4480, "n_aux_batches": 6, "no_pos_batches": 0, "no_pos_batch_ratio": 0.0, "valid_anchor_ratio_mean": 1.0}}
   [PASS] selection_matrix_24_records_fail_closed -> {"n_records": 24, "tau*": 1.5, "lr*": 0.001, "best_epoch": 2, "incomplete_matrix_rejected": true}
-  [PASS] outer_zero_val_ckpt_reload -> {"n_val": 0, "epochs_run": 2, "ckpt_sha": "a7e1cad4936ed020", "ckpt_bytes": 515096}
-  [PASS] resume_key_device_and_fingerprint_isolation -> {"n_done": 2, "key_len": 13, "cpu_hit": true, "cuda_miss": false}
+  [PASS] outer_zero_val_ckpt_reload -> {"n_val": 0, "epochs_run": 2, "ckpt_sha": "f57b4dc32ada4fcc", "ckpt_bytes": 515096}
+  [PASS] resume_key_device_and_fingerprint_isolation -> {"n_done": 2, "key_len": 13, "cpu_hit": true, "cuda_miss": false, "stale_protocol_fail_closed": true}
   [PASS] smoke_lock_rejects_all_overrides -> {"bs_override": true, "patience_zero": true, "max_epochs_3": true, "n_train": true, "n_val": true, "seed_43": true, "fold_G": true, "tau_0": true, "limit": true, "micro_on_cuda": true, "micro_prod": true, "micro_no_root": true, "prod_with_r
-  [PASS] output_path_escape_rejected -> {"n_cases": 6, "all_rejected": true, "good_root": "/tmp/ob_w51/experiments/exp_022_universal_vision_baselines/runs_optionb"}
+  [PASS] output_path_escape_rejected -> {"n_cases": 6, "all_rejected": true, "good_root": "/tmp/ob_w52/experiments/exp_022_universal_vision_baselines/runs_optionb"}
   [PASS] both_streams_forbidden_positions_blocked -> {"stream_a_blocked": true, "stream_b_blocked": true, "report": {"forbidden_n": 48, "checked_batches": 2, "violations": 0, "positions_by_stream": {"A": 4, "B": 4, "VAL": 0}, "forbidden_streams": ["A", "B"]}}
   [PASS] synthetic_provider_deterministic_zero_real_reads -> {"shape": [2, 224, 224], "dtype": "torch.uint8", "real_reads": 0}
   [PASS] wave1_outer_3_sources_and_fail_closed -> {"train_sources": ["G", "H", "L"], "n_val": 0, "missing_source_rejected": true, "wrong_anchor_rejected": true}
@@ -45,7 +45,7 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
   [PASS] wave3_exact_24_matrix_ok -> {"n": 24, "combos": 8, "lr*": 0.001, "tau*": 1.5, "best_epoch": 2}
   [PASS] wave3_negative_4_wrong_grid_rejected -> {"raised": true}
   [PASS] wave3_negative_5_mixed_device_rejected -> {"mixed_rejected": true, "prod_mode_devices": ["cuda:0"]}
-  [PASS] wave3_negative_6_stale_selection_rejected -> {"stale_rejected": true, "selection_sha": "b13479a601a298e2", "reverified_lr": 0.001, "reverified_tau": 1.5}
+  [PASS] wave3_negative_6_stale_selection_rejected -> {"stale_rejected": true, "selection_sha": "84afc9b4045e0f63", "reverified_lr": 0.001, "reverified_tau": 1.5}
   [PASS] wave3b_negative_7a_ckpt_tamper_rejected -> {"hit_before": true, "hit_after_tamper": false}
   [PASS] wave3b_negative_7b_preds_tamper_and_missing -> {"ok": true, "after_tamper": false, "after_delete": false}
   [PASS] wave3b_negative_7d_duplicate_ok_rejected -> {"raised": true}
@@ -319,8 +319,8 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
    "resource_seen": 2,
    "protocol_hash_ok_n": 2,
    "artifact_errors": [
-    "smoke: ckpt 文件不存在 /tmp/ob_w51/experiments/exp_022_universal_vision_baselines/_ob_ut/m3_missing/runs_optionb_smoke_ut/ckpt/absent_e3_nocontrast.pt",
-    "smoke: ckpt 文件不存在 /tmp/ob_w51/experiments/exp_022_universal_vision_baselines/_ob_ut/m3_missing/runs_optionb_smoke_ut/ckpt/absent_e3_supcon.pt"
+    "smoke: ckpt 文件不存在 /tmp/ob_w52/experiments/exp_022_universal_vision_baselines/_ob_ut/m3_missing/runs_optionb_smoke_ut/ckpt/absent_e3_nocontrast.pt",
+    "smoke: ckpt 文件不存在 /tmp/ob_w52/experiments/exp_022_universal_vision_baselines/_ob_ut/m3_missing/runs_optionb_smoke_ut/ckpt/absent_e3_supcon.pt"
    ],
    "rule": "per-record stage: inner 默认无 / outer 必有 ckpt+preds / smoke 必有 ckpt"
   }
@@ -379,9 +379,9 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
    "protocol_hash_ok_n": 2,
    "artifact_errors": [
     "smoke: ckpt 字节数不符 1558 != 1552",
-    "smoke: ckpt SHA256 不匹配 /tmp/ob_w51/experiments/exp_022_universal_vision_baselines/_ob_ut/m3_tamper/runs_optionb_smoke_ut/ckpt/smoke_e3_nocontrast.pt",
+    "smoke: ckpt SHA256 不匹配 /tmp/ob_w52/experiments/exp_022_universal_vision_baselines/_ob_ut/m3_tamper/runs_optionb_smoke_ut/ckpt/smoke_e3_nocontrast.pt",
     "smoke: ckpt 字节数不符 1542 != 1536",
-    "smoke: ckpt SHA256 不匹配 /tmp/ob_w51/experiments/exp_022_universal_vision_baselines/_ob_ut/m3_tamper/runs_optionb_smoke_ut/ckpt/smoke_e3_supcon.pt"
+    "smoke: ckpt SHA256 不匹配 /tmp/ob_w52/experiments/exp_022_universal_vision_baselines/_ob_ut/m3_tamper/runs_optionb_smoke_ut/ckpt/smoke_e3_supcon.pt"
    ],
    "rule": "per-record stage: inner 默认无 / outer 必有 ckpt+preds / smoke 必有 ckpt"
   }
@@ -725,39 +725,39 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
  "post_write_evidence_unchanged": true
 }
   [PASS] wave41_m3_negative_formal_outer_requires_preds -> {"mode": "outer", "rc": 2, "preds": false, "ckpt": true, "ckpt_sha": true}
-[optionb] inner 1/48 e3_nocontrast s42 X r0 hyper={'lr_head': 0.0005, 'tau': 0.0} score=0.4827 ep=1 wall=0.001s
-[optionb] inner 2/48 e3_nocontrast s42 X r0 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.0391 ep=1 wall=0.001s
-[optionb] inner 3/48 e3_nocontrast s42 X r0 hyper={'lr_head': 0.0005, 'tau': 1.0} score=0.3277 ep=1 wall=0.001s
-[optionb] inner 10/48 e3_nocontrast s42 X r1 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.4122 ep=1 wall=0.001s
-[optionb] inner 20/48 e3_nocontrast s42 X r2 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.3561 ep=1 wall=0.001s
-[optionb] inner 30/48 e3_supcon s42 X r0 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.1431 ep=1 wall=0.001s
-[optionb] inner 40/48 e3_supcon s42 X r1 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.4659 ep=1 wall=0.001s
+[optionb] inner 1/48 e3_nocontrast s42 X r0 hyper={'lr_head': 0.0005, 'tau': 0.0} score=0.5867 ep=1 wall=0.001s
+[optionb] inner 2/48 e3_nocontrast s42 X r0 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.4134 ep=1 wall=0.001s
+[optionb] inner 3/48 e3_nocontrast s42 X r0 hyper={'lr_head': 0.0005, 'tau': 1.0} score=0.2495 ep=1 wall=0.001s
+[optionb] inner 10/48 e3_nocontrast s42 X r1 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.4144 ep=1 wall=0.001s
+[optionb] inner 20/48 e3_nocontrast s42 X r2 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.9484 ep=1 wall=0.001s
+[optionb] inner 30/48 e3_supcon s42 X r0 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.9957 ep=1 wall=0.001s
+[optionb] inner 40/48 e3_supcon s42 X r1 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.3845 ep=1 wall=0.001s
 [optionb] inner done: new=48 total_ok=48 / 48
-[optionb] inner 1/26 e3_nocontrast s42 X r0 hyper={'lr_head': 0.0005, 'tau': 0.0} score=0.4827 ep=1 wall=0.001s
-[optionb] inner 2/26 e3_nocontrast s42 X r0 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.0391 ep=1 wall=0.001s
-[optionb] inner 3/26 e3_nocontrast s42 X r0 hyper={'lr_head': 0.0005, 'tau': 1.0} score=0.3277 ep=1 wall=0.001s
-[optionb] inner 10/26 e3_nocontrast s42 X r1 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.4122 ep=1 wall=0.001s
-[optionb] inner 20/26 e3_nocontrast s42 X r2 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.3561 ep=1 wall=0.001s
+[optionb] inner 1/26 e3_nocontrast s42 X r0 hyper={'lr_head': 0.0005, 'tau': 0.0} score=0.5867 ep=1 wall=0.001s
+[optionb] inner 2/26 e3_nocontrast s42 X r0 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.4134 ep=1 wall=0.001s
+[optionb] inner 3/26 e3_nocontrast s42 X r0 hyper={'lr_head': 0.0005, 'tau': 1.0} score=0.2495 ep=1 wall=0.001s
+[optionb] inner 10/26 e3_nocontrast s42 X r1 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.4144 ep=1 wall=0.001s
+[optionb] inner 20/26 e3_nocontrast s42 X r2 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.9484 ep=1 wall=0.001s
 [optionb] inner done: new=26 total_ok=26 / 26
-[optionb] inner 27/48 e3_supcon s42 X r0 hyper={'lr_head': 0.0005, 'tau': 1.0} score=0.3649 ep=1 wall=0.001s
-[optionb] inner 28/48 e3_supcon s42 X r0 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.6802 ep=1 wall=0.001s
-[optionb] inner 29/48 e3_supcon s42 X r0 hyper={'lr_head': 0.001, 'tau': 0.0} score=0.6846 ep=1 wall=0.001s
-[optionb] inner 30/48 e3_supcon s42 X r0 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.1431 ep=1 wall=0.001s
-[optionb] inner 40/48 e3_supcon s42 X r1 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.4659 ep=1 wall=0.001s
+[optionb] inner 27/48 e3_supcon s42 X r0 hyper={'lr_head': 0.0005, 'tau': 1.0} score=0.8504 ep=1 wall=0.001s
+[optionb] inner 28/48 e3_supcon s42 X r0 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.7877 ep=1 wall=0.001s
+[optionb] inner 29/48 e3_supcon s42 X r0 hyper={'lr_head': 0.001, 'tau': 0.0} score=0.6481 ep=1 wall=0.001s
+[optionb] inner 30/48 e3_supcon s42 X r0 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.9957 ep=1 wall=0.001s
+[optionb] inner 40/48 e3_supcon s42 X r1 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.3845 ep=1 wall=0.001s
 [optionb] inner done: new=22 total_ok=48 / 48
   [PASS] wave5b_1_window_equivalence -> {"n_full": 48, "n_paused": 48, "same_ids": true, "same_results": true}
 [optionb] inner done: new=0 total_ok=48 / 48
   [PASS] wave5b_2_resume_no_duplicate -> {"n_after_rerun": 48}
 [optionb] inner done: new=0 total_ok=48 / 48
-  [PASS] wave5b_3_orphan_quarantine_and_rerun -> {"quarantined": ["20261213T180221__orphan.partial"], "orphan_removed": true}
-[optionb] 预算门禁暂停（window_budget）：{"now": 1797156141.6887107, "window_deadline": 1797156142.683896, "buffer_sec": 1800.0, "est_next_sec": 1035.0, "cumulative_used": 0.0, "budget_sec": 306000.0, "remaining_window": 1.0}
+  [PASS] wave5b_3_orphan_quarantine_and_rerun -> {"quarantined": ["20261213T183030__orphan.partial"], "orphan_removed": true}
+[optionb] 预算门禁暂停（window_budget）：{"now": 1797157830.42272, "window_deadline": 1797157831.4173532, "buffer_sec": 1800.0, "est_next_sec": 1035.0, "cumulative_used": 0.005357980728149414, "budget_sec": 306000.0, "remaining_window": 1.0}
 [optionb] STOP_REASON=window_budget（干净暂停，正常退出 0）
-[optionb] 预算门禁暂停（cumulative_budget）：{"now": 1797156141.7024357, "window_deadline": null, "buffer_sec": 1800.0, "est_next_sec": 1035.0, "cumulative_used": 0.0, "budget_sec": 1.0, "remaining_budget": 1.0}
+[optionb] 预算门禁暂停（cumulative_budget）：{"now": 1797157830.4368527, "window_deadline": null, "buffer_sec": 1800.0, "est_next_sec": 1035.0, "cumulative_used": 0.005383968353271484, "budget_sec": 1.0, "remaining_budget": 1.0}
 [optionb] STOP_REASON=cumulative_budget（干净暂停，正常退出 0）
   [PASS] wave5b_13_window_budget_pause -> {"rc": 0, "n_runs": 0, "stop_reason": "window_budget"}
   [PASS] wave5b_14_cumulative_budget_pause -> {"rc": 0, "stop_reason": "cumulative_budget", "budget_h": 0.0}
   [PASS] wave5b_4_resume_preflight_fail_closed -> {"clean_ok": true, "missing_rejected": true, "tamper_rejected": true}
-  [PASS] wave5b_5_ckpt_name_collision_free -> {"name1": "ob_inner_e3_supcon_exp_001c_s42_X_r0_1e712caadaf50166.pt", "name2": "ob_inner_e3_supcon_exp_001c_s42_X_r0_f86c6a0a71c118cb.pt"}
+  [PASS] wave5b_5_ckpt_name_collision_free -> {"name1": "ob_inner_e3_supcon_exp_001c_s42_X_r0_72de480e24235291.pt", "name2": "ob_inner_e3_supcon_exp_001c_s42_X_r0_e755e0345b0ef012.pt"}
   [PASS] wave5b_6_stage_meta_drift_rejected -> {"clean_pass": true, "runner_or_matrix_drift_rejected": true}
   [PASS] wave5b_7_env_weight_drift_rejected -> {"weight_or_dep_drift_rejected": true}
   [PASS] wave5b_8_identity_gate_rejects_unexpected -> {"n_matrix": 2, "clean_pass": true, "unexpected_rejected": true}
@@ -924,105 +924,103 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
   [PASS] wave51_7_drift_image_cache_fingerprint_fail -> {"image_cache_fingerprint": "2f7b72eb56976602", "drift_rejected": true}
   [PASS] wave51_8_drift_physical_gpu_identity_fail -> {"gpu_uuid": "GPU-a87d1cf6-3035-b47b-b", "drift_rejected": true}
   [PASS] wave51_9_drift_cumulative_budget_cap_fail -> {"budget_hard_max": 306000.0, "drift_rejected": true}
-[optionb] inner 1/2 e3_nocontrast s42 X r0 hyper={'lr_head': 0.001, 'tau': 1.0} score=0.7169 ep=1 wall=0.001s
-[optionb] inner 2/2 e3_supcon s42 X r0 hyper={'lr_head': 0.001, 'tau': 1.0} score=0.6482 ep=1 wall=0.001s
+[optionb] inner 1/2 e3_nocontrast s42 X r0 hyper={'lr_head': 0.001, 'tau': 1.0} score=0.7525 ep=1 wall=0.001s
+[optionb] inner 2/2 e3_supcon s42 X r0 hyper={'lr_head': 0.001, 'tau': 1.0} score=0.3653 ep=1 wall=0.001s
 [optionb] inner done: new=2 total_ok=2 / 2
-  [PASS] wave51_10_recover_tmp_ckpt_quarantine_and_rerun_same_seed -> {"n_moved": 1, "quarantined": ["20261213T180231__ob_inner_e3_supcon_exp_001c_s42_X_r0_f8a534a29382b9ae.pt.tmp"], "rc_rerun": 0, "same_seed_artifact_ok": true, "n_records": 2}
-  [PASS] wave51_11_recover_committed_ckpt_missing_preds -> {"n_moved": 1, "archived_ckpt": true, "quarantined": ["20261213T180231__ob_outer_e3_supcon_exp_001c_s42_X_r-1_c753884ea3d60501.pt"], "rerun_ok": true}
+  [PASS] wave51_10_recover_tmp_ckpt_quarantine_and_rerun_same_seed -> {"n_moved": 1, "quarantined": ["20261213T183043__ob_inner_e3_supcon_exp_001c_s42_X_r0_9b0285359593c68f.pt.tmp"], "rc_rerun": 0, "same_seed_artifact_ok": true, "n_records": 2}
+  [PASS] wave51_11_recover_committed_ckpt_missing_preds -> {"n_moved": 1, "archived_ckpt": true, "quarantined": ["20261213T183043__ob_outer_e3_supcon_exp_001c_s42_X_r-1_45b38276ce431071.pt"], "rerun_ok": true}
   [PASS] wave51_12_recover_both_artifacts_without_jsonl -> {"n_moved": 2, "n_quarantined": 2, "rerun_ok": true, "n_jsonl": 1}
-  [PASS] wave51_13_failed_and_interrupted_counted_in_budget -> {"ledger_used_sec": 180.0, "cumulative_used_sec": 180.012, "open_after": 1}
+  [PASS] wave51_13_failed_and_interrupted_counted_in_budget -> {"run_telemetry_sec": 180.0, "session_used_sec": 180.013, "cumulative_used_sec": 180.013, "open_after": 1}
   [PASS] wave51_14_budget_out_of_range_rejected -> {"rejects": {"zero": true, "over": true, "nan": true, "inf": true, "small_buffer": true, "no_deadline": true}, "clean_lock_ok": true, "window_ctx_rejected": true}
   [PASS] wave51_15_corrupt_jsonl_rejected -> {"strict_reader": true, "preflight": true, "stage_complete": true}
-[optionb] inner 1/576 e3_nocontrast s42 X r0 hyper={'lr_head': 0.0005, 'tau': 0.0} score=0.215 ep=1 wall=10.0s
-[optionb] inner 2/576 e3_nocontrast s42 X r0 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.922 ep=1 wall=10.0s
-[optionb] inner 3/576 e3_nocontrast s42 X r0 hyper={'lr_head': 0.0005, 'tau': 1.0} score=0.405 ep=1 wall=10.0s
-[optionb] inner 10/576 e3_nocontrast s42 X r1 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.35 ep=1 wall=10.0s
-[optionb] inner 20/576 e3_nocontrast s42 X r2 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.154 ep=1 wall=10.0s
-[optionb] inner 30/576 e3_nocontrast s42 G r0 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.715 ep=1 wall=10.0s
-[optionb] inner 40/576 e3_nocontrast s42 G r1 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.135 ep=1 wall=10.0s
-[optionb] inner 50/576 e3_nocontrast s42 H r0 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.95 ep=1 wall=10.0s
-[optionb] inner 60/576 e3_nocontrast s42 H r1 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.997 ep=1 wall=10.0s
-[optionb] inner 70/576 e3_nocontrast s42 H r2 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.44 ep=1 wall=10.0s
-[optionb] inner 80/576 e3_nocontrast s42 L r0 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.53 ep=1 wall=10.0s
-[optionb] inner 90/576 e3_nocontrast s42 L r2 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.241 ep=1 wall=10.0s
-[optionb] inner 100/576 e3_nocontrast s43 X r0 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.683 ep=1 wall=10.0s
-[optionb] 预算门禁暂停（cumulative_budget）：{"now": 1797156152.018959, "window_deadline": 1797163351.3859541, "buffer_sec": 1800.0, "est_next_sec": 11.5, "cumulative_used": 1090.0, "budget_sec": 1100.0, "remaining_budget": 10.0}
+[optionb] 预算门禁暂停（cumulative_budget）：{"now": 1797157844.177189, "window_deadline": 1797165044.1283453, "buffer_sec": 1800.0, "est_next_sec": 11.5, "cumulative_used": 60.044612407684326, "budget_sec": 60.15, "remaining_budget": 0.1}
 [optionb] STOP_REASON=cumulative_budget（干净暂停，正常退出 0）
-[optionb] inner 110/576 e3_nocontrast s43 X r1 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.679 ep=1 wall=10.0s
-[optionb] inner 111/576 e3_nocontrast s43 X r1 hyper={'lr_head': 0.001, 'tau': 1.0} score=0.083 ep=1 wall=10.0s
-[optionb] inner 112/576 e3_nocontrast s43 X r1 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.786 ep=1 wall=10.0s
-[optionb] inner 120/576 e3_nocontrast s43 X r2 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.11 ep=1 wall=10.0s
-[optionb] inner 130/576 e3_nocontrast s43 G r1 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.848 ep=1 wall=10.0s
-[optionb] inner 140/576 e3_nocontrast s43 G r2 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.235 ep=1 wall=10.0s
-[optionb] inner 150/576 e3_nocontrast s43 H r0 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.762 ep=1 wall=10.0s
-[optionb] inner 160/576 e3_nocontrast s43 H r1 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.397 ep=1 wall=10.0s
-[optionb] inner 170/576 e3_nocontrast s43 L r0 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.533 ep=1 wall=10.0s
-[optionb] inner 180/576 e3_nocontrast s43 L r1 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.105 ep=1 wall=10.0s
-[optionb] inner 190/576 e3_nocontrast s43 L r2 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.935 ep=1 wall=10.0s
-[optionb] inner 200/576 e3_nocontrast s44 X r0 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.05 ep=1 wall=10.0s
-[optionb] inner 210/576 e3_nocontrast s44 X r2 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.969 ep=1 wall=10.0s
-[optionb] inner 220/576 e3_nocontrast s44 G r0 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.744 ep=1 wall=10.0s
-[optionb] inner 230/576 e3_nocontrast s44 G r1 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.499 ep=1 wall=10.0s
-[optionb] inner 240/576 e3_nocontrast s44 G r2 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.547 ep=1 wall=10.0s
-[optionb] inner 250/576 e3_nocontrast s44 H r1 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.074 ep=1 wall=10.0s
-[optionb] inner 260/576 e3_nocontrast s44 H r2 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.682 ep=1 wall=10.0s
-[optionb] inner 270/576 e3_nocontrast s44 L r0 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.755 ep=1 wall=10.0s
-[optionb] inner 280/576 e3_nocontrast s44 L r1 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.765 ep=1 wall=10.0s
-[optionb] inner 290/576 e3_supcon s42 X r0 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.149 ep=1 wall=10.0s
-[optionb] inner 300/576 e3_supcon s42 X r1 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.402 ep=1 wall=10.0s
-[optionb] inner 310/576 e3_supcon s42 X r2 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.783 ep=1 wall=10.0s
-[optionb] inner 320/576 e3_supcon s42 G r0 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.251 ep=1 wall=10.0s
-[optionb] inner 330/576 e3_supcon s42 G r2 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.844 ep=1 wall=10.0s
-[optionb] inner 340/576 e3_supcon s42 H r0 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.786 ep=1 wall=10.0s
-[optionb] inner 350/576 e3_supcon s42 H r1 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.706 ep=1 wall=10.0s
-[optionb] inner 360/576 e3_supcon s42 H r2 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.181 ep=1 wall=10.0s
-[optionb] inner 370/576 e3_supcon s42 L r1 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.38 ep=1 wall=10.0s
-[optionb] inner 380/576 e3_supcon s42 L r2 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.276 ep=1 wall=10.0s
-[optionb] inner 390/576 e3_supcon s43 X r0 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.616 ep=1 wall=10.0s
-[optionb] inner 400/576 e3_supcon s43 X r1 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.989 ep=1 wall=10.0s
-[optionb] inner 410/576 e3_supcon s43 G r0 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.347 ep=1 wall=10.0s
-[optionb] inner 420/576 e3_supcon s43 G r1 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.205 ep=1 wall=10.0s
-[optionb] inner 430/576 e3_supcon s43 G r2 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.337 ep=1 wall=10.0s
-[optionb] inner 440/576 e3_supcon s43 H r0 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.635 ep=1 wall=10.0s
-[optionb] inner 450/576 e3_supcon s43 H r2 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.757 ep=1 wall=10.0s
-[optionb] inner 460/576 e3_supcon s43 L r0 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.853 ep=1 wall=10.0s
-[optionb] inner 470/576 e3_supcon s43 L r1 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.874 ep=1 wall=10.0s
-[optionb] inner 480/576 e3_supcon s43 L r2 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.819 ep=1 wall=10.0s
-[optionb] inner 490/576 e3_supcon s44 X r1 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.593 ep=1 wall=10.0s
-[optionb] inner 500/576 e3_supcon s44 X r2 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.917 ep=1 wall=10.0s
-[optionb] inner 510/576 e3_supcon s44 G r0 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.441 ep=1 wall=10.0s
-[optionb] inner 520/576 e3_supcon s44 G r1 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.263 ep=1 wall=10.0s
-[optionb] inner 530/576 e3_supcon s44 H r0 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.633 ep=1 wall=10.0s
-[optionb] inner 540/576 e3_supcon s44 H r1 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.772 ep=1 wall=10.0s
-[optionb] inner 550/576 e3_supcon s44 H r2 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.762 ep=1 wall=10.0s
-[optionb] inner 560/576 e3_supcon s44 L r0 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.575 ep=1 wall=10.0s
-[optionb] inner 570/576 e3_supcon s44 L r2 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.814 ep=1 wall=10.0s
-[optionb] inner done: new=467 total_ok=576 / 576
+[optionb] inner 4/576 e3_nocontrast s42 X r0 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.317 ep=1 wall=10.0s
+[optionb] inner 5/576 e3_nocontrast s42 X r0 hyper={'lr_head': 0.001, 'tau': 0.0} score=0.699 ep=1 wall=10.0s
+[optionb] inner 6/576 e3_nocontrast s42 X r0 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.584 ep=1 wall=10.0s
+[optionb] inner 10/576 e3_nocontrast s42 X r1 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.518 ep=1 wall=10.0s
+[optionb] inner 20/576 e3_nocontrast s42 X r2 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.014 ep=1 wall=10.0s
+[optionb] inner 30/576 e3_nocontrast s42 G r0 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.948 ep=1 wall=10.0s
+[optionb] inner 40/576 e3_nocontrast s42 G r1 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.002 ep=1 wall=10.0s
+[optionb] inner 50/576 e3_nocontrast s42 H r0 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.666 ep=1 wall=10.0s
+[optionb] inner 60/576 e3_nocontrast s42 H r1 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.545 ep=1 wall=10.0s
+[optionb] inner 70/576 e3_nocontrast s42 H r2 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.102 ep=1 wall=10.0s
+[optionb] inner 80/576 e3_nocontrast s42 L r0 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.272 ep=1 wall=10.0s
+[optionb] inner 90/576 e3_nocontrast s42 L r2 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.334 ep=1 wall=10.0s
+[optionb] inner 100/576 e3_nocontrast s43 X r0 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.049 ep=1 wall=10.0s
+[optionb] inner 110/576 e3_nocontrast s43 X r1 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.357 ep=1 wall=10.0s
+[optionb] inner 120/576 e3_nocontrast s43 X r2 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.412 ep=1 wall=10.0s
+[optionb] inner 130/576 e3_nocontrast s43 G r1 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.257 ep=1 wall=10.0s
+[optionb] inner 140/576 e3_nocontrast s43 G r2 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.238 ep=1 wall=10.0s
+[optionb] inner 150/576 e3_nocontrast s43 H r0 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.672 ep=1 wall=10.0s
+[optionb] inner 160/576 e3_nocontrast s43 H r1 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.443 ep=1 wall=10.0s
+[optionb] inner 170/576 e3_nocontrast s43 L r0 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.865 ep=1 wall=10.0s
+[optionb] inner 180/576 e3_nocontrast s43 L r1 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.183 ep=1 wall=10.0s
+[optionb] inner 190/576 e3_nocontrast s43 L r2 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.775 ep=1 wall=10.0s
+[optionb] inner 200/576 e3_nocontrast s44 X r0 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.866 ep=1 wall=10.0s
+[optionb] inner 210/576 e3_nocontrast s44 X r2 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.419 ep=1 wall=10.0s
+[optionb] inner 220/576 e3_nocontrast s44 G r0 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.349 ep=1 wall=10.0s
+[optionb] inner 230/576 e3_nocontrast s44 G r1 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.764 ep=1 wall=10.0s
+[optionb] inner 240/576 e3_nocontrast s44 G r2 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.024 ep=1 wall=10.0s
+[optionb] inner 250/576 e3_nocontrast s44 H r1 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.447 ep=1 wall=10.0s
+[optionb] inner 260/576 e3_nocontrast s44 H r2 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.506 ep=1 wall=10.0s
+[optionb] inner 270/576 e3_nocontrast s44 L r0 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.557 ep=1 wall=10.0s
+[optionb] inner 280/576 e3_nocontrast s44 L r1 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.922 ep=1 wall=10.0s
+[optionb] inner 290/576 e3_supcon s42 X r0 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.499 ep=1 wall=10.0s
+[optionb] inner 300/576 e3_supcon s42 X r1 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.902 ep=1 wall=10.0s
+[optionb] inner 310/576 e3_supcon s42 X r2 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.984 ep=1 wall=10.0s
+[optionb] inner 320/576 e3_supcon s42 G r0 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.853 ep=1 wall=10.0s
+[optionb] inner 330/576 e3_supcon s42 G r2 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.969 ep=1 wall=10.0s
+[optionb] inner 340/576 e3_supcon s42 H r0 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.0 ep=1 wall=10.0s
+[optionb] inner 350/576 e3_supcon s42 H r1 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.078 ep=1 wall=10.0s
+[optionb] inner 360/576 e3_supcon s42 H r2 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.798 ep=1 wall=10.0s
+[optionb] inner 370/576 e3_supcon s42 L r1 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.515 ep=1 wall=10.0s
+[optionb] inner 380/576 e3_supcon s42 L r2 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.082 ep=1 wall=10.0s
+[optionb] inner 390/576 e3_supcon s43 X r0 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.473 ep=1 wall=10.0s
+[optionb] inner 400/576 e3_supcon s43 X r1 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.264 ep=1 wall=10.0s
+[optionb] inner 410/576 e3_supcon s43 G r0 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.444 ep=1 wall=10.0s
+[optionb] inner 420/576 e3_supcon s43 G r1 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.135 ep=1 wall=10.0s
+[optionb] inner 430/576 e3_supcon s43 G r2 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.862 ep=1 wall=10.0s
+[optionb] inner 440/576 e3_supcon s43 H r0 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.835 ep=1 wall=10.0s
+[optionb] inner 450/576 e3_supcon s43 H r2 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.431 ep=1 wall=10.0s
+[optionb] inner 460/576 e3_supcon s43 L r0 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.781 ep=1 wall=10.0s
+[optionb] inner 470/576 e3_supcon s43 L r1 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.817 ep=1 wall=10.0s
+[optionb] inner 480/576 e3_supcon s43 L r2 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.676 ep=1 wall=10.0s
+[optionb] inner 490/576 e3_supcon s44 X r1 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.144 ep=1 wall=10.0s
+[optionb] inner 500/576 e3_supcon s44 X r2 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.12 ep=1 wall=10.0s
+[optionb] inner 510/576 e3_supcon s44 G r0 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.164 ep=1 wall=10.0s
+[optionb] inner 520/576 e3_supcon s44 G r1 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.333 ep=1 wall=10.0s
+[optionb] inner 530/576 e3_supcon s44 H r0 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.567 ep=1 wall=10.0s
+[optionb] inner 540/576 e3_supcon s44 H r1 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.044 ep=1 wall=10.0s
+[optionb] inner 550/576 e3_supcon s44 H r2 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.44 ep=1 wall=10.0s
+[optionb] inner 560/576 e3_supcon s44 L r0 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.053 ep=1 wall=10.0s
+[optionb] inner 570/576 e3_supcon s44 L r2 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.648 ep=1 wall=10.0s
+[optionb] inner done: new=573 total_ok=576 / 576
 [optionb] select: entries=24 errors=0
-[optionb] outer e3_nocontrast s42 X ep=1 ckpt=18be97ddda1c90e9 preds=b9e12c05891a4f17 wall=10.009s infer=0.009s
-[optionb] outer e3_nocontrast s42 G ep=1 ckpt=9e742bd18ec511ab preds=d2a3c5b067ae7e02 wall=10.013s infer=0.013s
-[optionb] outer e3_nocontrast s42 H ep=1 ckpt=e67298c02624e563 preds=5036c52fecf6dca6 wall=10.012s infer=0.012s
-[optionb] outer e3_nocontrast s42 L ep=1 ckpt=af9da38fbd2c0224 preds=99e1d98d7ad0afd5 wall=10.015s infer=0.015s
-[optionb] outer e3_nocontrast s43 X ep=1 ckpt=9066929955c61753 preds=b9e12c05891a4f17 wall=10.021s infer=0.021s
-[optionb] outer e3_nocontrast s43 G ep=1 ckpt=ea57a5dd4788b5a6 preds=d2a3c5b067ae7e02 wall=10.013s infer=0.013s
-[optionb] outer e3_nocontrast s43 H ep=1 ckpt=8900f31cd255cb2e preds=5036c52fecf6dca6 wall=10.012s infer=0.012s
-[optionb] outer e3_nocontrast s43 L ep=1 ckpt=c0ea420f8f7b223e preds=99e1d98d7ad0afd5 wall=10.016s infer=0.016s
-[optionb] outer e3_nocontrast s44 X ep=1 ckpt=6aab515e77c1b19b preds=b9e12c05891a4f17 wall=10.009s infer=0.009s
-[optionb] outer e3_nocontrast s44 G ep=1 ckpt=6d18b71540df3bd8 preds=d2a3c5b067ae7e02 wall=10.013s infer=0.013s
-[optionb] outer e3_nocontrast s44 H ep=1 ckpt=ac1dd8aae933f621 preds=5036c52fecf6dca6 wall=10.011s infer=0.011s
-[optionb] outer e3_nocontrast s44 L ep=1 ckpt=206d1cfd24d02541 preds=99e1d98d7ad0afd5 wall=10.016s infer=0.016s
-[optionb] outer e3_supcon s42 X ep=1 ckpt=e044ade9979a72f3 preds=b9e12c05891a4f17 wall=10.02s infer=0.02s
-[optionb] outer e3_supcon s42 G ep=1 ckpt=df9de3a8411462d7 preds=d2a3c5b067ae7e02 wall=10.014s infer=0.014s
-[optionb] outer e3_supcon s42 H ep=1 ckpt=bcf95d893561596f preds=5036c52fecf6dca6 wall=10.012s infer=0.012s
-[optionb] outer e3_supcon s42 L ep=1 ckpt=d5f2fe372dd5d871 preds=99e1d98d7ad0afd5 wall=10.016s infer=0.016s
-[optionb] outer e3_supcon s43 X ep=1 ckpt=020991d116f01500 preds=b9e12c05891a4f17 wall=10.009s infer=0.009s
-[optionb] outer e3_supcon s43 G ep=1 ckpt=5db2a1632fccf7bf preds=d2a3c5b067ae7e02 wall=10.013s infer=0.013s
-[optionb] outer e3_supcon s43 H ep=1 ckpt=b4cb97832b3aad92 preds=5036c52fecf6dca6 wall=10.012s infer=0.012s
-[optionb] outer e3_supcon s43 L ep=1 ckpt=365c6423bc63912e preds=99e1d98d7ad0afd5 wall=10.015s infer=0.015s
-[optionb] outer e3_supcon s44 X ep=1 ckpt=7db1ba9d792ab3b7 preds=b9e12c05891a4f17 wall=10.008s infer=0.008s
-[optionb] outer e3_supcon s44 G ep=1 ckpt=e9ce73d8ad0c89fd preds=d2a3c5b067ae7e02 wall=10.027s infer=0.027s
-[optionb] outer e3_supcon s44 H ep=1 ckpt=4003cc6308f27a4b preds=5036c52fecf6dca6 wall=10.013s infer=0.013s
-[optionb] outer e3_supcon s44 L ep=1 ckpt=e860332a60462e63 preds=99e1d98d7ad0afd5 wall=10.016s infer=0.016s
+[optionb] outer e3_nocontrast s42 X ep=1 ckpt=f053f7f79d65ad07 preds=b9e12c05891a4f17 wall=10.008s infer=0.008s
+[optionb] outer e3_nocontrast s42 G ep=1 ckpt=7b811d3847a1f047 preds=d2a3c5b067ae7e02 wall=10.012s infer=0.012s
+[optionb] outer e3_nocontrast s42 H ep=1 ckpt=94b20a70cb8b715a preds=5036c52fecf6dca6 wall=10.011s infer=0.011s
+[optionb] outer e3_nocontrast s42 L ep=1 ckpt=84d06763372f8c22 preds=99e1d98d7ad0afd5 wall=10.025s infer=0.025s
+[optionb] outer e3_nocontrast s43 X ep=1 ckpt=70112049d49a2be8 preds=b9e12c05891a4f17 wall=10.008s infer=0.008s
+[optionb] outer e3_nocontrast s43 G ep=1 ckpt=92a976f3f228b811 preds=d2a3c5b067ae7e02 wall=10.013s infer=0.013s
+[optionb] outer e3_nocontrast s43 H ep=1 ckpt=40f7eadc25301204 preds=5036c52fecf6dca6 wall=10.012s infer=0.012s
+[optionb] outer e3_nocontrast s43 L ep=1 ckpt=cec405dbef35c848 preds=99e1d98d7ad0afd5 wall=10.016s infer=0.016s
+[optionb] outer e3_nocontrast s44 X ep=1 ckpt=638fc5f5c172fe38 preds=b9e12c05891a4f17 wall=10.008s infer=0.008s
+[optionb] outer e3_nocontrast s44 G ep=1 ckpt=b2e9d7918106a098 preds=d2a3c5b067ae7e02 wall=10.013s infer=0.013s
+[optionb] outer e3_nocontrast s44 H ep=1 ckpt=edecb56982bb05a0 preds=5036c52fecf6dca6 wall=10.011s infer=0.011s
+[optionb] outer e3_nocontrast s44 L ep=1 ckpt=e08fe6c7d2390051 preds=99e1d98d7ad0afd5 wall=10.029s infer=0.029s
+[optionb] outer e3_supcon s42 X ep=1 ckpt=2ad55c2d5e231aaf preds=b9e12c05891a4f17 wall=10.01s infer=0.01s
+[optionb] outer e3_supcon s42 G ep=1 ckpt=cb516759c7a519eb preds=d2a3c5b067ae7e02 wall=10.013s infer=0.013s
+[optionb] outer e3_supcon s42 H ep=1 ckpt=7c8e385290469e2e preds=5036c52fecf6dca6 wall=10.011s infer=0.011s
+[optionb] outer e3_supcon s42 L ep=1 ckpt=25b634cd5092c013 preds=99e1d98d7ad0afd5 wall=10.017s infer=0.017s
+[optionb] outer e3_supcon s43 X ep=1 ckpt=55d5f3cc7821c407 preds=b9e12c05891a4f17 wall=10.009s infer=0.009s
+[optionb] outer e3_supcon s43 G ep=1 ckpt=01d9fb5bc4daf882 preds=d2a3c5b067ae7e02 wall=10.013s infer=0.013s
+[optionb] outer e3_supcon s43 H ep=1 ckpt=2c38ea76f535c9f2 preds=5036c52fecf6dca6 wall=10.011s infer=0.011s
+[optionb] outer e3_supcon s43 L ep=1 ckpt=32148acf6c31b709 preds=99e1d98d7ad0afd5 wall=10.015s infer=0.015s
+[optionb] outer e3_supcon s44 X ep=1 ckpt=2fb0e56ba3aae5f8 preds=b9e12c05891a4f17 wall=10.008s infer=0.008s
+[optionb] outer e3_supcon s44 G ep=1 ckpt=b8689730cd99dba7 preds=d2a3c5b067ae7e02 wall=10.024s infer=0.024s
+[optionb] outer e3_supcon s44 H ep=1 ckpt=4089d23f1424b267 preds=5036c52fecf6dca6 wall=10.014s infer=0.014s
+[optionb] outer e3_supcon s44 L ep=1 ckpt=4c982128e3c10cd7 preds=99e1d98d7ad0afd5 wall=10.017s infer=0.017s
 [optionb] outer done: new=24 total_ok=24 / 24
 {
  "verdict": "PASS",
@@ -1089,14 +1087,19 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
  },
  "post_write_evidence_unchanged": true
 }
-  [PASS] wave51_16_formal_production_contract_e2e -> {"rc": {"inner_w1": 0, "inner_w2": 0, "select": 0, "outer": 0, "audit": 0}, "state_w1": "PAUSED_CUMULATIVE_BUDGET", "n_inner_after_w1": 109, "state_w2": "INNER_COMPLETE", "n_inner": 576, "state_out": "OUTER_COMPLETE", "n_outer": 24, "audit_
+  [PASS] wave51_16_formal_production_contract_e2e -> {"rc": {"inner_w1": 0, "inner_w2": 0, "select": 0, "outer": 0, "audit": 0}, "state_w1": "PAUSED_CUMULATIVE_BUDGET", "n_inner_after_w1": 3, "state_w2": "INNER_COMPLETE", "n_inner": 576, "state_out": "OUTER_COMPLETE", "n_outer": 24, "audit_ve
+  [PASS] wave52_1_attempt_id_isolates_retry_interrupt_and_success -> {"open_before": ["att-1411fecb0e3f440081c3825318fb93b7"], "second_attempt_id_preserved": true, "open_after": 0, "n_ok": 1, "run_telemetry_sec": 80.015, "session_used_sec": 120.0, "attempts": ["att-eec543863d714217942a34a170d5ac37", "att-141
+  [PASS] wave52_2_durable_jsonl_recovered_commit_no_retrain -> {"n_recovered_commit": 1, "retrained": false, "ckpt_sha_stable": true, "preds_sha_stable": true, "quarantined": [], "rerun_vs_kept_ok": true, "missing_artifact_fail_closed": true, "neg_quarantined": [], "neg_preds_kept": true}
+[optionb] 预算无法核定（Fail-Closed）：存在无法核定的历史会话（无心跳/无退出记录）：sess-w52-noheartbeat；请人工确认保守计费（补写 SESSION_END 或移除该会话）后重试；需人工确认保守计费 → 干净暂停
+  [PASS] wave52_3_session_level_billing_no_1350_cap -> {"closed_plus_current": 3700.0, "cumulative_used_sec": 3700.014, "legacy_adjudicated_sec": 6900.0, "no_1350_cap": true, "uncertain_raises": true, "stage_pause_rc": 0, "stage_state": "PAUSED_CUMULATIVE_BUDGET", "stage_stop_reason": "cumulati
+  [PASS] wave52_4_formal_imgcache_lock_and_record_consistency_gate -> {"env_override_rejected": true, "asset_preflight_env_rejected": true, "cpu_ci_env_allowed": true, "full_file_sha256_helper_ok": true, "asset_preflight_rc": 0, "asset_preflight_verdict": "PASS", "formal_asset_lock": true, "formal_err": "", "
 
-83/83 PASS | VERDICT=PASS | real_image_reads=0 | gpu_bytes=0
+87/87 PASS | VERDICT=PASS | real_image_reads=0 | gpu_bytes=0
 RUN_OUTPUT_END
-ELAPSED_SEC=31
+ELAPSED_SEC=49
 SHA256_AFTER_BEGIN
-  9c5ef977dac2a04b040e78ad9aa02d9b2b14dde0b27e129f187d4839e1eb7907  exp022_optionb_runner.py
-  35a7b47f94921cdbfa92caaafd196c9b1c004a52cae4c70e18588a592a86bd8f  test_exp022_optionb_cpu.py
+  8e6600a86a069ea3b0e047983f6638cd6ef87ec64fe284212b4c160af1175d94  exp022_optionb_runner.py
+  5b1232cbc7fba58d5c9e633ea98abc28d23827b2ff3b3815f2b9e5b36b164ea9  test_exp022_optionb_cpu.py
   676c1f3ce45de68c1b2039fcd7eaaf4218c8c21660f2e96708c598de30b42d71  exp022_optionb_e2e_cpu.py
   15e9c2fe9c319c988912ba1970a2f3a8df42816830c6207bfa0a104441b61afb  exp022_optionb_config.json
 SHA256_AFTER_END

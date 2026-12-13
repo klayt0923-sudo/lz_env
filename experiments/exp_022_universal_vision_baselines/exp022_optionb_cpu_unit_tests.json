@@ -124,7 +124,7 @@
   "detail": {
    "n_val": 0,
    "epochs_run": 2,
-   "ckpt_sha": "a7e1cad4936ed020",
+   "ckpt_sha": "f57b4dc32ada4fcc",
    "ckpt_bytes": 515096
   }
  },
@@ -134,7 +134,8 @@
    "n_done": 2,
    "key_len": 13,
    "cpu_hit": true,
-   "cuda_miss": false
+   "cuda_miss": false,
+   "stale_protocol_fail_closed": true
   }
  },
  "smoke_lock_rejects_all_overrides": {
@@ -160,7 +161,7 @@
   "detail": {
    "n_cases": 6,
    "all_rejected": true,
-   "good_root": "/tmp/ob_w51/experiments/exp_022_universal_vision_baselines/runs_optionb"
+   "good_root": "/tmp/ob_w52/experiments/exp_022_universal_vision_baselines/runs_optionb"
   }
  },
  "both_streams_forbidden_positions_blocked": {
@@ -313,7 +314,7 @@
   "PASS": true,
   "detail": {
    "stale_rejected": true,
-   "selection_sha": "b13479a601a298e2",
+   "selection_sha": "84afc9b4045e0f63",
    "reverified_lr": 0.001,
    "reverified_tau": 1.5
   }
@@ -578,7 +579,7 @@
   "PASS": true,
   "detail": {
    "quarantined": [
-    "20261213T180221__orphan.partial"
+    "20261213T183030__orphan.partial"
    ],
    "orphan_removed": true
   }
@@ -610,8 +611,8 @@
  "wave5b_5_ckpt_name_collision_free": {
   "PASS": true,
   "detail": {
-   "name1": "ob_inner_e3_supcon_exp_001c_s42_X_r0_1e712caadaf50166.pt",
-   "name2": "ob_inner_e3_supcon_exp_001c_s42_X_r0_f86c6a0a71c118cb.pt"
+   "name1": "ob_inner_e3_supcon_exp_001c_s42_X_r0_72de480e24235291.pt",
+   "name2": "ob_inner_e3_supcon_exp_001c_s42_X_r0_e755e0345b0ef012.pt"
   }
  },
  "wave5b_6_stage_meta_drift_rejected": {
@@ -744,7 +745,7 @@
   "detail": {
    "n_moved": 1,
    "quarantined": [
-    "20261213T180231__ob_inner_e3_supcon_exp_001c_s42_X_r0_f8a534a29382b9ae.pt.tmp"
+    "20261213T183043__ob_inner_e3_supcon_exp_001c_s42_X_r0_9b0285359593c68f.pt.tmp"
    ],
    "rc_rerun": 0,
    "same_seed_artifact_ok": true,
@@ -757,7 +758,7 @@
    "n_moved": 1,
    "archived_ckpt": true,
    "quarantined": [
-    "20261213T180231__ob_outer_e3_supcon_exp_001c_s42_X_r-1_c753884ea3d60501.pt"
+    "20261213T183043__ob_outer_e3_supcon_exp_001c_s42_X_r-1_45b38276ce431071.pt"
    ],
    "rerun_ok": true
   }
@@ -774,8 +775,9 @@
  "wave51_13_failed_and_interrupted_counted_in_budget": {
   "PASS": true,
   "detail": {
-   "ledger_used_sec": 180.0,
-   "cumulative_used_sec": 180.012,
+   "run_telemetry_sec": 180.0,
+   "session_used_sec": 180.013,
+   "cumulative_used_sec": 180.013,
    "open_after": 1
   }
  },
@@ -813,7 +815,7 @@
     "audit": 0
    },
    "state_w1": "PAUSED_CUMULATIVE_BUDGET",
-   "n_inner_after_w1": 109,
+   "n_inner_after_w1": 3,
    "state_w2": "INNER_COMPLETE",
    "n_inner": 576,
    "state_out": "OUTER_COMPLETE",
@@ -824,6 +826,67 @@
    "n_selection": 24,
    "window_entries": 3,
    "failed_checks": []
+  }
+ },
+ "wave52_1_attempt_id_isolates_retry_interrupt_and_success": {
+  "PASS": true,
+  "detail": {
+   "open_before": [
+    "att-1411fecb0e3f440081c3825318fb93b7"
+   ],
+   "second_attempt_id_preserved": true,
+   "open_after": 0,
+   "n_ok": 1,
+   "run_telemetry_sec": 80.015,
+   "session_used_sec": 120.0,
+   "attempts": [
+    "att-eec543863d714217942a34a170d5ac37",
+    "att-1411fecb0e3f440081c3825318fb93b7",
+    "att-df8a293128eb476993fc0fdb453b1188"
+   ]
+  }
+ },
+ "wave52_2_durable_jsonl_recovered_commit_no_retrain": {
+  "PASS": true,
+  "detail": {
+   "n_recovered_commit": 1,
+   "retrained": false,
+   "ckpt_sha_stable": true,
+   "preds_sha_stable": true,
+   "quarantined": [],
+   "rerun_vs_kept_ok": true,
+   "missing_artifact_fail_closed": true,
+   "neg_quarantined": [],
+   "neg_preds_kept": true
+  }
+ },
+ "wave52_3_session_level_billing_no_1350_cap": {
+  "PASS": true,
+  "detail": {
+   "closed_plus_current": 3700.0,
+   "cumulative_used_sec": 3700.014,
+   "legacy_adjudicated_sec": 6900.0,
+   "no_1350_cap": true,
+   "uncertain_raises": true,
+   "stage_pause_rc": 0,
+   "stage_state": "PAUSED_CUMULATIVE_BUDGET",
+   "stage_stop_reason": "cumulative_budget_uncertain"
+  }
+ },
+ "wave52_4_formal_imgcache_lock_and_record_consistency_gate": {
+  "PASS": true,
+  "detail": {
+   "env_override_rejected": true,
+   "asset_preflight_env_rejected": true,
+   "cpu_ci_env_allowed": true,
+   "full_file_sha256_helper_ok": true,
+   "asset_preflight_rc": 0,
+   "asset_preflight_verdict": "PASS",
+   "formal_asset_lock": true,
+   "formal_err": "",
+   "protocol_rejected_by_preflight": true,
+   "protocol_rejected_by_load_done": true,
+   "weight_rejected": true
   }
  },
  "verdict": "PASS"

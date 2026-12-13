@@ -1,14 +1,14 @@
 {
  "meta": {
   "arch": "exp022_optionb_e2e_v3",
-  "at": "2026-12-13 18:02:46",
+  "at": "2026-12-13 18:31:13",
   "python": "3.10.22",
   "cuda_visible_devices": "",
-  "sandbox_env": "/tmp/ob_w51/experiments/exp_022_universal_vision_baselines/_ob_e2e",
-  "sandbox_root": "/tmp/ob_w51/experiments/exp_022_universal_vision_baselines/_ob_e2e",
+  "sandbox_env": "/tmp/ob_w52/experiments/exp_022_universal_vision_baselines/_ob_e2e",
+  "sandbox_root": "/tmp/ob_w52/experiments/exp_022_universal_vision_baselines/_ob_e2e",
   "cuda_available": false,
   "gpu_bytes": 0,
-  "finished_at": "2026-12-13 18:05:52"
+  "finished_at": "2026-12-13 18:34:19"
  },
  "dryrun": {
   "rc": 0,
@@ -102,8 +102,8 @@
   "positions_checked": 7200
  },
  "preds": [
-  "ob_outer_e3_nocontrast_s42_X_b1df00ac6dc89cd5.tsv",
-  "ob_outer_e3_supcon_s42_X_7c0a1a06ff75bc8b.tsv"
+  "ob_outer_e3_nocontrast_s42_X_efbe1439c2433897.tsv",
+  "ob_outer_e3_supcon_s42_X_08fe6b7e1afce651.tsv"
  ],
  "cross_process": {
   "same_seed": {

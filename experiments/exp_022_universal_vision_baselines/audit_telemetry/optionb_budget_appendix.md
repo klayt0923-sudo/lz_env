@@ -58,7 +58,8 @@ build  ≈ 600 × 12 s                          ≈  2.0 h    # 仅构建/校验
 | **窗口缓冲** | **1800 s = 30 min** | `--window-buffer-sec`（默认 1800） |
 | 单窗口上限 | `--window-max-sec` 或 `--window-deadline-ts` | 二者取一；**正式必须给出有限截止**（禁止无限窗口） |
 | 暂停语义 | **干净暂停 + 正常退出 0** | `stop_reason = "window_budget" \| "cumulative_budget"` |
-| 预算核算口径 | **持久化尝试账本**实际消耗（`RUN_COMMIT/RUN_FAIL/RUN_INTERRUPTED` 的 `wall_sec`；未终结 `RUN_START` 按流逝时间计费并以「保守估计×1.5」封顶；**含失败/中断/重启**，不含自然日等待） | `cumulative_used_sec()` / `ledger_usage_sec()` |
+| 预算核算口径 | **会话级墙钟**：已闭环会话的 `session_wall_sec` 之和 + 当前会话流逝时间（Run 级 `wall_sec` 仅性能遥测，**不再叠加**；含阶段初始化/失败/中断/重启，不含自然日等待） | `session_usage_sec()` / `cumulative_used_sec()` |
+| 会话标识 | 每次窗口 `SESSION_START` 生成唯一 `session_id` 并持久化；旧未闭环会话按「最后可信心跳 - 开始 + 一次保守估计」核定（**不再有 1350 s 固定截断**）；无可信心跳 ⇒ `BudgetUncertainError` Fail-Closed（干净暂停 + 人工确认保守计费） | `new_session_id()` / `session_usage_sec()` |
 | 正式硬锁 | `0 < 累计预算 <= 306000 s`、`窗口缓冲 >= 1800 s`、窗口截止必须可解析为有限时刻 | `assert_budget_lock()` |
 
 门禁判定（每条 run 启动前）：`now + buffer + est_next > window_deadline` → 暂停；
@@ -85,11 +86,22 @@ build  ≈ 600 × 12 s                          ≈  2.0 h    # 仅构建/校验
    产物完整（存在/非空/字节数/SHA256/根目录内/**ckpt 完整内嵌身份**）、无重复 `ok`、无 CPU-CI
    与 Smoke 混入、设备一致；阶段门槛：`Inner` 只允许合法 Inner，`Select/Outer` 要求完整
    576 条 Inner，`Outer` 允许 0..24 条合法 Outer；
-5. **单写入者锁 + 原子提交 + 事务恢复**：`fcntl.flock` 拒绝并发写入（`inner/select/outer`
-   全部持锁，`select` 另需 `INNER_COMPLETE` 状态）；产物 tmp → `os.replace`；
-   基于 `RUN_START/RUN_COMMIT` 归档**已正式重命名但无成功记录**的孤立 `.pt/.tsv`
-   与孤立 `.tmp/.partial` 到 `quarantine/`，**绝不覆盖已提交成功产物、绝不追加第二条同键 `ok`**；
-6. **30 分钟缓冲规则**：窗口结束前保留 1800 s，杜绝"跑到一半被回收"导致的半写状态。
+5. **单写入者锁 + 原子提交 + 事务恢复（W5.2-T1/T2）**：`fcntl.flock` 拒绝并发写入
+   （`inner/select/outer` 全部持锁，`select` 另需 `INNER_COMPLETE` 状态）；成功记录用
+   Option B 内部 `append_jsonl_durable()`（flush + fsync，**不动冻结的 `exp022_runner.py`**）落盘；
+   账本按**唯一 `attempt_id`** 配对终态（`run_identity` 固定，同一任务的重试互不遮蔽）；
+   恢复**先协调成功记录**：① 成功记录有效、仅缺 `RUN_COMMIT` ⇒ 补记 `recovered_commit`
+   （**保留产物、不重训**）；② 成功记录存在但产物缺失/损坏 ⇒ **保留现场 Fail-Closed**；
+   ③ 无成功记录 ⇒ 归档已重命名孤立 `.pt/.tsv` 与 `.tmp/.partial` 到 `quarantine/`
+   并关闭该尝试（同 seed 重跑由恢复键触发），**绝不覆盖已提交成功产物、绝不追加第二条同键 `ok`**；
+6. **30 分钟缓冲规则**：窗口结束前保留 1800 s，杜绝"跑到一半被回收"导致的半写状态；
+7. **启动前资产硬锁（W5.2-7.1）**：正式模式禁止 `EXP022_OB_IMG_CACHE` 覆盖真实图像缓存路径，
+   并要求 `stage1_v2.IMG_CACHE` 与 `exp020_split_manifest.json` 存在；独立只读预检
+   `exp022_optionb_asset_preflight.py` 提供**流式全文件 SHA256**（零图像解码/零模型/零 GPU），
+   证据见 `optionb_asset_preflight.json`；
+8. **恢复记录逐条一致性（W5.2-7.2）**：`resume_preflight()` 与 `load_done_ob()` 对每条恢复记录
+   统一校验当前协议指纹、权重 SHA256、设备、数据规模（含 Outer 冻结锚定）与 curve 有限分数，
+   不匹配**直接报错**（禁止静默跳过旧协议记录）。
 
 ## 5. 协议零改动声明
 

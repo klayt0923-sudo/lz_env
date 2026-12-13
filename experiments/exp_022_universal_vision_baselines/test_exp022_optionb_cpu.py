@@ -241,15 +241,24 @@ def t_resume(tmp):
     R.append_jsonl(dirs["jsonl"], dict(base, device="cuda:0", is_cpu_ci_micro=False))
     R.append_jsonl(dirs["jsonl"], dict(base, device="cpu", is_cpu_ci_micro=False,
                                        protocol_hash="deadbeef"))
-    done = OB.load_done_ob(dirs["jsonl"])
+    # W5.2-7.2：旧协议记录**不再静默跳过** ⇒ 直接 Fail-Closed
+    proto_raise = False
+    try:
+        OB.load_done_ob(dirs["jsonl"])
+    except OB.OptionBError as e:
+        proto_raise = "protocol_hash" in str(e)
+    dirs2 = OB.ensure_dirs(OB.ob_dirs(tmp / "runs_optionb_clean"))
+    R.append_jsonl(dirs2["jsonl"], dict(base, device="cpu", is_cpu_ci_micro=False))
+    R.append_jsonl(dirs2["jsonl"], dict(base, device="cuda:0", is_cpu_ci_micro=False))
+    done = OB.load_done_ob(dirs2["jsonl"])
     k_cpu = OB.resume_key_ob(dict(base, device="cpu", is_cpu_ci_micro=False))
     k_cuda = OB.resume_key_ob(dict(base, device="cuda:0", is_cpu_ci_micro=False))
     k_bad = OB.resume_key_ob(dict(base, device="cpu", protocol_hash="deadbeef"))
     rec("resume_key_device_and_fingerprint_isolation",
         len(done) == 2 and k_cpu in done and k_cuda in done and k_bad not in done
-        and len(k_cpu) == 13,
+        and len(k_cpu) == 13 and proto_raise,
         {"n_done": len(done), "key_len": len(k_cpu), "cpu_hit": k_cpu in done,
-         "cuda_miss": k_cuda not in done})
+         "cuda_miss": k_cuda not in done, "stale_protocol_fail_closed": proto_raise})
 
 
 # 9) Smoke 硬锁负向矩阵 ------------------------------------------------------
@@ -1303,7 +1312,9 @@ def t_wave5b(tmp):
                                   hyper=r["hyperparams"], mode=mode_r, device="cpu")
             irec.update({"status": "ok", "score": 0.5, "best_epoch": 1,
                          "inner_val": [s for s in R.SOURCES if s != r["outer_fold"]]
-                         [int(r["inner_round"]) % 3]})
+                         [int(r["inner_round"]) % 3],
+                         "n_train": 8, "n_val": 4,
+                         "curve": [{"epoch": 1, "score": 0.5}]})
             R.append_jsonl(dR["jsonl"], irec)
         outs = [r for r in OB.enumerate_runs_ob(cfg_m) if r["stage"] == "outer"]
         for r in outs:
@@ -1313,6 +1324,9 @@ def t_wave5b(tmp):
                                          "from_inner_selection": True},
                                   mode=mode_r, device="cpu")
             base["best_epoch"] = 1
+            base["n_train"] = 8
+            base["n_val"] = 0
+            base["curve"] = [{"epoch": 1, "score": 0.5}]
             ck = Path(dR["ckpt"]) / OB.artifact_ckpt_name(base)
             R.save_ckpt(OB.guard_ob(ck, dR["root"]), _ck_payload(base))
             pf = Path(dR["preds"]) / OB.artifact_preds_name(base)
@@ -1635,6 +1649,7 @@ def _w51_inner_rec(cfg, r, mode=None):
     dev = [s for s in R.SOURCES if s != r["outer_fold"]]
     rec_d.update({"status": "ok", "score": 0.5, "best_epoch": 1,
                   "inner_val": dev[int(r["inner_round"]) % len(dev)],
+                  "n_train": 3548, "n_val": 2426,
                   "curve": [{"epoch": 1, "score": 0.5}]})
     return rec_d
 
@@ -1647,6 +1662,9 @@ def _w51_outer_rec(cfg, r, dirs, mode=None, *, best_epoch=2, hyper=None):
                                           "from_inner_selection": True},
                           mode=mode, device=mode["device"])
     base["best_epoch"] = int(best_epoch)
+    base["n_train"] = int(OB.OUTER_TRAIN_ANCHOR.get(str(r["outer_fold"]), 8))
+    base["n_val"] = 0
+    base["curve"] = [{"epoch": 1, "score": 0.5}]
     ck = Path(dirs["ckpt"]) / OB.artifact_ckpt_name(base)
     info = R.save_ckpt(OB.guard_ob(ck, dirs["root"]), _ck_payload(base))
     pf = Path(dirs["preds"]) / OB.artifact_preds_name(base)
@@ -1717,11 +1735,13 @@ def t_wave51_stage_meta_drift(tmp):
     import os as _os
     cfg = OB.load_config()
     mode0 = {"device": "cuda:0", "bs": 32, "max_epochs": 8, "patience": 3}
+    import stage1_v2 as _S1c
     cache = tmp / "w51_imgcache.npy"
     np.save(cache, np.zeros((6, 224, 224, 3), dtype=np.uint8))
-    old_cache = _os.environ.get("EXP022_OB_IMG_CACHE")
+    old_env_cache = _os.environ.pop("EXP022_OB_IMG_CACHE", None)
+    old_s1_cache = _S1c.IMG_CACHE
     old_wb = R.weight_binding
-    _os.environ["EXP022_OB_IMG_CACHE"] = str(cache)
+    _S1c.IMG_CACHE = str(cache)          # W5.2-7.1：正式禁止 env 覆盖 ⇒ 测试注入模块属性
     R.weight_binding = lambda man, init: {"weight_name": "exp_001c",
                                           "weight_sha256": OB.EXP001C_SHA,
                                           "weight_path": "<mock>"}
@@ -1755,10 +1775,9 @@ def t_wave51_stage_meta_drift(tmp):
         r_weight = _drift(lambda d: d["assets"].__setitem__("weight_sha256", "9" * 64))
     finally:
         R.weight_binding = old_wb
-        if old_cache is None:
-            _os.environ.pop("EXP022_OB_IMG_CACHE", None)
-        else:
-            _os.environ["EXP022_OB_IMG_CACHE"] = old_cache
+        _S1c.IMG_CACHE = old_s1_cache
+        if old_env_cache is not None:
+            _os.environ["EXP022_OB_IMG_CACHE"] = old_env_cache
     rec("wave51_5_drift_torch_version_fail", same_ok and r_torch and r_weight,
         {"clean_pass": same_ok, "torch_drift_rejected": r_torch,
          "weight_drift_rejected": r_weight})
@@ -1896,18 +1915,31 @@ def t_wave51_ledger_budget(tmp):
     import os as _os
     dL = OB.ensure_dirs(OB.ob_dirs(tmp / "w51_ledger" / "runs_optionb"))
     now = time.time()
-    OB.ledger_append(dL, OB.EV_SESSION_START, stage="inner", window_id="L1")
-    OB.ledger_append(dL, OB.EV_RUN_START, run_uid="r1", stage="inner", ts=now - 300)
-    OB.ledger_append(dL, OB.EV_RUN_FAIL, run_uid="r1", stage="inner", wall_sec=100.0)
-    OB.ledger_append(dL, OB.EV_RUN_START, run_uid="r2", stage="inner", ts=now - 240)
-    OB.ledger_append(dL, OB.EV_RUN_INTERRUPTED, run_uid="r2", stage="inner", wall_sec=50.0)
-    OB.ledger_append(dL, OB.EV_RUN_START, run_uid="r3", stage="inner", ts=now - 30)
+    sid = "sess-w51-13"
+    OB.ledger_append(dL, OB.EV_SESSION_START, session_id=sid, stage="inner", window_id="L1",
+                     ts=now - 330, session_start_ts=now - 330)
+    OB.ledger_append(dL, OB.EV_RUN_START, attempt_id="att-r1", session_id=sid,
+                     run_uid="r1", stage="inner", ts=now - 300)
+    OB.ledger_append(dL, OB.EV_RUN_FAIL, attempt_id="att-r1", session_id=sid,
+                     run_uid="r1", stage="inner", wall_sec=100.0)
+    OB.ledger_append(dL, OB.EV_RUN_START, attempt_id="att-r2", session_id=sid,
+                     run_uid="r2", stage="inner", ts=now - 240)
+    OB.ledger_append(dL, OB.EV_RUN_INTERRUPTED, attempt_id="att-r2", session_id=sid,
+                     run_uid="r2", stage="inner", wall_sec=50.0)
+    OB.ledger_append(dL, OB.EV_RUN_START, attempt_id="att-r3", session_id=sid,
+                     run_uid="r3", stage="inner", ts=now - 30)
     used, has = OB.ledger_usage_sec(dL, est_sec=900.0, now=now)
+    add = time.time() - now
+    OB.ledger_append(dL, OB.EV_SESSION_END, session_id=sid, stage="inner", exit_kind="ok",
+                     session_wall_sec=180.0 + add, ts=now + add)
+    sess = OB.session_usage_sec(dL, now=now + add)
     used_all = OB.cumulative_used_sec([], dL)
     rec("wave51_13_failed_and_interrupted_counted_in_budget",
-        has and abs(used - 180.0) < 1.0 and used_all >= 180.0
+        has and abs(used - 180.0) < 1.0 and abs(sess["used_sec"] - (180.0 + add)) < 1.0
+        and abs(used_all - (180.0 + add)) < 1.0
         and len(OB.ledger_open_run_starts(dL)) == 1,
-        {"ledger_used_sec": round(used, 3), "cumulative_used_sec": round(used_all, 3),
+        {"run_telemetry_sec": round(used, 3), "session_used_sec": round(sess["used_sec"], 3),
+         "cumulative_used_sec": round(used_all, 3),
          "open_after": len(OB.ledger_open_run_starts(dL))})
 
     bad = {}
@@ -2036,10 +2068,12 @@ def t_wave51_contract_e2e(tmp):
                  ("EXP022_OB_CONFIG", "EXP022_OB_SANDBOX_ROOT", "EXP022_OB_IMG_CACHE",
                   "EXP022_OB_SIM_FORMAL_GPU", "EXP022_OB_SIM_CVD",
                   "EXP022_OB_GPU_IDENTITY_JSON")}
-    for k in ("EXP022_OB_CONFIG", "EXP022_OB_GPU_IDENTITY_JSON"):
-        _os.environ.pop(k, None)
+    for k in ("EXP022_OB_CONFIG", "EXP022_OB_GPU_IDENTITY_JSON", "EXP022_OB_IMG_CACHE"):
+        _os.environ.pop(k, None)                             # W5.2-7.1：正式禁 env 覆盖缓存
+    import stage1_v2 as _S1c
+    o_s1_img = _S1c.IMG_CACHE
+    _S1c.IMG_CACHE = str(cache)                              # 资产 mock：仅替换缓存路径
     _os.environ["EXP022_OB_SANDBOX_ROOT"] = str(sb)          # 仅供 _check_root/沙箱白名单
-    _os.environ["EXP022_OB_IMG_CACHE"] = str(cache)
     _os.environ["EXP022_OB_SIM_FORMAL_GPU"] = "1"
     _os.environ["EXP022_OB_SIM_CVD"] = "0"
     sd = _w51_contract_dataset()
@@ -2117,8 +2151,34 @@ def t_wave51_contract_e2e(tmp):
     rc = {}
     try:
         dirs = OB.ensure_dirs(OB.ob_dirs(root))
+        # ---- 「窗口 0」预置：3 条已完成 Inner + 1 个已闭环会话 ----
+        # 作用：① 让 est 基线来自真实记录（而非 1035 s 缺省）；② 驱动 W5.2-T3 会话级计费。
+        cfg_prod = OB.load_config()
+        mode_prod = {"device": "cuda:0", "fixture": "real", "backbone": "real",
+                     "max_epochs": 8, "patience": 3, "is_cpu_ci_micro": False,
+                     "weight_sha256": OB.EXP001C_SHA, "weight_name": "exp_001c",
+                     "bs": 32, "n_train": 0, "n_val": 0}
+        sid_pw = "sess-w52-prewarm"
+        t_pw = time.time() - 300.0
+        OB.ledger_append(dirs, OB.EV_SESSION_START, session_id=sid_pw, stage="inner",
+                         window_id="W52-PREWARM", session_start_ts=t_pw, ts=t_pw)
+        for rr in [x for x in OB.enumerate_runs_ob(cfg_prod) if x["stage"] == "inner"][:3]:
+            bpw = OB.record_base(cfg_prod, stage="inner", arm=rr["arm"], seed=rr["seed"],
+                                 fold=rr["outer_fold"], rnd=rr["inner_round"],
+                                 hyper=rr["hyperparams"], mode=mode_prod, device="cuda:0")
+            uid_pw = OB.canonical_run_identity(bpw)[:24]
+            att_pw = OB.new_attempt_id()
+            OB.ledger_append(dirs, OB.EV_RUN_START, attempt_id=att_pw, run_uid=uid_pw,
+                             run_identity=OB.canonical_run_identity(bpw),
+                             session_id=sid_pw, stage="inner", ts=t_pw + 1)
+            rec_pw = _run_patched(bpw, dirs=dirs, save_ckpt=False)
+            OB.append_jsonl_durable(dirs["jsonl"], rec_pw)
+            OB.ledger_append(dirs, OB.EV_RUN_COMMIT, attempt_id=att_pw, run_uid=uid_pw,
+                             session_id=sid_pw, stage="inner", wall_sec=0.001, ts=t_pw + 2)
+        OB.ledger_append(dirs, OB.EV_SESSION_END, session_id=sid_pw, stage="inner",
+                         exit_kind="ok", session_wall_sec=60.0, ts=t_pw + 60)
         rc["inner_w1"] = OB.stage_inner(_ns(window_id="W51-1",
-                                          cumulative_budget_sec=1100.0))
+                                          cumulative_budget_sec=60.15))
         st1 = OB.read_stage_state(dirs)
         n_after_w1 = len([x for x in R.load_records(dirs["jsonl"])
                           if x.get("stage") == "inner"])
@@ -2144,6 +2204,7 @@ def t_wave51_contract_e2e(tmp):
         OB.load_dataset, OB.make_split_ob, OB.make_provider = o_load, o_split, o_prov
         OB.run_one, OB.build_model_ob, OB.predict_positions_ob = o_run, o_build, o_pred
         R.weight_binding, R.resolve_device = o_wb, o_res
+        _S1c.IMG_CACHE = o_s1_img
         for k, v in saved_env.items():
             if v is None:
                 _os.environ.pop(k, None)
@@ -2193,6 +2254,296 @@ def t_wave51(tmp):
             _os.environ["EXP022_OB_CONFIG"] = old_cfg
 
 
+# =====================================================================================
+# Wave 5.2：T1/T2/T3 + 7.1/7.2 故障注入专项测试（原 83 项全保留）
+# =====================================================================================
+def _w52_rewrite_records(jsonl, records):
+    p = Path(jsonl)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    with p.open("w", encoding="utf-8") as f:
+        for r in records:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+        f.flush()
+        os.fsync(f.fileno())
+
+
+def t_wave52_attempts(tmp):
+    """W5.2-T1：同任务「失败 → 中断 → 成功」三次尝试，attempt_id 精确配对。"""
+    dA = OB.ensure_dirs(OB.ob_dirs(tmp / "w52_att" / "runs_optionb"))
+    base = _w51_base("inner", "e3_supcon", 42, "X", 0)
+    ident = OB.canonical_run_identity(base)
+    uid = ident[:24]
+    sid = "sess-w52-t1"
+    now = time.time()
+    OB.ledger_append(dA, OB.EV_SESSION_START, session_id=sid, stage="inner",
+                     window_id="W52-T1", session_start_ts=now - 120, ts=now - 120)
+    a1 = OB.new_attempt_id()                                   # ① 失败
+    OB.ledger_append(dA, OB.EV_RUN_START, attempt_id=a1, run_uid=uid, run_identity=ident,
+                     session_id=sid, stage="inner", ts=now - 100)
+    OB.ledger_append(dA, OB.EV_RUN_FAIL, attempt_id=a1, run_uid=uid, session_id=sid,
+                     stage="inner", wall_sec=20.0)
+    a2 = OB.new_attempt_id()                                   # ② 异常中断（未闭）
+    OB.ledger_append(dA, OB.EV_RUN_START, attempt_id=a2, run_uid=uid, run_identity=ident,
+                     session_id=sid, stage="inner", ts=now - 60)
+    opens_before = [str(e.get("attempt_id")) for e in OB.ledger_open_run_starts(dA)]
+    info = OB.recover_transactions(dA)                          # 恢复识别第 2 次未闭尝试
+    opens_after = OB.ledger_open_run_starts(dA)
+    a3 = OB.new_attempt_id()                                   # ③ 成功
+    OB.ledger_append(dA, OB.EV_RUN_START, attempt_id=a3, run_uid=uid, run_identity=ident,
+                     session_id=sid, stage="inner", ts=now - 5)
+    recx = _w5b_fake_run_one(base, dirs=dA)
+    OB.append_jsonl_durable(dA["jsonl"], recx)
+    OB.ledger_append(dA, OB.EV_RUN_COMMIT, attempt_id=a3, run_uid=uid, session_id=sid,
+                     stage="inner", wall_sec=float(recx["timing_breakdown"]["wall_sec"]))
+    OB.ledger_append(dA, OB.EV_SESSION_END, session_id=sid, stage="inner",
+                     exit_kind="ok", session_wall_sec=120.0, ts=now)
+    ok_recs = [r for r in R.load_records(dA["jsonl"]) if r.get("status") == "ok"]
+    run_used, has = OB.ledger_usage_sec(dA, est_sec=900.0)
+    sess = OB.session_usage_sec(dA, now=now)
+    rec("wave52_1_attempt_id_isolates_retry_interrupt_and_success",
+        opens_before == [a2] and opens_after == [] and len(ok_recs) == 1
+        and info["n_recovered_commit"] == 0 and has and run_used >= 70.0
+        and abs(sess["used_sec"] - 120.0) < 1.0
+        and len({r.get("run_identity") for r in ok_recs}) == 1,
+        {"open_before": opens_before, "second_attempt_id_preserved": opens_before == [a2],
+         "open_after": len(opens_after), "n_ok": len(ok_recs),
+         "run_telemetry_sec": round(run_used, 3),
+         "session_used_sec": round(sess["used_sec"], 3),
+         "attempts": [a1, a2, a3]})
+
+
+def t_wave52_durable_recovery(tmp):
+    """W5.2-T2：已写 JSONL、未写 RUN_COMMIT ⇒ 恢复补记 commit、保留产物、不重训。"""
+    dB = OB.ensure_dirs(OB.ob_dirs(tmp / "w52_t2" / "runs_optionb"))
+    baseB = _w51_base("outer", "e3_supcon", 42, "X", -1,
+                      hyper={"lr_head": 1e-3, "tau": 1.0, "from_inner_selection": True})
+    baseB["best_epoch"] = 1
+    identB = OB.canonical_run_identity(baseB)
+    uidB = identB[:24]
+    attB = OB.new_attempt_id()
+    sidB = "sess-w52-t2"
+    OB.ledger_append(dB, OB.EV_SESSION_START, session_id=sidB, stage="outer",
+                     session_start_ts=time.time() - 60)
+    recB = _w5b_fake_run_one(baseB, dirs=dB)
+    OB.ledger_append(dB, OB.EV_RUN_START, attempt_id=attB, run_uid=uidB, run_identity=identB,
+                     session_id=sidB, stage="outer", ckpt_path=recB["ckpt_path"],
+                     preds_path=recB["pred_path"])
+    OB.append_jsonl_durable(dB["jsonl"], recB)                    # 崩溃点：JSONL 已落，无 COMMIT
+    ck_sha_before = R.sha256_file(Path(recB["ckpt_path"]))
+    pr_sha_before = R.sha256_file(Path(recB["pred_path"]))
+    info = OB.recover_transactions(dB)
+    ck_sha_after = R.sha256_file(Path(recB["ckpt_path"]))
+    pr_sha_after = R.sha256_file(Path(recB["pred_path"]))
+    qdir = Path(dB["root"]) / "quarantine"
+    q_files = sorted(x.name for x in qdir.glob("*")) if qdir.is_dir() else []
+    v = OB.verify_record_artifacts(dict(recB), dB["root"])
+    # ---- ② 负测：成功记录存在但产物缺失 ⇒ Fail-Closed 保留现场 ----
+    dC = OB.ensure_dirs(OB.ob_dirs(tmp / "w52_t2_neg" / "runs_optionb"))
+    baseC = dict(baseB, arm="e3_nocontrast")
+    identC = OB.canonical_run_identity(baseC)
+    attC = OB.new_attempt_id()
+    recC = _w5b_fake_run_one(baseC, dirs=dC)
+    OB.ledger_append(dC, OB.EV_RUN_START, attempt_id=attC, run_uid=identC[:24],
+                     run_identity=identC, session_id="sess-w52-t2n", stage="outer",
+                     ckpt_path=recC["ckpt_path"], preds_path=recC["pred_path"])
+    OB.append_jsonl_durable(dC["jsonl"], recC)
+    Path(recC["ckpt_path"]).unlink()                              # 人为制造「产物缺失」
+    fail_closed = False
+    try:
+        OB.recover_transactions(dC)
+    except OB.OptionBError as e:
+        fail_closed = "保留现场" in str(e) or "产物缺失" in str(e)
+    qdir_c = Path(dC["root"]) / "quarantine"
+    q_files_c = sorted(x.name for x in qdir_c.glob("*")) if qdir_c.is_dir() else []
+    preds_kept = Path(recC["pred_path"]).is_file()
+    rec("wave52_2_durable_jsonl_recovered_commit_no_retrain",
+        info["n_recovered_commit"] == 1 and info["recovered_commits"][0]["retrained"] is False
+        and ck_sha_before == ck_sha_after and pr_sha_before == pr_sha_after
+        and not q_files and v["ok"] and len(R.load_records(dB["jsonl"])) == 1
+        and not OB.ledger_open_run_starts(dB)
+        and fail_closed and not q_files_c and preds_kept,
+        {"n_recovered_commit": info["n_recovered_commit"],
+         "retrained": info["recovered_commits"][0]["retrained"] if info["recovered_commits"] else None,
+         "ckpt_sha_stable": ck_sha_before == ck_sha_after,
+         "preds_sha_stable": pr_sha_before == pr_sha_after,
+         "quarantined": q_files, "rerun_vs_kept_ok": v["ok"],
+         "missing_artifact_fail_closed": fail_closed,
+         "neg_quarantined": q_files_c, "neg_preds_kept": preds_kept})
+
+
+def t_wave52_session_billing(tmp):
+    """W5.2-T3：会话级累计计费（已闭环 + 当前会话；无 1350 s 截断；无可信心跳 ⇒ Fail-Closed）。"""
+    import os as _os
+    now = time.time()
+    dS = OB.ensure_dirs(OB.ob_dirs(tmp / "w52_sess" / "runs_optionb"))
+    sid1 = "sess-w52-closed"
+    OB.ledger_append(dS, OB.EV_SESSION_START, session_id=sid1, stage="inner",
+                     session_start_ts=now - 5000, ts=now - 5000)
+    OB.ledger_append(dS, OB.EV_RUN_START, attempt_id="att-s1", session_id=sid1,
+                     stage="inner", ts=now - 4000)
+    OB.ledger_append(dS, OB.EV_RUN_FAIL, attempt_id="att-s1", session_id=sid1,
+                     stage="inner", wall_sec=120.0, ts=now - 3900)
+    OB.ledger_append(dS, OB.EV_SESSION_END, session_id=sid1, stage="inner",
+                     exit_kind="ok", session_wall_sec=3600.0, ts=now - 1400)
+    sid2 = "sess-w52-current"
+    OB.ledger_append(dS, OB.EV_SESSION_START, session_id=sid2, stage="inner",
+                     session_start_ts=now - 100, ts=now - 100)
+    old_active = dict(OB._ACTIVE_SESSION)
+    OB._ACTIVE_SESSION.update({"session_id": sid2, "start_ts": now - 100, "stage": "inner"})
+    try:
+        info1 = OB.session_usage_sec(dS, est_sec=900.0, now=now)
+        used1 = OB.cumulative_used_sec([], dS)
+        # 旧未闭环会话：有可信心跳 ⇒ 按「心跳-开始 + 估计」保守核定，**不受 1350 s 截断**
+        sid3 = "sess-w52-legacy"
+        OB.ledger_append(dS, OB.EV_SESSION_START, session_id=sid3, stage="inner",
+                         session_start_ts=now - 9000, ts=now - 9000)
+        OB.ledger_append(dS, OB.EV_RUN_COMMIT, attempt_id="att-s3", session_id=sid3,
+                         stage="inner", wall_sec=1.0, ts=now - 3000)
+        info2 = OB.session_usage_sec(dS, est_sec=900.0, now=now)
+    finally:
+        OB._ACTIVE_SESSION.update(old_active)
+    legacy = [d for d in info2["adjudicated"] if d["session_id"] == sid3]
+    legacy_sec = float(legacy[0]["wall_sec"]) if legacy else 0.0
+    # 无可信心跳的旧会话 ⇒ BudgetUncertainError（Fail-Closed）
+    dU = OB.ensure_dirs(OB.ob_dirs(tmp / "w52_sess_uncertain" / "runs_optionb"))
+    sid4 = "sess-w52-noheartbeat"
+    OB.ledger_append(dU, OB.EV_SESSION_START, session_id=sid4, stage="inner",
+                     session_start_ts=now - 4000, ts=now - 4000)
+    uncertain = False
+    try:
+        OB.session_usage_sec(dU, est_sec=900.0, now=now)
+    except OB.BudgetUncertainError:
+        uncertain = True
+    old_sb = _os.environ.get("EXP022_OB_SANDBOX_ROOT")
+    _os.environ["EXP022_OB_SANDBOX_ROOT"] = str(dU["root"])
+    try:
+        paused_rc = OB.stage_inner(_w5b_ns(limit=0, window_id="W52-U",
+                                          cumulative_budget_sec=306000.0))
+    finally:
+        if old_sb is None:
+            _os.environ.pop("EXP022_OB_SANDBOX_ROOT", None)
+        else:
+            _os.environ["EXP022_OB_SANDBOX_ROOT"] = old_sb
+    st_doc = OB.read_stage_state(dU) if OB.state_path(dU).exists() else {}
+    rec("wave52_3_session_level_billing_no_1350_cap",
+        abs(info1["used_sec"] - 3700.0) < 1.0 and abs(used1 - 3700.0) < 1.0
+        and info1["n_closed"] == 1 and info1["n_current"] == 1
+        and legacy_sec > 1350.0 and abs(legacy_sec - min(6000.0 + 900.0, 9000.0)) < 1.0
+        and uncertain and paused_rc == 0
+        and str(st_doc.get("state")) == OB.S_PAUSED_CUMULATIVE
+        and str(st_doc.get("stop_reason")) == "cumulative_budget_uncertain",
+        {"closed_plus_current": round(info1["used_sec"], 3),
+         "cumulative_used_sec": round(used1, 3),
+         "legacy_adjudicated_sec": round(legacy_sec, 3),
+         "no_1350_cap": legacy_sec > 1350.0, "uncertain_raises": uncertain,
+         "stage_pause_rc": paused_rc, "stage_state": st_doc.get("state"),
+         "stage_stop_reason": st_doc.get("stop_reason")})
+
+
+def t_wave52_asset_and_protocol_gate(tmp):
+    """W5.2-7.1 / 7.2：正式禁 env 覆盖缓存 + 独立只读资产预检 + 记录级协议/权重负测。"""
+    import os as _os
+    import subprocess
+    # ---- 7.1a：正式模式设 EXP022_OB_IMG_CACHE ⇒ 拒绝 ----
+    fake = tmp / "w52_fake_cache.npy"
+    np.save(fake, np.zeros((2, 224, 224, 3), dtype=np.uint8))
+    old_env = _os.environ.get("EXP022_OB_IMG_CACHE")
+    _os.environ["EXP022_OB_IMG_CACHE"] = str(fake)
+    try:
+        env_rejected = False
+        try:
+            OB.assert_formal_asset_lock()
+        except OB.OptionBError as e:
+            env_rejected = "禁止 EXP022_OB_IMG_CACHE" in str(e)
+        try:
+            import exp022_optionb_asset_preflight as AP
+        except Exception:                                              # noqa: BLE001
+            AP = None
+        ap_rejected = False
+        if AP is not None:
+            pth, src, why = AP.resolve_img_cache(False)
+            ap_rejected = pth is None and "禁止 EXP022_OB_IMG_CACHE" in why
+            pth2, src2, _w2 = AP.resolve_img_cache(True)
+            ci_ok = pth2 is not None and str(pth2) == str(fake)
+        else:
+            ci_ok = False
+        # 独立只读预检 CLI（--cpu-ci：允许合成缓存；只哈希文件字节）
+        out_json = tmp / "w52_asset_preflight.json"
+        p = subprocess.run([sys.executable, "exp022_optionb_asset_preflight.py", "--cpu-ci",
+                            "--json", str(out_json), "--no-full-sha256"],
+                           cwd=str(HERE), capture_output=True, text=True, timeout=300)
+        ap_doc = json.loads(out_json.read_text(encoding="utf-8")) if out_json.is_file() else {}
+        small = tmp / "w52_hash_probe.bin"
+        small.write_bytes(b"exp022-w52")
+        sha_ok = (AP is not None and AP.file_sha256(small)
+                  == __import__("hashlib").sha256(b"exp022-w52").hexdigest())
+    finally:
+        if old_env is None:
+            _os.environ.pop("EXP022_OB_IMG_CACHE", None)
+        else:
+            _os.environ["EXP022_OB_IMG_CACHE"] = old_env
+    formal_ok = False
+    formal_err = ""
+    try:
+        info = OB.assert_formal_asset_lock()
+        formal_ok = bool(info.get("img_cache_bytes")) and bool(info.get("split_manifest"))
+    except OB.OptionBError as e:
+        formal_err = str(e)[:160]
+    # ---- 7.2：记录级协议/权重负测（resume_preflight + load_done_ob 均须报错）----
+    mode = {"device": "cuda:0", "fixture": "real", "backbone": "real", "max_epochs": 8,
+            "patience": 3, "is_cpu_ci_micro": False, "weight_sha256": OB.EXP001C_SHA,
+            "bs": 32, "n_train": 0, "n_val": 0}
+    dP, cfgP, _o = _w51_pf_dir(tmp, "w52_pf_proto", n_outer=0)
+    recs = R.load_records(dP["jsonl"])
+    proto_recs = json.loads(json.dumps(recs))
+    proto_recs[0]["protocol_hash"] = "deadbeef"
+    _w52_rewrite_records(dP["jsonl"], proto_recs)
+    proto_reject = done_reject = False
+    try:
+        OB.resume_preflight(dP, cfgP, mode, "outer")
+    except OB.OptionBError as e:
+        proto_reject = "protocol_hash" in str(e)
+    try:
+        OB.load_done_ob(dP["jsonl"], dP["root"], expect=OB.expect_from_mode(mode))
+    except OB.OptionBError as e:
+        done_reject = "protocol_hash" in str(e)
+    dW, cfgW, _o2 = _w51_pf_dir(tmp, "w52_pf_weight", n_outer=0)
+    wrecs = json.loads(json.dumps(R.load_records(dW["jsonl"])))
+    wrecs[1]["weight_sha256"] = "c" * 64
+    _w52_rewrite_records(dW["jsonl"], wrecs)
+    weight_reject = False
+    try:
+        OB.resume_preflight(dW, cfgW, mode, "outer")
+    except OB.OptionBError as e:
+        weight_reject = "权重 SHA256" in str(e) or "weight_sha256" in str(e)
+    rec("wave52_4_formal_imgcache_lock_and_record_consistency_gate",
+        env_rejected and ap_rejected and ci_ok and sha_ok and p.returncode == 0
+        and ap_doc.get("verdict") == "PASS" and formal_ok
+        and proto_reject and done_reject and weight_reject,
+        {"env_override_rejected": env_rejected, "asset_preflight_env_rejected": ap_rejected,
+         "cpu_ci_env_allowed": ci_ok, "full_file_sha256_helper_ok": sha_ok,
+         "asset_preflight_rc": p.returncode, "asset_preflight_verdict": ap_doc.get("verdict"),
+         "formal_asset_lock": formal_ok, "formal_err": formal_err,
+         "protocol_rejected_by_preflight": proto_reject,
+         "protocol_rejected_by_load_done": done_reject,
+         "weight_rejected": weight_reject})
+
+
+def t_wave52(tmp):
+    import os as _os
+    old_cfg = _os.environ.pop("EXP022_OB_CONFIG", None)      # 生产配置（576/24 矩阵）
+    try:
+        t_wave52_attempts(tmp)
+        t_wave52_durable_recovery(tmp)
+        t_wave52_session_billing(tmp)
+        t_wave52_asset_and_protocol_gate(tmp)
+    finally:
+        if old_cfg is None:
+            _os.environ.pop("EXP022_OB_CONFIG", None)
+        else:
+            _os.environ["EXP022_OB_CONFIG"] = old_cfg
+
+
 def main() -> int:
     import tempfile
     print("=== EXP022 Option B 生产级纯合成 CPU 单测 ===", flush=True)
@@ -2215,6 +2566,7 @@ def main() -> int:
         t_wave41(tmp)
         t_wave5b(tmp)
         t_wave51(tmp)
+        t_wave52(tmp)
     finally:
         PA.load_real_u8 = orig
         shutil.rmtree(HERE / "_ob_ut", ignore_errors=True)
