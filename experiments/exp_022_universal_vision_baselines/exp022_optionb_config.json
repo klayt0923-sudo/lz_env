@@ -1,82 +1,181 @@
 {
-  "arch": "exp022_optionb_e3supcon_v1",
-  "budget_note": "Option B（E3-SupCon 匹配对照臂）独立核算：300 runs / 11.17 h；不计入 Batch 1 的 554 runs / 12.84 h",
-  "sealed": {
-    "note": "以下路径对 Option B runner 为只读封存区，任何写入都会被 guard_write 拒绝",
-    "paths": [
-      "experiments/exp_020_cross_carrier_repr",
-      "experiments/exp_021_matched_factorial",
-      "data",
-      "artifacts",
-      "runs_batch1",
-      "runs_smoke",
-      "runs_smoke_failed_63df76f"
-    ]
+ "arch": "exp022_optionb_e3supcon_v1",
+ "budget_note": "Option B 双臂匹配对照（e3_nocontrast + e3_supcon）：576 inner + 24 outer = 600 runs。历史 11.17 h 属 EXP021 BF16 单臂单流口径，不可直接套用；FP32 双臂规划区间见 EXP022_OPTIONB_RUNTIME_CALIBRATION_ADDENDUM_v1.0.md（粗估 50-70 h，待真实 Option B Smoke 校准）。",
+ "arms": [
+  "e3_nocontrast",
+  "e3_supcon"
+ ],
+ "init": "exp_001c",
+ "sources": [
+  "X",
+  "G",
+  "H",
+  "L"
+ ],
+ "seeds": [
+  42,
+  43,
+  44
+ ],
+ "inner_rounds": [
+  0,
+  1,
+  2
+ ],
+ "output_dir": "runs_optionb",
+ "smoke_dir": "runs_optionb_smoke",
+ "protocol": {
+  "main_loss": "bs",
+  "aux_loss": {
+   "e3_nocontrast": "ce",
+   "e3_supcon": "supcon"
   },
-  "output_dir": "runs_optionb",
-  "sources": ["X", "G", "H", "L"],
-  "seeds": [42, 43, 44],
-  "inner_rounds": [0, 1, 2],
-  "arm": "e3_supcon",
-  "init": "exp_001c",
-  "protocol": {
-    "main_loss": "bs",
-    "aux_loss": "supcon",
-    "loss": "l_main + lambda * l_aux",
-    "lambda": 1.0,
-    "tau_grid": [0.0, 0.5, 1.0, 1.5],
-    "tau_reuse_forbidden": true,
-    "tau_note": "tau 仅由本臂自己的内层记录选出；Smoke 中的 tau=1.0 是冒烟固定值，严禁带入正式实验",
-    "supcon_temperature": 0.07,
-    "supcon_metric_dim": 128,
-    "supcon_normalize": "l2",
-    "supcon_positives": "same_class_and_different_group(exclude self)",
-    "supcon_negatives": "different_class_and_different_group(exclude self)",
-    "dual_stream": {
-      "stream_a": "自然频次随机（覆盖 C_train 全部类别）",
-      "stream_b": "跨来源类配对（同类不同来源；仅用多来源类）",
-      "views": "两路各自独立采样 + 各自独立像素空间增强（两个独立 generator）",
-      "forward": "concat 后单次前向，再按 stream 切分（与 EXP021 train_arm2 同构）"
-    },
-    "augment": "exp022_pixel_augment.pixel_augment（方案 B：u8→/255→[0,1] 像素增强→clamp(0,1)→ImageNet Normalize，归一化后不 clamp）",
-    "precision": "fp32",
-    "forbidden_precision": ["bf16", "autocast", "gradscaler"],
-    "optim": {"name": "AdamW", "lr_head_grid": [0.0005, 0.001], "lr_lora": 0.0005,
-              "weight_decay": 0.01, "warmup_ratio": 0.05, "grad_clip": 1.0},
-    "lora": {"r": 8, "alpha": 16, "dropout": 0.05,
-             "targets": ["blocks.11.attn.qkv", "blocks.11.attn.proj"]},
-    "bs": 32,
-    "max_epochs": 8,
-    "patience": 3,
-    "min_delta": 0.001,
-    "monitor": "inner_C_eval_macro_f1",
-    "early_stop_rollback": true,
-    "score": "macro_f1_over_C_train_classes(EvaluatedOn=inner_val_subset)",
-    "resume_key_fields": ["stage", "arm", "init", "seed", "outer_fold", "inner_round",
-                          "hyperparams", "max_epochs", "weight_sha256", "split_version",
-                          "device", "is_cpu_ci_micro"],
-    "device_in_resume_key": true,
-    "selection": "fail_closed_inner_jsonl"
+  "loss": "l_main + lambda * l_aux",
+  "lambda": 1.0,
+  "supcon_temperature": 0.07,
+  "supcon_metric_dim": 128,
+  "supcon_normalize": "l2",
+  "supcon_positives": "same_class_and_different_group(exclude self)",
+  "supcon_group_code": "stage1_v2.group_code(str(g))",
+  "dual_stream": {
+   "stream_a": "自然频次随机",
+   "stream_b": "跨来源类配对(8 类 x 2 源)",
+   "shared_schedule": "两臂共用同一预生成采样日程与增强 RNG 日程",
+   "batch_id_hash_per_epoch": true
   },
-  "grid": {
-    "hyperparams": {"lr_head": [0.0005, 0.001], "tau": [0.0, 0.5, 1.0, 1.5]},
-    "n_hyper_combos": 8,
-    "inner_runs_per_fold_seed": 24,
-    "note": "3 rounds × 8 combos = 24 inner runs per (fold, seed)"
+  "precision": "fp32",
+  "forbidden_precision": [
+   "bf16",
+   "autocast",
+   "gradscaler"
+  ],
+  "shared_lr_grid": true,
+  "lr_grid_note": "所有可训练参数（LoRA + cls + metric_head）共用 lr_head 网格 {5e-4, 1e-3}；无独立 lr_lora",
+  "lr_head_grid": [
+   0.0005,
+   0.001
+  ],
+  "tau_grid": [
+   0.0,
+   0.5,
+   1.0,
+   1.5
+  ],
+  "weight_decay": 0.01,
+  "warmup_ratio": 0.05,
+  "grad_clip": 1.0,
+  "lora": {
+   "r": 8,
+   "alpha": 16,
+   "dropout": 0.05,
+   "targets": [
+    "blocks.11.attn.qkv",
+    "blocks.11.attn.proj"
+   ]
   },
-  "n_runs": 300,
-  "by_stage": {"inner": 288, "outer": 12, "inference": 0},
-  "per_min_minutes": 2.233,
-  "per_min_note": "取 EXP021 120 条 E3-SupCon 内层记录的实测均值 2.233 min/run（论文口径，非 1.79）",
-  "budget": {"inner_runs": 288, "outer_runs": 12, "inference_runs": 0, "total_runs": 300,
-             "inner_min": 643.104, "outer_min": 26.796, "inference_min": 0.0,
-             "total_min": 669.9, "total_hours": 11.17,
-             "arithmetic": "288×2.233 + 12×2.233 = 669.9 min = 11.165 h ≈ 11.17 h"},
-  "batch2": {"enabled": false,
-             "note": "Option B 与 Batch 2 均为独立授权单元；本配置不触发 Batch 2"},
-  "governance": {"frozen_after_approval": true,
-                 "must_not_touch": ["exp022_runner.py", "exp022_batch1_config.json",
-                                    "EXP022_UNIVERSAL_BASELINES_SPEC_v1.2.md",
-                                    "EXP022_RUNTIME_CALIBRATION_ADDENDUM_v1.0.md"],
-                 "independent_module": true}
+  "bs": 32,
+  "max_epochs": 8,
+  "patience": 3,
+  "min_delta": 0.001,
+  "monitor": "inner_C_eval_macro_f1",
+  "early_stop_rollback": true,
+  "augment": "exp022_pixel_augment.pixel_augment（方案 B：两路独立 generator）",
+  "resume_key_fields": [
+   "stage",
+   "arm",
+   "init",
+   "seed",
+   "outer_fold",
+   "inner_round",
+   "hyperparams",
+   "max_epochs",
+   "weight_sha256",
+   "split_version",
+   "device",
+   "is_cpu_ci_micro"
+  ],
+  "protocol_fingerprint": [
+   "config_sha256",
+   "runner_sha256",
+   "augment_sha256"
+  ],
+  "selection": "fail_closed_inner_jsonl_24_records",
+  "n_combos_required": 8,
+  "n_rounds_required": 3,
+  "budget_hours_is_not_a_pass_condition": "dry-run 只校验结构不变量（600 runs / 双桶对称 / 8 组合 / 隔离），绝不把任何硬编码小时数作为 PASS 条件",
+  "smoke_lock": {
+   "seed": 42,
+   "outer_fold": "X",
+   "inner_val": "G",
+   "epochs": 1,
+   "bs": 32,
+   "tau": 1.0,
+   "lambda": 1.0,
+   "T": 0.07,
+   "arms": "both",
+   "n_train": 0,
+   "n_val": 0,
+   "patience": 3,
+   "out": "runs_optionb_smoke"
+  },
+  "stream_b_fail_closed": true,
+  "outer_zero_validation": true,
+  "cross_window_resume": true
+ },
+ "grid": {
+  "hyperparams": {
+   "lr_head": [
+    0.0005,
+    0.001
+   ],
+   "tau": [
+    0.0,
+    0.5,
+    1.0,
+    1.5
+   ]
+  },
+  "n_hyper_combos": 8,
+  "inner_runs_per_fold_seed": 24
+ },
+ "n_runs": 600,
+ "by_stage": {
+  "inner": 576,
+  "outer": 24,
+  "inference": 0
+ },
+ "n_runs_per_arm": {
+  "inner": 288,
+  "outer": 12
+ },
+ "per_min_minutes": 2.233,
+ "per_min_note": "2.233 min 为 EXP021 BF16 单臂单流实测量级，仅作量级参考；FP32 双臂实际耗时以 Option B Smoke 校准",
+ "budget": {
+  "inner_runs": 576,
+  "outer_runs": 24,
+  "total_runs": 600,
+  "reference_hours_bf16_single_arm": 11.17,
+  "fp32_dual_arm_planning_range_hours": [
+   50,
+   70
+  ],
+  "note": "规划区间为粗估，非实测；最终以逐 run 遥测与墙钟为准"
+ },
+ "batch2": {
+  "enabled": false,
+  "note": "本配置不触发 Batch 2"
+ },
+ "governance": {
+  "independent_module": true,
+  "must_not_touch": [
+   "exp022_runner.py",
+   "exp022_batch1_config.json",
+   "EXP022_UNIVERSAL_BASELINES_SPEC_v1.2.md",
+   "EXP022_RUNTIME_CALIBRATION_ADDENDUM_v1.0.md",
+   "runs_batch1",
+   "runs_smoke",
+   "exp_020_cross_carrier_repr",
+   "exp_021_matched_factorial"
+  ]
+ }
 }

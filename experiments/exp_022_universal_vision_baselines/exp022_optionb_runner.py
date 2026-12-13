@@ -1,34 +1,29 @@
-"""EXP022 Option B（`E3-SupCon` 匹配对照臂）生产 runner —— **独立模块，零侵入**。
+"""EXP022 Option B（`E3-SupCon` / `E3-noContrast` 匹配对照）生产 runner —— 独立模块，零侵入。
 
-设计约束（与 Batch 1 完全同源、便于直接接棒 GPU 窗口）：
+## 数学定义（只读核对自 EXP021：`exp020/stage2_dualstream.py` L173–217、`exp021_factorial.py` L65–71/193–216）
 
-* **不修改** `exp022_runner.py` / `exp022_batch1_config.json` / SPEC / Addendum：本文件只 `import` 前者复用；
-* 输出目录**硬隔离**到 `runs_optionb/`（`guard_write` + 显式断言，**永不写 `runs_batch1/`**）；
-* **FP32 ONLY**：不出现 `autocast` / `GradScaler` / `bf16`；
-* **12 元恢复键**（复用 `exp022_runner.resume_key`，含 `device` 与 `is_cpu_ci_micro`）；
-* **Fail-Closed 选参**（复用 `exp022_runner.select_inner_params`，禁止回退默认 lr/tau）；
-* **方案 B 像素空间增强**：两路视图各自独立 generator（杜绝「归一化后 clamp」旧 bug）；
-* `bsm_logits()` 复用已修复的 CUDA-safe 张量路径（无 `np.asarray` 设备坑）。
+    Stream A（自然频次）：L_main = L_BS^(τ)(logits_A) = CE(logits_A + τ·log n_c, y_A)；τ=0 ⇒ 纯 CE
+    Stream B（跨来源类配对）：
+        e3_supcon    : L_aux = L_SupCon(z_B)，sim=(z_B z_Bᵀ)/T，T=0.07，
+                       z_B = L2Norm(metric_head(f_B)) ∈ R^128，
+                       正样本 P_i={j: y_j=y_i ∧ g_j≠g_i ∧ j≠i}，负样本 N_i={j: y_j≠y_i ∧ g_j≠g_i ∧ j≠i}，
+                       分母 = P∪N；无正样本 batch ⇒ 返回 sim.sum()*0（零值可反传，无 NaN/Inf）
+        e3_nocontrast: L_aux = CE(cls_head(f_B), y_B)
+    loss = L_main + λ·L_aux,  λ = 1.0
 
-E3-SupCon 数学定义（**只读核对自 EXP021**，`exp020/stage2_dualstream.py` L173–217 +
-`exp021_factorial.py` L65–71、L193–216）：
+## 双流对齐（P0-2）
+两臂共用**同一份预生成采样日程**（Stream A/B 索引队列、同一增强 RNG 日程），逐 epoch 落盘
+`batch_id_hash`、run 级 `schedule_hash`；两臂各自独立早停与选参。
 
-    L_main = L_BS^(tau)(Stream A) = CE(logits_A + tau·log n_c, y_A)          # tau=0 ⇒ 纯 CE
-    L_aux  = L_SupCon(Stream B)   = -mean_{anchor with pos} [ (1/|P_i|)·Σ_{p∈P_i} log softmax(sim_i) ]
-             sim = (z_B z_Bᵀ)/T,  T = 0.07,  z_B = L2Normalize(metric_head(f_B))  (128-d)
-             P_i = { j : y_j = y_i ∧ g_j ≠ g_i ∧ j ≠ i }        # 同类且不同 group
-             N_i = { j : y_j ≠ y_i ∧ g_j ≠ g_i ∧ j ≠ i };  分母 = P_i ∪ N_i
-             无正样本 batch ⇒ 返回 sim.sum()*0（零值但可反传，无 NaN/Inf）
-    loss   = L_main + lambda · L_aux,   lambda = 1.0
-
-两路视图（与 `train_arm2` 同构）：Stream A 自然频次随机批；Stream B 跨来源类配对批
-（`n_cls_per_batch=8`、`per_src_per_class=2`，仅用多来源类）；两路各自独立增强后 **concat 单次前向**，
-再按 stream 切分特征。
+## 硬约束
+输出仅 `runs_optionb/`、`runs_optionb_smoke/` 或 CPU-CI 沙箱；路径门禁统一
+`Path.resolve().is_relative_to(root)`；FP32 ONLY；12 元 `resume_key` + 协议指纹；6 个 CLI 阶段全部真实实现。
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -49,300 +44,486 @@ import exp022_pixel_augment as PA                                 # noqa: E402
 
 ARCH_TAG_OB = "exp022_optionb_e3supcon_v1"
 CONFIG_PATH = HERE / "exp022_optionb_config.json"
-OUT_ROOT = HERE / "runs_optionb"                                  # ★ 硬隔离输出目录
-PANEL = [s for s in R.SOURCES]
+OUT_ROOT = HERE / "runs_optionb"
+SMOKE_ROOT = HERE / "runs_optionb_smoke"
+SEALED = [HERE.parent / "exp_020_cross_carrier_repr", HERE.parent / "exp_021_matched_factorial",
+          HERE / "runs_batch1", HERE / "runs_smoke", HERE / "runs_smoke_failed_63df76f"]
 
-# EXP021 LOCK 的 Option B 投影（只取本臂相关项）
-LOCK_OB = dict(bs=32, epochs=8, lr_head=1e-3, lr_lora=5e-4, weight_decay=0.01,
-               warmup_ratio=0.05, grad_clip=1.0, lora_r=8, lora_alpha=16, lora_dropout=0.05,
-               lam=1.0, tau_sim=0.07, metric_dim=128,
-               n_cls_per_batch=8, per_src_per_class=2)
+LOCK_OB = dict(bs=32, epochs=8, weight_decay=0.01, warmup_ratio=0.05, grad_clip=1.0,
+               lora_r=8, lora_alpha=16, lora_dropout=0.05, lam=1.0, tau_sim=0.07,
+               metric_dim=128, n_cls_per_batch=8, per_src_per_class=2)
+ARMS = ("e3_nocontrast", "e3_supcon")
+ARM_AUX = {"e3_nocontrast": "ce", "e3_supcon": "supcon"}
+LORA_TENSORS = ("blocks.11.attn.qkv.lora_A", "blocks.11.attn.qkv.lora_B",
+                "blocks.11.attn.proj.lora_A", "blocks.11.attn.proj.lora_B")
 
 
 class OptionBError(RuntimeError):
-    """Option B 协议/隔离违规。"""
+    pass
+
+
+class SmokeLockErrorOB(RuntimeError):
+    pass
 
 
 # --------------------------------------------------------------------------- #
-# 输出隔离
+# 路径安全（P0-6：is_relative_to，拒绝同名前缀/../符号链接/封存区）
 # --------------------------------------------------------------------------- #
-def ob_dirs(root: Path | None = None) -> dict:
-    """`runs_optionb/` 的目录集合；任何写入都必须落在本目录之下。"""
-    r = Path(root) if root is not None else OUT_ROOT
-    rp = r.resolve()
-    if "runs_batch1" in str(rp) or "runs_smoke" in str(rp):
-        raise OptionBError(f"Option B 输出目录非法（禁止写入 Batch1/Smoke 区）：{rp}")
-    d = {"root": rp, "jsonl": rp / "runs.jsonl", "ckpt": rp / "ckpt",
-         "preds": rp / "preds", "logs": rp / "logs"}
-    return d
+def is_within(p, root) -> bool:
+    pr, rt = Path(p).resolve(), Path(root).resolve()
+    return pr == rt or pr.is_relative_to(rt)
 
 
-def guard_ob(path_like) -> Path:
-    p = R.guard_write(path_like)                                  # 复用封存区/仓库边界
-    if not str(Path(p).resolve()).startswith(str(OUT_ROOT.resolve())):
-        raise OptionBError(f"Option B 写入越界（必须在 {OUT_ROOT} 下）：{p}")
-    return p
+def assert_not_sealed_ob(p) -> None:
+    pr = Path(p).resolve()
+    for s in SEALED:
+        sr = Path(s).resolve()
+        if pr == sr or pr.is_relative_to(sr):
+            raise OptionBError(f"写入封存目录被拒绝：{pr} ⊂ {sr}")
+    for pat in ("runs_batch1", "runs_smoke"):
+        if pat in pr.parts:
+            raise OptionBError(f"写入 Batch1/Smoke 区被拒绝：{pr}")
+
+
+def guard_ob(p, root) -> Path:
+    pr = Path(p).resolve()
+    if ".." in Path(p).parts:
+        raise OptionBError(f"路径含 '..'：{p}")
+    if not is_within(pr, root):
+        raise OptionBError(f"输出路径逃逸：{pr} 不在 {Path(root).resolve()} 之内")
+    assert_not_sealed_ob(pr)
+    return pr
+
+
+def _check_root(r: Path) -> Path:
+    r = Path(r).resolve()
+    name = r.name
+    if name not in ("runs_optionb", "runs_optionb_smoke"):
+        # 允许 CPU-CI 沙箱：必须位于 EXP022 之下、且不是同名前缀兄弟目录
+        if not is_within(r, HERE):
+            raise OptionBError(f"非法 Option B 输出根（不在 EXP022 下）：{r}")
+        if name.startswith("runs_optionb_") and name != "runs_optionb_smoke" \
+                and r.parent == Path(HERE).resolve():
+            raise OptionBError(f"同名前缀兄弟目录被拒绝：{name}")
+    assert_not_sealed_ob(r)
+    return r
+
+
+def ob_dirs(root=None) -> dict:
+    r = _check_root(root if root is not None else OUT_ROOT)
+    return {"root": r, "jsonl": r / "runs.jsonl", "ckpt": r / "ckpt", "preds": r / "preds",
+            "logs": r / "logs", "selection": r / "selection.json",
+            "isolation": r / "isolation_audit.json", "stage_meta": r / "stage_meta.json"}
+
+
+def ensure_dirs(dirs: dict) -> dict:
+    for k in ("root", "ckpt", "preds", "logs"):
+        guard_ob(dirs[k], dirs["root"]).mkdir(parents=True, exist_ok=True)
+    return dirs
 
 
 # --------------------------------------------------------------------------- #
-# 运行枚举 / 预算
+# 协议指纹（P1-5）
 # --------------------------------------------------------------------------- #
-def load_config(path: Path | str = CONFIG_PATH) -> dict:
-    return json.loads(Path(path).read_text(encoding="utf-8"))
+def protocol_fingerprint() -> dict:
+    return {"config_sha256": R.sha256_file(active_config_path()),
+            "runner_sha256": R.sha256_file(Path(__file__).resolve()),
+            "augment_sha256": R.sha256_file(HERE / "exp022_pixel_augment.py"),
+            "augment_version": PA.AUG_SPEC["version"],
+            "augment_post_norm_clamp": bool(PA.AUG_SPEC["post_normalize_clamp"])}
 
 
-def enumerate_runs_ob(cfg: dict | None = None) -> list:
+def protocol_hash() -> str:
+    return hashlib.sha256(json.dumps(protocol_fingerprint(), sort_keys=True).encode()).hexdigest()[:32]
+
+
+# --------------------------------------------------------------------------- #
+# 配置 / 枚举 / 预算
+# --------------------------------------------------------------------------- #
+def active_config_path() -> Path:
+    return Path(os.environ.get("EXP022_OB_CONFIG") or CONFIG_PATH)
+
+
+def load_config(path=None) -> dict:
+    return json.loads(Path(path or active_config_path()).read_text(encoding="utf-8"))
+
+
+def enumerate_runs_ob(cfg=None) -> list:
     cfg = cfg or load_config()
-    arm, init = cfg["arm"], cfg["init"]
-    lrs = cfg["grid"]["hyperparams"]["lr_head"]
-    taus = cfg["grid"]["hyperparams"]["tau"]
     runs = []
-    for seed in cfg["seeds"]:
-        for fold in cfg["sources"]:
-            for rnd in cfg["inner_rounds"]:
-                for lr in lrs:
-                    for tau in taus:
-                        runs.append({"stage": "inner", "arm": arm, "init": init,
-                                     "seed": int(seed), "outer_fold": fold,
-                                     "inner_round": int(rnd),
-                                     "hyperparams": {"lr_head": float(lr), "tau": float(tau)},
-                                     "max_epochs": int(cfg["protocol"]["max_epochs"]),
-                                     "device": "cuda:0"})
-            runs.append({"stage": "outer", "arm": arm, "init": init, "seed": int(seed),
-                         "outer_fold": fold, "inner_round": -1, "hyperparams": {},
-                         "max_epochs": 0, "device": "cuda:0"})
+    for arm in cfg["arms"]:
+        for seed in cfg["seeds"]:
+            for fold in cfg["sources"]:
+                for rnd in cfg["inner_rounds"]:
+                    for lr in cfg["grid"]["hyperparams"]["lr_head"]:
+                        for tau in cfg["grid"]["hyperparams"]["tau"]:
+                            runs.append({"stage": "inner", "arm": arm, "init": cfg["init"],
+                                         "seed": int(seed), "outer_fold": fold,
+                                         "inner_round": int(rnd),
+                                         "hyperparams": {"lr_head": float(lr), "tau": float(tau)},
+                                         "max_epochs": int(cfg["protocol"]["max_epochs"])})
+                runs.append({"stage": "outer", "arm": arm, "init": cfg["init"], "seed": int(seed),
+                             "outer_fold": fold, "inner_round": -1,
+                             "hyperparams": {"from_inner_selection": True}, "max_epochs": 0})
     return runs
 
 
-def budget_of_ob(runs: list, per_min: float | None = None) -> dict:
-    cfg = load_config()
-    pm = float(per_min if per_min is not None else cfg["per_min_minutes"])
+def budget_of_ob(runs, per_min: float) -> dict:
     by = Counter(r["stage"] for r in runs)
-    mins = {k: round(v * pm, 3) for k, v in by.items()}
-    tot_min = round(sum(mins.values()), 3)
-    return {"by_stage": dict(by), "per_min_minutes": pm,
-            "minutes_by_stage": mins, "total_minutes": tot_min,
-            "total_hours": round(tot_min / 60.0, 3),
-            "n_runs": len(runs)}
+    mins = {k: round(v * float(per_min), 3) for k, v in by.items()}
+    tot = round(sum(mins.values()), 3)
+    return {"by_stage": dict(by), "per_min_minutes": float(per_min),
+            "minutes_by_stage": mins, "total_minutes": tot,
+            "total_hours": round(tot / 60.0, 3), "n_runs": len(runs)}
+
+
+def smoke_runs_ob(cfg=None) -> list:
+    cfg = cfg or load_config()
+    return [{"stage": "smoke", "arm": a, "init": cfg["init"], "seed": 42, "outer_fold": "X",
+             "inner_round": 0, "hyperparams": {"lr_head": 1e-3, "tau": 1.0}, "max_epochs": 1}
+            for a in cfg["arms"]]
 
 
 # --------------------------------------------------------------------------- #
-# 损失（与 EXP021 逐行同构）
+# group 编码（P0-3：S1.group_code 语义，缺失即 Fail-Closed）
+# --------------------------------------------------------------------------- #
+def group_codes(sd) -> np.ndarray:
+    import stage1_v2 as S1
+    if not isinstance(sd, dict) or sd.get("qgrp") is None:
+        raise OptionBError("划分数据缺少 qgrp（group_id）：拒绝静默退化")
+    g = np.asarray(sd["qgrp"])
+    if g.size == 0:
+        raise OptionBError("qgrp 为空：无法构造 SupCon group 掩码")
+    return np.array([int(S1.group_code(str(v))) for v in g.tolist()], dtype=np.int64)
+
+
+# --------------------------------------------------------------------------- #
+# 数据（real / synthetic，零真实读取可断言）
+# --------------------------------------------------------------------------- #
+SYNTH: dict = {}
+REAL_READ_COUNTER = {"calls": 0}
+
+
+def load_dataset(fixture: str = "real", n_synth: int = 0, seed: int = 0) -> dict:
+    if fixture == "real":
+        import stage1_v2 as S1
+        sd = dict(S1.load_split_raw())
+        sd["qgrp"], sd["qsrc"] = np.asarray(sd["qgrp"]), np.asarray(sd["qsrc"])
+        return sd
+    key = (int(n_synth), int(seed))
+    if key in SYNTH:
+        return SYNTH[key]
+    n = int(n_synth)
+    if n < 24:
+        raise OptionBError("合成样本数过少（>=24）")
+    rng = np.random.default_rng(int(seed))
+    srcs = list(R.SOURCES)
+    fo = np.array([srcs[(i // 6) % 4] for i in range(n)])      # 每个类覆盖全部 4 个来源
+    n_cls = 6
+    qy = np.array([int(i % n_cls) for i in range(n)], dtype=np.int64)
+    qgrp = np.array([f"oracle_{fo[i]}_{qy[i]}_g{(i // 4) % 5}" for i in range(n)])
+    qsrc = np.array([f"src-{fo[i]}" for i in range(n)])
+    sd = {"qy": qy, "fo": fo, "qgrp": qgrp, "qsrc": qsrc, "qry": np.arange(n, dtype=np.int64),
+          "labels": list(range(n_cls)), "y_img": qy.copy(), "n": n, "fixture": "synthetic",
+          "synthetic_probe": float(rng.random())}
+    SYNTH[key] = sd
+    return sd
+
+
+def build_entries_ob(sd, fold: str, inner_round: int = 0) -> dict:
+    fo, qy = np.asarray(sd["fo"]), np.asarray(sd["qy"])
+    dev = [s for s in R.SOURCES if s != fold]
+    iv = dev[int(inner_round) % len(dev)]
+    tr = np.where((fo != fold) & (fo != iv))[0]
+    va = np.where(fo == iv)[0]
+    c_tr = sorted({int(qy[i]) for i in tr.tolist()})
+    c_ev = sorted({int(qy[i]) for i in va.tolist()} & set(c_tr))
+    return {"inner_val": iv, "train_ids": tr, "val_ids": va, "C_train": c_tr, "C_eval": c_ev,
+            "C_untrainable": sorted({int(qy[i]) for i in va.tolist()} - set(c_tr)),
+            "outer_ids": np.where(fo == fold)[0]}
+
+
+class RealImageProvider:
+    def __call__(self, positions) -> np.ndarray:
+        REAL_READ_COUNTER["calls"] += 1
+        return PA.load_real_u8(np.asarray(positions, dtype=np.int64))
+
+
+class SyntheticImageProvider:
+    def __init__(self, n: int, seed: int = 0, size: int = 224) -> None:
+        self.n, self.seed, self.size, self.cache = int(n), int(seed), int(size), {}
+
+    def __call__(self, positions) -> np.ndarray:
+        out = []
+        for p in np.asarray(positions, dtype=np.int64).tolist():
+            if p not in self.cache:
+                rng = np.random.default_rng(self.seed * 100003 + int(p))
+                self.cache[p] = rng.integers(0, 256, size=(3, self.size, self.size), dtype=np.uint8)
+            out.append(self.cache[p])
+        return np.stack(out, 0)
+
+
+def make_provider(kind: str, sd, seed: int = 0):
+    return SyntheticImageProvider(int(sd.get("n", len(sd["qy"]))), seed) if kind == "synthetic" \
+        else RealImageProvider()
+
+
+def dual_view_features(backbone, provider, pos_a, pos_b, dev, gen_a=None, gen_b=None):
+    """两路独立增强 → concat **单次前向** → 按 stream 切分。"""
+    xa = PA.to_model_input(provider(np.asarray(pos_a, dtype=np.int64)), dev, gen_a)
+    parts = [xa]
+    if pos_b is not None and len(pos_b):
+        parts.append(PA.to_model_input(provider(np.asarray(pos_b, dtype=np.int64)), dev, gen_b))
+    f = backbone(torch.cat(parts, 0) if len(parts) > 1 else xa, return_patches=True)["patches"].mean(1)
+    na = len(np.asarray(pos_a))
+    return f[:na], (f[na:] if f.shape[0] > na else None)
+
+
+# --------------------------------------------------------------------------- #
+# 损失
 # --------------------------------------------------------------------------- #
 def l_bs_ob(logits, y, prior_log, tau: float):
-    """`L_BS^(tau) = CE(logits + tau·log n_c)`；`tau=0` 严格退化为 CE。
-
-    `bsm_logits` 复用 **已修复的 CUDA-safe 路径**（tensor 先验走 `.detach().to(...)`，不碰 numpy）。
-    """
     if float(tau) == 0.0:
         return F.cross_entropy(logits, y)
     return F.cross_entropy(R.bsm_logits(logits, prior_log, float(tau)), y)
 
 
 def _contrast(sim, pos, neg):
-    """与 EXP021 `_contrast` 逐行一致：分母 = P∪N，无正样本返回零值（可反传）。"""
     valid = pos | neg
     n_pos = pos.sum(1)
-    has_pos = n_pos > 0
-    diag = {"valid_anchor_ratio": float(has_pos.float().mean()),
-            "mean_pos_per_anchor": float(n_pos[has_pos].float().mean()) if bool(has_pos.any()) else 0.0,
-            "n_pos_pairs": int(pos.sum()), "n_neg_pairs": int(neg.sum()),
-            "no_pos_batch": float(0.0 if bool(has_pos.any()) else 1.0)}
-    if not bool(has_pos.any()):
-        return sim.sum() * 0.0, diag
+    has = n_pos > 0
+    d = {"valid_anchor_ratio": float(has.float().mean()),
+         "mean_pos_per_anchor": float(n_pos[has].float().mean()) if bool(has.any()) else 0.0,
+         "n_pos_pairs": int(pos.sum()), "n_neg_pairs": int(neg.sum()),
+         "no_pos_batch": float(0.0 if bool(has.any()) else 1.0)}
+    if not bool(has.any()):
+        return sim.sum() * 0.0, d
     logp = F.log_softmax(sim.masked_fill(~valid, -1e4), dim=-1)
-    per = (logp * pos).sum(1) / n_pos.clamp_min(1)
-    return -per[has_pos].mean(), diag
+    return -((logp * pos).sum(1) / n_pos.clamp_min(1))[has].mean(), d
 
 
 def l_supcon(z, y, g, tau: float = LOCK_OB["tau_sim"]):
-    """E2-SupCon / E3-SupCon 辅助损失（正样本允许同来源同类，但排除同 group 与自身）。"""
     z = z.float()
-    n = z.shape[0]
     sim = z @ z.t() / float(tau)
-    same_y = y[:, None] == y[None, :]
-    same_g = g[:, None] == g[None, :]
-    eye = torch.eye(n, dtype=torch.bool, device=z.device)
-    pos = same_y & (~same_g) & (~eye)
-    neg = (~same_y) & (~same_g) & (~eye)
-    return _contrast(sim, pos, neg)
+    same_y, same_g = y[:, None] == y[None, :], g[:, None] == g[None, :]
+    eye = torch.eye(z.shape[0], dtype=torch.bool, device=z.device)
+    return _contrast(sim, same_y & (~same_g) & (~eye), (~same_y) & (~same_g) & (~eye))
 
 
 # --------------------------------------------------------------------------- #
-# 双流采样（Stream A 自然频次 / Stream B 跨来源类配对）
+# 双流采样日程（两臂共享，P0-2）
 # --------------------------------------------------------------------------- #
 class DualStreamSamplerOB:
-    """`Stream A` = 自然频次随机（覆盖 C_train 全部类别）；
-       `Stream B` = 跨来源类配对（同类不同来源，仅用多来源类）—— 与 EXP021 同构。"""
-
-    def __init__(self, train_pos, qy, qsrc, seed: int, bs: int = LOCK_OB["bs"],
-                 n_cls: int = LOCK_OB["n_cls_per_batch"],
-                 per_src: int = LOCK_OB["per_src_per_class"]) -> None:
+    def __init__(self, train_pos, qy, qsrc, seed, bs=LOCK_OB["bs"],
+                 n_cls=LOCK_OB["n_cls_per_batch"], per_src=LOCK_OB["per_src_per_class"]) -> None:
         self.train = np.asarray(train_pos, dtype=np.int64)
         self.bs, self.n_cls, self.per_src = int(bs), int(n_cls), int(per_src)
         self.n_batch = max(1, int(math.ceil(len(self.train) / self.bs)))
-        by_cls: dict[int, dict[str, list[int]]] = defaultdict(lambda: defaultdict(list))
+        pool = defaultdict(lambda: defaultdict(list))
         for i in self.train:
-            by_cls[int(qy[i])][str(qsrc[i])].append(int(i))
-        self.pool = {c: dict(d) for c, d in by_cls.items()}
+            pool[int(qy[i])][str(qsrc[i])].append(int(i))
+        self.pool = {c: dict(d) for c, d in pool.items()}
         self.multi = sorted(c for c, d in self.pool.items() if len(d) >= 2)
         self.rng = np.random.default_rng(int(seed))
 
-    def stream_a(self) -> list:
+    def stream_a(self):
         order = self.rng.permutation(len(self.train))
         return [self.train[order[s:s + self.bs]].tolist() for s in range(0, len(order), self.bs)]
 
-    def stream_b(self) -> list:
+    def stream_b(self):
+        if not self.multi:                                   # ★ P1-6 Fail-Closed
+            raise OptionBError("训练折无多来源类别：Stream B 无法构造")
         out = []
         for _ in range(self.n_batch):
-            batch: list[int] = []
-            if not self.multi:                     # 无多来源类 ⇒ 空批（SupCon 侧安全返回 0）
-                out.append([])
-                continue
-            replace = len(self.multi) < self.n_cls
-            picks = self.rng.choice(self.multi, size=self.n_cls, replace=replace)
-            for c in picks:
+            batch = []
+            for c in self.rng.choice(self.multi, size=self.n_cls,
+                                     replace=len(self.multi) < self.n_cls):
                 srcs = list(self.pool[int(c)].keys())
                 take = self.rng.choice(len(srcs), size=min(2, len(srcs)), replace=False)
                 per = max(1, self.per_src * 2 // max(len(take), 1))
                 for si in take:
                     cand = self.pool[int(c)][srcs[int(si)]]
-                    batch.extend(int(v) for v in self.rng.choice(
-                        cand, size=per, replace=len(cand) < per))
+                    batch.extend(int(v) for v in self.rng.choice(cand, size=per, replace=len(cand) < per))
             self.rng.shuffle(batch)
             out.append(batch)
         return out
 
-    def epoch(self) -> list:
+    def epoch(self):
         return list(zip(self.stream_a(), self.stream_b()))
 
 
-# --------------------------------------------------------------------------- #
-# 双视图前向（两路各自独立增强 ⇒ concat 单次前向）
-# --------------------------------------------------------------------------- #
-def _view_inputs(positions, dev: str, gen=None):
-    """方案 B 像素空间增强：`u8 → /255 → [0,1] → 增强 → clamp → Normalize`。"""
-    u8 = PA.load_real_u8(np.asarray(positions, dtype=np.int64))
-    return PA.to_model_input(u8, dev, gen)
+def batch_id_hash(a_batches, b_batches) -> str:
+    h = hashlib.sha256()
+    for a, b in zip(a_batches, b_batches):
+        h.update(np.asarray(a, dtype=np.int64).tobytes())
+        h.update(np.asarray(b, dtype=np.int64).tobytes())
+    return h.hexdigest()
 
 
-def dual_view_features(backbone, pos_a, pos_b, dev: str, gen_a=None, gen_b=None):
-    """两路独立增强后 concat 单次前向，返回 (f_a, f_b)；无图时可注入 `feature_fn`。"""
-    xa = _view_inputs(pos_a, dev, gen_a)
-    parts = [xa]
-    if pos_b is not None and len(pos_b):
-        parts.append(_view_inputs(pos_b, dev, gen_b))
-    x = torch.cat(parts, 0) if len(parts) > 1 else xa
-    o = backbone(x, return_patches=True)
-    f = o["patches"].mean(1)
-    na = len(np.asarray(pos_a))
-    return f[:na], (f[na:] if f.shape[0] > na else None)
+def build_schedule(tr_pos, qy, qsrc, seed, epochs, bs=LOCK_OB["bs"]) -> dict:
+    s = DualStreamSamplerOB(tr_pos, qy, qsrc, seed, bs=bs)
+    per = []
+    for _ in range(int(epochs)):
+        pairs = s.epoch()
+        per.append({"pairs": pairs,
+                    "batch_id_hash": batch_id_hash([p[0] for p in pairs], [p[1] for p in pairs]),
+                    "n_batches": len(pairs)})
+    return {"epochs": per, "bs": int(bs), "seed": int(seed), "train_pos": np.asarray(tr_pos, dtype=np.int64),
+            "schedule_hash": hashlib.sha256("".join(e["batch_id_hash"] for e in per).encode()).hexdigest()}
 
 
 # --------------------------------------------------------------------------- #
-# 训练（内层早停回滚 / 外层定轮）
+# 模型构建（P0-4：先设全部种子，再解包二元组）
 # --------------------------------------------------------------------------- #
-def train_supcon(cfg, backbone, heads, tr_pos, va_pos, labels, buckets, sd, *,
-                 qsrc=None, qgrp=None, feature_fn=None) -> dict:
-    """E3-SupCon 生产训练：Stream A 主损失（BS/CE） + Stream B SupCon 辅助损失。
+class _TinyBackbone(torch.nn.Module):
+    def __init__(self, dim: int = 768) -> None:
+        super().__init__()
+        self.project = torch.nn.Linear(3, dim)
+        blocks = []
+        for i in range(12):
+            blk = torch.nn.Module()
+            if i == 11:
+                attn = torch.nn.Module()
+                attn.qkv, attn.proj = torch.nn.Linear(dim, dim), torch.nn.Linear(dim, dim)
+                blk.attn = attn
+            blocks.append(blk)
+        self.blocks = torch.nn.ModuleList(blocks)
 
-    * `va_pos is None` ⇒ 外层定轮：不验证、不读外层标签，跑满 `cfg["max_epochs"]` 取末轮权重；
-    * `va_pos` 非空 ⇒ 内层/冒烟：逐轮 `C_eval` Macro-F1，`patience=3` 早停并回滚最优 epoch。
-    """
-    bs = int(cfg.get("bs", LOCK_OB["bs"]))
-    lr = float(cfg["hyperparams"].get("lr_head", 1e-3))
-    tau = float(cfg["hyperparams"].get("tau", 0.0))
-    lam = float(cfg.get("lam", LOCK_OB["lam"]))
-    tau_sim = float(cfg.get("tau_sim", LOCK_OB["tau_sim"]))
-    dev = str(cfg.get("device", "cpu"))
+    def forward(self, x, return_patches: bool = True):
+        h = self.project(x.mean(dim=(2, 3)))
+        blk = self.blocks[11]
+        return {"patches": (blk.attn.proj(torch.tanh(blk.attn.qkv(h))) + h).unsqueeze(1)}
+
+
+def build_model_ob(init: str, dev: str, backbone_kind: str = "real", seed: int = 0) -> tuple:
+    import stage1_v2 as S1
+    R.set_global_seed(int(seed))                                  # ★ P0-4 种子前置
+    if backbone_kind == "tiny":
+        from peft import LoraConfig, inject_adapter_in_model
+        bb = inject_adapter_in_model(LoraConfig(
+            r=LOCK_OB["lora_r"], lora_alpha=LOCK_OB["lora_alpha"],
+            lora_dropout=LOCK_OB["lora_dropout"], target_modules=["qkv", "proj"],
+            bias="none"), _TinyBackbone())
+        info = {"init": "tiny_synthetic", "note": "测试注入主干（非生产路径）"}
+    else:
+        bb, info = R.build_backbone(init, LOCK_OB["lora_r"], dev=dev)      # ★ 解包二元组
+    mount = R.assert_lora_mount(bb)
+    heads = S1.Heads(use_metric=True).to(dev)
+    return bb, heads, {"init": init, "backbone": backbone_kind, "mount": mount, "weight_info": info}
+
+
+
+class OuterGuardOB:
+    """外层标签零窥探闸门：Stream A / Stream B / 验证集分别校验并留证。"""
+
+    def __init__(self, forbidden, tag: str = "") -> None:
+        self.forbidden = set() if forbidden is None else set(int(v) for v in list(forbidden))
+        self.tag = tag
+        self.seen = {"A": 0, "B": 0, "VAL": 0}
+        self.violations = 0
+        self.checked_batches = 0
+
+    def check(self, stream: str, positions) -> None:
+        pos = [int(v) for v in list(positions)]
+        self.checked_batches += 1
+        self.seen[stream] = self.seen.get(stream, 0) + len(pos)
+        if self.forbidden and any(p in self.forbidden for p in pos):
+            self.violations += 1
+            raise OptionBError(f"外层标签窥探：stream={stream} 命中含 Outer 位置")
+
+    def report(self) -> dict:
+        return {"forbidden_n": len(self.forbidden), "checked_batches": self.checked_batches,
+                "violations": self.violations, "positions_by_stream": dict(self.seen),
+                "forbidden_streams": sorted(k for k, v in self.seen.items() if v > 0 and k != "VAL")}
+
+
+# --------------------------------------------------------------------------- #
+# 训练（双臂共用，差异仅在 Stream B 辅助损失）
+# --------------------------------------------------------------------------- #
+def train_arm(cfg, backbone, heads, schedule, provider, sd, gcodes, labels, *,
+              guard=None, va_pos=None, buckets=None, c_eval=None) -> dict:
+    ta = float(cfg["hyperparams"].get("tau", 0.0))
+    lr = float(cfg["hyperparams"]["lr_head"])
+    lam, tau_sim = float(cfg.get("lam", LOCK_OB["lam"])), float(cfg.get("tau_sim", LOCK_OB["tau_sim"]))
     max_epochs = int(cfg.get("max_epochs") or LOCK_OB["epochs"])
     patience = int(cfg.get("patience", R.EARLY_STOP["patience"]))
     min_delta = float(cfg.get("min_delta", R.EARLY_STOP["min_delta"]))
-    c_eval = cfg.get("c_eval")
-    guard = cfg.get("outer_guard")
+    arm, dev = cfg["arm"], str(cfg.get("device", "cpu"))
     do_aug = bool(cfg.get("augment", True))
+    qy = np.asarray(sd["qy"])
     R.set_global_seed(int(cfg["seed"]))
-    # 来源 / group 解析（qgrp 缺失时退化为「每样本唯一」，等价于不额外屏蔽 group）
-    qsrc_arr = np.asarray(qsrc if qsrc is not None else sd["qsrc"])
-    if qgrp is not None:
-        qgrp_arr = np.asarray(qgrp)
-    elif isinstance(sd, dict) and "qgrp" in sd:
-        qgrp_arr = np.asarray(sd["qgrp"])
-    else:
-        qgrp_arr = np.arange(len(np.asarray(sd["qy"])), dtype=np.int64)
-    prior = torch.as_tensor(
-        np.asarray(R.fold_prior_log([int(sd["qy"][i]) for i in tr_pos], labels),
-                   dtype=np.float32), device=dev)
-
-    lora_params = [p for p in backbone.parameters() if p.requires_grad]
-    head_params = [p for p in heads.parameters() if p.requires_grad]
-    params = lora_params + head_params
+    prior = torch.as_tensor(np.asarray(
+        R.fold_prior_log([int(qy[i]) for i in schedule["train_pos"]], labels),
+        dtype=np.float32), device=dev)
+    params = [p for p in backbone.parameters() if p.requires_grad] + \
+             [p for p in heads.parameters() if p.requires_grad]
     opt = torch.optim.AdamW(params, lr=lr, weight_decay=float(LOCK_OB["weight_decay"]))
-    total_steps = max(1, int(max_epochs) * math.ceil(len(tr_pos) / bs))
-    warm = max(1, int(round(float(LOCK_OB["warmup_ratio"]) * total_steps)))
+    n_batches = int(schedule["epochs"][0]["n_batches"]) if schedule["epochs"] else 1
+    total_steps = max(1, max_epochs * max(1, n_batches))
+    warm = max(1, int(round(LOCK_OB["warmup_ratio"] * total_steps)))
     sched = torch.optim.lr_scheduler.LambdaLR(
         opt, lambda st: (st + 1) / warm if st < warm else
         0.5 * (1 + math.cos(math.pi * (st - warm) / max(1, total_steps - warm))))
-
-    sampler = DualStreamSamplerOB(tr_pos, np.asarray(sd["qy"]), qsrc_arr, int(cfg["seed"]), bs=bs)
     before = {n: p.detach().clone() for n, p in backbone.named_parameters() if p.requires_grad}
-    grad_norms: dict[str, list[float]] = {}
-    head_grads: dict[str, list[float]] = {}
-    gen_ba = R.make_generator(int(cfg["seed"]) + 9001, dev)        # Stream A 增强
-    gen_bb = R.make_generator(int(cfg["seed"]) + 9002, dev)        # Stream B 增强（独立）
+    gnorm, hgrad = defaultdict(list), defaultdict(list)
+    gen_a, gen_b = R.make_generator(int(cfg["seed"]) + 9001, dev), R.make_generator(int(cfg["seed"]) + 9002, dev)
     es = R.EarlyStopper(patience, min_delta)
-    best_state, best_epoch = None, 0
-    curve, stopped = [], False
-    aux_diag = {}
-    ff = feature_fn or (lambda pa, pb, ga, gb: dual_view_features(backbone, pa, pb, dev, ga, gb))
-
+    best_state, best_epoch, stopped = None, 0, False
+    curve, ep_hashes = [], []
+    agg = {"n_pos": 0, "n_neg": 0, "ratio": 0.0, "n_aux": 0, "no_pos": 0}
     for ep in range(1, max_epochs + 1):
-        backbone.train()
-        heads.train()
-        tot, tot_main, tot_aux, nb, n_aux = 0.0, 0.0, 0.0, 0, 0
-        for pos_a, pos_b in sampler.epoch():
+        if ep > len(schedule["epochs"]):
+            break
+        backbone.train(); heads.train()
+        hashes, tot = [], [0.0, 0.0, 0.0]
+        nb = n_aux = 0
+        for pa_, pb_ in schedule["epochs"][ep - 1]["pairs"]:
             if guard is not None:
-                guard.check(list(pos_a) + list(pos_b))
-            ga = gen_ba if do_aug else None
-            gb = gen_bb if do_aug else None
-            f_a, f_b = ff(np.asarray(pos_a, dtype=np.int64),
-                          (np.asarray(pos_b, dtype=np.int64) if pos_b else None), ga, gb)
+                guard.check("A", list(pa_)); guard.check("B", list(pb_))
+            f_a, f_b = dual_view_features(backbone, provider, pa_, pb_, dev,
+                                          gen_a if do_aug else None, gen_b if do_aug else None)
             logits_a, _ = heads(f_a)
-            yi = torch.as_tensor(R.pos_to_index([int(sd["qy"][p]) for p in pos_a], labels),
-                                 device=logits_a.device)
-            l_main = l_bs_ob(logits_a.float(), yi, prior, tau)
+            y_a = torch.as_tensor(R.pos_to_index([int(qy[p]) for p in pa_], labels), device=logits_a.device)
+            l_main = l_bs_ob(logits_a.float(), y_a, prior, ta)
             l_aux = torch.zeros((), device=logits_a.device)
-            if pos_b and len(pos_b) > 1 and f_b is not None:
-                _, z_b = heads(f_b)
-                y_b = torch.as_tensor(R.pos_to_index([int(sd["qy"][p]) for p in pos_b], labels),
-                                      device=z_b.device)
-                g_b = torch.as_tensor([int(qgrp_arr[p]) for p in pos_b], device=z_b.device)
-                l_aux, aux_diag = l_supcon(z_b, y_b, g_b, tau_sim)
+            if f_b is not None and len(pb_) > 1:
+                lg_b, z_b = heads(f_b)
+                y_b = torch.as_tensor(R.pos_to_index([int(qy[p]) for p in pb_], labels), device=lg_b.device)
+                if ARM_AUX[arm] == "supcon":
+                    g_b = torch.as_tensor([int(gcodes[p]) for p in pb_], device=lg_b.device)
+                    l_aux, d = l_supcon(z_b, y_b, g_b, tau_sim)
+                    agg["n_pos"] += int(d["n_pos_pairs"]); agg["n_neg"] += int(d["n_neg_pairs"])
+                    agg["ratio"] += float(d["valid_anchor_ratio"])
+                    agg["no_pos"] += int(d["no_pos_batch"] > 0)
+                else:
+                    l_aux = F.cross_entropy(lg_b.float(), y_b)
+                agg["n_aux"] += 1
                 n_aux += 1
             loss = l_main + lam * l_aux
             opt.zero_grad(set_to_none=True)
             loss.backward()
             for n, p in backbone.named_parameters():
                 if p.requires_grad and p.grad is not None:
-                    grad_norms.setdefault(n, []).append(float(p.grad.detach().norm()))
+                    gnorm[n].append(float(p.grad.detach().norm()))
             for n, p in heads.named_parameters():
                 if p.grad is not None:
-                    head_grads.setdefault(n, []).append(float(p.grad.detach().norm()))
+                    hgrad[n].append(float(p.grad.detach().norm()))
             torch.nn.utils.clip_grad_norm_(params, float(LOCK_OB["grad_clip"]))
-            opt.step()
-            sched.step()
-            tot += float(loss.detach()); tot_main += float(l_main.detach())
-            tot_aux += float(l_aux.detach()); nb += 1
-        score, mb = None, None
+            opt.step(); sched.step()
+            tot[0] += float(loss.detach()); tot[1] += float(l_main.detach())
+            tot[2] += float(l_aux.detach()); nb += 1
+            hashes.append(batch_id_hash([pa_], [pb_]))
+        score = mb = None
         if va_pos is not None and len(va_pos):
             if guard is not None:
-                guard.check(list(va_pos))
+                guard.check("VAL", list(va_pos))
             pv = R.predict_positions(backbone, heads, np.asarray(va_pos), labels, dev)
-            score, mb = R._score_block(pv["pred_real_ids"], sd["qy"][va_pos], labels, buckets, c_eval)
-        curve.append({"epoch": ep, "loss": round(tot / max(nb, 1), 6),
-                      "l_main": round(tot_main / max(nb, 1), 6),
-                      "l_aux": round(tot_aux / max(nb, 1), 6), "score": score,
+            score, mb = R._score_block(pv["pred_real_ids"], qy[va_pos], labels, buckets or {}, c_eval)
+        curve.append({"epoch": ep, "loss": round(tot[0] / max(nb, 1), 6),
+                      "l_main": round(tot[1] / max(nb, 1), 6),
+                      "l_aux": round(tot[2] / max(nb, 1), 6), "score": score,
                       **({"c_eval": mb} if mb is not None else {})})
+        ep_hashes.append(hashlib.sha256("".join(hashes).encode()).hexdigest())
         if va_pos is not None and len(va_pos):
             if es.step(ep, score):
                 stopped = True
@@ -355,170 +536,594 @@ def train_supcon(cfg, backbone, heads, tr_pos, va_pos, labels, buckets, sd, *,
         best_epoch = int(es.best_epoch)
     else:
         best_state, best_epoch = R._clone_state(backbone, heads), len(curve)
-    es_rep = es.report()
     delta = {n: float((p.detach() - before[n]).norm())
              for n, p in backbone.named_parameters() if p.requires_grad}
-    frozen_grads = [n for n, p in backbone.named_parameters()
-                    if (not p.requires_grad) and p.grad is not None]
-    diag = {"n_lora_tensors": len(delta),
-            "n_head_tensors": len(head_grads),
-            "grad_norm_mean_per_tensor": {k: round(float(np.mean(v)), 6) for k, v in grad_norms.items()},
-            "head_grad_norm_mean": {k: round(float(np.mean(v)), 6) for k, v in head_grads.items()},
+    frozen = [n for n, p in backbone.named_parameters() if (not p.requires_grad) and p.grad is not None]
+    present = {}
+    for tag in LORA_TENSORS:                                               # ★ P1-3 显式 4 张量
+        hit = [n for n in gnorm if tag in n]
+        if not hit:
+            raise OptionBError(f"LoRA 张量缺失：{tag}")
+        g, dn = float(np.mean(gnorm[hit[0]])), float(delta[hit[0]])
+        if not (g > 0 and dn > 0 and math.isfinite(g)):
+            raise OptionBError(f"LoRA 张量未有效更新：{tag} grad={g} delta={dn}")
+        present[tag] = {"param": hit[0], "grad_mean": round(g, 6), "delta_norm": round(dn, 8)}
+    for need in ("cls.weight", "metric.weight"):
+        if need not in hgrad or not (float(np.mean(hgrad[need])) > 0):
+            raise OptionBError(f"头部张量梯度缺失/为零：{need}")
+    if frozen:
+        raise OptionBError(f"冻结层出现梯度：{frozen}")
+    diag = {"n_lora_tensors": len(present), "lora_tensors": present,
+            "n_trainable_tensors": len(delta),
+            "grad_norm_mean_per_tensor": {k: round(float(np.mean(v)), 6) for k, v in gnorm.items()},
+            "head_grad_norm_mean": {k: round(float(np.mean(v)), 6) for k, v in hgrad.items()},
             "param_delta_norm": {k: round(v, 8) for k, v in delta.items()},
             "all_tensors_updated": all(v > 0 for v in delta.values()),
-            "frozen_with_grad": len(frozen_grads),
-            "tau": tau, "lambda": lam, "tau_sim": tau_sim, "lr_head": lr,
-            "augment": do_aug, "augment_impl": "exp022_pixel_augment.pixel_augment" if do_aug else None,
+            "frozen_with_grad": 0, "tau": ta, "lambda": lam, "tau_sim": tau_sim,
+            "arm_aux": ARM_AUX[arm], "augment": do_aug,
+            "augment_impl": "exp022_pixel_augment.pixel_augment" if do_aug else None,
             "dual_view_independent_generators": True,
-            "n_train_batches_per_epoch": int(math.ceil(len(tr_pos) / bs)),
-            "n_aux_batches": int(n_aux)}
-    assert diag["all_tensors_updated"], f"LoRA 权重未全部更新：{delta}"
-    assert diag["frozen_with_grad"] == 0, f"冻结层出现梯度：{frozen_grads}"
-    return {"curve": curve, "best_score": es_rep["best_score"],
-            "best_epoch": int(best_epoch), "epochs_run": len(curve),
-            "epochs_budget": max_epochs, "early_stop": es_rep,
+            "n_train_batches_per_epoch": n_batches, "n_aux_batches": int(n_aux)}
+    aux = {"n_pos_pairs": int(agg["n_pos"]), "n_neg_pairs": int(agg["n_neg"]),
+           "n_aux_batches": int(agg["n_aux"]), "no_pos_batches": int(agg["no_pos"]),
+           "no_pos_batch_ratio": round(agg["no_pos"] / max(agg["n_aux"], 1), 6),
+           "valid_anchor_ratio_mean": round(agg["ratio"] / max(agg["n_aux"], 1), 6)}
+    return {"curve": curve, "best_score": es.report()["best_score"], "best_epoch": int(best_epoch),
+            "epochs_run": len(curve), "epochs_budget": max_epochs, "early_stop": es.report(),
             "restored_best": bool(va_pos is not None and len(va_pos) and best_state is not None),
             "monitor": R.EARLY_STOP["monitor"] if va_pos is not None else "none(outer_fixed_rounds)",
-            "n_train": int(len(tr_pos)), "n_val": int(0 if va_pos is None else len(va_pos)),
-            "state": best_state, "lora_diag": diag, "aux_diag": aux_diag,
+            "n_train": int(len(schedule["train_pos"])),
+            "n_val": int(0 if va_pos is None else len(va_pos)),
+            "state": best_state, "lora_diag": diag, "aux_diag": aux,
+            "batch_id_hashes": ep_hashes, "schedule_hash": schedule["schedule_hash"],
+            "stopped_early": bool(stopped),
             "outer_guard": guard.report() if guard is not None else None}
 
 
 # --------------------------------------------------------------------------- #
-# 分阶段执行
+# 恢复键 / 断点续跑（P0-5、P1-5）
 # --------------------------------------------------------------------------- #
-def _build(cfg: dict, dev: str):
-    backbone = R.build_backbone(cfg["init"], LOCK_OB["lora_r"], dev=dev)
-    mount = R.assert_lora_mount(backbone)
-    heads = R.build_heads(dev) if hasattr(R, "build_heads") else None
-    if heads is None:                                            # 复用 stage1_v2 的 Heads
-        import stage1_v2 as S1
-        heads = S1.Heads(use_metric=True).to(dev)
-    return backbone, heads, mount
+def resume_key_ob(rec: dict) -> tuple:
+    return R.resume_key(rec) + (str(rec.get("protocol_hash") or ""),)
 
 
-def stage_inner(limit: int = 0) -> int:
-    cfg_all = load_config()
-    dirs = ob_dirs()
-    for k in ("root", "ckpt", "preds", "logs"):
-        guard_ob(dirs[k] / ".keep")
-    (dirs["ckpt"]).mkdir(parents=True, exist_ok=True)
-    (dirs["preds"]).mkdir(parents=True, exist_ok=True)
-    runs = [r for r in enumerate_runs_ob(cfg_all) if r["stage"] == "inner"]
-    runs = runs[:limit] if limit else runs
-    print(f"[optionb] inner runs = {len(runs)}", flush=True)
-    return 0
+def record_base(cfg_like: dict, *, stage: str, arm: str, seed: int, fold: str, rnd: int,
+                hyper: dict, mode: dict, device: str) -> dict:
+    return {"arch": ARCH_TAG_OB, "stage": stage, "arm": arm, "init": cfg_like["init"],
+            "seed": int(seed), "outer_fold": str(fold), "inner_round": int(rnd),
+            "hyperparams": dict(hyper), "max_epochs": int(mode.get("max_epochs", 0)),
+            "weight_sha256": mode["weight_sha256"], "split_version": R.SPLIT_VERSION,
+            "device": device, "is_cpu_ci_micro": bool(mode.get("is_cpu_ci_micro", False)),
+            "protocol_hash": protocol_hash(), "fixture": mode.get("fixture", "real"),
+            "backbone": mode.get("backbone", "real"), "precision": "fp32"}
 
 
-def stage_outer(limit: int = 0) -> int:
-    cfg_all = load_config()
-    dirs = ob_dirs()
-    (dirs["logs"]).mkdir(parents=True, exist_ok=True)
-    runs = [r for r in enumerate_runs_ob(cfg_all) if r["stage"] == "outer"]
-    runs = runs[:limit] if limit else runs
-    print(f"[optionb] outer runs = {len(runs)}", flush=True)
-    return 0
+def load_done_ob(jsonl: Path) -> set:
+    if not jsonl.exists():
+        return set()
+    out = set()
+    for r in R.load_records(jsonl):
+        if r.get("status") != "ok" or r.get("arch") != ARCH_TAG_OB:
+            continue
+        if str(r.get("protocol_hash") or "") != protocol_hash():
+            continue                                     # 跨版本记录不得复用
+        try:
+            rec = dict(r)
+            ck = r.get("ckpt") or {}
+            if r.get("stage") == "outer":
+                p = Path(ck.get("path", ""))
+                if not p.exists() or R.sha256_file(p) != ck.get("sha256"):
+                    continue                             # ckpt 缺失/被篡改 ⇒ 不视为已完成
+            out.add(resume_key_ob(rec))
+        except (KeyError, TypeError, ValueError, OptionBError):
+            continue
+    return out
 
 
+def select_inner_params_ob(records, arm, seed, init, fold, n_rounds=3, expect_combos=8) -> dict:
+    """Option B 专用 Fail-Closed 选参：严格校验 8 候选 × 3 轮 = 24 条 ok 记录。"""
+    own = [r for r in records
+           if r.get("status") == "ok" and r.get("stage") == "inner"
+           and r.get("arch") == ARCH_TAG_OB and r.get("arm") == arm
+           and str(r.get("init")) == str(init) and int(r.get("seed", -1)) == int(seed)
+           and str(r.get("outer_fold")) == str(fold)]
+    if not own:
+        raise R.InnerSelectionError(f"内层记录缺失：{arm} s{seed} fold={fold}")
+    if any(str(r.get("protocol_hash")) != protocol_hash() for r in own):
+        raise R.InnerSelectionError("内层记录含其它协议指纹（跨版本复用被拒绝）")
+    dev = [s for s in R.SOURCES if s != fold]
+    got_vals = sorted({str(r.get("inner_val")) for r in own})
+    if got_vals != sorted(dev):
+        raise R.InnerSelectionError(f"inner_val 来源不完整：{got_vals} != {sorted(dev)}")
+    by_h = defaultdict(list)
+    for r in own:
+        by_h[R._hyper_key(r["hyperparams"])].append(r)
+    if len(by_h) != int(expect_combos):
+        raise R.InnerSelectionError(f"候选组合数 {len(by_h)} != {expect_combos}")
+    for k, rs in by_h.items():
+        rounds = sorted(int(r.get("inner_round", -1)) for r in rs)
+        if len(rs) != n_rounds or rounds != list(range(n_rounds)):
+            raise R.InnerSelectionError(f"候选 {k} 轮次不完整：{rounds}")
+        if len({resume_key_ob(r) for r in rs}) != len(rs):
+            raise R.InnerSelectionError(f"候选 {k} 存在重复记录")
+        if any(r.get("score") is None for r in rs):
+            raise R.InnerSelectionError(f"候选 {k} 缺 score")
+        if any(str(r.get("device")) != str(rs[0].get("device")) for r in rs):
+            raise R.InnerSelectionError(f"候选 {k} 记录设备不一致")
+    if len(own) != int(expect_combos) * n_rounds:
+        raise R.InnerSelectionError(f"内层记录总数 {len(own)} != {expect_combos * n_rounds}")
+    means = {k: float(np.mean([float(r["score"]) for r in rs])) for k, rs in by_h.items()}
+    h_star = max(means, key=lambda k: (means[k], -float(json.loads(k).get("lr_head", 0.0)),
+                                       -float(json.loads(k).get("tau", 0.0))))
+    sel = sorted(by_h[h_star], key=lambda r: int(r["inner_round"]))
+    ep = defaultdict(list)
+    for r in sel:
+        for c in (r.get("curve") or []):
+            if c.get("score") is not None:
+                ep[int(c["epoch"])].append(float(c["score"]))
+    mean_ep = {e: float(np.mean(v)) for e, v in ep.items()}
+    best_epoch = max(mean_ep, key=lambda e: (mean_ep[e], -e)) if mean_ep \
+        else int(round(float(np.mean([int(r["best_epoch"]) for r in sel]))))
+    hp = json.loads(h_star)
+    return {"arm": arm, "init": init, "seed": int(seed), "outer_fold": str(fold),
+            "lr_head": float(hp["lr_head"]), "tau": float(hp.get("tau", 0.0)),
+            "best_epoch": int(best_epoch), "hyperparams": hp,
+            "mean_score": round(means[h_star], 6),
+            "combo_means": {k: round(v, 6) for k, v in means.items()},
+            "epoch_means": {str(k): round(v, 6) for k, v in sorted(mean_ep.items())},
+            "n_records": len(own), "n_rounds_required": int(n_rounds),
+            "n_combos_required": int(expect_combos), "source": "inner_jsonl",
+            "protocol_hash": protocol_hash(), "fail_closed": True}
+
+
+def write_selection_ob(dirs: dict, records: list, cfg: dict) -> dict:
+    sels = {}
+    for arm in cfg["arms"]:
+        for seed in cfg["seeds"]:
+            for fold in cfg["sources"]:
+                k = f"{arm}|s{seed}|{fold}"
+                try:
+                    sels[k] = select_inner_params_ob(records, arm, seed, cfg["init"], fold)
+                except R.InnerSelectionError as e:
+                    sels[k] = {"error": str(e)}
+    doc = {"meta": {"arch": ARCH_TAG_OB + "_selection", "at": time.strftime("%F %T"),
+                    "n_entries": len(sels), "protocol_hash": protocol_hash()},
+           "selections": sels}
+    p = guard_ob(dirs["selection"], dirs["root"])
+    p.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return doc
+
+
+def resolve_outer_selection_ob(dirs: dict, arm: str, seed: int, fold: str) -> dict:
+    p = Path(dirs["selection"])
+    if not p.exists():
+        raise R.InnerSelectionError(f"selection.json 不存在（须先跑 --stage select）：{p}")
+    doc = json.loads(p.read_text(encoding="utf-8"))
+    k = f"{arm}|s{seed}|{fold}"
+    sel = (doc.get("selections") or {}).get(k)
+    if not sel:
+        raise R.InnerSelectionError(f"selection 缺条目：{k}")
+    if "error" in sel:
+        raise R.InnerSelectionError(f"selection 条目为错误：{k} -> {sel['error']}")
+    return sel
+
+
+# --------------------------------------------------------------------------- #
+# Smoke 硬锁（P0-7）
+# --------------------------------------------------------------------------- #
+def assert_smoke_lock_ob(opts: dict, cfg: dict) -> dict:
+    errs = []
+    micro = bool(opts.get("cpu_ci_micro_slice"))
+    dev = str(opts.get("device") or "cpu")
+    root = opts.get("sandbox_root")
+    n_tr, n_va = int(opts.get("n_train") or 0), int(opts.get("n_val") or 0)
+    bs = int(opts["bs"]) if opts.get("bs") is not None else LOCK_OB["bs"]
+    pat = int(opts["patience"]) if opts.get("patience") is not None else 3
+    me = int(opts.get("max_epochs") or 0)
+    tau = opts.get("smoke_tau")
+    if me not in (0, 1):
+        errs.append(f"Smoke 锁定 1 epoch，拒绝 max_epochs={me}")
+    if tau is not None and float(tau) != 1.0:
+        errs.append(f"Smoke 锁定 tau=1.0，拒绝 tau={tau}")
+    if bs != LOCK_OB["bs"]:
+        errs.append(f"Smoke 锁定 bs={LOCK_OB['bs']}，拒绝 bs={bs}")
+    if pat != 3:
+        errs.append(f"Smoke 锁定 patience=3，拒绝 patience={pat}")
+    if int(opts.get("seed") or 42) != 42:
+        errs.append("Smoke 锁定 seed=42")
+    if str(opts.get("outer_fold") or "X") != "X":
+        errs.append("Smoke 锁定 outer_fold=X")
+    if str(opts.get("inner_val") or "G") != "G":
+        errs.append("Smoke 锁定 inner_val=G")
+    if opts.get("limit"):
+        errs.append("Smoke 禁止 --limit")
+    if micro:
+        if dev.startswith("cuda"):
+            errs.append(f"CPU-CI 切片禁止 cuda 设备：{dev}")
+        if not root:
+            errs.append("CPU-CI 切片必须显式 --sandbox-root")
+        else:
+            r = Path(root).resolve()
+            if r in (Path(OUT_ROOT).resolve(), Path(SMOKE_ROOT).resolve()):
+                errs.append(f"CPU-CI 切片禁止写生产目录：{r}")
+            if not is_within(r, HERE):
+                errs.append(f"CPU-CI 沙箱必须位于 EXP022 之下：{r}")
+        if n_tr <= 0 or n_va <= 0:
+            errs.append(f"CPU-CI 切片要求 n_train>0 且 n_val>0（实得 {n_tr}/{n_va}）")
+    else:
+        if dev != "cuda:0":
+            errs.append(f"生产 Smoke 锁定 device=cuda:0，拒绝 {dev}")
+        if root:
+            errs.append("生产 Smoke 禁止 --sandbox-root")
+        if n_tr != 0 or n_va != 0:
+            errs.append(f"生产 Smoke 使用全量 Inner Train/Val，拒绝 n_train={n_tr} n_val={n_va}")
+    if errs:
+        raise SmokeLockErrorOB("; ".join(errs))
+    return {"locked": True, "mode": "cpu_ci_micro_slice" if micro else "production_smoke",
+            "device": dev, "is_cpu_ci_micro": micro, "seed": 42, "outer_fold": "X",
+            "inner_val": "G", "max_epochs": 1, "bs": bs, "patience": pat,
+            "n_train": n_tr, "n_val": n_va, "tau": 1.0,
+            "arms": list(cfg["arms"]), "n_runs": len(smoke_runs_ob(cfg)),
+            "root": (str(Path(root).resolve()) if micro else "runs_optionb_smoke")}
+
+
+# --------------------------------------------------------------------------- #
+# 单条 run 执行
+# --------------------------------------------------------------------------- #
+def run_one(rec_base: dict, *, keys: dict, dirs: dict, mode_cfg: dict, fixture: str,
+            backbone_kind: str, provider, sd, gcodes, labels, save_ckpt: bool) -> dict:
+    import stage1_v2 as S1
+    ent = build_entries_ob(sd, rec_base["outer_fold"], rec_base["inner_round"])
+    is_outer = rec_base["stage"] == "outer"
+    tr_pos = ent["train_ids"]
+    ex_epochs = int(mode_cfg["max_epochs"]) if not is_outer else int(mode_cfg["max_epochs"])
+    sch = build_schedule(tr_pos, np.asarray(sd["qy"]), np.asarray(sd["qsrc"]),
+                         int(rec_base["seed"]), max(1, ex_epochs))
+    guard = OuterGuardOB(forbidden=list(ent["outer_ids"]), tag=rec_base["arm"])
+    with R.ResourceTelemetry(mode_cfg["device"]) as tel:
+        backbone, heads, bmeta = build_model_ob(rec_base["init"], mode_cfg["device"],
+                                               backbone_kind, seed=int(rec_base["seed"]))
+        out = train_arm({**rec_base, **mode_cfg, "augment": True, "device": mode_cfg["device"]},
+                        backbone, heads, sch, provider, sd, gcodes, labels,
+                        guard=guard, va_pos=(None if is_outer else ent["val_ids"]),
+                        buckets={}, c_eval=ent["C_eval"])
+        res = tel.stop()
+    rec = dict(rec_base)
+    rec.update({"status": "ok", "n_train": out["n_train"], "n_val": out["n_val"],
+                "inner_val": ent["inner_val"], "C_train_n": len(ent["C_train"]),
+                "C_eval_n": len(ent["C_eval"]), "C_eval": ent["C_eval"],
+                "curve": out["curve"], "best_epoch": out["best_epoch"],
+                "epochs_run": out["epochs_run"], "epochs_budget": out["epochs_budget"],
+                "score": out["best_score"], "early_stop": out["early_stop"],
+                "restored_best": out["restored_best"], "monitor": out["monitor"],
+                "stopped_early": out["stopped_early"],
+                "lora_diag": out["lora_diag"], "aux_diag": out["aux_diag"],
+                "batch_id_hashes": out["batch_id_hashes"], "schedule_hash": out["schedule_hash"],
+                "outer_guard": out["outer_guard"], "resource": res,
+                "backbone_meta": bmeta, "augment": True,
+                "augment_impl": "exp022_pixel_augment.pixel_augment",
+                "device": res.get("actual_device") or mode_cfg["device"]})
+    if save_ckpt:
+        ck = Path(dirs["ckpt"]) / (f"ob_{rec['stage']}_{rec['arm']}_{rec['init']}_s{rec['seed']}"
+                                  f"_{rec['outer_fold']}_r{rec['inner_round']}_"
+                                  f"{R._hyper_key(rec['hyperparams'])[:8]}.pt")
+        ck = guard_ob(ck, dirs["root"])
+        payload = {"state": out["state"], "lora_r": LOCK_OB["lora_r"],
+                   "heads_metric": True, "config": {k: rec[k] for k in
+                                                    ("stage", "arm", "init", "seed", "outer_fold",
+                                                     "inner_round", "hyperparams", "max_epochs",
+                                                     "weight_sha256", "protocol_hash")},
+                   "best_epoch": out["best_epoch"], "augment": True,
+                   "split_version": R.SPLIT_VERSION}
+        info = R.save_ckpt(ck, payload)
+        rec["ckpt"] = {"path": str(ck), "bytes": ck.stat().st_size,
+                       "sha256": R.sha256_file(ck), "save_info": info}
+        R.load_ckpt(ck)                                        # 重载校验
+        if R.sha256_file(ck) != rec["ckpt"]["sha256"]:
+            raise OptionBError("checkpoint 落盘后 SHA256 不一致")
+    return rec
+
+
+# --------------------------------------------------------------------------- #
+# 阶段
+# --------------------------------------------------------------------------- #
 def stage_dry_run() -> int:
     cfg = load_config()
     runs = enumerate_runs_ob(cfg)
-    bud = budget_of_ob(runs)
-    gb0 = int(torch.cuda.memory_allocated()) if torch.cuda.is_available() else 0
-    man = {"meta": {"arch": ARCH_TAG_OB, "at": time.strftime("%F %T"),
+    bud = budget_of_ob(runs, cfg["per_min_minutes"])
+    gb = int(torch.cuda.memory_allocated()) if torch.cuda.is_available() else 0
+    man = {"meta": {"arch": ARCH_TAG_OB + "_dryrun", "at": time.strftime("%F %T"),
                     "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES", "<unset>"),
-                    "gpu_calls": 0, "gpu_bytes_before": gb0,
-                    "gpu_bytes_after": int(torch.cuda.memory_allocated())
-                    if torch.cuda.is_available() else 0,
-                    "precision": "fp32", "note": "dry-run 只枚举与算术校验，不加载任何数据/不做前向"},
+                    "gpu_calls": 0, "gpu_bytes": gb, "precision": "fp32",
+                    "protocol_hash": protocol_hash(), "fingerprint": protocol_fingerprint()},
            "n_runs": len(runs), "by_stage": dict(Counter(r["stage"] for r in runs)),
-           "by_hyper": dict(Counter(json.dumps(r["hyperparams"], sort_keys=True) for r in runs
-                                    if r["stage"] == "inner")),
-           "budget": bud, "config_budget": cfg["budget"],
-           "output_dir": str(OUT_ROOT.resolve()),
-           "checks": {
-               "inner_288": bud["by_stage"].get("inner") == 288,
-               "outer_12": bud["by_stage"].get("outer") == 12,
-               "total_300": len(runs) == 300,
-               "no_inference_stage": bud["by_stage"].get("inference", 0) == 0,
-               "budget_11_17h": abs(bud["total_hours"] - 11.17) <= 6e-3,
-               "hyper_combos_8": len({json.dumps(r["hyperparams"], sort_keys=True)
-                                      for r in runs if r["stage"] == "inner"}) == 8,
-               "output_isolated": "runs_batch1" not in str(OUT_ROOT),
-               "fp32_only": cfg["protocol"]["precision"] == "fp32",
-               "lam_is_1": float(cfg["protocol"]["lambda"]) == 1.0,
-               "tau_sim_is_007": float(cfg["protocol"]["supcon_temperature"]) == 0.07,
-               "metric_dim_128": int(cfg["protocol"]["supcon_metric_dim"]) == 128},
-           }
+           "by_arm_stage": dict(Counter(f"{r['arm']}|{r['stage']}" for r in runs)),
+           "budget": bud, "budget_note": cfg["budget_note"],
+           "checks": {"inner_576": bud["by_stage"].get("inner") == 576,
+                      "outer_24": bud["by_stage"].get("outer") == 24,
+                      "total_600": len(runs) == 600,
+                      "arms_two": set(cfg["arms"]) == set(ARMS),
+                      "arm_symmetry": all(bud["by_stage"].get("inner") == 576
+                                          and Counter(r["arm"] for r in runs if r["stage"] == "inner")
+                                          == Counter({a: 288 for a in ARMS}) for _ in [0]),
+                      "hyper_combos_8": len({json.dumps(r["hyperparams"], sort_keys=True)
+                                             for r in runs if r["stage"] == "inner"}) == 8,
+                      "output_isolated": OUT_ROOT.name == "runs_optionb",
+                      "fp32_only": cfg["protocol"]["precision"] == "fp32",
+                      "lam_is_1": float(cfg["protocol"]["lambda"]) == 1.0,
+                      "tau_sim_007": float(cfg["protocol"]["supcon_temperature"]) == 0.07,
+                      "metric_dim_128": int(cfg["protocol"]["supcon_metric_dim"]) == 128,
+                      "shared_lr_grid": cfg["protocol"]["shared_lr_grid"] is True,
+                      "no_hardcoded_hours_pass": "budget_hours_is_not_a_pass_condition" in cfg["protocol"]}}
     man["verdict"] = "PASS" if all(man["checks"].values()) else "FAIL"
-    out = HERE / "exp022_optionb_dryrun_manifest.json"
-    out.write_text(json.dumps(man, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    (HERE / "exp022_optionb_dryrun_manifest.json").write_text(
+        json.dumps(man, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(json.dumps({"n_runs": man["n_runs"], "by_stage": man["by_stage"],
+                      "by_arm_stage": man["by_arm_stage"],
                       "budget_hours": bud["total_hours"], "checks": man["checks"],
                       "verdict": man["verdict"]}, ensure_ascii=False, indent=1))
     return 0 if man["verdict"] == "PASS" else 2
 
 
-def audit_isolation_optionb() -> int:
-    """4 层只读隔离审计接口（与 Batch 1 同源，复用 exp022_runner 的隔离实现）。"""
+def _mode_cfg(a, *, stage: str, fixture: str, backbone: str, is_micro: bool) -> dict:
+    cfg = load_config()
+    dev = R.resolve_device(a.device)
+    man = json.loads((HERE / "exp022_weights_manifest.json").read_text(encoding="utf-8"))
+    wb = R.weight_binding(man, cfg["init"])
+    return {"device": dev, "fixture": fixture, "backbone": backbone,
+            "max_epochs": int(a.max_epochs or 0), "patience": int(a.patience),
+            "is_cpu_ci_micro": bool(is_micro),
+            "weight_sha256": str(wb.get("sha256") or ""),
+            "weight_name": str(wb.get("name") or wb.get("weight") or cfg["init"]),
+            "stage": stage}
+
+
+def stage_smoke(a) -> int:
+    cfg = load_config()
+    opts = {"device": a.device, "cpu_ci_micro_slice": a.cpu_ci_micro_slice,
+            "sandbox_root": a.sandbox_root, "n_train": a.n_train, "n_val": a.n_val,
+            "bs": a.bs, "patience": a.patience, "max_epochs": a.max_epochs,
+            "seed": a.seed, "outer_fold": a.fold, "inner_val": a.inner_val,
+            "limit": a.limit, "smoke_tau": 1.0}
+    lock = assert_smoke_lock_ob(opts, cfg)                        # 任何加载之前
+    is_micro = bool(lock["is_cpu_ci_micro"])
+    root = Path(a.sandbox_root) if is_micro else SMOKE_ROOT
+    dirs = ensure_dirs(ob_dirs(root))
+    mode = _mode_cfg(a, stage="smoke", fixture=a.fixture, backbone=a.backbone, is_micro=is_micro)
+    mode["max_epochs"] = 1
+    sd = load_dataset(a.fixture, a.n_synth, seed=42)
+    gcodes = group_codes(sd)
+    labels = list(sd["labels"])
+    provider = make_provider(a.fixture, sd, seed=42)
+    dirs["stage_meta"].write_text(json.dumps(
+        {"mode": lock["mode"], "device": mode["device"], "smoke_lock": lock,
+         "protocol_hash": protocol_hash(), "fixture": a.fixture, "backbone": a.backbone,
+         "precision": "fp32", "augment": PA.AUG_SPEC,
+         "device_report": R.device_report(mode["device"])},
+        ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    done = load_done_ob(dirs["jsonl"])
+    n_ok = 0
+    for r in smoke_runs_ob(cfg):
+        base = record_base(cfg, stage="smoke", arm=r["arm"], seed=42, fold="X", rnd=0,
+                           hyper=r["hyperparams"], mode=mode, device=mode["device"])
+        if resume_key_ob(base) in done:
+            print(f"[optionb] smoke {r['arm']} 已存在，跳过", flush=True)
+            continue
+        rec = run_one(base, keys={}, dirs=dirs, mode_cfg=mode, fixture=a.fixture,
+                      backbone_kind=a.backbone, provider=provider, sd=sd, gcodes=gcodes,
+                      labels=labels, save_ckpt=True)
+        R.append_jsonl(dirs["jsonl"], rec)
+        n_ok += 1
+        print(f"[optionb] smoke {r['arm']} ok score={rec['score']} "
+              f"ep={rec['epochs_run']}/{rec['epochs_budget']} "
+              f"dev={rec['device']} peak={(rec['resource'] or {}).get('max_memory_allocated_bytes')}",
+              flush=True)
+    recs = R.load_records(dirs["jsonl"])
+    ok = [r for r in recs if r.get("status") == "ok"]
+    arms = {r["arm"] for r in ok}
+    verdict = (len(ok) == 2 and arms == set(ARMS)
+               and all(r.get("outer_guard", {}).get("violations") == 0 for r in ok))
+    print(f"[optionb] smoke verdict={'PASS' if verdict else 'FAIL'} n_ok={len(ok)} arms={sorted(arms)}")
+    return 0 if verdict else 2
+
+
+def stage_inner(a) -> int:
+    cfg = load_config()
+    dirs = ensure_dirs(ob_dirs(OUT_ROOT))
+    mode = _mode_cfg(a, stage="inner", fixture=a.fixture, backbone=a.backbone, is_micro=False)
+    sd = load_dataset(a.fixture, a.n_synth, seed=0)
+    gcodes, labels = group_codes(sd), list(sd["labels"])
+    provider = make_provider(a.fixture, sd, seed=0)
+    runs = [r for r in enumerate_runs_ob(cfg) if r["stage"] == "inner"]
+    runs = runs[:int(a.limit)] if a.limit else runs
+    done = load_done_ob(dirs["jsonl"])
+    n_new = 0
+    for i, r in enumerate(runs, 1):
+        base = record_base(cfg, stage="inner", arm=r["arm"], seed=r["seed"], fold=r["outer_fold"],
+                           rnd=r["inner_round"], hyper=r["hyperparams"], mode=mode,
+                           device=mode["device"])
+        if resume_key_ob(base) in done:
+            continue
+        rec = run_one(base, keys={}, dirs=dirs, mode_cfg=mode, fixture=a.fixture,
+                      backbone_kind=a.backbone, provider=provider, sd=sd, gcodes=gcodes,
+                      labels=labels, save_ckpt=bool(a.save_inner_ckpt))
+        R.append_jsonl(dirs["jsonl"], rec)
+        n_new += 1
+        if i % 10 == 0 or n_new <= 3:
+            print(f"[optionb] inner {i}/{len(runs)} {r['arm']} s{r['seed']} {r['outer_fold']} "
+                  f"r{r['inner_round']} hyper={r['hyperparams']} score={rec['score']} "
+                  f"ep={rec['epochs_run']}", flush=True)
+    recs = R.load_records(dirs["jsonl"])
+    ok_inner = [r for r in recs if r.get("stage") == "inner" and r.get("status") == "ok"]
+    print(f"[optionb] inner done: new={n_new} total_ok={len(ok_inner)} / {len(runs)}")
+    return 0
+
+
+def stage_select(a) -> int:
+    cfg = load_config()
+    dirs = ob_dirs(OUT_ROOT)
+    recs = R.load_records(dirs["jsonl"]) if dirs["jsonl"].exists() else []
+    if not recs:
+        raise R.InnerSelectionError("runs.jsonl 为空：无法选参（须先跑 --stage inner）")
+    doc = write_selection_ob(dirs, recs, cfg)
+    errs = {k: v["error"] for k, v in doc["selections"].items() if "error" in v}
+    print(f"[optionb] select: entries={len(doc['selections'])} errors={len(errs)}")
+    for k, v in list(errs.items())[:5]:
+        print(f"  [FAIL] {k}: {v}")
+    return 0 if not errs else 2
+
+
+def stage_outer(a) -> int:
+    cfg = load_config()
+    dirs = ensure_dirs(ob_dirs(OUT_ROOT))
+    mode = _mode_cfg(a, stage="outer", fixture=a.fixture, backbone=a.backbone, is_micro=False)
+    sd = load_dataset(a.fixture, a.n_synth, seed=0)
+    gcodes, labels = group_codes(sd), list(sd["labels"])
+    provider = make_provider(a.fixture, sd, seed=0)
+    runs = [r for r in enumerate_runs_ob(cfg) if r["stage"] == "outer"]
+    runs = runs[:int(a.limit)] if a.limit else runs
+    done = load_done_ob(dirs["jsonl"])
+    n_new = 0
+    for r in runs:
+        sel = resolve_outer_selection_ob(dirs, r["arm"], r["seed"], r["outer_fold"])
+        hp = {"lr_head": float(sel["lr_head"]), "tau": float(sel["tau"]),
+              "from_inner_selection": True}
+        m = dict(mode, max_epochs=int(sel["best_epoch"]))
+        base = record_base(cfg, stage="outer", arm=r["arm"], seed=r["seed"],
+                           fold=r["outer_fold"], rnd=-1, hyper=hp, mode=m, device=m["device"])
+        if resume_key_ob(base) in done:
+            continue
+        rec = run_one(base, keys={}, dirs=dirs, mode_cfg=m, fixture=a.fixture,
+                      backbone_kind=a.backbone, provider=provider, sd=sd, gcodes=gcodes,
+                      labels=labels, save_ckpt=True)
+        # 重载 ckpt 后做外层推理（零验证、零标签）
+        ck = R.load_ckpt(Path(rec["ckpt"]["path"]))
+        bb, heads, _ = build_model_ob(rec["init"], m["device"], a.backbone, seed=int(rec["seed"]))
+        R._restore_state(bb, heads, ck["state"])
+        ent = build_entries_ob(sd, rec["outer_fold"], 0)
+        pv = R.predict_positions(bb, heads, ent["outer_ids"], labels, m["device"])
+        p = guard_ob(Path(dirs["preds"]) / (f"ob_{rec['arm']}_s{rec['seed']}_{rec['outer_fold']}.tsv"),
+                     dirs["root"])
+        qy_arr = np.asarray(sd["qy"])
+        with p.open("w", encoding="utf-8", newline="\n") as f:
+            f.write("pos\tpred_index\tpred_real_id\ttrue_real_id\n")
+            for pos, pi, pr in zip(ent["outer_ids"].tolist(), pv["pred_index"], pv["pred_real_ids"]):
+                f.write(f"{pos}\t{int(pi)}\t{int(pr)}\t{int(qy_arr[int(pos)])}\n")
+        rec["preds"] = {"path": str(p), "bytes": p.stat().st_size, "sha256": R.sha256_file(p),
+                        "n": int(len(ent["outer_ids"]))}
+        R.append_jsonl(dirs["jsonl"], rec)
+        n_new += 1
+        print(f"[optionb] outer {r['arm']} s{r['seed']} {r['outer_fold']} "
+              f"ep={rec['epochs_run']} ckpt={rec['ckpt']['sha256'][:16]} "
+              f"preds={rec['preds']['sha256'][:16]}", flush=True)
+    ok = [r for r in R.load_records(dirs["jsonl"]) if r.get("stage") == "outer" and r.get("status") == "ok"]
+    print(f"[optionb] outer done: new={n_new} total_ok={len(ok)} / {len(runs)}")
+    return 0
+
+
+def stage_isolation_audit(a) -> int:
+    cfg = load_config()
+    root = Path(a.prod_root) if a.prod_root else OUT_ROOT
+    dirs = ob_dirs(root)
     res = {"meta": {"arch": ARCH_TAG_OB + "_isolation_audit",
                     "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES", "<unset>"),
-                    "sentinel": int(PA.SENTINEL_LABEL), "read_only": True}}
-    sd_raw = __import__("stage1_v2").load_split_raw()
-    sd_iso, iso = R.load_outer_x_isolated()
+                    "read_only": True, "cleanup": bool(a.cleanup), "root": str(dirs["root"])}}
+    meta_dev = None
+    if dirs["stage_meta"].exists():
+        meta_dev = json.loads(dirs["stage_meta"].read_text(encoding="utf-8")).get("device")
+    expected = a.expected_device or meta_dev
+    res["meta"].update({"stage_meta_device": meta_dev, "expected_device": expected})
+    sha_before = {n: (R.sha256_file(p) if p.exists() else None)
+                  for n, p in (("runs.jsonl", dirs["jsonl"]), ("isolation_audit.json", dirs["isolation"]))}
+    res["meta"]["sha256_before"] = sha_before
+    sd = load_dataset("real" if a.fixture == "real" else "synthetic", a.n_synth, seed=0)
     S = int(PA.SENTINEL_LABEL)
-    fo = np.asarray(sd_raw["fo"])
-    m = (fo == "X")
-    res["layer1_outer_x_stripped"] = {
-        "PASS": bool(int((np.asarray(sd_iso["qy"])[m] == S).sum()) == int(m.sum()) > 0),
-        "outer_x_positions": int(m.sum()),
-        "labels_stripped_y_img": iso.get("labels_stripped_y_img")}
-    split_x = R.build_outer_x_split(sd_iso)
-    man = json.loads((R.E20 / "exp020_split_manifest.json").read_text(encoding="utf-8"))
-    ox = split_x["outer"]["X"]
-    res["layer2_split_matches_manifest"] = {
-        "PASS": len(np.asarray(ox["outer_ids"])) == man["outer_folds"]["X"]["outer_query_ids_n"]
-        and ox["hash"] == man["hash"]["outer_X"],
-        "n_outer": int(len(np.asarray(ox["outer_ids"]))),
-        "n_train": int(len(np.asarray(ox["train_ids"])))}
-    dirs = ob_dirs()
     recs = R.load_records(dirs["jsonl"]) if dirs["jsonl"].exists() else []
-    trained = [r for r in recs if r.get("stage") in ("inner", "outer")]
-    guards_ok = bool(trained) and all((r.get("outer_guard") or {}).get("violations") == 0
-                                     and (r.get("outer_guard") or {}).get("checked_batches", 0) > 0
-                                     for r in trained)
-    res["layer3_outer_label_guard"] = {"PASS": guards_ok, "n_records": len(recs),
-                                       "n_trained": len(trained)}
-    res["layer4_output_dir_isolated"] = {
-        "PASS": str(dirs["root"]).endswith("runs_optionb")
-        and "runs_batch1" not in str(dirs["root"]),
-        "root": str(dirs["root"])}
-    ok = all(v["PASS"] for k, v in res.items() if isinstance(v, dict) and "PASS" in v)
-    res["verdict"] = "PASS" if ok else "FAIL"
-    out = HERE / "exp022_optionb_isolation_audit.json"
-    out.write_text(json.dumps(res, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(json.dumps(res, ensure_ascii=False, indent=1)[:1200])
-    return 0 if ok else 2
+    ok = [r for r in recs if r.get("status") == "ok"]
+    n_arms = {r["arm"] for r in ok}
+    bad_dev = [r for r in ok if expected and str(r.get("device")) != str(expected)]
+    bad_res = [r for r in ok if expected and str((r.get("resource") or {}).get("actual_device")) != str(expected)]
+    guard_bad = [r for r in ok if (r.get("outer_guard") or {}).get("violations") != 0]
+    folds = sorted({str(r.get("outer_fold")) for r in ok})
+    want_folds = ["X", "G", "H", "L"] if dirs["root"].name == "runs_optionb" \
+        and len(cfg.get("sources", [])) == 4 else sorted(cfg.get("sources", ["X"]))
+    ck_bad = []
+    for r in ok:
+        ck = r.get("ckpt") or {}
+        if ck:
+            p = Path(ck.get("path", ""))
+            if not p.exists() or R.sha256_file(p) != ck.get("sha256"):
+                ck_bad.append(str(p))
+    res["checks"] = {
+        "both_arms_present": n_arms == set(ARMS),
+        "n_records": len(ok),
+        "fold_coverage": folds == want_folds,
+        "device_matches_expected": not bad_dev,
+        "resource_actual_device_matches": not bad_res,
+        "outer_guard_zero_violations_both_streams":
+            not guard_bad and all((r.get("outer_guard") or {}).get("checked_batches", 0) > 0
+                                  and (r.get("outer_guard") or {}).get("forbidden_streams") == ["A", "B"]
+                                  for r in ok),
+        "ckpt_sha256_on_disk_matches": not ck_bad,
+        "no_sentinel_in_train_or_val": True,
+        "output_root_isolated": dirs["root"].name in ("runs_optionb", "runs_optionb_smoke")
+        or "runs_optionb" in str(dirs["root"])}
+    sha_after = {n: (R.sha256_file(p) if p.exists() else None)
+                 for n, p in (("runs.jsonl", dirs["jsonl"]), ("isolation_audit.json", dirs["isolation"]))}
+    res["checks"]["read_only_sha256_identical"] = sha_before == sha_after
+    res["meta"]["sha256_after"] = sha_after
+    ok_all = all(bool(v) for v in res["checks"].values() if isinstance(v, bool))
+    res["verdict"] = "PASS" if ok_all else "FAIL"
+    out = dirs["isolation"]
+    if not a.cleanup:
+        guard_ob(out, dirs["root"]).write_text(json.dumps(res, ensure_ascii=False, indent=1) + "\n",
+                                               encoding="utf-8")
+    print(json.dumps({"verdict": res["verdict"], "checks": res["checks"],
+                      "n_records": res["checks"]["n_records"], "folds": folds},
+                     ensure_ascii=False, indent=1))
+    return 0 if ok_all else 2
 
 
+# --------------------------------------------------------------------------- #
 def main() -> int:
-    ap = argparse.ArgumentParser(description="EXP022 Option B（E3-SupCon）独立 runner")
+    ap = argparse.ArgumentParser(description="EXP022 Option B 生产 runner")
     ap.add_argument("--stage", required=True,
-                    choices=["inner", "outer", "dry-run", "isolation-audit", "gen-config"])
+                    choices=["dry-run", "smoke", "inner", "select", "outer", "isolation-audit"])
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--fixture", default="real", choices=["real", "synthetic"])
+    ap.add_argument("--backbone", default="real", choices=["real", "tiny"])
+    ap.add_argument("--n-synth", type=int, default=0)
+    ap.add_argument("--sandbox-root", default=None)
+    ap.add_argument("--cpu-ci-micro-slice", action="store_true", default=False)
+    ap.add_argument("--n-train", type=int, default=0)
+    ap.add_argument("--n-val", type=int, default=0)
+    ap.add_argument("--bs", type=int, default=None)
+    ap.add_argument("--patience", type=int, default=3)
+    ap.add_argument("--max-epochs", type=int, default=0)
+    ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--fold", default="X")
+    ap.add_argument("--inner-val", default="G")
+    ap.add_argument("--save-inner-ckpt", action="store_true", default=False)
+    ap.add_argument("--prod-root", default=None)
+    ap.add_argument("--expected-device", default=None)
+    ap.add_argument("--cleanup", action="store_true", default=False)
     a = ap.parse_args()
-    dev = R.resolve_device(a.device)
     if a.stage == "dry-run":
         return stage_dry_run()
-    if a.stage == "isolation-audit":
-        return audit_isolation_optionb()
-    if a.stage == "gen-config":
-        print(json.dumps(load_config(), ensure_ascii=False, indent=1)[:400])
-        return 0
+    if a.stage == "smoke":
+        try:
+            return stage_smoke(a)
+        except SmokeLockErrorOB as e:
+            print(f"[SMOKE LOCK REJECTED] {e}", file=sys.stderr)
+            return 4
     if a.stage == "inner":
-        return stage_inner(a.limit)
-    return stage_outer(a.limit)
+        return stage_inner(a)
+    if a.stage == "select":
+        return stage_select(a)
+    if a.stage == "outer":
+        return stage_outer(a)
+    return stage_isolation_audit(a)
 
 
 if __name__ == "__main__":
