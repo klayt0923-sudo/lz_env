@@ -1,8 +1,8 @@
 ==============================================================
-EXP022 OptionB · Wave 4.1 P0-7 CLEAN BATCH (strict CPU-only)
-DATE_UTC=2026-12-13T08:09:01Z
+EXP022 OptionB · Wave 5b FINAL CLEAN REGRESSION (strict CPU-only)
+DATE_UTC=2026-12-13T09:25:02Z
 HOST=lhdx-WS-C621E-SAGE-Series
-CWD=/tmp/ob_w4_1/experiments/exp_022_universal_vision_baselines
+CWD=/tmp/ob_w5b/experiments/exp_022_universal_vision_baselines
 CMD=/home/lhdx/miniconda3/envs/lz_env/bin/python test_exp022_optionb_cpu.py
 PYTHON_BIN=/home/lhdx/miniconda3/envs/lz_env/bin/python
 PYTHON_VERSION=Python 3.10.22
@@ -10,9 +10,9 @@ TORCH_VERSION=2.5.1+cu121
 CUDA_AVAILABLE=False
 ENV: CUDA_VISIBLE_DEVICES=[] OMP_NUM_THREADS=4
 SHA256_BEFORE_BEGIN
-  173bfd4719562bb93d212d6d687c1a96127cde16bc8ae80cba036f3daae9c585  exp022_optionb_runner.py
-  926d27938750d5ffa110129e5625df635cf2cc093a1d131d1cbaa13a79db0e7c  test_exp022_optionb_cpu.py
-  209837747abc6d2e03951e90ac6f123996cfd6a0a8508eb2259e997b463fddfd  exp022_optionb_e2e_cpu.py
+  ca69268b09b04e3be32898095cf73f986fcbec8d0a0c1a02f1adbd7dbfa9cd14  exp022_optionb_runner.py
+  6c29b672690b5129760a6ed75843fc8ffbc5d4e3dc9fc8ed3490b2ef53d5e47f  test_exp022_optionb_cpu.py
+  21ae31046fcda0c6c3e7fdd282da32f94be4ee44e06b11cc76665c5077a6ac21  exp022_optionb_e2e_cpu.py
   15e9c2fe9c319c988912ba1970a2f3a8df42816830c6207bfa0a104441b61afb  exp022_optionb_config.json
 SHA256_BEFORE_END
 RUN_OUTPUT_BEGIN
@@ -27,10 +27,10 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
   [PASS] build_unpacks_tuple_and_concat_single_forward -> {"fa": [4, 768], "logits": [4, 118], "metric": [4, 128], "l2_normalized": 1.0, "mount": {"n_trainable_tensors": 4, "lora_trainable_params": 24576}}
   [PASS] inner_early_stop_and_rollback -> {"epochs_run": 2, "restored_best": true, "best_epoch": 1, "n_lora": 4, "aux": {"n_pos_pairs": 1336, "n_neg_pairs": 4480, "n_aux_batches": 6, "no_pos_batches": 0, "no_pos_batch_ratio": 0.0, "valid_anchor_ratio_mean": 1.0}}
   [PASS] selection_matrix_24_records_fail_closed -> {"n_records": 24, "tau*": 1.5, "lr*": 0.001, "best_epoch": 2, "incomplete_matrix_rejected": true}
-  [PASS] outer_zero_val_ckpt_reload -> {"n_val": 0, "epochs_run": 2, "ckpt_sha": "48668f3467e19eb6", "ckpt_bytes": 514772}
+  [PASS] outer_zero_val_ckpt_reload -> {"n_val": 0, "epochs_run": 2, "ckpt_sha": "853d077540fbcf6b", "ckpt_bytes": 515096}
   [PASS] resume_key_device_and_fingerprint_isolation -> {"n_done": 2, "key_len": 13, "cpu_hit": true, "cuda_miss": false}
   [PASS] smoke_lock_rejects_all_overrides -> {"bs_override": true, "patience_zero": true, "max_epochs_3": true, "n_train": true, "n_val": true, "seed_43": true, "fold_G": true, "tau_0": true, "limit": true, "micro_on_cuda": true, "micro_prod": true, "micro_no_root": true, "prod_with_r
-  [PASS] output_path_escape_rejected -> {"n_cases": 6, "all_rejected": true, "good_root": "/tmp/ob_w4_1/experiments/exp_022_universal_vision_baselines/runs_optionb"}
+  [PASS] output_path_escape_rejected -> {"n_cases": 6, "all_rejected": true, "good_root": "/tmp/ob_w5b/experiments/exp_022_universal_vision_baselines/runs_optionb"}
   [PASS] both_streams_forbidden_positions_blocked -> {"stream_a_blocked": true, "stream_b_blocked": true, "report": {"forbidden_n": 48, "checked_batches": 2, "violations": 0, "positions_by_stream": {"A": 4, "B": 4, "VAL": 0}, "forbidden_streams": ["A", "B"]}}
   [PASS] synthetic_provider_deterministic_zero_real_reads -> {"shape": [2, 224, 224], "dtype": "torch.uint8", "real_reads": 0}
   [PASS] wave1_outer_3_sources_and_fail_closed -> {"train_sources": ["G", "H", "L"], "n_val": 0, "missing_source_rejected": true, "wrong_anchor_rejected": true}
@@ -44,7 +44,7 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
   [PASS] wave3_exact_24_matrix_ok -> {"n": 24, "combos": 8, "lr*": 0.001, "tau*": 1.5, "best_epoch": 2}
   [PASS] wave3_negative_4_wrong_grid_rejected -> {"raised": true}
   [PASS] wave3_negative_5_mixed_device_rejected -> {"mixed_rejected": true, "prod_mode_devices": ["cuda:0"]}
-  [PASS] wave3_negative_6_stale_selection_rejected -> {"stale_rejected": true, "selection_sha": "db0096d41b79cfa9", "reverified_lr": 0.001, "reverified_tau": 1.5}
+  [PASS] wave3_negative_6_stale_selection_rejected -> {"stale_rejected": true, "selection_sha": "b3d26f7e13c26d8a", "reverified_lr": 0.001, "reverified_tau": 1.5}
   [PASS] wave3b_negative_7a_ckpt_tamper_rejected -> {"hit_before": true, "hit_after_tamper": false}
   [PASS] wave3b_negative_7b_preds_tamper_and_missing -> {"ok": true, "after_tamper": false, "after_delete": false}
   [PASS] wave3b_negative_7d_duplicate_ok_rejected -> {"raised": true}
@@ -73,23 +73,17 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
    "X"
   ],
   "artifacts": {
-   "ckpt_seen": 0,
-   "ckpt_present_n": 0,
-   "ckpt_sha_ok_n": 0,
-   "preds_seen": 0,
-   "preds_present_n": 0,
-   "preds_sha_ok_n": 0,
+   "ckpt_seen": 2,
+   "ckpt_present_n": 2,
+   "ckpt_sha_ok_n": 2,
+   "preds_seen": 2,
+   "preds_present_n": 2,
+   "preds_sha_ok_n": 2,
    "outer_guard_seen": 2,
    "resource_seen": 2,
    "protocol_hash_ok_n": 2,
-   "ckpt_required_modes": [
-    "full",
-    "smoke"
-   ],
-   "preds_required_modes": [
-    "full",
-    "outer"
-   ]
+   "artifact_errors": [],
+   "rule": "per-record stage: inner 默认无 / outer 必有 ckpt+preds / smoke 必有 ckpt"
   }
  },
  "checks": {
@@ -116,7 +110,7 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
  },
  "post_write_evidence_unchanged": true
 }
-  [PASS] wave3d_readonly_post_write_sha_and_no_overwrite -> {"rc": 0, "post_write_unchanged": true, "n_evidence": 2}
+  [PASS] wave3d_readonly_post_write_sha_and_no_overwrite -> {"rc": 0, "post_write_unchanged": true, "n_evidence": 6}
   [PASS] wave3d_report_no_overwrite_rejected -> {"rejected": true}
 {
  "verdict": "FAIL",
@@ -135,23 +129,17 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
    "X"
   ],
   "artifacts": {
-   "ckpt_seen": 0,
-   "ckpt_present_n": 0,
-   "ckpt_sha_ok_n": 0,
-   "preds_seen": 0,
-   "preds_present_n": 0,
-   "preds_sha_ok_n": 0,
+   "ckpt_seen": 1,
+   "ckpt_present_n": 1,
+   "ckpt_sha_ok_n": 1,
+   "preds_seen": 1,
+   "preds_present_n": 1,
+   "preds_sha_ok_n": 1,
    "outer_guard_seen": 1,
    "resource_seen": 1,
    "protocol_hash_ok_n": 1,
-   "ckpt_required_modes": [
-    "full",
-    "smoke"
-   ],
-   "preds_required_modes": [
-    "full",
-    "outer"
-   ]
+   "artifact_errors": [],
+   "rule": "per-record stage: inner 默认无 / outer 必有 ckpt+preds / smoke 必有 ckpt"
   }
  },
  "checks": {
@@ -197,23 +185,17 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
    "X"
   ],
   "artifacts": {
-   "ckpt_seen": 0,
-   "ckpt_present_n": 0,
-   "ckpt_sha_ok_n": 0,
-   "preds_seen": 0,
-   "preds_present_n": 0,
-   "preds_sha_ok_n": 0,
+   "ckpt_seen": 2,
+   "ckpt_present_n": 2,
+   "ckpt_sha_ok_n": 2,
+   "preds_seen": 2,
+   "preds_present_n": 2,
+   "preds_sha_ok_n": 2,
    "outer_guard_seen": 2,
    "resource_seen": 2,
    "protocol_hash_ok_n": 2,
-   "ckpt_required_modes": [
-    "full",
-    "smoke"
-   ],
-   "preds_required_modes": [
-    "full",
-    "outer"
-   ]
+   "artifact_errors": [],
+   "rule": "per-record stage: inner 默认无 / outer 必有 ckpt+preds / smoke 必有 ckpt"
   }
  },
  "checks": {
@@ -241,7 +223,7 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
  "post_write_evidence_unchanged": true
 }
   [PASS] wave3d_device_conflict_fails -> {"rc": 2}
-  [PASS] wave3d_fold_set_and_mode_counts_boolean_gates -> {"counts": {"n_ok": 2, "expected_n": 2, "per_arm": {"e3_nocontrast": 1, "e3_supcon": 1}, "expected_per_arm": 1, "folds": ["X"], "expected_folds": ["X"], "artifacts": {"ckpt_seen": 0, "ckpt_present_n": 0, "ckpt_sha_ok_n": 0, "preds_seen": 0,
+  [PASS] wave3d_fold_set_and_mode_counts_boolean_gates -> {"counts": {"n_ok": 2, "expected_n": 2, "per_arm": {"e3_nocontrast": 1, "e3_supcon": 1}, "expected_per_arm": 1, "folds": ["X"], "expected_folds": ["X"], "artifacts": {"ckpt_seen": 2, "ckpt_present_n": 2, "ckpt_sha_ok_n": 2, "preds_seen": 2,
   [PASS] wave3d_physical_sentinel_pos_and_neg -> {"violations": 0, "positions_checked": 288}
   [PASS] wave41_m1_real_split_calls_stage1_v2_and_fails_closed -> {"stage1_v2_calls": 1, "idx_groups": 12, "half_injection_rejected": true, "missing_entry_rejected": true}
   [PASS] wave41_m2_smoke_iso_contract_2728_3548_2426_G -> {"contract": "PASS", "outer_x": 2728, "inner_train": 3548, "inner_val": 2426, "inner_val_source": "G", "count_mismatch_rejected": true}
@@ -275,14 +257,8 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
    "outer_guard_seen": 2,
    "resource_seen": 2,
    "protocol_hash_ok_n": 2,
-   "ckpt_required_modes": [
-    "full",
-    "smoke"
-   ],
-   "preds_required_modes": [
-    "full",
-    "outer"
-   ]
+   "artifact_errors": [],
+   "rule": "per-record stage: inner 默认无 / outer 必有 ckpt+preds / smoke 必有 ckpt"
   }
  },
  "checks": {
@@ -337,14 +313,11 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
    "outer_guard_seen": 2,
    "resource_seen": 2,
    "protocol_hash_ok_n": 2,
-   "ckpt_required_modes": [
-    "full",
-    "smoke"
+   "artifact_errors": [
+    "smoke: ckpt 文件不存在 /tmp/ob_w5b/experiments/exp_022_universal_vision_baselines/_ob_ut/m3_missing/runs_optionb_smoke_ut/ckpt/absent_e3_nocontrast.pt",
+    "smoke: ckpt 文件不存在 /tmp/ob_w5b/experiments/exp_022_universal_vision_baselines/_ob_ut/m3_missing/runs_optionb_smoke_ut/ckpt/absent_e3_supcon.pt"
    ],
-   "preds_required_modes": [
-    "full",
-    "outer"
-   ]
+   "rule": "per-record stage: inner 默认无 / outer 必有 ckpt+preds / smoke 必有 ckpt"
   }
  },
  "checks": {
@@ -398,14 +371,13 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
    "outer_guard_seen": 2,
    "resource_seen": 2,
    "protocol_hash_ok_n": 2,
-   "ckpt_required_modes": [
-    "full",
-    "smoke"
+   "artifact_errors": [
+    "smoke: ckpt 字节数不符 1046 != 1040",
+    "smoke: ckpt SHA256 不匹配 /tmp/ob_w5b/experiments/exp_022_universal_vision_baselines/_ob_ut/m3_tamper/runs_optionb_smoke_ut/ckpt/smoke_e3_nocontrast.pt",
+    "smoke: ckpt 字节数不符 966 != 960",
+    "smoke: ckpt SHA256 不匹配 /tmp/ob_w5b/experiments/exp_022_universal_vision_baselines/_ob_ut/m3_tamper/runs_optionb_smoke_ut/ckpt/smoke_e3_supcon.pt"
    ],
-   "preds_required_modes": [
-    "full",
-    "outer"
-   ]
+   "rule": "per-record stage: inner 默认无 / outer 必有 ckpt+preds / smoke 必有 ckpt"
   }
  },
  "checks": {
@@ -460,14 +432,8 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
    "outer_guard_seen": 2,
    "resource_seen": 2,
    "protocol_hash_ok_n": 2,
-   "ckpt_required_modes": [
-    "full",
-    "smoke"
-   ],
-   "preds_required_modes": [
-    "full",
-    "outer"
-   ]
+   "artifact_errors": [],
+   "rule": "per-record stage: inner 默认无 / outer 必有 ckpt+preds / smoke 必有 ckpt"
   }
  },
  "checks": {
@@ -521,14 +487,8 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
    "outer_guard_seen": 2,
    "resource_seen": 2,
    "protocol_hash_ok_n": 2,
-   "ckpt_required_modes": [
-    "full",
-    "smoke"
-   ],
-   "preds_required_modes": [
-    "full",
-    "outer"
-   ]
+   "artifact_errors": [],
+   "rule": "per-record stage: inner 默认无 / outer 必有 ckpt+preds / smoke 必有 ckpt"
   }
  },
  "checks": {
@@ -582,14 +542,8 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
    "outer_guard_seen": 2,
    "resource_seen": 2,
    "protocol_hash_ok_n": 2,
-   "ckpt_required_modes": [
-    "full",
-    "smoke"
-   ],
-   "preds_required_modes": [
-    "full",
-    "outer"
-   ]
+   "artifact_errors": [],
+   "rule": "per-record stage: inner 默认无 / outer 必有 ckpt+preds / smoke 必有 ckpt"
   }
  },
  "checks": {
@@ -643,14 +597,8 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
    "outer_guard_seen": 2,
    "resource_seen": 2,
    "protocol_hash_ok_n": 0,
-   "ckpt_required_modes": [
-    "full",
-    "smoke"
-   ],
-   "preds_required_modes": [
-    "full",
-    "outer"
-   ]
+   "artifact_errors": [],
+   "rule": "per-record stage: inner 默认无 / outer 必有 ckpt+preds / smoke 必有 ckpt"
   }
  },
  "checks": {
@@ -705,20 +653,39 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
    "ckpt_seen": 24,
    "ckpt_present_n": 24,
    "ckpt_sha_ok_n": 24,
-   "preds_seen": 0,
+   "preds_seen": 24,
    "preds_present_n": 0,
    "preds_sha_ok_n": 0,
    "outer_guard_seen": 24,
    "resource_seen": 24,
    "protocol_hash_ok_n": 24,
-   "ckpt_required_modes": [
-    "full",
-    "smoke"
+   "artifact_errors": [
+    "outer: 缺少必需的 preds 产物",
+    "outer: 缺少必需的 preds 产物",
+    "outer: 缺少必需的 preds 产物",
+    "outer: 缺少必需的 preds 产物",
+    "outer: 缺少必需的 preds 产物",
+    "outer: 缺少必需的 preds 产物",
+    "outer: 缺少必需的 preds 产物",
+    "outer: 缺少必需的 preds 产物",
+    "outer: 缺少必需的 preds 产物",
+    "outer: 缺少必需的 preds 产物",
+    "outer: 缺少必需的 preds 产物",
+    "outer: 缺少必需的 preds 产物",
+    "outer: 缺少必需的 preds 产物",
+    "outer: 缺少必需的 preds 产物",
+    "outer: 缺少必需的 preds 产物",
+    "outer: 缺少必需的 preds 产物",
+    "outer: 缺少必需的 preds 产物",
+    "outer: 缺少必需的 preds 产物",
+    "outer: 缺少必需的 preds 产物",
+    "outer: 缺少必需的 preds 产物",
+    "outer: 缺少必需的 preds 产物",
+    "outer: 缺少必需的 preds 产物",
+    "outer: 缺少必需的 preds 产物",
+    "outer: 缺少必需的 preds 产物"
    ],
-   "preds_required_modes": [
-    "full",
-    "outer"
-   ]
+   "rule": "per-record stage: inner 默认无 / outer 必有 ckpt+preds / smoke 必有 ckpt"
   }
  },
  "checks": {
@@ -746,14 +713,204 @@ The installed version of bitsandbytes was compiled without GPU support. 8-bit op
  "post_write_evidence_unchanged": true
 }
   [PASS] wave41_m3_negative_formal_outer_requires_preds -> {"mode": "outer", "rc": 2, "preds": false, "ckpt": true, "ckpt_sha": true}
+[optionb] inner 1/48 e3_nocontrast s42 X r0 hyper={'lr_head': 0.0005, 'tau': 0.0} score=0.8771 ep=1 wall=1.0s
+[optionb] inner 2/48 e3_nocontrast s42 X r0 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.556 ep=1 wall=1.0s
+[optionb] inner 3/48 e3_nocontrast s42 X r0 hyper={'lr_head': 0.0005, 'tau': 1.0} score=0.5467 ep=1 wall=1.0s
+[optionb] inner 10/48 e3_nocontrast s42 X r1 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.2664 ep=1 wall=1.0s
+[optionb] inner 20/48 e3_nocontrast s42 X r2 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.0462 ep=1 wall=1.0s
+[optionb] inner 30/48 e3_supcon s42 X r0 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.7137 ep=1 wall=1.0s
+[optionb] inner 40/48 e3_supcon s42 X r1 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.2776 ep=1 wall=1.0s
+[optionb] inner done: new=48 total_ok=48 / 48
+[optionb] inner 1/26 e3_nocontrast s42 X r0 hyper={'lr_head': 0.0005, 'tau': 0.0} score=0.8771 ep=1 wall=1.0s
+[optionb] inner 2/26 e3_nocontrast s42 X r0 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.556 ep=1 wall=1.0s
+[optionb] inner 3/26 e3_nocontrast s42 X r0 hyper={'lr_head': 0.0005, 'tau': 1.0} score=0.5467 ep=1 wall=1.0s
+[optionb] inner 10/26 e3_nocontrast s42 X r1 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.2664 ep=1 wall=1.0s
+[optionb] inner 20/26 e3_nocontrast s42 X r2 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.0462 ep=1 wall=1.0s
+[optionb] inner done: new=26 total_ok=26 / 26
+[optionb] inner 27/48 e3_supcon s42 X r0 hyper={'lr_head': 0.0005, 'tau': 1.0} score=0.4721 ep=1 wall=1.0s
+[optionb] inner 28/48 e3_supcon s42 X r0 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.3477 ep=1 wall=1.0s
+[optionb] inner 29/48 e3_supcon s42 X r0 hyper={'lr_head': 0.001, 'tau': 0.0} score=0.7882 ep=1 wall=1.0s
+[optionb] inner 30/48 e3_supcon s42 X r0 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.7137 ep=1 wall=1.0s
+[optionb] inner 40/48 e3_supcon s42 X r1 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.2776 ep=1 wall=1.0s
+[optionb] inner done: new=22 total_ok=48 / 48
+  [PASS] wave5b_1_window_equivalence -> {"n_full": 48, "n_paused": 48, "same_ids": true, "same_results": true}
+[optionb] inner done: new=0 total_ok=48 / 48
+  [PASS] wave5b_2_resume_no_duplicate -> {"n_after_rerun": 48}
+[optionb] inner done: new=0 total_ok=48 / 48
+  [PASS] wave5b_3_orphan_quarantine_and_rerun -> {"quarantined": ["20261213T172515__orphan.partial"], "orphan_removed": true}
+[optionb] 预算门禁暂停（window_budget）：{"now": 1797153915.9402385, "window_deadline": 1797153916.936686, "buffer_sec": 1800.0, "est_next_sec": 900.0, "cumulative_used": 0.0, "budget_sec": 306000.0, "remaining_window": 1.0}
+[optionb] inner done: new=0 total_ok=0 / 48
+[optionb] STOP_REASON=window_budget（干净暂停，正常退出 0）
+[optionb] 预算门禁暂停（cumulative_budget）：{"now": 1797153915.9741292, "window_deadline": null, "buffer_sec": 1800.0, "est_next_sec": 900.0, "cumulative_used": 0.0, "budget_sec": 1.0, "remaining_budget": 1.0}
+[optionb] inner done: new=0 total_ok=0 / 48
+[optionb] STOP_REASON=cumulative_budget（干净暂停，正常退出 0）
+  [PASS] wave5b_13_window_budget_pause -> {"rc": 0, "n_runs": 0, "stop_reason": "window_budget"}
+  [PASS] wave5b_14_cumulative_budget_pause -> {"rc": 0, "stop_reason": "cumulative_budget", "budget_h": 0.0}
+  [PASS] wave5b_4_resume_preflight_fail_closed -> {"clean_ok": true, "missing_rejected": true, "tamper_rejected": true}
+  [PASS] wave5b_5_ckpt_name_collision_free -> {"name1": "ob_inner_e3_supcon_exp_001c_s42_X_r0_e4145a65857f36bf.pt", "name2": "ob_inner_e3_supcon_exp_001c_s42_X_r0_a158e033458dc7a6.pt"}
+  [PASS] wave5b_6_stage_meta_drift_rejected -> {"clean_pass": true, "runner_or_matrix_drift_rejected": true}
+  [PASS] wave5b_7_env_weight_drift_rejected -> {"weight_or_dep_drift_rejected": true}
+  [PASS] wave5b_8_identity_gate_rejects_unexpected -> {"n_matrix": 2, "clean_pass": true, "unexpected_rejected": true}
+  [PASS] wave5b_9_stale_selection_matrix_fingerprint_rejected -> {"matrix_fingerprint_drift_rejected": true}
+{
+ "verdict": "PASS",
+ "mode": "inner",
+ "counts": {
+  "n_ok": 576,
+  "expected_n": 576,
+  "per_arm": {
+   "e3_nocontrast": 288,
+   "e3_supcon": 288
+  },
+  "expected_per_arm": 288,
+  "folds": [
+   "G",
+   "H",
+   "L",
+   "X"
+  ],
+  "expected_folds": [
+   "G",
+   "H",
+   "L",
+   "X"
+  ],
+  "artifacts": {
+   "ckpt_seen": 0,
+   "ckpt_present_n": 0,
+   "ckpt_sha_ok_n": 0,
+   "preds_seen": 0,
+   "preds_present_n": 0,
+   "preds_sha_ok_n": 0,
+   "outer_guard_seen": 576,
+   "resource_seen": 576,
+   "protocol_hash_ok_n": 576,
+   "artifact_errors": [],
+   "rule": "per-record stage: inner 默认无 / outer 必有 ckpt+preds / smoke 必有 ckpt"
+  }
+ },
+ "checks": {
+  "n_ok_exact": true,
+  "both_arms_present": true,
+  "per_arm_balanced": true,
+  "no_duplicate_resume_keys": true,
+  "fold_set_matches": true,
+  "no_sentinel_leak": true,
+  "sentinel_positions_checked": true,
+  "stage_meta_present": true,
+  "stage_meta_device_matches_expected": true,
+  "records_device_matches_expected": true,
+  "resource_actual_device_matches": true,
+  "outer_guard_zero_violations": true,
+  "both_streams_checked": true,
+  "required_ckpt_present": true,
+  "required_ckpt_sha256_matches": true,
+  "smoke_two_valid_ckpt": true,
+  "required_preds_present": true,
+  "required_preds_sha256_matches": true,
+  "protocol_hash_matches": true,
+  "post_write_evidence_unchanged": true
+ },
+ "post_write_evidence_unchanged": true
+}
+  [PASS] wave5b_10_inner_without_ckpt_passes_audit -> {"rc": 0, "n_records": 576, "mode": "inner", "ckpt_seen": 0}
+{
+ "verdict": "FAIL",
+ "mode": "outer",
+ "counts": {
+  "n_ok": 24,
+  "expected_n": 24,
+  "per_arm": {
+   "e3_nocontrast": 12,
+   "e3_supcon": 12
+  },
+  "expected_per_arm": 12,
+  "folds": [
+   "G",
+   "H",
+   "L",
+   "X"
+  ],
+  "expected_folds": [
+   "G",
+   "H",
+   "L",
+   "X"
+  ],
+  "artifacts": {
+   "ckpt_seen": 24,
+   "ckpt_present_n": 0,
+   "ckpt_sha_ok_n": 0,
+   "preds_seen": 24,
+   "preds_present_n": 24,
+   "preds_sha_ok_n": 24,
+   "outer_guard_seen": 24,
+   "resource_seen": 24,
+   "protocol_hash_ok_n": 24,
+   "artifact_errors": [
+    "outer: 缺少必需的 ckpt 产物",
+    "outer: 缺少必需的 ckpt 产物",
+    "outer: 缺少必需的 ckpt 产物",
+    "outer: 缺少必需的 ckpt 产物",
+    "outer: 缺少必需的 ckpt 产物",
+    "outer: 缺少必需的 ckpt 产物",
+    "outer: 缺少必需的 ckpt 产物",
+    "outer: 缺少必需的 ckpt 产物",
+    "outer: 缺少必需的 ckpt 产物",
+    "outer: 缺少必需的 ckpt 产物",
+    "outer: 缺少必需的 ckpt 产物",
+    "outer: 缺少必需的 ckpt 产物",
+    "outer: 缺少必需的 ckpt 产物",
+    "outer: 缺少必需的 ckpt 产物",
+    "outer: 缺少必需的 ckpt 产物",
+    "outer: 缺少必需的 ckpt 产物",
+    "outer: 缺少必需的 ckpt 产物",
+    "outer: 缺少必需的 ckpt 产物",
+    "outer: 缺少必需的 ckpt 产物",
+    "outer: 缺少必需的 ckpt 产物",
+    "outer: 缺少必需的 ckpt 产物",
+    "outer: 缺少必需的 ckpt 产物",
+    "outer: 缺少必需的 ckpt 产物",
+    "outer: 缺少必需的 ckpt 产物"
+   ],
+   "rule": "per-record stage: inner 默认无 / outer 必有 ckpt+preds / smoke 必有 ckpt"
+  }
+ },
+ "checks": {
+  "n_ok_exact": true,
+  "both_arms_present": true,
+  "per_arm_balanced": true,
+  "no_duplicate_resume_keys": true,
+  "fold_set_matches": true,
+  "no_sentinel_leak": true,
+  "sentinel_positions_checked": true,
+  "stage_meta_present": true,
+  "stage_meta_device_matches_expected": true,
+  "records_device_matches_expected": true,
+  "resource_actual_device_matches": true,
+  "outer_guard_zero_violations": true,
+  "both_streams_checked": true,
+  "required_ckpt_present": false,
+  "required_ckpt_sha256_matches": false,
+  "smoke_two_valid_ckpt": true,
+  "required_preds_present": true,
+  "required_preds_sha256_matches": true,
+  "protocol_hash_matches": true,
+  "post_write_evidence_unchanged": true
+ },
+ "post_write_evidence_unchanged": true
+}
+  [PASS] wave5b_11_outer_missing_ckpt_fails_audit -> {"rc": 2, "n_records": 24, "ckpt_flag": false, "preds_flag": true}
+  [PASS] wave5b_12_single_writer_lock_rejects_second -> {"second_writer_rejected": true, "solo_acquire_ok": true}
+  [PASS] wave5b_15_cross_process_reproducibility -> {"cross_process_state_hash_equal": true, "n_tensors": 16, "same": 0.0, "diff": 0.07210457}
 
-52/52 PASS | VERDICT=PASS | real_image_reads=0 | gpu_bytes=0
+67/67 PASS | VERDICT=PASS | real_image_reads=0 | gpu_bytes=0
 RUN_OUTPUT_END
-ELAPSED_SEC=10
+ELAPSED_SEC=16
 SHA256_AFTER_BEGIN
-  173bfd4719562bb93d212d6d687c1a96127cde16bc8ae80cba036f3daae9c585  exp022_optionb_runner.py
-  926d27938750d5ffa110129e5625df635cf2cc093a1d131d1cbaa13a79db0e7c  test_exp022_optionb_cpu.py
-  209837747abc6d2e03951e90ac6f123996cfd6a0a8508eb2259e997b463fddfd  exp022_optionb_e2e_cpu.py
+  ca69268b09b04e3be32898095cf73f986fcbec8d0a0c1a02f1adbd7dbfa9cd14  exp022_optionb_runner.py
+  6c29b672690b5129760a6ed75843fc8ffbc5d4e3dc9fc8ed3490b2ef53d5e47f  test_exp022_optionb_cpu.py
+  21ae31046fcda0c6c3e7fdd282da32f94be4ee44e06b11cc76665c5077a6ac21  exp022_optionb_e2e_cpu.py
   15e9c2fe9c319c988912ba1970a2f3a8df42816830c6207bfa0a104441b61afb  exp022_optionb_config.json
 SHA256_AFTER_END
 EXIT_CODE=0

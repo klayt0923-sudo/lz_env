@@ -1,14 +1,14 @@
 {
  "meta": {
   "arch": "exp022_optionb_e2e_v3",
-  "at": "2026-12-13 16:09:19",
+  "at": "2026-12-13 17:25:26",
   "python": "3.10.22",
   "cuda_visible_devices": "",
-  "sandbox_env": "/tmp/ob_w4_1/experiments/exp_022_universal_vision_baselines/_ob_e2e",
-  "sandbox_root": "/tmp/ob_w4_1/experiments/exp_022_universal_vision_baselines/_ob_e2e",
+  "sandbox_env": "/tmp/ob_w5b/experiments/exp_022_universal_vision_baselines/_ob_e2e",
+  "sandbox_root": "/tmp/ob_w5b/experiments/exp_022_universal_vision_baselines/_ob_e2e",
   "cuda_available": false,
   "gpu_bytes": 0,
-  "finished_at": "2026-12-13 16:12:21"
+  "finished_at": "2026-12-13 17:28:34"
  },
  "dryrun": {
   "rc": 0,
@@ -70,14 +70,8 @@
    "outer_guard_seen": 50,
    "resource_seen": 50,
    "protocol_hash_ok_n": 50,
-   "ckpt_required_modes": [
-    "full",
-    "smoke"
-   ],
-   "preds_required_modes": [
-    "full",
-    "outer"
-   ]
+   "artifact_errors": [],
+   "rule": "per-record stage: inner 默认无 / outer 必有 ckpt+preds / smoke 必有 ckpt"
   }
  },
  "audit_checks": {
@@ -107,8 +101,8 @@
   "positions_checked": 7200
  },
  "preds": [
-  "ob_e3_nocontrast_s42_X.tsv",
-  "ob_e3_supcon_s42_X.tsv"
+  "ob_outer_e3_nocontrast_s42_X_e919b9ba50bc44b8.tsv",
+  "ob_outer_e3_supcon_s42_X_9cb2df4fec85db4b.tsv"
  ],
  "cross_process": {
   "same_seed": {

@@ -748,13 +748,20 @@ IDENTITY_HEX = 16
 
 
 def task_identity(rec: dict) -> str:
-    """**任务身份**（预登记矩阵用：不含运行期 weight/device/protocol 字段）。"""
+    """**任务身份**（预登记矩阵用）：stage/arm/init/seed/fold/round(+inner 的 hyperparams)。
+
+    不含运行期派生字段：`max_epochs`（Outer 由 Inner 选参的 best_epoch 派生）与
+    Outer 的 `lr_head/tau`（同样由选参派生）——否则 Outer 记录永远无法与预登记矩阵对齐。
+    """
+    st = str(rec.get("stage"))
+    hp = dict(rec.get("hyperparams") or {})
+    if st == "outer":
+        hp = {}
     payload = {
-        "stage": str(rec.get("stage")), "arm": str(rec.get("arm")),
-        "init": str(rec.get("init")), "seed": int(rec.get("seed", -1)),
-        "outer_fold": str(rec.get("outer_fold")), "inner_round": int(rec.get("inner_round", -1)),
-        "hyperparams": json.dumps(rec.get("hyperparams") or {}, sort_keys=True, ensure_ascii=False),
-        "max_epochs": int(rec.get("max_epochs", 0)),
+        "stage": st, "arm": str(rec.get("arm")), "init": str(rec.get("init")),
+        "seed": int(rec.get("seed", -1)), "outer_fold": str(rec.get("outer_fold")),
+        "inner_round": int(rec.get("inner_round", -1)),
+        "hyperparams": json.dumps(hp, sort_keys=True, ensure_ascii=False),
     }
     return hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
@@ -1361,19 +1368,19 @@ def resolve_outer_selection_ob(dirs: dict, arm: str, seed: int, fold: str,
     cur = inner_jsonl_digest(dirs)
     if not cur or meta.get("inner_jsonl_sha256") != cur:
         raise R.InnerSelectionError("selection.json 与当前 Inner 记录摘要不符（陈旧）")
+    cfg = load_config()
+    if str(meta.get("task_matrix_inner")) != task_matrix_fingerprint(cfg, "inner"):
+        raise R.InnerSelectionError("selection.json 任务矩阵指纹与当前 Inner 矩阵不一致（陈旧）")
     k = f"{arm}|s{seed}|{fold}"
     stored = (doc.get("selections") or {}).get(k)
     if not stored:
         raise R.InnerSelectionError(f"selection 缺条目：{k}")
     if "error" in stored:
         raise R.InnerSelectionError(f"selection 条目为错误：{k} -> {stored['error']}")
-    cfg = load_config()
     recs = R.load_records(dirs["jsonl"])
     # F3：重推导模式由**当前调用参数**决定，**不再信任** selection.json 声明的 mode
     use_mode = str(mode or selection_mode(cfg))
     fresh = select_inner_params_ob(recs, arm, seed, cfg["init"], fold, mode=use_mode)
-    if str(meta.get("task_matrix_inner")) != task_matrix_fingerprint(cfg, "inner"):
-        raise R.InnerSelectionError("selection.json 任务矩阵指纹与当前 Inner 矩阵不一致（陈旧）")
     for kk in ("lr_head", "tau", "best_epoch"):
         if abs(float(fresh[kk]) - float(stored[kk])) > 1e-12:
             raise R.InnerSelectionError(
@@ -2088,6 +2095,8 @@ def stage_inner(a) -> int:
         if not is_ci:
             pre["stage_meta"] = ensure_formal_stage_meta(dirs, cfg, mode, ctx["window_id"])
             pre["resume"] = resume_preflight(dirs, cfg, mode, "inner")
+        else:
+            pre["quarantined"] = quarantine_orphans(dirs)
         t_start = time.time()
         sd = load_dataset(a.fixture, a.n_synth, seed=0)
         split, idx = make_split_ob(sd, a.fixture)      # 每阶段只重建一次，run_one 复用（禁逐 run 重建）
@@ -2173,6 +2182,8 @@ def stage_outer(a) -> int:
         if not is_ci:
             pre["stage_meta"] = ensure_formal_stage_meta(dirs, cfg, mode, ctx["window_id"])
             pre["resume"] = resume_preflight(dirs, cfg, mode, "outer")
+        else:
+            pre["quarantined"] = quarantine_orphans(dirs)
         t_start = time.time()
         sd = load_dataset(a.fixture, a.n_synth, seed=0)
         split, idx = make_split_ob(sd, a.fixture)      # 每阶段只重建一次，run_one 复用

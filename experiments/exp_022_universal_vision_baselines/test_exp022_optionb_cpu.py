@@ -1141,6 +1141,423 @@ def t_wave41(tmp):
          "ckpt_sha": doc_o["checks"]["required_ckpt_sha256_matches"]})
 
 
+# Wave 5b：GPT 指定的 15 项生产恢复专项测试 -------------------------------------------
+def _w5b_ns(**kw):
+    from types import SimpleNamespace
+    base = dict(cpu_ci_micro_slice=True, device="cpu", fixture="synthetic", backbone="tiny",
+                limit=0, n_synth=192, n_train=0, n_val=0, bs=None, patience=3, max_epochs=0,
+                seed=42, fold="X", inner_val="G", save_inner_ckpt=False, sandbox_root=None,
+                window_id="", window_deadline_ts=0.0, window_max_sec=0.0,
+                window_buffer_sec=1800.0, cumulative_budget_sec=306000.0)
+    base.update(kw)
+    return SimpleNamespace(**base)
+
+
+def _w5b_fake_run_one(base, **kw):
+    """确定性伪 run（产物内容 = run identity）：只测恢复/窗口/预算逻辑，零训练。"""
+    dirs = kw["dirs"]
+    ident = OB.canonical_run_identity(base)
+    ck = Path(dirs["ckpt"]) / OB.artifact_ckpt_name(base)
+    ck.write_bytes(ident.encode("utf-8"))
+    return dict(base, status="ok", score=round(int(ident[:8], 16) % 10000 / 10000.0, 6),
+                epochs_run=1, epochs_budget=1, best_epoch=1,
+                ckpt={"path": str(ck), "bytes": ck.stat().st_size,
+                      "sha256": R.sha256_file(ck)},
+                outer_guard={"forbidden_n": 0, "checked_batches": 1, "violations": 0,
+                             "positions_by_stream": {"A": 1, "B": 1, "VAL": 0}},
+                resource={"actual_device": "cpu"}, timing_breakdown={"wall_sec": 1.0})
+
+
+def _w5b_ids(d):
+    p = Path(d) / "runs.jsonl"
+    return sorted(OB.task_identity(r) for r in R.load_records(p)) if p.exists() else []
+
+
+def t_wave5b(tmp):
+    import os as _os
+    from types import SimpleNamespace as NS
+    r5 = {}
+    _LIM, _MID = 52, 26          # mini cfg inner 每臂 24 条：limit>=26 才覆盖双臂
+    cfg_s = json.loads(json.dumps(OB.load_config()))
+    cfg_s["sources"], cfg_s["seeds"] = ["X"], [42]
+    p_s = tmp / "w5b_cfg_stage.json"
+    p_s.write_text(json.dumps(cfg_s, ensure_ascii=False), encoding="utf-8")
+    _os.environ["EXP022_OB_CONFIG"] = str(p_s)
+    _LIM = min(_LIM, len([r for r in OB.enumerate_runs_ob(cfg_s) if r["stage"] == "inner"]))
+    sb0 = tmp / "w5b"
+    sb0.mkdir(parents=True, exist_ok=True)
+    old_sandbox = _os.environ.get("EXP022_OB_SANDBOX_ROOT")
+    old_cfg_env = _os.environ.get("EXP022_OB_CONFIG")
+    orig_run_one = OB.run_one
+    OB.run_one = _w5b_fake_run_one
+    try:
+        # ---- (1) 分窗口等价性 / (2) 恢复不重复 / (3) 孤立事务隔离 ----
+        sbA, sbB = sb0 / "full", sb0 / "paused"
+        _os.environ["EXP022_OB_SANDBOX_ROOT"] = str(sbA)
+        rc_full = OB.stage_inner(_w5b_ns(limit=_LIM, window_id="W_full"))
+        _os.environ["EXP022_OB_SANDBOX_ROOT"] = str(sbB)
+        rc_p1 = OB.stage_inner(_w5b_ns(limit=_MID, window_id="W1"))
+        rc_p2 = OB.stage_inner(_w5b_ns(limit=_LIM, window_id="W2"))
+        idsA, idsB = _w5b_ids(sbA), _w5b_ids(sbB)
+        recsA = sorted(R.load_records(Path(sbA) / "runs.jsonl"), key=OB.task_identity)
+        recsB = sorted(R.load_records(Path(sbB) / "runs.jsonl"), key=OB.task_identity)
+        same_res = all(a.get("score") == b.get("score")
+                       and a["ckpt"]["sha256"] == b["ckpt"]["sha256"]
+                       for a, b in zip(recsA, recsB))
+        rec("wave5b_1_window_equivalence",
+            rc_full == 0 and rc_p1 == 0 and rc_p2 == 0 and idsA == idsB
+            and len(idsA) == _LIM and same_res,
+            {"n_full": len(recsA), "n_paused": len(recsB), "same_ids": idsA == idsB,
+             "same_results": same_res})
+        rc_re = OB.stage_inner(_w5b_ns(limit=_LIM, window_id="W3"))
+        rec("wave5b_2_resume_no_duplicate",
+            rc_re == 0 and len(_w5b_ids(sbB)) == _LIM
+            and len(R.load_records(Path(sbB) / "runs.jsonl")) == _LIM,
+            {"n_after_rerun": len(R.load_records(Path(sbB) / "runs.jsonl"))})
+        orph = Path(sbB) / "ckpt" / "orphan.partial"
+        orph.write_bytes(b"partial-bytes")
+        rc_or = OB.stage_inner(_w5b_ns(limit=_LIM, window_id="W4"))
+        qd = sorted((Path(sbB) / "quarantine").glob("*orphan.partial")) \
+            if (Path(sbB) / "quarantine").is_dir() else []
+        rec("wave5b_3_orphan_quarantine_and_rerun",
+            rc_or == 0 and bool(qd) and not orph.exists(),
+            {"quarantined": [p.name for p in qd], "orphan_removed": not orph.exists()})
+
+        # ---- (13) 单窗口预算停止 / (14) 累计预算停止 ----
+        sbW, sbC = sb0 / "win", sb0 / "cum"
+        _os.environ["EXP022_OB_SANDBOX_ROOT"] = str(sbW)
+        rc_win = OB.stage_inner(_w5b_ns(limit=_LIM, window_max_sec=1.0, window_id="W_win"))
+        win_hist = OB.load_window_history({"root": sbW})
+        sbW_recs = len(_w5b_ids(sbW))
+        _os.environ["EXP022_OB_SANDBOX_ROOT"] = str(sbC)
+        rc_cum = OB.stage_inner(_w5b_ns(limit=_LIM, cumulative_budget_sec=1.0, window_id="W_cum"))
+        cum_hist = OB.load_window_history({"root": sbC})
+        r5["win"], r5["cum"] = win_hist[-1] if win_hist else {}, cum_hist[-1] if cum_hist else {}
+        rec("wave5b_13_window_budget_pause",
+            rc_win == 0 and sbW_recs == 0 and bool(win_hist)
+            and win_hist[-1].get("stop_reason") == OB.STOP_WINDOW
+            and win_hist[-1].get("exit_code") == 0,
+            {"rc": rc_win, "n_runs": sbW_recs,
+             "stop_reason": (win_hist[-1].get("stop_reason") if win_hist else None)})
+        rec("wave5b_14_cumulative_budget_pause",
+            rc_cum == 0 and len(_w5b_ids(sbC)) == 0 and bool(cum_hist)
+            and cum_hist[-1].get("stop_reason") == OB.STOP_CUMULATIVE,
+            {"rc": rc_cum, "stop_reason": (cum_hist[-1].get("stop_reason") if cum_hist else None),
+             "budget_h": (cum_hist[-1].get("cumulative_budget_h") if cum_hist else None)})
+
+        # ---- (4) 产物缺失/篡改 ⇒ 恢复预检 Fail-Closed ----
+        cfg_m = json.loads(json.dumps(OB.load_config()))
+        cfg_m["sources"], cfg_m["seeds"] = ["X"], [42]
+        p_m = tmp / "w5b_cfg_mini.json"
+        p_m.write_text(json.dumps(cfg_m, ensure_ascii=False), encoding="utf-8")
+        _os.environ["EXP022_OB_CONFIG"] = str(p_m)
+        _os.environ["EXP022_OB_SANDBOX_ROOT"] = str(sb0)
+        cfg_m = OB.load_config()
+        dR = OB.ensure_dirs(OB.ob_dirs(sb0 / "preflight" / "runs_optionb"))
+        mode_r = {"device": "cpu", "fixture": "synthetic", "backbone": "tiny", "max_epochs": 8,
+                  "patience": 3, "is_cpu_ci_micro": False, "weight_sha256": "a" * 64,
+                  "weight_name": "w", "bs": 32}
+        outs = [r for r in OB.enumerate_runs_ob(cfg_m) if r["stage"] == "outer"]
+        for r in outs:
+            base = OB.record_base(cfg_m, stage="outer", arm=r["arm"], seed=r["seed"],
+                                  fold=r["outer_fold"], rnd=-1,
+                                  hyper={"lr_head": 1e-3, "tau": 1.0,
+                                         "from_inner_selection": True},
+                                  mode=mode_r, device="cpu")
+            ck = Path(dR["ckpt"]) / OB.artifact_ckpt_name(base)
+            R.save_ckpt(OB.guard_ob(ck, dR["root"]),
+                        {"state": {"lora": {}, "heads": {}}, "config": {"arm": base["arm"]},
+                         "lora_r": 8, "run_identity": OB.canonical_run_identity(base)})
+            pf = Path(dR["preds"]) / OB.artifact_preds_name(base)
+            pf.write_text("position\tpred_class_id\ttrue_class_id\tcorrect\n0\t1\t1\t1\n",
+                          encoding="utf-8")
+            base["ckpt"] = {"path": str(ck), "bytes": ck.stat().st_size,
+                            "sha256": R.sha256_file(ck)}
+            base["preds"] = {"path": str(pf), "bytes": pf.stat().st_size,
+                             "sha256": R.sha256_file(pf), "n": 1}
+            base.update({"status": "ok", "arch": OB.ARCH_TAG_OB})
+            R.append_jsonl(dR["jsonl"], base)
+        ok_pf = True
+        try:
+            OB.resume_preflight(dR, cfg_m, mode_r, "outer")
+        except Exception:                                              # noqa: BLE001
+            ok_pf = False
+        first = R.load_records(dR["jsonl"])[0]
+        Path(first["ckpt"]["path"]).unlink()
+        bad_missing = False
+        try:
+            OB.resume_preflight(dR, cfg_m, mode_r, "outer")
+        except OB.OptionBError:
+            bad_missing = True
+        pred_p = Path(first["preds"]["path"])
+        pred_p.write_bytes(pred_p.read_bytes() + b"tamper")
+        bad_tamper = False
+        try:
+            OB.resume_preflight(dR, cfg_m, mode_r, "outer")
+        except OB.OptionBError:
+            bad_tamper = True
+        rec("wave5b_4_resume_preflight_fail_closed",
+            ok_pf and bad_missing and bad_tamper,
+            {"clean_ok": ok_pf, "missing_rejected": bad_missing, "tamper_rejected": bad_tamper})
+
+        # ---- (5) ckpt 文件名防碰撞 ----
+        b1 = OB.record_base(cfg_m, stage="inner", arm="e3_supcon", seed=42, fold="X", rnd=0,
+                            hyper={"lr_head": 5e-4, "tau": 0.0}, mode=mode_r, device="cpu")
+        b2 = dict(b1, hyperparams={"lr_head": 1e-3, "tau": 1.5})
+        n1, n2 = OB.artifact_ckpt_name(b1), OB.artifact_ckpt_name(b2)
+        rec("wave5b_5_ckpt_name_collision_free",
+            n1 != n2 and n1.endswith(".pt")
+            and n1.split("_")[-1][:16] != n2.split("_")[-1][:16]
+            and len(OB.canonical_run_identity(b1)[:OB.IDENTITY_HEX]) == 16,
+            {"name1": n1, "name2": n2})
+
+        # ---- (6)(7) stage_meta 漂移 / 权重与环境漂移 ⇒ 拒恢复 ----
+        orig_wb = R.weight_binding
+        R.weight_binding = lambda man, init: {"weight_name": "exp_001c",
+                                              "weight_sha256": "b" * 64, "weight_path": "x"}
+        try:
+            _os.environ.pop("EXP022_OB_CONFIG", None)
+            cfg0 = OB.load_config()
+            mode0 = {"device": "cuda:0", "bs": 32, "max_epochs": 8, "patience": 3}
+            doc0 = OB.build_formal_stage_meta(cfg0, mode0, "W0")
+            same_ok = True
+            try:
+                OB.assert_stage_meta_frozen(json.loads(json.dumps(doc0)), cfg0, mode0)
+            except Exception:                                          # noqa: BLE001
+                same_ok = False
+            d6 = json.loads(json.dumps(doc0))
+            d6["runner"]["sha256"] = "0" * 64
+            d6["config"]["task_matrix_inner"] = "1" * 64
+            r6 = False
+            try:
+                OB.assert_stage_meta_frozen(d6, cfg0, mode0)
+            except OB.OptionBError:
+                r6 = True
+            d7 = json.loads(json.dumps(doc0))
+            d7["assets"]["weight_sha256"] = "2" * 64
+            d7["env"]["deps"]["torch"] = "0.0.0-stub"
+            r7 = False
+            try:
+                OB.assert_stage_meta_frozen(d7, cfg0, mode0)
+            except OB.OptionBError:
+                r7 = True
+        finally:
+            R.weight_binding = orig_wb
+        rec("wave5b_6_stage_meta_drift_rejected", same_ok and r6,
+            {"clean_pass": same_ok, "runner_or_matrix_drift_rejected": r6})
+        rec("wave5b_7_env_weight_drift_rejected", r7,
+            {"weight_or_dep_drift_rejected": r7})
+
+        # ---- (8) 错误任务身份 ⇒ 拒验收 ----
+        cfg2 = json.loads(json.dumps(cfg_m))
+        cfg2["inner_rounds"] = [0]
+        cfg2["grid"]["hyperparams"]["lr_head"] = [1e-3]
+        cfg2["grid"]["hyperparams"]["tau"] = [1.0]
+        p2 = tmp / "w5b_cfg_2.json"
+        p2.write_text(json.dumps(cfg2, ensure_ascii=False), encoding="utf-8")
+        _os.environ["EXP022_OB_CONFIG"] = str(p2)
+        cfg2 = OB.load_config()
+        dI = OB.ensure_dirs(OB.ob_dirs(sb0 / "ident" / "runs_optionb"))
+        inner_runs = [r for r in OB.enumerate_runs_ob(cfg2) if r["stage"] == "inner"]
+        for r in inner_runs:
+            base = OB.record_base(cfg2, stage="inner", arm=r["arm"], seed=r["seed"],
+                                 fold=r["outer_fold"], rnd=r["inner_round"],
+                                 hyper=r["hyperparams"], mode=mode_r, device="cpu")
+            base.update({"status": "ok", "score": 0.5})
+            R.append_jsonl(dI["jsonl"], base)
+        ok8 = True
+        try:
+            OB.assert_stage_complete(dI, "inner", want=len(inner_runs), per_arm=None,
+                                     cfg=cfg2, strict_identity=True)
+        except Exception:                                              # noqa: BLE001
+            ok8 = False
+        extra = dict(R.load_records(dI["jsonl"])[0], seed=99,
+                     hyperparams={"lr_head": 1e-3, "tau": 1.0})
+        R.append_jsonl(dI["jsonl"], extra)
+        bad_unexp = False
+        try:
+            OB.assert_stage_complete(dI, "inner", want=len(inner_runs), per_arm=None,
+                                     cfg=cfg2, strict_identity=True)
+        except OB.OptionBError:
+            bad_unexp = True
+        rec("wave5b_8_identity_gate_rejects_unexpected",
+            ok8 and bad_unexp and len(inner_runs) == 2,
+            {"n_matrix": len(inner_runs), "clean_pass": ok8, "unexpected_rejected": bad_unexp})
+
+        # ---- (9) 陈旧 selection ⇒ 拒 Outer ----
+        dS = OB.ensure_dirs(OB.ob_dirs(sb0 / "sel" / "runs_optionb"))
+        doc_sel = {"meta": {"arch": OB.ARCH_TAG_OB + "_selection",
+                            "protocol_fingerprint": OB.protocol_fingerprint(),
+                            "protocol_hash": OB.protocol_hash(),
+                            "inner_jsonl_digest_scheme": "inner_records_v2",
+                            "inner_jsonl_sha256": OB.inner_jsonl_digest(dS),
+                            "task_matrix_inner": "deadbeef",
+                            "task_matrix_outer": OB.task_matrix_fingerprint(OB.load_config(), "outer")},
+                   "selections": {}}
+        dS["selection"].write_text(json.dumps(doc_sel, ensure_ascii=False), encoding="utf-8")
+        bad9 = False
+        try:
+            OB.resolve_outer_selection_ob(dS, "e3_supcon", 42, "X", mode="cpu_ci")
+        except R.InnerSelectionError:
+            bad9 = True
+        rec("wave5b_9_stale_selection_matrix_fingerprint_rejected", bad9,
+            {"matrix_fingerprint_drift_rejected": bad9})
+
+        # ---- (10) Inner 无 ckpt ⇒ full/inner 审计 PASS ----
+        cfg4 = json.loads((HERE / "exp022_optionb_config.json").read_text(encoding="utf-8"))
+        cfg4["sources"], cfg4["seeds"] = ["X", "G", "H", "L"], [42, 43, 44]
+        p4 = tmp / "w5b_cfg_4.json"
+        p4.write_text(json.dumps(cfg4, ensure_ascii=False), encoding="utf-8")
+        _os.environ["EXP022_OB_CONFIG"] = str(p4)
+        cfg4 = OB.load_config()
+        dIM = OB.ensure_dirs(OB.ob_dirs(sb0 / "inner_full" / "runs_optionb"))
+        n_in = 0
+        for arm in OB.ARMS:
+            for seed in cfg4["seeds"]:
+                for fold in cfg4["sources"]:
+                    for rnd in cfg4["inner_rounds"]:
+                        for lr in cfg4["grid"]["hyperparams"]["lr_head"]:
+                            for ta in cfg4["grid"]["hyperparams"]["tau"]:
+                                n_in += 1
+                                R.append_jsonl(dIM["jsonl"], {
+                                    "arch": OB.ARCH_TAG_OB, "status": "ok", "stage": "inner",
+                                    "arm": arm, "init": cfg4["init"], "seed": int(seed),
+                                    "outer_fold": fold, "inner_round": int(rnd),
+                                    "hyperparams": {"lr_head": float(lr), "tau": float(ta)},
+                                    "max_epochs": 8, "weight_sha256": "a" * 64,
+                                    "split_version": R.SPLIT_VERSION, "device": "cpu",
+                                    "is_cpu_ci_micro": False, "fixture": "synthetic",
+                                    "backbone": "tiny", "protocol_hash": OB.protocol_hash(),
+                                    "score": 0.5,
+                                    "outer_guard": {"forbidden_n": 0, "checked_batches": 1,
+                                                    "violations": 0,
+                                                    "positions_by_stream": {"A": 1, "B": 1,
+                                                                            "VAL": 1}},
+                                    "resource": {"actual_device": "cpu"}})
+        rc10 = OB.stage_isolation_audit(NS(prod_root=str(dIM["root"]), fixture="synthetic",
+                                           n_synth=192, expected_device="cpu", cleanup=False,
+                                           overwrite_report=True,
+                                           report_out=str(dIM["root"] / "rep.json")))
+        doc10 = json.loads((dIM["root"] / "rep.json").read_text(encoding="utf-8"))
+        rec("wave5b_10_inner_without_ckpt_passes_audit",
+            rc10 == 0 and n_in == 576 and doc10["meta"]["mode"] == "inner"
+            and doc10["checks"]["required_ckpt_present"] is True
+            and doc10["counts"]["artifacts"]["ckpt_seen"] == 0,
+            {"rc": rc10, "n_records": n_in, "mode": doc10["meta"]["mode"],
+             "ckpt_seen": doc10["counts"]["artifacts"]["ckpt_seen"]})
+
+        # ---- (11) Outer 缺 ckpt ⇒ 审计 FAIL ----
+        dOM = OB.ensure_dirs(OB.ob_dirs(sb0 / "outer_missing" / "runs_optionb"))
+        n_o = 0
+        for arm in OB.ARMS:
+            for seed in cfg4["seeds"]:
+                for fold in cfg4["sources"]:
+                    n_o += 1
+                    dOM["jsonl"].parent.mkdir(parents=True, exist_ok=True)
+                    pf = Path(dOM["preds"]) / f"p_{arm}_{seed}_{fold}.tsv"
+                    pf.write_text("position\tpred_class_id\ttrue_class_id\tcorrect\n0\t1\t1\t1\n",
+                                  encoding="utf-8")
+                    R.append_jsonl(dOM["jsonl"], {
+                        "arch": OB.ARCH_TAG_OB, "status": "ok", "stage": "outer", "arm": arm,
+                        "init": cfg4["init"], "seed": int(seed), "outer_fold": fold,
+                        "inner_round": -1,
+                        "hyperparams": {"lr_head": 1e-3, "tau": 1.0,
+                                        "from_inner_selection": True},
+                        "max_epochs": 8, "weight_sha256": "a" * 64,
+                        "split_version": R.SPLIT_VERSION, "device": "cpu",
+                        "is_cpu_ci_micro": False, "fixture": "synthetic",
+                        "backbone": "tiny", "protocol_hash": OB.protocol_hash(), "score": 0.5,
+                        "preds": {"path": str(pf), "bytes": pf.stat().st_size,
+                                  "sha256": R.sha256_file(pf), "n": 1},
+                        "outer_guard": {"forbidden_n": 0, "checked_batches": 1, "violations": 0,
+                                        "positions_by_stream": {"A": 1, "B": 1, "VAL": 0}},
+                        "resource": {"actual_device": "cpu"}})
+        rc11 = OB.stage_isolation_audit(NS(prod_root=str(dOM["root"]), fixture="synthetic",
+                                           n_synth=192, expected_device="cpu", cleanup=False,
+                                           overwrite_report=True,
+                                           report_out=str(dOM["root"] / "rep.json")))
+        doc11 = json.loads((dOM["root"] / "rep.json").read_text(encoding="utf-8"))
+        rec("wave5b_11_outer_missing_ckpt_fails_audit",
+            rc11 != 0 and n_o == 24 and doc11["checks"]["required_ckpt_present"] is False
+            and doc11["checks"]["required_preds_present"] is True,
+            {"rc": rc11, "n_records": n_o,
+             "ckpt_flag": doc11["checks"]["required_ckpt_present"],
+             "preds_flag": doc11["checks"]["required_preds_present"]})
+
+        # ---- (12) 双写入者被拒绝 ----
+        import fcntl
+        dL = OB.ensure_dirs(OB.ob_dirs(sb0 / "lock" / "runs_optionb"))
+        lp = Path(dL["root"]) / OB.LOCK_NAME
+        fh = lp.open("a+", encoding="utf-8")
+        fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        dup_rejected = False
+        try:
+            with OB.single_writer_lock(dL["root"]):
+                pass
+        except OB.OptionBError:
+            dup_rejected = True
+        fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+        fh.close()
+        solo_ok = False
+        with OB.single_writer_lock(dL["root"]):
+            solo_ok = True
+        rec("wave5b_12_single_writer_lock_rejects_second",
+            dup_rejected and solo_ok, {"second_writer_rejected": dup_rejected,
+                                       "solo_acquire_ok": solo_ok})
+
+        # ---- (15) 跨进程完整复现（>=12 张量；同种子 0.0 / 异种子 >0） ----
+        import hashlib
+        import subprocess
+        def _state_hash(seed):
+            bb, heads, _ = OB.build_model_ob("exp_001c", "cpu", backbone_kind="tiny", seed=seed)
+            st = R._clone_state(bb, heads)
+            h = hashlib.sha256()
+            for grp in ("lora", "heads"):
+                for k, v in sorted(st[grp].items()):
+                    h.update((k + "|").encode())
+                    h.update(v.numpy().tobytes())
+            return h.hexdigest(), st
+        h_local, st_local = _state_hash(42)
+        _h43, st43 = _state_hash(43)
+        stub = (
+            "import sys,hashlib;sys.path.insert(0,{here!r});"
+            "import exp022_runner as R, exp022_optionb_runner as OB;"
+            "bb,heads,_=OB.build_model_ob('exp_001c','cpu',backbone_kind='tiny',seed=42);"
+            "st=R._clone_state(bb,heads);h=hashlib.sha256();"
+            "\nfor grp in ('lora','heads'):\n"
+            "    for k,v in sorted(st[grp].items()):\n"
+            "        h.update((k+'|').encode());h.update(v.numpy().tobytes())\n"
+            "print(h.hexdigest())").format(here=str(HERE))
+        out = subprocess.run([sys.executable, "-c", stub], capture_output=True, text=True,
+                             cwd=str(HERE), timeout=600)
+        h_remote = (out.stdout or "").strip().splitlines()[-1] if out.stdout else ""
+        ckdir = sb0 / "repro"
+        for nm, st in (("a", st_local), ("b", st_local), ("c", st43)):
+            dd = ckdir / nm
+            dd.mkdir(parents=True, exist_ok=True)
+            for arm in OB.ARMS:
+                R.save_ckpt(dd / f"{arm}.pt",
+                            {"state": st, "config": {"arm": arm}, "lora_r": 8})
+        same = OB.compare_checkpoints_ob(ckdir / "a", ckdir / "b", expect_same=True)
+        diff = OB.compare_checkpoints_ob(ckdir / "a", ckdir / "c", expect_same=False)
+        rec("wave5b_15_cross_process_reproducibility",
+            h_remote == h_local and same["max_abs_diff"] == 0.0
+            and same["n_tensors_compared"] >= 12 and diff["max_abs_diff"] > 0.0,
+            {"cross_process_state_hash_equal": h_remote == h_local,
+             "n_tensors": same["n_tensors_compared"], "same": same["max_abs_diff"],
+             "diff": round(float(diff["max_abs_diff"]), 8)})
+    finally:
+        OB.run_one = orig_run_one
+        if old_sandbox is None:
+            _os.environ.pop("EXP022_OB_SANDBOX_ROOT", None)
+        else:
+            _os.environ["EXP022_OB_SANDBOX_ROOT"] = old_sandbox
+        if old_cfg_env is None:
+            _os.environ.pop("EXP022_OB_CONFIG", None)
+        else:
+            _os.environ["EXP022_OB_CONFIG"] = old_cfg_env
+
+
 def main() -> int:
     import tempfile
     print("=== EXP022 Option B 生产级纯合成 CPU 单测 ===", flush=True)
@@ -1161,6 +1578,7 @@ def main() -> int:
         t_inner_and_matrix(); t_outer(tmp); t_resume(tmp); t_smoke_lock(); t_paths()
         t_stream_isolation(); t_provider(); t_wave1(); t_wave2(tmp); t_wave3(tmp); t_wave3b(tmp); t_wave3c(tmp); t_wave3d(tmp)
         t_wave41(tmp)
+        t_wave5b(tmp)
     finally:
         PA.load_real_u8 = orig
         shutil.rmtree(HERE / "_ob_ut", ignore_errors=True)

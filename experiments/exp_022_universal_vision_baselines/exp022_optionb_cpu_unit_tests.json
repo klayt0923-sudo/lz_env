@@ -124,8 +124,8 @@
   "detail": {
    "n_val": 0,
    "epochs_run": 2,
-   "ckpt_sha": "48668f3467e19eb6",
-   "ckpt_bytes": 514772
+   "ckpt_sha": "853d077540fbcf6b",
+   "ckpt_bytes": 515096
   }
  },
  "resume_key_device_and_fingerprint_isolation": {
@@ -160,7 +160,7 @@
   "detail": {
    "n_cases": 6,
    "all_rejected": true,
-   "good_root": "/tmp/ob_w4_1/experiments/exp_022_universal_vision_baselines/runs_optionb"
+   "good_root": "/tmp/ob_w5b/experiments/exp_022_universal_vision_baselines/runs_optionb"
   }
  },
  "both_streams_forbidden_positions_blocked": {
@@ -313,7 +313,7 @@
   "PASS": true,
   "detail": {
    "stale_rejected": true,
-   "selection_sha": "db0096d41b79cfa9",
+   "selection_sha": "b3d26f7e13c26d8a",
    "reverified_lr": 0.001,
    "reverified_tau": 1.5
   }
@@ -415,7 +415,7 @@
   "detail": {
    "rc": 0,
    "post_write_unchanged": true,
-   "n_evidence": 2
+   "n_evidence": 6
   }
  },
  "wave3d_report_no_overwrite_rejected": {
@@ -454,23 +454,17 @@
      "X"
     ],
     "artifacts": {
-     "ckpt_seen": 0,
-     "ckpt_present_n": 0,
-     "ckpt_sha_ok_n": 0,
-     "preds_seen": 0,
-     "preds_present_n": 0,
-     "preds_sha_ok_n": 0,
+     "ckpt_seen": 2,
+     "ckpt_present_n": 2,
+     "ckpt_sha_ok_n": 2,
+     "preds_seen": 2,
+     "preds_present_n": 2,
+     "preds_sha_ok_n": 2,
      "outer_guard_seen": 2,
      "resource_seen": 2,
      "protocol_hash_ok_n": 2,
-     "ckpt_required_modes": [
-      "full",
-      "smoke"
-     ],
-     "preds_required_modes": [
-      "full",
-      "outer"
-     ]
+     "artifact_errors": [],
+     "rule": "per-record stage: inner 默认无 / outer 必有 ckpt+preds / smoke 必有 ckpt"
     }
    },
    "fold_ok": true,
@@ -563,6 +557,122 @@
    "preds": false,
    "ckpt": true,
    "ckpt_sha": true
+  }
+ },
+ "wave5b_1_window_equivalence": {
+  "PASS": true,
+  "detail": {
+   "n_full": 48,
+   "n_paused": 48,
+   "same_ids": true,
+   "same_results": true
+  }
+ },
+ "wave5b_2_resume_no_duplicate": {
+  "PASS": true,
+  "detail": {
+   "n_after_rerun": 48
+  }
+ },
+ "wave5b_3_orphan_quarantine_and_rerun": {
+  "PASS": true,
+  "detail": {
+   "quarantined": [
+    "20261213T172515__orphan.partial"
+   ],
+   "orphan_removed": true
+  }
+ },
+ "wave5b_13_window_budget_pause": {
+  "PASS": true,
+  "detail": {
+   "rc": 0,
+   "n_runs": 0,
+   "stop_reason": "window_budget"
+  }
+ },
+ "wave5b_14_cumulative_budget_pause": {
+  "PASS": true,
+  "detail": {
+   "rc": 0,
+   "stop_reason": "cumulative_budget",
+   "budget_h": 0.0
+  }
+ },
+ "wave5b_4_resume_preflight_fail_closed": {
+  "PASS": true,
+  "detail": {
+   "clean_ok": true,
+   "missing_rejected": true,
+   "tamper_rejected": true
+  }
+ },
+ "wave5b_5_ckpt_name_collision_free": {
+  "PASS": true,
+  "detail": {
+   "name1": "ob_inner_e3_supcon_exp_001c_s42_X_r0_e4145a65857f36bf.pt",
+   "name2": "ob_inner_e3_supcon_exp_001c_s42_X_r0_a158e033458dc7a6.pt"
+  }
+ },
+ "wave5b_6_stage_meta_drift_rejected": {
+  "PASS": true,
+  "detail": {
+   "clean_pass": true,
+   "runner_or_matrix_drift_rejected": true
+  }
+ },
+ "wave5b_7_env_weight_drift_rejected": {
+  "PASS": true,
+  "detail": {
+   "weight_or_dep_drift_rejected": true
+  }
+ },
+ "wave5b_8_identity_gate_rejects_unexpected": {
+  "PASS": true,
+  "detail": {
+   "n_matrix": 2,
+   "clean_pass": true,
+   "unexpected_rejected": true
+  }
+ },
+ "wave5b_9_stale_selection_matrix_fingerprint_rejected": {
+  "PASS": true,
+  "detail": {
+   "matrix_fingerprint_drift_rejected": true
+  }
+ },
+ "wave5b_10_inner_without_ckpt_passes_audit": {
+  "PASS": true,
+  "detail": {
+   "rc": 0,
+   "n_records": 576,
+   "mode": "inner",
+   "ckpt_seen": 0
+  }
+ },
+ "wave5b_11_outer_missing_ckpt_fails_audit": {
+  "PASS": true,
+  "detail": {
+   "rc": 2,
+   "n_records": 24,
+   "ckpt_flag": false,
+   "preds_flag": true
+  }
+ },
+ "wave5b_12_single_writer_lock_rejects_second": {
+  "PASS": true,
+  "detail": {
+   "second_writer_rejected": true,
+   "solo_acquire_ok": true
+  }
+ },
+ "wave5b_15_cross_process_reproducibility": {
+  "PASS": true,
+  "detail": {
+   "cross_process_state_hash_equal": true,
+   "n_tensors": 16,
+   "same": 0.0,
+   "diff": 0.07210457
   }
  },
  "verdict": "PASS"

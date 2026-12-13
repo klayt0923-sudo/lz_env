@@ -168,6 +168,14 @@ def _mk_audit_dir(name: str, *, arms=("e3_nocontrast", "e3_supcon"), n_per_arm: 
                    "outer_guard": {"forbidden_n": 1, "checked_batches": 3, "violations": 0,
                                    "positions_by_stream": {"A": 96, "B": 32, "VAL": 0}},
                    "resource": {"actual_device": device, "peak_memory_source": "cpu_no_cuda"}}
+            if stage == "outer":                     # Wave5b：outer 记录必须带 preds
+                pf = Path(dirs["preds"]) / f"audit_{arm}_{i}.tsv"
+                pf.write_text("position\timage_id\timage_path\tpred_class_id\ttrue_class_id\tcorrect\n"
+                              "0\t0\tx\t1\t1\t1\n", encoding="utf-8")
+                rec["preds"] = {"path": str(pf), "bytes": pf.stat().st_size,
+                                "sha256": R.sha256_file(pf), "n": 1}
+                rec["pred_path"] = rec["preds"]["path"]
+                rec["pred_sha256"] = rec["preds"]["sha256"]
             R.append_jsonl(dirs["jsonl"], rec)
     (root / "stage_meta.json").write_text(
         json.dumps({"device": device, "mode": "simulated_cuda0_audit_matrix"},
