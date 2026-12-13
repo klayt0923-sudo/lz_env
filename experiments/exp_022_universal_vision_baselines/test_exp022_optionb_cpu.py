@@ -624,6 +624,119 @@ def t_wave3b(tmp):
         and OB.norm_max_epochs(5) == 5,
         {"production": OB.norm_max_epochs(0), "smoke": OB.norm_max_epochs(0, smoke=True)})
 
+
+# Wave 3c 定向（P0-5 #3/#4/#6 + Smoke 防覆盖） ---------------------------------------
+def t_wave3c(tmp):
+    from types import SimpleNamespace
+    import os as _os
+    A = SimpleNamespace
+    old = _os.environ.get("EXP022_OB_CONFIG")
+    _os.environ["EXP022_OB_CONFIG"] = str(tmp / "evil.json")
+    n_smoke_env = False
+    try:
+        A2 = A(cpu_ci_micro_slice=False, fixture="synthetic", backbone="tiny", device="cpu",
+               bs=32, patience=3, max_epochs=0, seed=42, fold="X", inner_val="G", limit=0,
+               n_train=0, n_val=0, sandbox_root=None)
+        OB.stage_smoke(A2)
+    except Exception:
+        n_smoke_env = True
+    if old is None:
+        _os.environ.pop("EXP022_OB_CONFIG", None)
+    else:
+        _os.environ["EXP022_OB_CONFIG"] = old
+    rec("wave3c_smoke_env_override_blocked", n_smoke_env, {"rejected": n_smoke_env})
+
+    def _entry(**kw):
+        base = dict(cpu_ci_micro_slice=False, device="cpu", fixture="real", backbone="real",
+                    limit=0, n_train=0, n_val=0)
+        base.update(kw)
+        return OB.assert_mode_entry(A(**base), "inner")
+    rejects = {}
+    for tag, kw in (("cpu", {"device": "cpu"}), ("synthetic", {"fixture": "synthetic"}),
+                    ("tiny", {"backbone": "tiny"}), ("limit", {"limit": 1})):
+        try:
+            _entry(**kw)
+            rejects[tag] = False
+        except Exception:
+            rejects[tag] = True
+    _os.environ["EXP022_OB_SANDBOX_ROOT"] = str(OB.OUT_ROOT)
+    ci_prod_root = False
+    try:
+        _entry(cpu_ci_micro_slice=True, device="cpu", fixture="synthetic", backbone="tiny")
+    except Exception:
+        ci_prod_root = True
+    _os.environ["EXP022_OB_SANDBOX_ROOT"] = str(tmp)
+    d = OB.ensure_dirs(OB.ob_dirs(tmp / "w3c" / "runs_optionb"))
+    R.append_jsonl(d["jsonl"], {"arch": OB.ARCH_TAG_OB, "status": "ok", "stage": "outer",
+                                "arm": "e3_supcon", "init": "exp_001c", "seed": 42,
+                                "outer_fold": "X", "inner_round": -1, "hyperparams": {},
+                                "max_epochs": 8, "weight_sha256": "a" * 64,
+                                "split_version": R.SPLIT_VERSION, "device": "cpu",
+                                "is_cpu_ci_micro": True, "protocol_hash": OB.protocol_hash()})
+    count_fail = False
+    try:
+        OB.assert_stage_complete(d, "outer", want=24, per_arm=12)
+    except OB.OptionBError:
+        count_fail = True
+    rec("wave3c_formal_inner_outer_entry_and_count_guards",
+        all(rejects.values()) and ci_prod_root and count_fail,
+        {"entry_rejects": rejects, "ci_prod_root_rejected": ci_prod_root,
+         "insufficient_count_rejected": count_fail})
+
+    ok_auth = OB._check_root(OB.OUT_ROOT)
+    import tempfile as _tf
+    forged = Path(_tf.gettempdir()) / "forged_ob" / "runs_optionb"
+    forged2 = Path(_tf.gettempdir()) / "forged_ob" / "runs_optionb_smoke"
+    forged.mkdir(parents=True, exist_ok=True)
+    forged2.mkdir(parents=True, exist_ok=True)
+    r1 = r2 = False
+    try:
+        OB._check_root(forged)
+    except Exception:
+        r1 = True
+    try:
+        OB._check_root(forged2)
+    except Exception:
+        r2 = True
+    sb = tmp / "sb" / "runs_optionb_ci"
+    _os.environ["EXP022_OB_SANDBOX_ROOT"] = str(sb)
+    sb_ok = False
+    try:
+        OB._check_root(sb)
+        sb_ok = True
+    except Exception:
+        sb_ok = False
+    _os.environ["EXP022_OB_SANDBOX_ROOT"] = str(tmp)
+    rec("wave3c_check_root_strict_abs_whitelist",
+        r1 and r2 and sb_ok,
+        {"forged_runs_optionb_rejected": r1, "forged_smoke_rejected": r2,
+         "sandbox_allowed": sb_ok})
+
+    sd, g, labels = _tiny(n=192)
+    dirs = OB.ensure_dirs(OB.ob_dirs(tmp / "w3c2" / "runs_optionb"))
+    mode = {"device": "cpu", "fixture": "synthetic", "backbone": "tiny", "max_epochs": 1,
+            "patience": 3, "is_cpu_ci_micro": True, "weight_sha256": "b" * 64,
+            "weight_name": "synthetic_tiny_backbone", "bs": 2, "n_train": 12, "n_val": 6}
+    base = OB.record_base({"init": "exp_001c"}, stage="inner", arm="e3_supcon", seed=42,
+                          fold="X", rnd=0, hyper={"lr_head": 1e-3, "tau": 1.0},
+                          mode=mode, device="cpu")
+    r = OB.run_one(base, keys={}, dirs=dirs, mode_cfg=mode, fixture="synthetic",
+                   backbone_kind="tiny", provider=OB.make_provider("synthetic", sd, 0),
+                   sd=sd, gcodes=g, labels=labels, save_ckpt=False)
+    fo = np.asarray(sd["fo"])
+    tr_srcs = sorted({str(fo[i]) for i in OB.stratified_subset(
+        np.arange(len(sd["qy"])), fo, 12).tolist()})
+    rec("wave3c_cpu_ci_stratified_truncation_and_p13_strict",
+        r["n_train"] == 12 and r["n_val"] == 6
+        and r["lora_diag"]["n_lora_tensors"] == 4
+        and all(v["grad_mean"] > 0 and v["delta_norm"] > 0
+                for v in r["lora_diag"]["lora_tensors"].values())
+        and r["lora_diag"]["frozen_with_grad"] == 0 and len(tr_srcs) == 4,
+        {"n_train": r["n_train"], "n_val": r["n_val"], "bs": mode["bs"],
+         "trunc_sources": tr_srcs,
+         "lora": {k.split(".")[-2]: {"grad": v["grad_mean"], "delta": v["delta_norm"]}
+                  for k, v in r["lora_diag"]["lora_tensors"].items()}})
+
 def main() -> int:
     import tempfile
     print("=== EXP022 Option B 生产级纯合成 CPU 单测 ===", flush=True)
@@ -639,9 +752,10 @@ def main() -> int:
         if tmp.exists():
             shutil.rmtree(tmp)
         tmp.mkdir(parents=True)
+        os.environ["EXP022_OB_SANDBOX_ROOT"] = str(tmp)      # 测试沙箱统一白名单
         t_math(); t_dual_match(); t_group(); t_build_interface()
         t_inner_and_matrix(); t_outer(tmp); t_resume(tmp); t_smoke_lock(); t_paths()
-        t_stream_isolation(); t_provider(); t_wave1(); t_wave2(tmp); t_wave3(tmp); t_wave3b(tmp)
+        t_stream_isolation(); t_provider(); t_wave1(); t_wave2(tmp); t_wave3(tmp); t_wave3b(tmp); t_wave3c(tmp)
     finally:
         PA.load_real_u8 = orig
         shutil.rmtree(HERE / "_ob_ut", ignore_errors=True)

@@ -96,17 +96,21 @@ def guard_ob(p, root) -> Path:
 
 
 def _check_root(r: Path) -> Path:
-    r = Path(r).resolve()
-    name = r.name
-    if name not in ("runs_optionb", "runs_optionb_smoke"):
-        # 允许 CPU-CI 沙箱：必须位于 EXP022 之下、且不是同名前缀兄弟目录
-        if not is_within(r, HERE):
-            raise OptionBError(f"非法 Option B 输出根（不在 EXP022 下）：{r}")
-        if name.startswith("runs_optionb_") and name != "runs_optionb_smoke" \
-                and r.parent == Path(HERE).resolve():
-            raise OptionBError(f"同名前缀兄弟目录被拒绝：{name}")
-    assert_not_sealed_ob(r)
-    return r
+    """P0-5 #4：权威绝对路径白名单（删除 basename 判断）。"""
+    rp = Path(r).resolve()
+    allowed = {Path(OUT_ROOT).resolve(), Path(SMOKE_ROOT).resolve()}
+    sandbox = os.environ.get("EXP022_OB_SANDBOX_ROOT")
+    in_sandbox = False
+    if sandbox:
+        sb = Path(sandbox).resolve()
+        if is_within(sb, Path(HERE).resolve()) and sb not in allowed:
+            in_sandbox = is_within(rp, sb)
+            allowed.add(sb)
+    if rp not in allowed and not in_sandbox:
+        raise OptionBError(
+            f"非法输出根（不在权威白名单内）：{rp}；允许 {sorted(str(a) for a in allowed)}")
+    assert_not_sealed_ob(rp)
+    return rp
 
 
 def ob_dirs(root=None) -> dict:
@@ -1065,17 +1069,47 @@ def compare_checkpoints_ob(dir_a, dir_b, expect_same: bool = True) -> dict:
 # --------------------------------------------------------------------------- #
 # 单条 run 执行
 # --------------------------------------------------------------------------- #
+def stratified_subset(pos, fo, n, seed: int = 0):
+    """按来源轮询的分层截断（保留全部合法来源，绝不粗暴切片）。"""
+    pos = np.asarray(pos, dtype=np.int64)
+    n = int(n or 0)
+    if n <= 0 or n >= pos.size:
+        return pos
+    fo = np.asarray(fo)
+    by_src = {}
+    for i in pos.tolist():
+        by_src.setdefault(str(fo[i]), []).append(int(i))
+    srcs, out, k = sorted(by_src), [], 0
+    while len(out) < n:
+        progressed = False
+        for src in srcs:
+            lst = by_src[src]
+            if k < len(lst) and len(out) < n:
+                out.append(lst[k])
+                progressed = True
+        k += 1
+        if not progressed:
+            break
+    return np.asarray(sorted(out), dtype=np.int64)
+
+
 def run_one(rec_base: dict, *, keys: dict, dirs: dict, mode_cfg: dict, fixture: str,
             backbone_kind: str, provider, sd, gcodes, labels, save_ckpt: bool) -> dict:
     import stage1_v2 as S1
     is_outer = rec_base["stage"] == "outer"
     _pack = build_entries_ob(sd, rec_base["outer_fold"], rec_base["inner_round"], fixture=fixture)
     ent = _pack["outer"] if is_outer else _pack["inner"]
+    _fo = np.asarray(sd["fo"])
+    if int(mode_cfg.get("n_train") or 0) > 0:
+        ent = dict(ent, train_ids=stratified_subset(ent["train_ids"], _fo, mode_cfg["n_train"]))
+    if (not is_outer) and int(mode_cfg.get("n_val") or 0) > 0:
+        ent = dict(ent, val_ids=stratified_subset(ent["val_ids"], _fo, mode_cfg["n_val"]))
     _guard_ent = build_entries_ob(sd, rec_base["outer_fold"], -1, fixture=fixture)["outer"]
     tr_pos = ent["train_ids"]
     ex_epochs = int(mode_cfg["max_epochs"]) if not is_outer else int(mode_cfg["max_epochs"])
     sch = build_schedule(tr_pos, np.asarray(sd["qy"]), np.asarray(sd["qsrc"]),
-                         int(rec_base["seed"]), max(1, ex_epochs))
+                         int(rec_base["seed"]), max(1, ex_epochs),
+                         bs=int(mode_cfg.get("bs") or LOCK_OB["bs"]))
     guard = OuterGuardOB(forbidden=list(_guard_ent["outer_ids"]), tag=rec_base["arm"])
     with R.ResourceTelemetry(mode_cfg["device"]) as tel:
         backbone, heads, bmeta = build_model_ob(rec_base["init"], mode_cfg["device"],
@@ -1184,11 +1218,16 @@ def _mode_cfg(a, *, stage: str, fixture: str, backbone: str, is_micro: bool) -> 
     return {"device": dev, "fixture": fixture, "backbone": backbone,
             "max_epochs": norm_max_epochs(a.max_epochs, smoke=(stage == "smoke")),
             "patience": int(a.patience),
-            "is_cpu_ci_micro": bool(is_micro), "weight_sha256": wsha, "weight_name": wname,
+            "is_cpu_ci_micro": bool(is_micro),
+            "bs": 2 if is_micro else int(LOCK_OB["bs"]),
+            "n_train": int(getattr(a, "n_train", 0) or 0) if is_micro else 0,
+            "n_val": int(getattr(a, "n_val", 0) or 0) if is_micro else 0,
+            "weight_sha256": wsha, "weight_name": wname,
             "synthetic_weight_identity": bool(synthetic), "stage": stage}
 
 
 def stage_smoke(a) -> int:
+    guard_config_override(production=not bool(a.cpu_ci_micro_slice))
     cfg = load_config()
     opts = {"device": a.device, "cpu_ci_micro_slice": a.cpu_ci_micro_slice,
             "sandbox_root": a.sandbox_root, "n_train": a.n_train, "n_val": a.n_val,
@@ -1253,8 +1292,56 @@ def norm_max_epochs(raw, *, smoke: bool = False) -> int:
     return 1 if smoke else int(LOCK_OB["epochs"])
 
 
+def assert_mode_entry(a, stage: str) -> bool:
+    """P0-5 #3：双向模式入口严锁（正式 vs CPU-CI）。"""
+    is_ci = bool(a.cpu_ci_micro_slice)
+    root = Path(os.environ.get("EXP022_OB_SANDBOX_ROOT") or "").resolve() \
+        if os.environ.get("EXP022_OB_SANDBOX_ROOT") else None
+    if is_ci:
+        if str(a.device) != "cpu":
+            raise OptionBError(f"CPU-CI 模式必须 cpu，实得 {a.device}")
+        if a.fixture != "synthetic" or a.backbone != "tiny":
+            raise OptionBError("CPU-CI 模式必须 synthetic/tiny")
+        if root is None or not is_within(root, Path(HERE).resolve()) \
+                or root in (Path(OUT_ROOT).resolve(), Path(SMOKE_ROOT).resolve()):
+            raise OptionBError(f"CPU-CI 输出根必须是 HERE 内独立沙箱，实得 {root}")
+    else:
+        if R.resolve_device(a.device) != "cuda:0":
+            raise OptionBError(f"正式 {stage} 锁定 cuda:0，实得 {a.device}")
+        if a.fixture != "real" or a.backbone != "real":
+            raise OptionBError(f"正式 {stage} 必须 real 数据/主干")
+        if int(a.limit or 0) > 0:
+            raise OptionBError(f"正式 {stage} 禁止 --limit")
+        if root is not None or Path(OUT_ROOT).resolve() != Path(OUT_ROOT).resolve():
+            pass
+    return is_ci
+
+
+def assert_stage_complete(dirs: dict, stage: str, *, want: int, per_arm: int | None) -> int:
+    """终态精确计数：去重 13 元键的成功记录数必须达标，否则抛错。"""
+    recs = R.load_records(dirs["jsonl"]) if Path(dirs["jsonl"]).exists() else []
+    ok, keys = [], set()
+    for r in recs:
+        if r.get("status") != "ok" or r.get("stage") != stage or r.get("arch") != ARCH_TAG_OB:
+            continue
+        k = resume_key_ob(dict(r))
+        if k in keys:
+            raise OptionBError(f"{stage} 存在重复 ok 记录")
+        keys.add(k)
+        ok.append(r)
+    if len(ok) != int(want):
+        raise OptionBError(f"{stage} 成功记录 {len(ok)} != 预期 {want}")
+    arms = Counter(r["arm"] for r in ok)
+    if set(arms) != set(ARMS):
+        raise OptionBError(f"{stage} 双臂不齐：{dict(arms)}")
+    if per_arm is not None and any(v != int(per_arm) for v in arms.values()):
+        raise OptionBError(f"{stage} 每臂计数 {dict(arms)} != {per_arm}")
+    return len(ok)
+
+
 def stage_inner(a) -> int:
-    guard_config_override(production=(a.fixture == "real" and a.backbone == "real"))
+    is_ci = assert_mode_entry(a, "inner")
+    guard_config_override(production=not is_ci)
     cfg = load_config()
     dirs = ensure_dirs(ob_dirs(OUT_ROOT))
     mode = _mode_cfg(a, stage="inner", fixture=a.fixture, backbone=a.backbone, is_micro=False)
@@ -1282,7 +1369,12 @@ def stage_inner(a) -> int:
                   f"ep={rec['epochs_run']}", flush=True)
     recs = R.load_records(dirs["jsonl"])
     ok_inner = [r for r in recs if r.get("stage") == "inner" and r.get("status") == "ok"]
-    print(f"[optionb] inner done: new={n_new} total_ok={len(ok_inner)} / {len(runs)}")
+    want = len(runs)
+    if is_ci:
+        assert_stage_complete(dirs, "inner", want=want, per_arm=None)
+    else:
+        assert_stage_complete(dirs, "inner", want=576, per_arm=288)
+    print(f"[optionb] inner done: new={n_new} total_ok={len(ok_inner)} / {want}")
     return 0
 
 
@@ -1301,7 +1393,8 @@ def stage_select(a) -> int:
 
 
 def stage_outer(a) -> int:
-    guard_config_override(production=(a.fixture == "real" and a.backbone == "real"))
+    is_ci = assert_mode_entry(a, "outer")
+    guard_config_override(production=not is_ci)
     cfg = load_config()
     dirs = ensure_dirs(ob_dirs(OUT_ROOT))
     mode = _mode_cfg(a, stage="outer", fixture=a.fixture, backbone=a.backbone, is_micro=False)
@@ -1346,6 +1439,10 @@ def stage_outer(a) -> int:
         print(f"[optionb] outer {r['arm']} s{r['seed']} {r['outer_fold']} "
               f"ep={rec['epochs_run']} ckpt={rec['ckpt']['sha256'][:16]} "
               f"preds={rec['preds']['sha256'][:16]}", flush=True)
+    if is_ci:
+        assert_stage_complete(dirs, "outer", want=len(runs), per_arm=None)
+    else:
+        assert_stage_complete(dirs, "outer", want=24, per_arm=12)
     ok = [r for r in R.load_records(dirs["jsonl"]) if r.get("stage") == "outer" and r.get("status") == "ok"]
     print(f"[optionb] outer done: new={n_new} total_ok={len(ok)} / {len(runs)}")
     return 0

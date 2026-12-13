@@ -124,7 +124,7 @@
   "detail": {
    "n_val": 0,
    "epochs_run": 2,
-   "ckpt_sha": "a922dd495844676f",
+   "ckpt_sha": "c1ab8c3d0544e094",
    "ckpt_bytes": 514772
   }
  },
@@ -160,7 +160,7 @@
   "detail": {
    "n_cases": 6,
    "all_rejected": true,
-   "good_root": "/tmp/ob_w3b/runs_optionb"
+   "good_root": "/tmp/ob_w3c/runs_optionb"
   }
  },
  "both_streams_forbidden_positions_blocked": {
@@ -313,7 +313,7 @@
   "PASS": true,
   "detail": {
    "stale_rejected": true,
-   "selection_sha": "1ac35b952fb4d4f3",
+   "selection_sha": "aaed6d4386f9fa5f",
    "reverified_lr": 0.001,
    "reverified_tau": 1.5
   }
@@ -357,6 +357,57 @@
   "detail": {
    "production": 8,
    "smoke": 1
+  }
+ },
+ "wave3c_smoke_env_override_blocked": {
+  "PASS": true,
+  "detail": {
+   "rejected": true
+  }
+ },
+ "wave3c_formal_inner_outer_entry_and_count_guards": {
+  "PASS": true,
+  "detail": {
+   "entry_rejects": {
+    "cpu": true,
+    "synthetic": true,
+    "tiny": true,
+    "limit": true
+   },
+   "ci_prod_root_rejected": true,
+   "insufficient_count_rejected": true
+  }
+ },
+ "wave3c_check_root_strict_abs_whitelist": {
+  "PASS": true,
+  "detail": {
+   "forged_runs_optionb_rejected": true,
+   "forged_smoke_rejected": true,
+   "sandbox_allowed": true
+  }
+ },
+ "wave3c_cpu_ci_stratified_truncation_and_p13_strict": {
+  "PASS": true,
+  "detail": {
+   "n_train": 12,
+   "n_val": 6,
+   "bs": 2,
+   "trunc_sources": [
+    "G",
+    "H",
+    "L",
+    "X"
+   ],
+   "lora": {
+    "qkv": {
+     "grad": 0.329403,
+     "delta": 0.16529572
+    },
+    "proj": {
+     "grad": 0.392964,
+     "delta": 0.17036405
+    }
+   }
   }
  },
  "verdict": "PASS"
