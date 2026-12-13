@@ -1,0 +1,239 @@
+{
+ "arch": "exp022_e4_psrg_v1",
+ "suite": "e4",
+ "spec": "EXP022_E4_PSRG_SPEC_v1.0.md",
+ "spec_version": "exp022_e4_psrg_v1.0",
+ "base": {
+  "experiment": "EXP022 Option B（E3-SupCon / E3-noContrast 匹配对照）",
+  "branch": "feat/exp022-optionb-sota-prep",
+  "commit": "ed09cbb",
+  "purpose": "**只替换 token 汇聚头**（Mean / SimpleAttn / PSRG / Edge-only）；主损失、双流采样、增强、LoRA、早停、选参、外层推理全部沿用 Option B，保证可比",
+  "unchanged": [
+   "L_BS(τ) 主损失与 λ·L_aux（λ=1.0）",
+   "双流 concat 单次前向与共享 schedule_hash",
+   "exp022_pixel_augment 方案 B 增强（归一化后不 clamp）",
+   "LoRA r=8/alpha=16/dropout=0.05，target=qkv+proj",
+   "max_epochs=8 / patience=3 / min_delta=0.001 / monitor=inner_C_eval_macro_f1",
+   "FP32 ONLY、resume_key 13 元 + 协议指纹"
+  ]
+ },
+ "init": "exp_001c",
+ "arms": [
+  "e4_attn_ce",
+  "e4_attn_supcon",
+  "e4_psrg_ce",
+  "e4_psrg_supcon",
+  "e4_edge_supcon"
+ ],
+ "core_arms": [
+  "e4_attn_ce",
+  "e4_attn_supcon",
+  "e4_psrg_ce",
+  "e4_psrg_supcon"
+ ],
+ "edge_only_arms": [
+  "e4_edge_supcon"
+ ],
+ "arm_pooling": {
+  "e4_attn_ce": "simple",
+  "e4_attn_supcon": "simple",
+  "e4_psrg_ce": "psrg",
+  "e4_psrg_supcon": "psrg",
+  "e4_edge_supcon": "edge"
+ },
+ "arm_aux": {
+  "e4_attn_ce": "ce",
+  "e4_attn_supcon": "supcon",
+  "e4_psrg_ce": "ce",
+  "e4_psrg_supcon": "supcon",
+  "e4_edge_supcon": "supcon"
+ },
+ "sources": [
+  "X",
+  "G",
+  "H",
+  "L"
+ ],
+ "seeds": [
+  42,
+  43,
+  44
+ ],
+ "inner_rounds": [
+  0,
+  1,
+  2
+ ],
+ "output_dir": "runs_e4",
+ "smoke_dir": "runs_e4_smoke",
+ "protocol": {
+  "main_loss": "bs",
+  "aux_loss": {
+   "ce": "CE(cls_head(f_B), y_B)",
+   "supcon": "SupCon(z_B), T=0.07, metric_dim=128"
+  },
+  "loss": "l_main + lambda * l_aux",
+  "lambda": 1.0,
+  "supcon_temperature": 0.07,
+  "supcon_metric_dim": 128,
+  "supcon_normalize": "l2",
+  "supcon_positives": "same_class_and_different_group(exclude self)",
+  "precision": "fp32",
+  "forbidden_precision": [
+   "bf16",
+   "autocast",
+   "gradscaler"
+  ],
+  "bs": 32,
+  "max_epochs": 8,
+  "patience": 3,
+  "min_delta": 0.001,
+  "monitor": "inner_C_eval_macro_f1",
+  "early_stop_rollback": true,
+  "weight_decay": 0.01,
+  "warmup_ratio": 0.05,
+  "grad_clip": 1.0,
+  "lora": {
+   "r": 8,
+   "alpha": 16,
+   "dropout": 0.05,
+   "targets": [
+    "blocks.11.attn.qkv",
+    "blocks.11.attn.proj"
+   ]
+  },
+  "augment": "exp022_pixel_augment.pixel_augment（方案 B：两路独立 generator，单次 concat 前向）",
+  "dual_stream": {
+   "stream_a": "自然频次随机",
+   "stream_b": "跨来源类配对(8 类 x 2 源)",
+   "shared_schedule": "两臂共用同一预生成采样日程与增强 RNG 日程",
+   "single_concat_forward": true
+  },
+  "pooling": {
+   "mean_forbidden_cls": true,
+   "mean_baseline": "h_out = mean_i(h_i)，仅 patch token（**禁 CLS、禁截断**）",
+   "grid": 16,
+   "patch": 14,
+   "n_tokens": 256,
+   "image": 224,
+   "eps": 1e-06,
+   "sobel": "Gx,Gy = Sobel/8，reflect padding=1",
+   "energy": "E_i = sqrt((1/196) * Σ_{p∈patch_i}(Gx²+Gy²) + eps²) - eps",
+   "phi": "phi_i = E_i / (E_i + mean(E) + eps)",
+   "isolation": "m_i = valid-8-neighborhood mean(phi)（边界只算有效邻居，非周期）；eta_i = max(0, phi_i - m_i)",
+   "semantic": "psi_i = u^T LN0(h_i)，u∈R^768 ~ N(0, 0.01²)，LN0 无仿射",
+   "psrg_score": "r_i = psi_i + a*phi_i - c*eta_i，a=softplus(theta_a)，c=softplus(theta_c)",
+   "simple_score": "r_i = psi_i",
+   "edge_score": "r_i = a*phi_i",
+   "tau_p": 1.0,
+   "a0": 1.0,
+   "c0": 0.5,
+   "alpha0": 0.1,
+   "u_init_std": 0.01,
+   "fusion": "h_out = (1-alpha)*mean_i(h_i) + alpha*Σ_i Softmax(r/tau_p)_i * h_i，alpha=sigmoid(theta_alpha)",
+   "no_extra_rng": "像素先验为纯确定性算子，**不消耗任何 generator**",
+   "param_lock": {
+    "mean": 0,
+    "simple": 769,
+    "psrg": 771,
+    "edge": 2
+   },
+   "param_composition": {
+    "mean": "无参数",
+    "simple": "u(768) + theta_alpha(1)",
+    "psrg": "u(768) + theta_a(1) + theta_c(1) + theta_alpha(1)",
+    "edge": "theta_a(1) + theta_alpha(1)"
+   }
+  },
+  "selection": {
+   "mode": "A+（两层选参）",
+   "inherit_from": "runs_optionb/selection.json（Option B 正式选参产物）",
+   "inherit_map": {
+    "e4_attn_ce": "e3_nocontrast",
+    "e4_attn_supcon": "e3_supcon",
+    "e4_psrg_ce": "e3_nocontrast",
+    "e4_psrg_supcon": "e3_supcon",
+    "e4_edge_supcon": "e3_supcon"
+   },
+   "inherit_fields": [
+    "lr_head",
+    "tau"
+   ],
+   "epoch_selection": "独立 3-round Inner epoch 选择：按 (arm, seed, fold) 的 3 条 Inner 记录 inner_val 曲线取 epoch 均值最大者（max_epochs=8, patience=3, min_delta=0.001）",
+   "epoch_selection_source": "inner_jsonl（**不继承** Option B 的 best_epoch）",
+   "fail_closed": true
+  },
+  "stats": {
+   "tail_class": {
+    "definition": "单来源尾类：对给定 (outer_fold, inner_round)，类 c ∈ C_train 的**来源支撑集大小 == 1**（即该类样本只来自一个来源）即为尾类",
+    "source_rule": "只从 Inner train 的 C_train 判定，**绝不读取 Outer 测试标签**",
+    "reporting": "head / tail 两组分别报 macro-F1 与支持数；尾类集合按 (fold, inner_round) 冻结进 selection.json"
+   },
+   "bootstrap": {
+    "method": "按类分层的配对 bootstrap（每次重采样保持类别分布）",
+    "statistic": "Δmacro-F1 = E4 臂 − 配对 Option B 臂（同 fold、同 seed）",
+    "n_resamples": 2000,
+    "ci": "95% percentile",
+    "seed": 20261213,
+    "pairing": "(outer_fold, seed) 成对，禁止跨种子混合",
+    "report": [
+     "mean Δ",
+     "95% CI",
+     "per-source macro-F1",
+     "tail/head 分组 Δ"
+    ]
+   }
+  }
+ },
+ "grid": {
+  "hyperparams": {
+   "lr_head": [
+    0.0005,
+    0.001
+   ],
+   "tau": [
+    0.0,
+    0.5,
+    1.0,
+    1.5
+   ]
+  },
+  "inherited_single_combo": true,
+  "inner_runs_per_arm": 36,
+  "outer_runs_per_arm": 12,
+  "note": "Inner 只有 1 个超参组合（lr_head/tau 由 A+ 继承 Option B），4 折 × 3 种子 × 3 轮 = 36；Outer 4 折 × 3 种子 = 12"
+ },
+ "n_runs": 240,
+ "by_stage": {
+  "inner": 180,
+  "outer": 60,
+  "inference": 0
+ },
+ "n_runs_per_arm": {
+  "inner": 36,
+  "outer": 12
+ },
+ "matrix_note": "3×2 + Edge-only = 240 runs：核心 4 臂 × 48 = 192（attn/psrg × ce/supcon），Edge-only 1 臂 × 48 = 48",
+ "budget": {
+  "note": "E4 只替换汇聚头，单 run 成本与 Option B 同量级；具体窗口预算在 Gate E4-C 按 Option B 实测速率校准后冻结",
+  "cumulative_budget_sec": 306000,
+  "warn_sec": 270000,
+  "window_buffer_sec": 1800
+ },
+ "governance": {
+  "independent_module": true,
+  "no_gpu_in_prep": true,
+  "must_not_touch": [
+   "exp022_runner.py",
+   "exp022_pixel_augment.py",
+   "exp022_optionb_runner.py",
+   "exp022_optionb_config.json",
+   "runs_optionb",
+   "runs_optionb_smoke",
+   "runs_batch1",
+   "runs_smoke",
+   "exp_020_cross_carrier_repr",
+   "exp_021_matched_factorial"
+  ]
+ }
+}

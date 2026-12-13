@@ -1,0 +1,242 @@
+{
+ "meta": {
+  "arch": "exp022_e4_cpu_tests_v1",
+  "CUDA_VISIBLE_DEVICES": "",
+  "spec_version": "exp022_e4_psrg_v1.0",
+  "cuda_available": false,
+  "gpu_bytes": 0,
+  "real_image_reads": 0
+ },
+ "e4_1_mean_pooling_strict_equivalence": {
+  "PASS": true,
+  "detail": {
+   "bitwise_equal_h_mean": true,
+   "n_params": 0,
+   "tokens": 256,
+   "equals_optionb_patch_mean": true,
+   "forbid_cls": true,
+   "aux_mode": "mean"
+  }
+ },
+ "e4_2_token_pixel_alignment_256": {
+  "PASS": true,
+  "detail": {
+   "n_tokens": 256,
+   "grid": 16,
+   "patch": 14,
+   "max_abs_err_vs_manual_patch_loop": 1.4901161193847656e-08,
+   "probe_index": 55,
+   "moved_shape": [
+    16,
+    16
+   ]
+  }
+ },
+ "e4_3_constant_input_no_nan_no_false_response": {
+  "PASS": true,
+  "detail": {
+   "energy_max": 0.0,
+   "phi_max": 0.0,
+   "eta_max": 0.0,
+   "edge_attention_uniform": true,
+   "edge_equals_mean": true,
+   "psrg==simple_on_constant": true,
+   "finite": true
+  }
+ },
+ "e4_4_grayscale_inversion_polarity_invariant": {
+  "PASS": true,
+  "detail": {
+   "d_energy": 1.4901161193847656e-08,
+   "d_phi": 1.1920928955078125e-07,
+   "d_eta": 1.1920928955078125e-07,
+   "d_score": 1.1920928955078125e-07
+  }
+ },
+ "e4_5_stroke_local_edge_response": {
+  "PASS": true,
+  "detail": {
+   "bar_patch_col": 7,
+   "top16_cols": [
+    7
+   ],
+   "bar_col_min_phi": 0.941173,
+   "other_cols_max_phi": 0.0,
+   "contrast_ratio": 941173136234.283
+  }
+ },
+ "e4_6_isolation_penalty_formula": {
+  "PASS": true,
+  "detail": {
+   "d_local_mean_vs_ref": 1.1920928955078125e-07,
+   "d_eta_vs_ref": 1.1920928955078125e-07,
+   "isolated_center_eta": 0.9,
+   "neighbor_eta_zero": true,
+   "edge_cell_valid_neighbors": 5,
+   "edge_cell_mean": 0.16,
+   "inner_cell_valid_neighbors": 8,
+   "inner_cell_mean": 0.1
+  }
+ },
+ "e4_7_score_structure_fusion_params_have_valid_grads": {
+  "PASS": true,
+  "detail": {
+   "modes": {
+    "simple": {
+     "n_params": 769,
+     "all_valid": true,
+     "a": NaN,
+     "c": NaN,
+     "alpha": 0.1
+    },
+    "psrg": {
+     "n_params": 771,
+     "all_valid": true,
+     "a": 1.0,
+     "c": 0.5,
+     "alpha": 0.1
+    },
+    "edge": {
+     "n_params": 2,
+     "all_valid": true,
+     "a": 1.0,
+     "c": NaN,
+     "alpha": 0.1
+    }
+   },
+   "init_locked": true
+  }
+ },
+ "e4_8_param_counts_exact": {
+  "PASS": true,
+  "detail": {
+   "counts": {
+    "mean": 0,
+    "simple": 769,
+    "psrg": 771,
+    "edge": 2
+   },
+   "locked": {
+    "mean": 0,
+    "simple": 769,
+    "psrg": 771,
+    "edge": 2
+   },
+   "names": {
+    "mean": [],
+    "simple": [
+     "theta_alpha",
+     "u"
+    ],
+    "psrg": [
+     "theta_a",
+     "theta_alpha",
+     "theta_c",
+     "u"
+    ],
+    "edge": [
+     "theta_a",
+     "theta_alpha"
+    ]
+   },
+   "composition_ok": true
+  }
+ },
+ "e4_9_shared_augment_no_extra_rng": {
+  "PASS": true,
+  "detail": {
+   "augmented_inputs_bitwise_equal": true,
+   "generator_state_unchanged_by_prior": true,
+   "prior_deterministic": true,
+   "tokens": [
+    8,
+    256,
+    768
+   ]
+  }
+ },
+ "e4_10_dual_stream_single_concat_forward": {
+  "PASS": true,
+  "detail": {
+   "backbone_forward_calls": 2,
+   "head_forward_calls": 2,
+   "concat_batch": 8,
+   "n_batches": 2,
+   "pool_params_updated": true,
+   "pool_params": [
+    "u",
+    "theta_alpha"
+   ]
+  }
+ },
+ "e4_11_pooling_head_ckpt_full_roundtrip": {
+  "PASS": true,
+  "detail": {
+   "bitwise_identical": true,
+   "ckpt_bytes": 522926,
+   "sha256": "aaf09139b0025560",
+   "identity_errors": [],
+   "missing_pool_state_rejected": true,
+   "pool_state_params": 771,
+   "pool_spec_mode": "psrg",
+   "mount": 4
+  }
+ },
+ "e4_12_deterministic_inference_no_random": {
+  "PASS": true,
+  "detail": {
+   "same_predictions": true,
+   "rng_state_unchanged": true,
+   "forward_bitwise_identical": true,
+   "eval_mode": true,
+   "n": 8
+  }
+ },
+ "e4_13_no_pixel_branch_equals_simpleattn": {
+  "PASS": true,
+  "detail": {
+   "same_u": true,
+   "bitwise_identical": true,
+   "attention_identical": true,
+   "pixel_on_differs": true,
+   "max_abs_diff": 0.0002496819943189621
+  }
+ },
+ "e4_14_ledger_output_protocol_isolation": {
+  "PASS": true,
+  "detail": {
+   "namespaces": [
+    "runs_e4",
+    "runs_e4_smoke"
+   ],
+   "protocol_hash": "c9cf4e168c0738f9593a3e985e38dd0f",
+   "protocol_differs_from_optionb": true,
+   "path_rejects": {
+    "optionb_runs": true,
+    "optionb_smoke": true,
+    "batch1": true,
+    "smoke": true,
+    "sealed_exp020": true
+   },
+   "own_done_keys": 1,
+   "optionb_done_keys": 0,
+   "ledger_in_own_root": true,
+   "record_identity_ok": true,
+   "outer_without_ckpt_rejected": true
+  }
+ },
+ "pooling_param_report": {
+  "mean": 0,
+  "simple": 769,
+  "psrg": 771,
+  "edge": 2,
+  "locked": {
+   "mean": 0,
+   "simple": 769,
+   "psrg": 771,
+   "edge": 2
+  },
+  "match": true
+ },
+ "verdict": "PASS"
+}
