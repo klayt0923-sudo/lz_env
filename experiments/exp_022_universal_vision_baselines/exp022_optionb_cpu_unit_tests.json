@@ -124,7 +124,7 @@
   "detail": {
    "n_val": 0,
    "epochs_run": 2,
-   "ckpt_sha": "f0a574f2db759f1c",
+   "ckpt_sha": "a922dd495844676f",
    "ckpt_bytes": 514772
   }
  },
@@ -160,7 +160,7 @@
   "detail": {
    "n_cases": 6,
    "all_rejected": true,
-   "good_root": "/tmp/ob_w3/runs_optionb"
+   "good_root": "/tmp/ob_w3b/runs_optionb"
   }
  },
  "both_streams_forbidden_positions_blocked": {
@@ -313,9 +313,50 @@
   "PASS": true,
   "detail": {
    "stale_rejected": true,
-   "selection_sha": "0352e3c6cea754ba",
+   "selection_sha": "1ac35b952fb4d4f3",
    "reverified_lr": 0.001,
    "reverified_tau": 1.5
+  }
+ },
+ "wave3b_negative_7a_ckpt_tamper_rejected": {
+  "PASS": true,
+  "detail": {
+   "hit_before": true,
+   "hit_after_tamper": false
+  }
+ },
+ "wave3b_negative_7b_preds_tamper_and_missing": {
+  "PASS": true,
+  "detail": {
+   "ok": true,
+   "after_tamper": false,
+   "after_delete": false
+  }
+ },
+ "wave3b_negative_7d_duplicate_ok_rejected": {
+  "PASS": true,
+  "detail": {
+   "raised": true
+  }
+ },
+ "wave3b_p05_1_smoke_rejects_synthetic_tiny": {
+  "PASS": true,
+  "detail": {
+   "synthetic_rejected": true,
+   "tiny_rejected": true
+  }
+ },
+ "wave3b_p05_2_env_override_rejected": {
+  "PASS": true,
+  "detail": {
+   "rejected": true
+  }
+ },
+ "wave3b_p05_5_max_epochs_normalized": {
+  "PASS": true,
+  "detail": {
+   "production": 8,
+   "smoke": 1
   }
  },
  "verdict": "PASS"

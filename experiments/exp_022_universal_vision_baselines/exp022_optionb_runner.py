@@ -684,25 +684,44 @@ def record_base(cfg_like: dict, *, stage: str, arm: str, seed: int, fold: str, r
             "backbone": mode.get("backbone", "real"), "precision": "fp32"}
 
 
+def _artifacts_ok(r: dict) -> bool:
+    """记录声明的 ckpt / preds 必须存在、非空且 SHA256 逐位匹配。"""
+    for key in ("ckpt", "preds"):
+        d = r.get(key) or {}
+        alt = key.rstrip("s")
+        path = d.get("path") or r.get(f"{key}_path") or r.get(f"{alt}_path")
+        sha = d.get("sha256") or r.get(f"{key}_sha256") or r.get(f"{alt}_sha256")
+        if not path and not sha:
+            continue
+        if not path or not sha:
+            return False
+        p = Path(str(path))
+        if not p.exists() or not p.is_file() or p.stat().st_size == 0:
+            return False
+        if R.sha256_file(p) != str(sha):
+            return False
+    return True
+
+
 def load_done_ob(jsonl: Path) -> set:
-    if not jsonl.exists():
+    """P0-4.5：全产物校验（ckpt+preds 存在/SHA256）+ 同一 13 元键重复 ok 立即 Fail-Closed。"""
+    if not Path(jsonl).exists():
         return set()
-    out = set()
+    seen, out = {}, set()
     for r in R.load_records(jsonl):
         if r.get("status") != "ok" or r.get("arch") != ARCH_TAG_OB:
             continue
         if str(r.get("protocol_hash") or "") != protocol_hash():
-            continue                                     # 跨版本记录不得复用
-        try:
-            rec = dict(r)
-            ck = r.get("ckpt") or {}
-            if r.get("stage") == "outer":
-                p = Path(ck.get("path", ""))
-                if not p.exists() or R.sha256_file(p) != ck.get("sha256"):
-                    continue                             # ckpt 缺失/被篡改 ⇒ 不视为已完成
-            out.add(resume_key_ob(rec))
-        except (KeyError, TypeError, ValueError, OptionBError):
             continue
+        try:
+            k = resume_key_ob(dict(r))
+        except (KeyError, TypeError, ValueError):
+            continue
+        if k in seen:
+            raise OptionBError(f"重复 status=ok 记录（同一 13 元恢复键）：{str(k)[:120]}")
+        seen[k] = r
+        if _artifacts_ok(r):
+            out.add(k)
     return out
 
 
@@ -908,6 +927,11 @@ def assert_smoke_lock_ob(opts: dict, cfg: dict) -> dict:
             errs.append("生产 Smoke 禁止 --sandbox-root")
         if n_tr != 0 or n_va != 0:
             errs.append(f"生产 Smoke 使用全量 Inner Train/Val，拒绝 n_train={n_tr} n_val={n_va}")
+    if not micro:
+        if str(opts.get("fixture") or "real") != "real":
+            errs.append(f"生产 Smoke 禁止合成数据：fixture={opts.get('fixture')}")
+        if str(opts.get("backbone") or "real") != "real":
+            errs.append(f"生产 Smoke 禁止 tiny 主干：backbone={opts.get('backbone')}")
     if errs:
         raise SmokeLockErrorOB("; ".join(errs))
     return {"locked": True, "mode": "cpu_ci_micro_slice" if micro else "production_smoke",
@@ -1092,6 +1116,7 @@ def run_one(rec_base: dict, *, keys: dict, dirs: dict, mode_cfg: dict, fixture: 
         info = R.save_ckpt(ck, payload)
         rec["ckpt"] = {"path": str(ck), "bytes": ck.stat().st_size,
                        "sha256": R.sha256_file(ck), "save_info": info}
+        rec["ckpt_path"], rec["ckpt_sha256"] = rec["ckpt"]["path"], rec["ckpt"]["sha256"]
         R.load_ckpt(ck)                                        # 重载校验
         if R.sha256_file(ck) != rec["ckpt"]["sha256"]:
             raise OptionBError("checkpoint 落盘后 SHA256 不一致")
@@ -1157,7 +1182,8 @@ def _mode_cfg(a, *, stage: str, fixture: str, backbone: str, is_micro: bool) -> 
         if wname in ("", "None"):
             raise OptionBError(f"weight_name 非法：{wname!r}")
     return {"device": dev, "fixture": fixture, "backbone": backbone,
-            "max_epochs": int(a.max_epochs or 0), "patience": int(a.patience),
+            "max_epochs": norm_max_epochs(a.max_epochs, smoke=(stage == "smoke")),
+            "patience": int(a.patience),
             "is_cpu_ci_micro": bool(is_micro), "weight_sha256": wsha, "weight_name": wname,
             "synthetic_weight_identity": bool(synthetic), "stage": stage}
 
@@ -1168,7 +1194,8 @@ def stage_smoke(a) -> int:
             "sandbox_root": a.sandbox_root, "n_train": a.n_train, "n_val": a.n_val,
             "bs": a.bs, "patience": a.patience, "max_epochs": a.max_epochs,
             "seed": a.seed, "outer_fold": a.fold, "inner_val": a.inner_val,
-            "limit": a.limit, "smoke_tau": 1.0}
+            "limit": a.limit, "smoke_tau": 1.0,
+            "fixture": a.fixture, "backbone": a.backbone}
     lock = assert_smoke_lock_ob(opts, cfg)                        # 任何加载之前
     is_micro = bool(lock["is_cpu_ci_micro"])
     root = Path(a.sandbox_root) if is_micro else SMOKE_ROOT
@@ -1211,7 +1238,23 @@ def stage_smoke(a) -> int:
     return 0 if verdict else 2
 
 
+def guard_config_override(*, production: bool) -> None:
+    """P0-5 #2：正式路径禁止用 EXP022_OB_CONFIG 替换配置。"""
+    env = os.environ.get("EXP022_OB_CONFIG")
+    if production and env and Path(env).resolve() != Path(CONFIG_PATH).resolve():
+        raise OptionBError(f"正式路径禁止 EXP022_OB_CONFIG 覆盖配置：{env}")
+
+
+def norm_max_epochs(raw, *, smoke: bool = False) -> int:
+    """P0-5 #5：把 max_epochs=0 归一化为真实预算（Smoke=1，正式=8），先于 resume_key/JSONL。"""
+    v = int(raw or 0)
+    if v > 0:
+        return v
+    return 1 if smoke else int(LOCK_OB["epochs"])
+
+
 def stage_inner(a) -> int:
+    guard_config_override(production=(a.fixture == "real" and a.backbone == "real"))
     cfg = load_config()
     dirs = ensure_dirs(ob_dirs(OUT_ROOT))
     mode = _mode_cfg(a, stage="inner", fixture=a.fixture, backbone=a.backbone, is_micro=False)
@@ -1258,6 +1301,7 @@ def stage_select(a) -> int:
 
 
 def stage_outer(a) -> int:
+    guard_config_override(production=(a.fixture == "real" and a.backbone == "real"))
     cfg = load_config()
     dirs = ensure_dirs(ob_dirs(OUT_ROOT))
     mode = _mode_cfg(a, stage="outer", fixture=a.fixture, backbone=a.backbone, is_micro=False)
@@ -1296,6 +1340,7 @@ def stage_outer(a) -> int:
                 f.write(f"{pos}\t{int(pi)}\t{int(pr)}\t{int(qy_arr[int(pos)])}\n")
         rec["preds"] = {"path": str(p), "bytes": p.stat().st_size, "sha256": R.sha256_file(p),
                         "n": int(len(ent["outer_ids"]))}
+        rec["pred_path"], rec["pred_sha256"] = rec["preds"]["path"], rec["preds"]["sha256"]
         R.append_jsonl(dirs["jsonl"], rec)
         n_new += 1
         print(f"[optionb] outer {r['arm']} s{r['seed']} {r['outer_fold']} "

@@ -534,6 +534,96 @@ def t_wave3(tmp):
         {"stale_rejected": n6, "selection_sha": doc["meta"]["inner_jsonl_sha256"][:16],
          "reverified_lr": first["lr_head"], "reverified_tau": first["tau"]})
 
+
+# Wave 3b 定向正/负测（P0-4.5 全产物恢复 + P0-5 三模式隔离） ---------------------------
+def t_wave3b(tmp):
+    d = tmp / "w3b" / "runs_optionb"
+    dirs = OB.ensure_dirs(OB.ob_dirs(d))
+    pk = dirs["ckpt"] / "smoke_x.pt"
+    R.save_ckpt(OB.guard_ob(pk, dirs["root"]), {"state": {"lora": {}, "heads": {}}, "config": {"arm": "e3_supcon"}, "lora_r": 8})
+    pred = dirs["preds"] / "o.tsv"
+    pred.write_text("pos\tpred\n0\t1\n", encoding="utf-8")
+    base = {"arch": OB.ARCH_TAG_OB, "status": "ok", "stage": "smoke", "arm": "e3_supcon",
+            "init": "exp_001c", "seed": 42, "outer_fold": "X", "inner_round": 0,
+            "hyperparams": {"lr_head": 1e-3, "tau": 1.0}, "max_epochs": 1,
+            "weight_sha256": "a" * 64, "split_version": R.SPLIT_VERSION, "device": "cpu",
+            "is_cpu_ci_micro": True, "protocol_hash": OB.protocol_hash(),
+            "ckpt": {"path": str(pk), "sha256": R.sha256_file(pk)}}
+    R.append_jsonl(dirs["jsonl"], base)
+    k_ok = OB.resume_key_ob(base)
+    done1 = OB.load_done_ob(dirs["jsonl"])
+    pk.write_bytes(pk.read_bytes() + b"tamper")            # 负测 #7a：ckpt 被篡改
+    done2 = OB.load_done_ob(dirs["jsonl"])
+    rec("wave3b_negative_7a_ckpt_tamper_rejected",
+        (k_ok in done1) and (k_ok not in done2),
+        {"hit_before": k_ok in done1, "hit_after_tamper": k_ok in done2})
+
+    d2 = tmp / "w3b2" / "runs_optionb"
+    dirs2 = OB.ensure_dirs(OB.ob_dirs(d2))
+    pred2 = dirs2["preds"] / "o.tsv"
+    pred2.write_text("pos\tpred\n0\t1\n", encoding="utf-8")
+    orec = dict(base, stage="outer", inner_round=-1, max_epochs=8,
+                pred_path=str(pred2), pred_sha256=R.sha256_file(pred2))
+    orec.pop("ckpt")
+    R.append_jsonl(dirs2["jsonl"], orec)
+    k_o = OB.resume_key_ob(orec)
+    d_ok = OB.load_done_ob(dirs2["jsonl"])
+    pred2.write_text("pos\tpred\n0\t2\n", encoding="utf-8")   # 负测 #7b：预测被篡改
+    d_bad = OB.load_done_ob(dirs2["jsonl"])
+    pred2.unlink()                                              # 负测 #7c：预测被删除
+    d_missing = OB.load_done_ob(dirs2["jsonl"])
+    rec("wave3b_negative_7b_preds_tamper_and_missing",
+        (k_o in d_ok) and (k_o not in d_bad) and (k_o not in d_missing),
+        {"ok": k_o in d_ok, "after_tamper": k_o in d_bad, "after_delete": k_o in d_missing})
+
+    d3 = tmp / "w3b3" / "runs_optionb"
+    dirs3 = OB.ensure_dirs(OB.ob_dirs(d3))
+    R.append_jsonl(dirs3["jsonl"], dict(orec, pred_path=None, pred_sha256=None))
+    R.append_jsonl(dirs3["jsonl"], dict(orec, pred_path=None, pred_sha256=None))
+    dup = False
+    try:
+        OB.load_done_ob(dirs3["jsonl"])
+    except OB.OptionBError:
+        dup = True
+    rec("wave3b_negative_7d_duplicate_ok_rejected", dup, {"raised": dup})
+
+    cfg = OB.load_config()
+    lock_base = {"device": "cuda:0", "bs": 32, "patience": 3, "seed": 42,
+                 "outer_fold": "X", "inner_val": "G", "smoke_tau": 1.0}
+    n_syn = n_tiny = False
+    try:
+        OB.assert_smoke_lock_ob(dict(lock_base, fixture="synthetic"), cfg)
+    except OB.SmokeLockErrorOB:
+        n_syn = True
+    try:
+        OB.assert_smoke_lock_ob(dict(lock_base, backbone="tiny"), cfg)
+    except OB.SmokeLockErrorOB:
+        n_tiny = True
+    ok_real = OB.assert_smoke_lock_ob(dict(lock_base, fixture="real", backbone="real"), cfg)
+    rec("wave3b_p05_1_smoke_rejects_synthetic_tiny",
+        n_syn and n_tiny and ok_real["locked"] is True,
+        {"synthetic_rejected": n_syn, "tiny_rejected": n_tiny})
+
+    import os as _os
+    old_env = _os.environ.get("EXP022_OB_CONFIG")
+    _os.environ["EXP022_OB_CONFIG"] = str(tmp / "evil_cfg.json")
+    n_env = False
+    try:
+        OB.guard_config_override(production=True)
+    except OB.OptionBError:
+        n_env = True
+    OB.guard_config_override(production=False)
+    if old_env is None:
+        _os.environ.pop("EXP022_OB_CONFIG", None)
+    else:
+        _os.environ["EXP022_OB_CONFIG"] = old_env
+    rec("wave3b_p05_2_env_override_rejected", n_env, {"rejected": n_env})
+
+    rec("wave3b_p05_5_max_epochs_normalized",
+        OB.norm_max_epochs(0) == 8 and OB.norm_max_epochs(0, smoke=True) == 1
+        and OB.norm_max_epochs(5) == 5,
+        {"production": OB.norm_max_epochs(0), "smoke": OB.norm_max_epochs(0, smoke=True)})
+
 def main() -> int:
     import tempfile
     print("=== EXP022 Option B 生产级纯合成 CPU 单测 ===", flush=True)
@@ -551,7 +641,7 @@ def main() -> int:
         tmp.mkdir(parents=True)
         t_math(); t_dual_match(); t_group(); t_build_interface()
         t_inner_and_matrix(); t_outer(tmp); t_resume(tmp); t_smoke_lock(); t_paths()
-        t_stream_isolation(); t_provider(); t_wave1(); t_wave2(tmp); t_wave3(tmp)
+        t_stream_isolation(); t_provider(); t_wave1(); t_wave2(tmp); t_wave3(tmp); t_wave3b(tmp)
     finally:
         PA.load_real_u8 = orig
         shutil.rmtree(HERE / "_ob_ut", ignore_errors=True)
