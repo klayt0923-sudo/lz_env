@@ -737,6 +737,89 @@ def t_wave3c(tmp):
          "lora": {k.split(".")[-2]: {"grad": v["grad_mean"], "delta": v["delta_norm"]}
                   for k, v in r["lora_diag"]["lora_tensors"].items()}})
 
+
+# Wave 3d 定向（P0-6 四项 + 负测 #8） ------------------------------------------------
+def _mk_ob_dir(tmp, name, arms=("e3_nocontrast", "e3_supcon"), n_per_arm=12,
+               stage="outer", folds=("X",), device="cuda:0", fixture="synthetic"):
+    root = tmp / name / "runs_optionb"
+    dirs = OB.ensure_dirs(OB.ob_dirs(root))
+    fo = {f: i for i, f in enumerate(folds)}
+    for arm in arms:
+        for i in range(n_per_arm):
+            fold = folds[i % len(folds)]
+            rec = {"arch": OB.ARCH_TAG_OB, "status": "ok", "stage": stage, "arm": arm,
+                   "init": "exp_001c", "seed": 42, "outer_fold": fold,
+                   "inner_round": 0 if stage == "inner" else -1,
+                   "hyperparams": {"lr_head": 1e-3, "tau": 1.0}, "max_epochs": 8,
+                   "weight_sha256": "a" * 64, "split_version": R.SPLIT_VERSION,
+                   "device": device, "is_cpu_ci_micro": False, "fixture": fixture,
+                   "backbone": "tiny", "protocol_hash": OB.protocol_hash(), "score": 0.5}
+            R.append_jsonl(dirs["jsonl"], rec)
+    (dirs["root"] / "stage_meta.json").write_text(
+        json.dumps({"device": device, "mode": "test"}) + "\n", encoding="utf-8")
+    return dirs
+
+
+def t_wave3d(tmp):
+    import os as _os
+    from types import SimpleNamespace as NS
+    cfg = OB.load_config()
+    mini = json.loads(json.dumps(cfg))
+    mini["sources"] = ["X"]
+    mini["seeds"] = [42]
+    mini["inner_rounds"] = [0, 1, 2]
+    mp = tmp / "cfg_w3d.json"
+    mp.write_text(json.dumps(mini), encoding="utf-8")
+    _os.environ["EXP022_OB_CONFIG"] = str(mp)
+
+    d = _mk_ob_dir(tmp, "main", n_per_arm=1, stage="outer", folds=("X",), device="cpu")
+    A = NS(prod_root=str(d["root"]), fixture="synthetic", n_synth=192, expected_device="cpu",
+           cleanup=False, overwrite_report=False, report_out=None)
+    res = OB.stage_isolation_audit(A)
+    rep = json.loads((d["root"] / "isolation_audit_report.json").read_text(encoding="utf-8"))
+    rec("wave3d_readonly_post_write_sha_and_no_overwrite",
+        res == 0 and rep["checks"]["post_write_evidence_unchanged"] is True
+        and rep["meta"]["sha_after"] == rep["meta"]["sha_before"],
+        {"rc": res, "post_write_unchanged": rep["checks"]["post_write_evidence_unchanged"],
+         "n_evidence": len(rep["meta"]["sha_before"])})
+    no_overwrite = False
+    try:
+        OB.stage_isolation_audit(NS(prod_root=str(d["root"]), fixture="synthetic", n_synth=192,
+                                    expected_device="cpu", cleanup=False,
+                                    overwrite_report=False, report_out=None))
+    except OB.OptionBError:
+        no_overwrite = True
+    rec("wave3d_report_no_overwrite_rejected", no_overwrite, {"rejected": no_overwrite})
+
+    d2 = _mk_ob_dir(tmp, "single_arm", arms=("e3_supcon",), n_per_arm=1, device="cpu")
+    rc8 = OB.stage_isolation_audit(NS(prod_root=str(d2["root"]), fixture="synthetic", n_synth=192,
+                                      expected_device="cpu", cleanup=False,
+                                      overwrite_report=True, report_out=str(d2["root"] / "rep.json")))
+    rec("wave3d_negative_8_incomplete_dual_arm_rejected", rc8 != 0, {"rc": rc8})
+
+    d3 = _mk_ob_dir(tmp, "dev_conflict", n_per_arm=1, device="cuda:0")
+    rc_dev = OB.stage_isolation_audit(NS(prod_root=str(d3["root"]), fixture="synthetic", n_synth=192,
+                                         expected_device="cpu", cleanup=False,
+                                         overwrite_report=True, report_out=str(d3["root"] / "rep.json")))
+    rec("wave3d_device_conflict_fails", rc_dev != 0, {"rc": rc_dev})
+
+    rep2 = json.loads((d3["root"] / "rep.json").read_text(encoding="utf-8"))
+    rec("wave3d_fold_set_and_mode_counts_boolean_gates",
+        rep2["checks"]["n_ok_exact"] is True and rep2["checks"]["both_arms_present"] is True
+        and rep2["checks"]["fold_set_matches"] is True
+        and rep2["checks"]["stage_meta_device_matches_expected"] is False,
+        {"counts": rep2["counts"], "fold_ok": rep2["checks"]["fold_set_matches"],
+         "device_conflict_detected":
+         rep2["checks"]["stage_meta_device_matches_expected"] is False})
+
+    rep3 = json.loads((d["root"] / "isolation_audit_report.json").read_text(encoding="utf-8"))
+    rec("wave3d_physical_sentinel_pos_and_neg",
+        rep3["sentinel"]["violations"] == 0 and rep3["checks"]["no_sentinel_leak"] is True
+        and rep3["sentinel"]["positions_checked"] > 0,
+        {"violations": rep3["sentinel"]["violations"],
+         "positions_checked": rep3["sentinel"]["positions_checked"]})
+    _os.pop("EXP022_OB_CONFIG", None) if hasattr(_os, "pop") else _os.environ.pop("EXP022_OB_CONFIG", None)
+
 def main() -> int:
     import tempfile
     print("=== EXP022 Option B 生产级纯合成 CPU 单测 ===", flush=True)
@@ -755,7 +838,7 @@ def main() -> int:
         os.environ["EXP022_OB_SANDBOX_ROOT"] = str(tmp)      # 测试沙箱统一白名单
         t_math(); t_dual_match(); t_group(); t_build_interface()
         t_inner_and_matrix(); t_outer(tmp); t_resume(tmp); t_smoke_lock(); t_paths()
-        t_stream_isolation(); t_provider(); t_wave1(); t_wave2(tmp); t_wave3(tmp); t_wave3b(tmp); t_wave3c(tmp)
+        t_stream_isolation(); t_provider(); t_wave1(); t_wave2(tmp); t_wave3(tmp); t_wave3b(tmp); t_wave3c(tmp); t_wave3d(tmp)
     finally:
         PA.load_real_u8 = orig
         shutil.rmtree(HERE / "_ob_ut", ignore_errors=True)

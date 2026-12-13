@@ -124,7 +124,7 @@
   "detail": {
    "n_val": 0,
    "epochs_run": 2,
-   "ckpt_sha": "c1ab8c3d0544e094",
+   "ckpt_sha": "3dd8294fd24a0f50",
    "ckpt_bytes": 514772
   }
  },
@@ -160,7 +160,7 @@
   "detail": {
    "n_cases": 6,
    "all_rejected": true,
-   "good_root": "/tmp/ob_w3c/runs_optionb"
+   "good_root": "/tmp/ob_w3d/runs_optionb"
   }
  },
  "both_streams_forbidden_positions_blocked": {
@@ -313,7 +313,7 @@
   "PASS": true,
   "detail": {
    "stale_rejected": true,
-   "selection_sha": "aaed6d4386f9fa5f",
+   "selection_sha": "d9bd879eb5abc051",
    "reverified_lr": 0.001,
    "reverified_tau": 1.5
   }
@@ -408,6 +408,61 @@
      "delta": 0.17036405
     }
    }
+  }
+ },
+ "wave3d_readonly_post_write_sha_and_no_overwrite": {
+  "PASS": true,
+  "detail": {
+   "rc": 0,
+   "post_write_unchanged": true,
+   "n_evidence": 2
+  }
+ },
+ "wave3d_report_no_overwrite_rejected": {
+  "PASS": true,
+  "detail": {
+   "rejected": true
+  }
+ },
+ "wave3d_negative_8_incomplete_dual_arm_rejected": {
+  "PASS": true,
+  "detail": {
+   "rc": 2
+  }
+ },
+ "wave3d_device_conflict_fails": {
+  "PASS": true,
+  "detail": {
+   "rc": 2
+  }
+ },
+ "wave3d_fold_set_and_mode_counts_boolean_gates": {
+  "PASS": true,
+  "detail": {
+   "counts": {
+    "n_ok": 2,
+    "expected_n": 2,
+    "per_arm": {
+     "e3_nocontrast": 1,
+     "e3_supcon": 1
+    },
+    "expected_per_arm": 1,
+    "folds": [
+     "X"
+    ],
+    "expected_folds": [
+     "X"
+    ]
+   },
+   "fold_ok": true,
+   "device_conflict_detected": true
+  }
+ },
+ "wave3d_physical_sentinel_pos_and_neg": {
+  "PASS": true,
+  "detail": {
+   "violations": 0,
+   "positions_checked": 288
   }
  },
  "verdict": "PASS"

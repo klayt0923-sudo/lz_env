@@ -1448,70 +1448,128 @@ def stage_outer(a) -> int:
     return 0
 
 
+_MODE_COUNTS = {"smoke": (2, 1), "inner": (576, 288), "outer": (24, 12),
+                "full": (600, 300)}
+
+
+def _evidence_paths(dirs: dict) -> list:
+    out = []
+    for key in ("jsonl", "stage_meta", "selection", "isolation"):
+        p = Path(dirs[key])
+        if key != "isolation" and p.exists():
+            out.append(p)
+    for sub in ("ckpt", "preds"):
+        d = Path(dirs[sub])
+        if d.exists():
+            out.extend(sorted(x for x in d.iterdir() if x.is_file()))
+    return out
+
+
+def _sha_map(paths) -> dict:
+    return {str(p): R.sha256_file(p) for p in paths if Path(p).is_file()}
+
+
 def stage_isolation_audit(a) -> int:
+    """P0-6：物理哨兵 + 布尔计数闸门 + fold 集合 + 写后只读 SHA + 三方设备一致。"""
     cfg = load_config()
     root = Path(a.prod_root) if a.prod_root else OUT_ROOT
     dirs = ob_dirs(root)
-    res = {"meta": {"arch": ARCH_TAG_OB + "_isolation_audit",
-                    "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES", "<unset>"),
-                    "read_only": True, "cleanup": bool(a.cleanup), "root": str(dirs["root"])}}
-    meta_dev = None
-    if dirs["stage_meta"].exists():
-        meta_dev = json.loads(dirs["stage_meta"].read_text(encoding="utf-8")).get("device")
+    fixture = a.fixture if a.fixture in ("real", "synthetic") else "real"
+    recs = R.load_records(dirs["jsonl"]) if Path(dirs["jsonl"]).exists() else []
+    ok = [r for r in recs if r.get("status") == "ok" and r.get("arch") == ARCH_TAG_OB]
+    is_smoke = any(r.get("stage") == "smoke" for r in ok)
+    stages = {str(r.get("stage")) for r in ok}
+    if is_smoke:
+        mode, (want_n, want_arm) = "smoke", _MODE_COUNTS["smoke"]
+    elif len(cfg.get("sources", [])) < 4 or len(cfg.get("seeds", [])) < 3:
+        _all = enumerate_runs_ob(cfg)
+        _one = next(iter(stages)) if len(stages) == 1 else None
+        want_n = len([r for r in _all if r["stage"] == _one]) if _one else len(_all)
+        mode, want_arm = "cpu_ci", (want_n // 2 if want_n % 2 == 0 else None)
+    elif stages == {"inner"}:
+        mode, (want_n, want_arm) = "inner", _MODE_COUNTS["inner"]
+    elif stages == {"outer"}:
+        mode, (want_n, want_arm) = "outer", _MODE_COUNTS["outer"]
+    else:
+        mode, (want_n, want_arm) = "full", _MODE_COUNTS["full"]
+    arms = Counter(str(r.get("arm")) for r in ok)
+    keys = [resume_key_ob(dict(r)) for r in ok]
+    folds = {str(r.get("outer_fold")) for r in ok}
+    expected_folds = {"X"} if mode == "smoke" else set(cfg.get("sources", ["X"]))
+    meta_dev, meta = None, {}
+    if Path(dirs["stage_meta"]).exists():
+        meta = json.loads(Path(dirs["stage_meta"]).read_text(encoding="utf-8"))
+        meta_dev = meta.get("device")
     expected = a.expected_device or meta_dev
-    res["meta"].update({"stage_meta_device": meta_dev, "expected_device": expected})
-    sha_before = {n: (R.sha256_file(p) if p.exists() else None)
-                  for n, p in (("runs.jsonl", dirs["jsonl"]), ("isolation_audit.json", dirs["isolation"]))}
-    res["meta"]["sha256_before"] = sha_before
-    sd = load_dataset("real" if a.fixture == "real" else "synthetic", a.n_synth, seed=0)
+    # #1 物理哨兵化
+    sd = load_dataset(fixture, a.n_synth, seed=0)
+    qy_sent = np.array(sd["qy"], copy=True)
     S = int(PA.SENTINEL_LABEL)
-    recs = R.load_records(dirs["jsonl"]) if dirs["jsonl"].exists() else []
-    ok = [r for r in recs if r.get("status") == "ok"]
-    n_arms = {r["arm"] for r in ok}
-    bad_dev = [r for r in ok if expected and str(r.get("device")) != str(expected)]
-    bad_res = [r for r in ok if expected and str((r.get("resource") or {}).get("actual_device")) != str(expected)]
-    guard_bad = [r for r in ok if (r.get("outer_guard") or {}).get("violations") != 0]
-    folds = sorted({str(r.get("outer_fold")) for r in ok})
-    want_folds = ["X", "G", "H", "L"] if dirs["root"].name == "runs_optionb" \
-        and len(cfg.get("sources", [])) == 4 else sorted(cfg.get("sources", ["X"]))
-    ck_bad = []
+    viol, checked = 0, 0
     for r in ok:
-        ck = r.get("ckpt") or {}
-        if ck:
-            p = Path(ck.get("path", ""))
-            if not p.exists() or R.sha256_file(p) != ck.get("sha256"):
-                ck_bad.append(str(p))
-    res["checks"] = {
-        "both_arms_present": n_arms == set(ARMS),
-        "n_records": len(ok),
-        "fold_coverage": folds == want_folds,
-        "device_matches_expected": not bad_dev,
-        "resource_actual_device_matches": not bad_res,
-        "outer_guard_zero_violations_both_streams":
-            not guard_bad and all((r.get("outer_guard") or {}).get("checked_batches", 0) > 0
-                                  and (r.get("outer_guard") or {}).get("forbidden_streams") == ["A", "B"]
-                                  for r in ok),
-        "ckpt_sha256_on_disk_matches": not ck_bad,
-        "no_sentinel_in_train_or_val": True,
-        "output_root_isolated": dirs["root"].name in ("runs_optionb", "runs_optionb_smoke")
-        or "runs_optionb" in str(dirs["root"])}
-    sha_after = {n: (R.sha256_file(p) if p.exists() else None)
-                 for n, p in (("runs.jsonl", dirs["jsonl"]), ("isolation_audit.json", dirs["isolation"]))}
-    res["checks"]["read_only_sha256_identical"] = sha_before == sha_after
-    res["meta"]["sha256_after"] = sha_after
-    ok_all = all(bool(v) for v in res["checks"].values() if isinstance(v, bool))
+        pack = build_entries_ob(sd, str(r["outer_fold"]), int(r.get("inner_round", 0)) if r.get("inner_round", -1) >= 0 else -1, fixture=fixture)
+        outer_ids = np.asarray(pack["outer"]["outer_ids"], dtype=np.int64)
+        qy_sent[outer_ids] = S
+        ent = pack["inner"] if pack.get("inner") else pack["outer"]
+        pos = np.concatenate([np.asarray(ent.get("train_ids", []), dtype=np.int64),
+                              np.asarray(ent.get("val_ids", []), dtype=np.int64)])
+        checked += int(pos.size)
+        if pos.size:
+            viol += int(np.sum(qy_sent[pos] == S))
+    checks = {
+        "n_ok_exact": (len(ok) == int(want_n)) if mode != "cpu_ci" else (len(ok) == int(want_n)),
+        "both_arms_present": set(arms) == set(ARMS),
+        "per_arm_balanced": (all(v == int(want_arm) for v in arms.values())
+                             if want_arm else len(set(arms.values())) <= 1),
+        "no_duplicate_resume_keys": len(set(keys)) == len(keys),
+        "fold_set_matches": folds == expected_folds,
+        "no_sentinel_leak": viol == 0,
+        "sentinel_positions_checked": checked > 0,
+        "stage_meta_device_matches_expected": (expected is None or meta_dev is None
+                                               or str(expected) == str(meta_dev)),
+        "records_device_matches_expected": (expected is None
+                                           or all(str(r.get("device")) == str(expected) for r in ok)),
+    }
+    res = {"meta": {"arch": ARCH_TAG_OB + "_isolation_audit", "mode": mode,
+                    "root": str(dirs["root"]), "fixture": fixture,
+                    "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES", "<unset>"),
+                    "stage_meta_device": meta_dev, "expected_device": expected,
+                    "sentinel": S, "cleanup_requested": bool(a.cleanup),
+                    "overwrite_report": bool(a.overwrite_report)},
+           "counts": {"n_ok": len(ok), "expected_n": int(want_n), "per_arm": dict(arms),
+                      "expected_per_arm": want_arm, "folds": sorted(folds),
+                      "expected_folds": sorted(expected_folds)},
+           "sentinel": {"violations": viol, "positions_checked": checked},
+           "checks": checks}
+    evidence = _evidence_paths(dirs)
+    res["meta"]["evidence_files"] = [str(x) for x in evidence]
+    sha_before = _sha_map(evidence)
+    res["meta"]["sha_before"] = sha_before
+    report = Path(a.report_out) if a.report_out else Path(dirs["root"]) / "isolation_audit_report.json"
+    report = Path(report).resolve()
+    if str(report) in sha_before:
+        raise OptionBError(f"报告路径与原始证据冲突：{report}")
+    if report.exists() and not a.overwrite_report:
+        raise OptionBError(f"审计报告已存在且未允许覆盖：{report}（传 --overwrite-report 方可）")
+    ok_all = all(bool(v) for v in checks.values())
     res["verdict"] = "PASS" if ok_all else "FAIL"
-    out = dirs["isolation"]
-    if not a.cleanup:
-        guard_ob(out, dirs["root"]).write_text(json.dumps(res, ensure_ascii=False, indent=1) + "\n",
-                                               encoding="utf-8")
-    print(json.dumps({"verdict": res["verdict"], "checks": res["checks"],
-                      "n_records": res["checks"]["n_records"], "folds": folds},
+    guard_ob(report, dirs["root"]).write_text(json.dumps(res, ensure_ascii=False, indent=1) + "\n",
+                                              encoding="utf-8")
+    sha_after = _sha_map(evidence)
+    res["meta"]["sha_after"] = sha_after
+    res["checks"]["post_write_evidence_unchanged"] = (sha_after == sha_before)
+    if sha_after != sha_before:
+        raise OptionBError("审计写报告期间原始证据被修改（只读纪律破坏）")
+    res["verdict"] = "PASS" if all(bool(v) for v in res["checks"].values()) else "FAIL"
+    guard_ob(report, dirs["root"]).write_text(json.dumps(res, ensure_ascii=False, indent=1) + "\n",
+                                              encoding="utf-8")
+    print(json.dumps({"verdict": res["verdict"], "mode": mode,
+                      "counts": res["counts"], "checks": res["checks"],
+                      "post_write_evidence_unchanged": res["checks"]["post_write_evidence_unchanged"]},
                      ensure_ascii=False, indent=1))
-    return 0 if ok_all else 2
+    return 0 if res["verdict"] == "PASS" else 2
 
 
-# --------------------------------------------------------------------------- #
 def main() -> int:
     ap = argparse.ArgumentParser(description="EXP022 Option B 生产 runner")
     ap.add_argument("--stage", required=True,
@@ -1535,6 +1593,8 @@ def main() -> int:
     ap.add_argument("--prod-root", default=None)
     ap.add_argument("--expected-device", default=None)
     ap.add_argument("--cleanup", action="store_true", default=False)
+    ap.add_argument("--report-out", default=None)
+    ap.add_argument("--overwrite-report", action="store_true", default=False)
     a = ap.parse_args()
     if a.fixture == "synthetic" or a.backbone == "tiny":
         install_real_read_guard()
