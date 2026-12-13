@@ -1,0 +1,22 @@
+{
+ "n_runs": 300,
+ "by_stage": {
+  "inner": 288,
+  "outer": 12
+ },
+ "budget_hours": 11.165,
+ "checks": {
+  "inner_288": true,
+  "outer_12": true,
+  "total_300": true,
+  "no_inference_stage": true,
+  "budget_11_17h": true,
+  "hyper_combos_8": true,
+  "output_isolated": true,
+  "fp32_only": true,
+  "lam_is_1": true,
+  "tau_sim_is_007": true,
+  "metric_dim_128": true
+ },
+ "verdict": "PASS"
+}

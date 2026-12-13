@@ -1,0 +1,68 @@
+{
+ "meta": {
+  "arch": "exp022_optionb_e3supcon_v1",
+  "at": "2026-12-13 12:10:20",
+  "cuda_visible_devices": "",
+  "gpu_calls": 0,
+  "gpu_bytes_before": 0,
+  "gpu_bytes_after": 0,
+  "precision": "fp32",
+  "note": "dry-run 只枚举与算术校验，不加载任何数据/不做前向"
+ },
+ "n_runs": 300,
+ "by_stage": {
+  "inner": 288,
+  "outer": 12
+ },
+ "by_hyper": {
+  "{\"lr_head\": 0.0005, \"tau\": 0.0}": 36,
+  "{\"lr_head\": 0.0005, \"tau\": 0.5}": 36,
+  "{\"lr_head\": 0.0005, \"tau\": 1.0}": 36,
+  "{\"lr_head\": 0.0005, \"tau\": 1.5}": 36,
+  "{\"lr_head\": 0.001, \"tau\": 0.0}": 36,
+  "{\"lr_head\": 0.001, \"tau\": 0.5}": 36,
+  "{\"lr_head\": 0.001, \"tau\": 1.0}": 36,
+  "{\"lr_head\": 0.001, \"tau\": 1.5}": 36
+ },
+ "budget": {
+  "by_stage": {
+   "inner": 288,
+   "outer": 12
+  },
+  "per_min_minutes": 2.233,
+  "minutes_by_stage": {
+   "inner": 643.104,
+   "outer": 26.796
+  },
+  "total_minutes": 669.9,
+  "total_hours": 11.165,
+  "n_runs": 300
+ },
+ "config_budget": {
+  "inner_runs": 288,
+  "outer_runs": 12,
+  "inference_runs": 0,
+  "total_runs": 300,
+  "inner_min": 643.104,
+  "outer_min": 26.796,
+  "inference_min": 0.0,
+  "total_min": 669.9,
+  "total_hours": 11.17,
+  "arithmetic": "288×2.233 + 12×2.233 = 669.9 min = 11.165 h ≈ 11.17 h"
+ },
+ "output_dir": "/tmp/exp022_optionb_prep/runs_optionb",
+ "checks": {
+  "inner_288": true,
+  "outer_12": true,
+  "total_300": true,
+  "no_inference_stage": true,
+  "budget_11_17h": true,
+  "hyper_combos_8": true,
+  "output_isolated": true,
+  "fp32_only": true,
+  "lam_is_1": true,
+  "tau_sim_is_007": true,
+  "metric_dim_128": true
+ },
+ "verdict": "PASS"
+}
