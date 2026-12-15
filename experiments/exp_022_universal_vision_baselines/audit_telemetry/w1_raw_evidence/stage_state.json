@@ -1,0 +1,11 @@
+{
+ "arch": "exp022_optionb_stage_state_v1",
+ "state": "PAUSED_WINDOW",
+ "stage": "inner",
+ "at": "2026-12-15 19:53:34",
+ "ts": 1797335614.856,
+ "pid": 713400,
+ "window_id": "W1",
+ "stop_reason": "window_budget",
+ "n_new": 288
+}

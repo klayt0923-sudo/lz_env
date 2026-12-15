@@ -1,0 +1,231 @@
+{
+ "meta": {
+  "arch": "exp022_optionb_w1_raw_evidence_v1",
+  "created_at_utc": "2026-12-15T14:48:47Z",
+  "host": "lhdx-WS-C621E-SAGE-Series",
+  "source": "lab-3090 生产目录 runs_optionb/ 的**只读拷贝**（未改动任何生产文件）",
+  "branch": "feat/exp022-optionb-sota-prep",
+  "code_commit": "ed09cbbb1f6c4da5318589b8ff6510107e928790",
+  "note": "W1 原始证据入库：5 份纯文本证据 + 本清单；代码/配置/Batch1/Smoke 零改动"
+ },
+ "files": {
+  "runs.jsonl": {
+   "sha256": "7e394447e21c91fc8de7a159ddf627576a0034de493851984ed3b59ffe2a420a",
+   "bytes": 2198346
+  },
+  "attempt_ledger.jsonl": {
+   "sha256": "777173b561df2e0467db3bf230d3b6f37e4e9a99996e1590869cb6c7d49f1094",
+   "bytes": 200824
+  },
+  "window_history.jsonl": {
+   "sha256": "27e2ba4260764f9a24024c594fc0c882890ed1c079a66480f523bdf956135f41",
+   "bytes": 1150
+  },
+  "stage_meta.json": {
+   "sha256": "47700a20736a1f89c3d6278353ef25524e1038561594bfe2bf84db3cccfed956",
+   "bytes": 3268
+  },
+  "stage_state.json": {
+   "sha256": "9372ec5cb8361a9e1cb575c563c1c0118392c07f206a18d15ca53964383655d4",
+   "bytes": 228
+  }
+ },
+ "code": {
+  "runner_sha256": "8e6600a86a069ea3b0e047983f6638cd6ef87ec64fe284212b4c160af1175d94",
+  "runner_sha256_expected": "8e6600a86a069ea3b0e047983f6638cd6ef87ec64fe284212b4c160af1175d94",
+  "runner_sha256_match": true,
+  "base_runner_sha256": "b0c287dbfbe8404dccfa1388f1ad57b92ab76d913445ba45448ac94ccda29661",
+  "pixel_augment_sha256": "ac014fe75f7a8f8b98ced38da3b9a23c831240d46cd1cc29539b32941656aebb",
+  "config_sha256": "15e9c2fe9c319c988912ba1970a2f3a8df42816830c6207bfa0a104441b61afb",
+  "weights_manifest_sha256": "7bb018d93a7e251430dd18c08a885e9c9923188478f23e48f6848a4e8e1a5fc0"
+ },
+ "records": {
+  "n_total": 288,
+  "n_ok": 288,
+  "resume_key": {
+   "n": 288,
+   "unique": 288,
+   "duplicates": 0,
+   "expected_inner_e3_nocontrast": 288,
+   "missing": 0,
+   "unexpected": 0,
+   "verdict": "PASS"
+  },
+  "per_arm": {
+   "e3_nocontrast": 288
+  },
+  "per_fold": {
+   "X": 72,
+   "G": 72,
+   "H": 72,
+   "L": 72
+  },
+  "per_seed": {
+   "42": 96,
+   "43": 96,
+   "44": 96
+  },
+  "per_round": {
+   "0": 96,
+   "1": 96,
+   "2": 96
+  },
+  "device": [
+   "cuda:0"
+  ],
+  "weight_sha256": [
+   "bdd0f1e723a5f477fa448c5c4b33b93eec7e3c6f7b7d300d07805d7576f79c5d"
+  ],
+  "split_version": [
+   "exp020_frozen_source_loco_v1"
+  ],
+  "precision": [
+   "fp32"
+  ],
+  "protocol_hash": [
+   "e230d6ebd5f712388e30f2a25d66adf8"
+  ],
+  "score": {
+   "mean": 0.812955,
+   "min": 0.750161,
+   "max": 0.889952
+  },
+  "wall_sec": {
+   "mean": 615.758,
+   "median": 600.931,
+   "p90": 815.986,
+   "max": 968.237
+  },
+  "best_epoch_range": [
+   2,
+   8
+  ],
+  "epochs_run_mean": 7.625,
+  "early_stopped": 152
+ },
+ "stage": {
+  "state": "PAUSED_WINDOW",
+  "stop_reason": "window_budget",
+  "window_id": "W1",
+  "stage": "inner",
+  "n_new": 288,
+  "at": "2026-12-15 19:53:34",
+  "window_history_entries": 1,
+  "window": {
+   "window_id": "W1",
+   "window_start": "2026-12-13 18:37:36",
+   "window_end": "2026-12-15 19:53:34",
+   "window_elapsed_sec": 177358.8,
+   "n_ok_before": 0,
+   "n_new": 288,
+   "n_ok_cumulative": 288,
+   "cumulative_used_sec": 177356.4,
+   "cumulative_used_h": 49.266,
+   "stop_reason": "window_budget",
+   "exit_code": 0,
+   "stage_state": "PAUSED_WINDOW",
+   "session_id": "sess-97bb7ab6a2d7491b9c13976643b7a876",
+   "session_elapsed_sec": 177358.8
+  }
+ },
+ "ledger": {
+  "event_counts": {
+   "SESSION_START": 1,
+   "RUN_START": 288,
+   "RUN_COMMIT": 288,
+   "SESSION_END": 1
+  },
+  "open_attempts": 0,
+  "n_attempt_ids": 288,
+  "sessions": 1,
+  "session_start": {
+   "at": "2026-12-13 18:37:38",
+   "budget_sec": 306000.0,
+   "buffer_sec": 1800.0,
+   "deadline_ts": 1797338251.0,
+   "device": "cuda:0",
+   "event": "SESSION_START",
+   "formal": true,
+   "n_prior_windows": 0,
+   "pid": 713400,
+   "session_id": "sess-97bb7ab6a2d7491b9c13976643b7a876",
+   "session_start_ts": 1797158256.128,
+   "stage": "inner",
+   "stage_meta_sha256": "47700a20736a1f89c3d6278353ef25524e1038561594bfe2bf84db3cccfed956",
+   "ts": 1797158258.536,
+   "window_id": "W1"
+  },
+  "session_end": {
+   "at": "2026-12-15 19:53:34",
+   "event": "SESSION_END",
+   "exit_kind": "paused",
+   "n_new": 288,
+   "pid": 713400,
+   "session_id": "sess-97bb7ab6a2d7491b9c13976643b7a876",
+   "session_wall_sec": 177358.843,
+   "stage": "inner",
+   "state": "PAUSED_WINDOW",
+   "stop_reason": "window_budget",
+   "ts": 1797335614.971369,
+   "window_id": "W1"
+  }
+ },
+ "budget": {
+  "used_sec": 177358.843,
+  "used_h": 49.2663,
+  "cap_sec": 306000.0,
+  "remaining_h": 35.7337,
+  "sessions": 1
+ },
+ "asset_preflight_7_1": {
+  "meta": {
+   "arch": "exp022_optionb_asset_preflight_v1",
+   "at": "2026-12-15 22:48:43",
+   "cuda_visible_devices": "",
+   "cpu_ci": false,
+   "full_sha256": true,
+   "python": "3.10.22",
+   "torch": "2.5.1+cu121",
+   "gpu_used": false,
+   "note": "只读文件字节哈希；零图像解码 / 零模型 / 零 GPU"
+  },
+  "checks": {
+   "img_cache_path_resolved": true,
+   "img_cache_exists": true,
+   "split_manifest_exists": true,
+   "split_version_matches_lock": true,
+   "weights_manifest_exists": true,
+   "exp001c_weight_sha256_locked": true,
+   "formal_asset_lock": true
+  },
+  "paths": {
+   "img_cache_path_resolved": "/home/lhdx/r08/exp020/cache/hust224_gray_u8.npy",
+   "img_cache_source": "stage1_v2.IMG_CACHE",
+   "img_cache_exists": "/home/lhdx/r08/exp020/cache/hust224_gray_u8.npy",
+   "img_cache_bytes": 468192384,
+   "split_manifest_exists": "/home/lhdx/r08/exp022_optionb/experiments/exp_020_cross_carrier_repr/exp020_split_manifest.json",
+   "split_manifest": "/home/lhdx/r08/exp022_optionb/experiments/exp_020_cross_carrier_repr/exp020_split_manifest.json",
+   "split_manifest_bytes": 30863,
+   "split_version_declared": "",
+   "split_version_matches_lock": "清单未声明 split_version；code 'exp020_frozen_source_loco_v1' != lock 'exp020_frozen_source_loco_v1'",
+   "weights_manifest_exists": "/home/lhdx/r08/exp022_optionb/experiments/exp_022_universal_vision_baselines/exp022_weights_manifest.json",
+   "exp001c_weight_sha256": "bdd0f1e723a5f477fa448c5c4b33b93eec7e3c6f7b7d300d07805d7576f79c5d",
+   "exp001c_weight_sha256_locked": "bdd0f1e723a5… != bdd0f1e723a5…",
+   "formal_asset_lock": {
+    "img_cache": "/home/lhdx/r08/exp020/cache/hust224_gray_u8.npy",
+    "img_cache_bytes": 468192384,
+    "img_cache_source": "stage1_v2.IMG_CACHE",
+    "split_manifest": "/home/lhdx/r08/exp022_optionb/experiments/exp_020_cross_carrier_repr/exp020_split_manifest.json",
+    "split_manifest_bytes": 30863
+   }
+  },
+  "sha256": {
+   "img_cache": "8d5cd15b4e7c91813032ccfd72a5a2a45b148867d0e1e756af7b4bc6d373140e",
+   "split_manifest": "bf18021ee0bd0e09bbc9cb628a9a7defeb227fbe03f7a68bc7e52a4274702ead",
+   "weights_manifest": "7bb018d93a7e251430dd18c08a885e9c9923188478f23e48f6848a4e8e1a5fc0"
+  },
+  "errors": [],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS"
+}
