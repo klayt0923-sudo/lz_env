@@ -1,0 +1,9 @@
+{
+ "arch": "exp022_optionb_stage_state_v1",
+ "state": "INNER_RUNNING",
+ "stage": "inner",
+ "at": "2026-12-15 22:49:39",
+ "ts": 1797346179.501,
+ "pid": 846631,
+ "window_id": "W2"
+}

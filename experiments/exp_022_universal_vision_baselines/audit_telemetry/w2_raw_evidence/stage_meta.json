@@ -1,0 +1,93 @@
+{
+ "meta": {
+  "arch": "exp022_optionb_stage_meta_v3",
+  "mode": "batch_optionb_formal",
+  "frozen_at": "2026-12-13 18:37:36",
+  "window_id": "W1",
+  "note": "首次正式启动冻结；跨窗口只校验不覆盖（F2/W5.1-3）"
+ },
+ "runner": {
+  "sha256": "8e6600a86a069ea3b0e047983f6638cd6ef87ec64fe284212b4c160af1175d94",
+  "base_runner_sha256": "b0c287dbfbe8404dccfa1388f1ad57b92ab76d913445ba45448ac94ccda29661",
+  "pixel_augment_sha256": "ac014fe75f7a8f8b98ced38da3b9a23c831240d46cd1cc29539b32941656aebb",
+  "stage1_v2_sha256_raw": "af25d975b17457bb6252734fb2a8827997aa5a52e3c1c1de828b8283069445e6"
+ },
+ "config": {
+  "path": "/home/lhdx/r08/exp022_optionb/experiments/exp_022_universal_vision_baselines/exp022_optionb_config.json",
+  "sha256": "15e9c2fe9c319c988912ba1970a2f3a8df42816830c6207bfa0a104441b61afb",
+  "task_matrix_inner": "f7683428e823bcb1c75579afe13ac160a0c3c7ed2a3458a5f65216748d8d2526",
+  "task_matrix_outer": "7426503feba0372c75e5c2f394bd10f5af56fc20bafc95fe19717a86c838e1c2",
+  "n_inner_runs": 576,
+  "n_outer_runs": 24
+ },
+ "assets": {
+  "split_manifest_sha256": "bf18021ee0bd0e09bbc9cb628a9a7defeb227fbe03f7a68bc7e52a4274702ead",
+  "weight_name": "exp_001c",
+  "weight_sha256": "bdd0f1e723a5f477fa448c5c4b33b93eec7e3c6f7b7d300d07805d7576f79c5d",
+  "split_version": "exp020_frozen_source_loco_v1",
+  "weights_manifest": {
+   "path": "/home/lhdx/r08/exp022_optionb/experiments/exp_022_universal_vision_baselines/exp022_weights_manifest.json",
+   "sha256": "7bb018d93a7e251430dd18c08a885e9c9923188478f23e48f6848a4e8e1a5fc0"
+  },
+  "image_cache": {
+   "available": true,
+   "path": "/home/lhdx/r08/exp020/cache/hust224_gray_u8.npy",
+   "exists": true,
+   "source": "stage1_v2.IMG_CACHE",
+   "bytes": 468192384,
+   "head_bytes": 65536,
+   "fingerprint_sha256": "08984e2ce0f4b889e30087fe93293350915ad7427d3fd92da719f2714d2e961e",
+   "scheme": "sha256(head64KiB||bytes)"
+  }
+ },
+ "env": {
+  "deps": {
+   "python": "3.10.22",
+   "torch": "2.5.1+cu121",
+   "cuda_torch": "12.1",
+   "peft": "0.15.2",
+   "numpy": "1.26.4",
+   "transformers": "4.50.3"
+  },
+  "cuda_available": true,
+  "cuda_visible_devices": "0",
+  "device_map": {
+   "runner_device": "cuda:0",
+   "cuda_device_count": 1
+  },
+  "gpu_identity": {
+   "available": true,
+   "uuid": "GPU-a87d1cf6-3035-b47b-b7b5-9c642b0fc069",
+   "pci_bus_id": "00000000:AF:00.0",
+   "name": "NVIDIA GeForce RTX 3090",
+   "source": "nvidia-smi"
+  },
+  "authorized_gpu0": {
+   "uuid": "GPU-a87d1cf6-3035-b47b-b7b5-9c642b0fc069",
+   "pci_bus_id": "00000000:AF:00.0",
+   "name": "NVIDIA GeForce RTX 3090"
+  },
+  "precision": "fp32",
+  "bs": 32,
+  "max_epochs": 8,
+  "patience": 3
+ },
+ "protocol": {
+  "hash": "e230d6ebd5f712388e30f2a25d66adf8",
+  "fingerprint": {
+   "config_sha256": "15e9c2fe9c319c988912ba1970a2f3a8df42816830c6207bfa0a104441b61afb",
+   "runner_sha256": "8e6600a86a069ea3b0e047983f6638cd6ef87ec64fe284212b4c160af1175d94",
+   "augment_sha256": "ac014fe75f7a8f8b98ced38da3b9a23c831240d46cd1cc29539b32941656aebb",
+   "augment_version": "exp022_pixel_v1",
+   "augment_post_norm_clamp": false
+  },
+  "resume_key_arity": 13
+ },
+ "budget": {
+  "cumulative_budget_sec": 306000.0,
+  "cumulative_budget_h": 85.0,
+  "warn_sec": 270000.0,
+  "window_buffer_sec": 1800.0,
+  "hard_max_sec": 306000.0
+ }
+}

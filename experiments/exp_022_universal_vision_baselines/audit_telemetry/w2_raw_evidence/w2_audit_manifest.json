@@ -1,0 +1,288 @@
+{
+ "meta": {
+  "arch": "exp022_optionb_w2_raw_evidence_v1",
+  "created_at_utc": "2026-12-16T02:28:59Z",
+  "host": "lhdx-WS-C621E-SAGE-Series",
+  "source": "lab-3090 生产目录 runs_optionb/ 的**只读拷贝**（未改动任何生产文件）",
+  "branch": "feat/exp022-optionb-sota-prep",
+  "code_commit": "ed09cbbb1f6c4da5318589b8ff6510107e928790",
+  "note": "W2 当前结果快照（经用户指令停止进程后采集）：n_ok=362（nocontrast 288 + supcon 74），W2 会话 abrupt 结束（无 SESSION_END），1 条未闭 attempt 待恢复时重跑"
+ },
+ "files": {
+  "runs.jsonl": {
+   "sha256": "a488e1f607560809d3a4d5ca1f4e0bc54557e80691e2fef79adec96484bd1e79",
+   "bytes": 2772954
+  },
+  "attempt_ledger.jsonl": {
+   "sha256": "e5d2e61fda3e4569ae2f9a7e15623c658fc7d2c403fde235e1acd89b76aca7ab",
+   "bytes": 252827
+  },
+  "window_history.jsonl": {
+   "sha256": "27e2ba4260764f9a24024c594fc0c882890ed1c079a66480f523bdf956135f41",
+   "bytes": 1150
+  },
+  "stage_meta.json": {
+   "sha256": "47700a20736a1f89c3d6278353ef25524e1038561594bfe2bf84db3cccfed956",
+   "bytes": 3268
+  },
+  "stage_state.json": {
+   "sha256": "e6b58649960b251cb39fb5aabc98fd423df7f47f471190cab4e9dccbc6bab702",
+   "bytes": 180
+  },
+  "w2_driver.log": {
+   "sha256": "5f4f90a99860c572fbca4b31cd3f343aebb328b8071baa5452b6267ae6870333",
+   "bytes": 1978
+  }
+ },
+ "code": {
+  "runner_sha256": "8e6600a86a069ea3b0e047983f6638cd6ef87ec64fe284212b4c160af1175d94",
+  "runner_sha256_expected": "8e6600a86a069ea3b0e047983f6638cd6ef87ec64fe284212b4c160af1175d94",
+  "runner_sha256_match": true,
+  "base_runner_sha256": "b0c287dbfbe8404dccfa1388f1ad57b92ab76d913445ba45448ac94ccda29661",
+  "pixel_augment_sha256": "ac014fe75f7a8f8b98ced38da3b9a23c831240d46cd1cc29539b32941656aebb",
+  "config_sha256": "15e9c2fe9c319c988912ba1970a2f3a8df42816830c6207bfa0a104441b61afb",
+  "weights_manifest_sha256": "7bb018d93a7e251430dd18c08a885e9c9923188478f23e48f6848a4e8e1a5fc0"
+ },
+ "records": {
+  "n_total": 362,
+  "n_ok": 362,
+  "n_inner_matrix": 576,
+  "resume_key": {
+   "n": 362,
+   "unique": 362,
+   "duplicates": 0,
+   "expected_inner_all": 576,
+   "missing": 214,
+   "unexpected": 0
+  },
+  "done_ratio": 0.628472,
+  "arms": {
+   "e3_nocontrast": {
+    "n": 288,
+    "mean_score": 0.812955,
+    "min_score": 0.750161,
+    "max_score": 0.889952,
+    "wall_sec": {
+     "mean": 615.758,
+     "median": 600.931,
+     "p90": 815.986,
+     "max": 968.237
+    },
+    "epochs_run_mean": 7.625,
+    "early_stopped": 152,
+    "per_fold": {
+     "X": 72,
+     "G": 72,
+     "H": 72,
+     "L": 72
+    },
+    "per_seed": {
+     "42": 96,
+     "43": 96,
+     "44": 96
+    },
+    "per_round": {
+     "0": 96,
+     "1": 96,
+     "2": 96
+    },
+    "best_epoch_range": [
+     2,
+     8
+    ]
+   },
+   "e3_supcon": {
+    "n": 74,
+    "mean_score": 0.804571,
+    "min_score": 0.733525,
+    "max_score": 0.859357,
+    "wall_sec": {
+     "mean": 553.622,
+     "median": 556.91,
+     "p90": 682.113,
+     "max": 736.154
+    },
+    "epochs_run_mean": 7.824,
+    "early_stopped": 20,
+    "per_fold": {
+     "X": 24,
+     "G": 24,
+     "H": 24,
+     "L": 2
+    },
+    "per_seed": {
+     "42": 74
+    },
+    "per_round": {
+     "0": 26,
+     "1": 24,
+     "2": 24
+    },
+    "best_epoch_range": [
+     3,
+     8
+    ]
+   }
+  },
+  "device": [
+   "cuda:0"
+  ],
+  "weight_sha256": [
+   "bdd0f1e723a5f477fa448c5c4b33b93eec7e3c6f7b7d300d07805d7576f79c5d"
+  ],
+  "split_version": [
+   "exp020_frozen_source_loco_v1"
+  ],
+  "precision": [
+   "fp32"
+  ],
+  "protocol_hash": [
+   "e230d6ebd5f712388e30f2a25d66adf8"
+  ]
+ },
+ "stage": {
+  "state": "INNER_RUNNING",
+  "stop_reason": null,
+  "window_id": "W2",
+  "stage": "inner",
+  "at": "2026-12-15 22:49:39",
+  "window_history_entries": 1,
+  "windows": [
+   {
+    "window_id": "W1",
+    "window_start": "2026-12-13 18:37:36",
+    "window_end": "2026-12-15 19:53:34",
+    "n_ok_before": 0,
+    "n_new": 288,
+    "n_ok_cumulative": 288,
+    "cumulative_used_h": 49.266,
+    "stop_reason": "window_budget",
+    "exit_code": 0,
+    "stage_state": "PAUSED_WINDOW"
+   }
+  ]
+ },
+ "ledger": {
+  "event_counts": {
+   "SESSION_START": 2,
+   "RUN_START": 363,
+   "RUN_COMMIT": 362,
+   "SESSION_END": 1
+  },
+  "open_attempts": 1,
+  "open_attempts_detail": [
+   {
+    "attempt_id": "att-40fad18bc27048718864d75d15746b4b",
+    "stage": "inner",
+    "arm": "e3_supcon",
+    "seed": 42,
+    "outer_fold": "L",
+    "inner_round": 0,
+    "ts": 1797387152.957119
+   }
+  ],
+  "n_attempt_ids": 363,
+  "sessions": 2,
+  "w2_session_start": {
+   "at": "2026-12-15 22:49:39",
+   "budget_sec": 306000.0,
+   "buffer_sec": 1800.0,
+   "deadline_ts": 1797482971.0,
+   "device": "cuda:0",
+   "event": "SESSION_START",
+   "formal": true,
+   "n_prior_windows": 1,
+   "pid": 846631,
+   "resume_from": "PAUSED_WINDOW",
+   "session_id": "sess-11c15721befb45b798300eeca4c950c4",
+   "session_start_ts": 1797346176.303,
+   "stage": "inner",
+   "stage_meta_sha256": "47700a20736a1f89c3d6278353ef25524e1038561594bfe2bf84db3cccfed956",
+   "ts": 1797346179.484585,
+   "window_id": "W2"
+  },
+  "w2_session_end": null,
+  "last_event": {
+   "event": "RUN_START",
+   "ts": 1797387152.957119,
+   "attempt_id": "att-40fad18bc27048718864d75d15746b4b",
+   "arm": "e3_supcon",
+   "seed": 42,
+   "outer_fold": "L",
+   "inner_round": 0
+  }
+ },
+ "stop": {
+  "kind": "abrupt",
+  "window_id": "W2",
+  "driver_log_stop_reason_lines": 0,
+  "driver_log_error_lines": 0,
+  "has_session_end_for_w2": false,
+  "last_event_utc": "2026-12-16T02:12:32Z"
+ },
+ "launch": {
+  "LAUNCH_UTC": "2026-12-15T14:49:31Z",
+  "DEADLINE_TS": "1797482971",
+  "DEADLINE_UTC": "2026-12-17T04:49:31Z",
+  "HOST": "lhdx-WS-C621E-SAGE-Series",
+  "WINDOW_ID": "W2"
+ },
+ "budget": {
+  "used_sec": 219232.316,
+  "used_h": 60.8979,
+  "cap_sec": 306000.0,
+  "remaining_h": 24.1021,
+  "sessions": 2
+ },
+ "asset_preflight_7_1": {
+  "meta": {
+   "arch": "exp022_optionb_asset_preflight_v1",
+   "at": "2026-12-16 10:28:55",
+   "cuda_visible_devices": "",
+   "cpu_ci": false,
+   "full_sha256": true,
+   "python": "3.10.22",
+   "torch": "2.5.1+cu121",
+   "gpu_used": false,
+   "note": "只读文件字节哈希；零图像解码 / 零模型 / 零 GPU"
+  },
+  "checks": {
+   "img_cache_path_resolved": true,
+   "img_cache_exists": true,
+   "split_manifest_exists": true,
+   "split_version_matches_lock": true,
+   "weights_manifest_exists": true,
+   "exp001c_weight_sha256_locked": true,
+   "formal_asset_lock": true
+  },
+  "paths": {
+   "img_cache_path_resolved": "/home/lhdx/r08/exp020/cache/hust224_gray_u8.npy",
+   "img_cache_source": "stage1_v2.IMG_CACHE",
+   "img_cache_exists": "/home/lhdx/r08/exp020/cache/hust224_gray_u8.npy",
+   "img_cache_bytes": 468192384,
+   "split_manifest_exists": "/home/lhdx/r08/exp022_optionb/experiments/exp_020_cross_carrier_repr/exp020_split_manifest.json",
+   "split_manifest": "/home/lhdx/r08/exp022_optionb/experiments/exp_020_cross_carrier_repr/exp020_split_manifest.json",
+   "split_manifest_bytes": 30863,
+   "split_version_declared": "",
+   "split_version_matches_lock": "清单未声明 split_version；code 'exp020_frozen_source_loco_v1' != lock 'exp020_frozen_source_loco_v1'",
+   "weights_manifest_exists": "/home/lhdx/r08/exp022_optionb/experiments/exp_022_universal_vision_baselines/exp022_weights_manifest.json",
+   "exp001c_weight_sha256": "bdd0f1e723a5f477fa448c5c4b33b93eec7e3c6f7b7d300d07805d7576f79c5d",
+   "exp001c_weight_sha256_locked": "bdd0f1e723a5… != bdd0f1e723a5…",
+   "formal_asset_lock": {
+    "img_cache": "/home/lhdx/r08/exp020/cache/hust224_gray_u8.npy",
+    "img_cache_bytes": 468192384,
+    "img_cache_source": "stage1_v2.IMG_CACHE",
+    "split_manifest": "/home/lhdx/r08/exp022_optionb/experiments/exp_020_cross_carrier_repr/exp020_split_manifest.json",
+    "split_manifest_bytes": 30863
+   }
+  },
+  "sha256": {
+   "img_cache": "8d5cd15b4e7c91813032ccfd72a5a2a45b148867d0e1e756af7b4bc6d373140e",
+   "split_manifest": "bf18021ee0bd0e09bbc9cb628a9a7defeb227fbe03f7a68bc7e52a4274702ead",
+   "weights_manifest": "7bb018d93a7e251430dd18c08a885e9c9923188478f23e48f6848a4e8e1a5fc0"
+  },
+  "errors": [],
+  "verdict": "PASS"
+ },
+ "verdict": "PASS"
+}

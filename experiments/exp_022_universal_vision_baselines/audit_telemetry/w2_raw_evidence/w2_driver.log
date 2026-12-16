@@ -1,0 +1,19 @@
+/home/lhdx/data/LZ/torch_home/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:51: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/home/lhdx/data/LZ/torch_home/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:33: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/home/lhdx/data/LZ/torch_home/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:40: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+[backbone] 使用本地仓库缓存：/home/lhdx/data/LZ/torch_home/hub/facebookresearch_dinov2_main
+[backbone] registers=0（非 registers 变体），patch tokens 期望 256
+[model] exp_001c 权重载入完成 epoch=14 sha256=bdd0f1e723a5f477
+[optionb] inner 289/576 e3_supcon s42 X r0 hyper={'lr_head': 0.0005, 'tau': 0.0} score=0.832297 ep=7 wall=503.576s
+[optionb] inner 290/576 e3_supcon s42 X r0 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.843773 ep=8 wall=620.518s
+[optionb] inner 291/576 e3_supcon s42 X r0 hyper={'lr_head': 0.0005, 'tau': 1.0} score=0.837007 ep=7 wall=549.105s
+[optionb] inner 300/576 e3_supcon s42 X r1 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.78302 ep=8 wall=600.975s
+[optionb] inner 310/576 e3_supcon s42 X r2 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.802433 ep=8 wall=695.609s
+[optionb] inner 320/576 e3_supcon s42 G r0 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.794472 ep=8 wall=545.562s
+[optionb] inner 330/576 e3_supcon s42 G r2 hyper={'lr_head': 0.0005, 'tau': 0.5} score=0.793756 ep=8 wall=651.845s
+[optionb] inner 340/576 e3_supcon s42 H r0 hyper={'lr_head': 0.0005, 'tau': 1.5} score=0.76661 ep=8 wall=435.087s
+[optionb] inner 350/576 e3_supcon s42 H r1 hyper={'lr_head': 0.001, 'tau': 0.5} score=0.845278 ep=8 wall=454.031s
+[optionb] inner 360/576 e3_supcon s42 H r2 hyper={'lr_head': 0.001, 'tau': 1.5} score=0.801531 ep=8 wall=532.229s
