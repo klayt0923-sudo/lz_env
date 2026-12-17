@@ -1,0 +1,117 @@
+==============================================================================
+EXP022 Option B · W2 异常结算 + 85h→120h 预算迁移 · PURE-CPU ACCEPTANCE
+==============================================================================
+DATE_UTC=2026-12-17T04:14:42Z
+HOST=lhdx-WS-C621E-SAGE-Series  (lab-3090)
+PYTHON_BIN=/home/lhdx/miniconda3/envs/lz_env/bin/python
+ENV: CUDA_VISIBLE_DEVICES=""  OMP_NUM_THREADS=4
+SANDBOX=/tmp/ob_mig_cpu  (跑完即 rm -rf)
+JSON_STRICT=allow_nan=False
+
+--- SHA256 (new / changed, local repo) ---
+  3f30fb85378dda7353538a3ce3023ab92770b1276c43f9535273b53e52368941  exp022_optionb_runner.py
+  27cbe50656c8c5405a98764674d3e231fe5d7a7d2c5be819e82636164c04ab39  test_exp022_optionb_budget_migration_cpu.py
+  15e9c2fe9c319c988912ba1970a2f3a8df42816830c6207bfa0a104441b61afb  exp022_optionb_config.json
+  b0c287dbfbe8404dccfa1388f1ad57b92ab76d913445ba45448ac94ccda29661  exp022_runner.py
+  ac014fe75f7a8f8b98ced38da3b9a23c831240d46cd1cc29539b32941656aebb  exp022_pixel_augment.py
+  7bb018d93a7e251430dd18c08a885e9c9923188478f23e48f6848a4e8e1a5fc0  exp022_weights_manifest.json
+  a488e1f607560809d3a4d5ca1f4e0bc54557e80691e2fef79adec96484bd1e79  audit_telemetry/w2_raw_evidence/runs.jsonl
+  47700a20736a1f89c3d6278353ef25524e1038561594bfe2bf84db3cccfed956  audit_telemetry/w2_raw_evidence/stage_meta.json
+
+--- 冻结基线（ed09cbb / stage_meta 原件，未被本补丁修改）---
+  PROTOCOL_ANCHOR=e230d6ebd5f712388e30f2a25d66adf8
+  PROTOCOL_ANCHOR_RUNNER_SHA256=8e6600a86a069ea3b0e047983f6638cd6ef87ec64fe284212b4c160af1175d94
+  STAGE_META_FROZEN_SHA256=47700a20736a1f89c3d6278353ef25524e1038561594bfe2bf84db3cccfed956
+
+--- [1] dry-run（13 项检查）---
+  verdict=PASS  checks=13/13  n_runs=600 by_stage={'inner': 576, 'outer': 24}
+  protocol_hash=e230d6ebd5f712388e30f2a25d66adf8
+
+--- [2] 原有全量单测（87 项）---
+  PASS=87/87  verdict=PASS  real_image_reads=0 gpu_bytes=0
+  failed=[]
+
+--- [3] 原有 E2E（28 项检查）---
+  checks=28/28  verdict=PASS
+  failed=[]
+  steps=['dry-run', 'smoke', 'inner', 'select', 'outer', 'isolation-audit']
+
+--- [4] M1–M10（W2 结算 + 预算迁移专项）---
+  PASS=10/10  verdict=PASS  real_image_reads=0 gpu_bytes=0
+  [PASS] M10_interrupt_any_step_then_rerun_idempotent_resume
+  [PASS] M1_no_valid_auth_still_hard_locked_85h
+  [PASS] M2_valid_auth_effective_cap_120h_warn_110h
+  [PASS] M3_real_w2_evidence_362_all_recognized_and_skipped
+  [PASS] M4_next_pending_exact_e3_supcon_s42_L_r0_lr5e-4_tau1.0
+  [PASS] M5_settled_cumulative_exact_220558_843_late_restart_clean
+  [PASS] M6_repeat_reconcile_and_cli_idempotent_no_double_billing
+  [PASS] M7_tamper_authorization_ledger_stage_meta_execution_all_fail_closed
+  [PASS] M8_mixed_exec_versions_576_select24_groups
+  [PASS] M9_mixed_600_full_final_audit_pass
+
+--- [5] 科学数学零变动（AST 源片段逐符号 vs ed09cbb）---
+  SYMBOL DualStreamSamplerOB          IDENTICAL
+  SYMBOL OuterGuardOB                 IDENTICAL
+  SYMBOL _TinyBackbone                IDENTICAL
+  SYMBOL _check_global_consistency    IDENTICAL
+  SYMBOL _contrast                    IDENTICAL
+  SYMBOL batch_id_hash                IDENTICAL
+  SYMBOL build_entries_ob             IDENTICAL
+  SYMBOL build_model_ob               IDENTICAL
+  SYMBOL build_schedule               IDENTICAL
+  SYMBOL dual_view_features           IDENTICAL
+  SYMBOL group_codes                  IDENTICAL
+  SYMBOL l_bs_ob                      IDENTICAL
+  SYMBOL l_supcon                     IDENTICAL
+  SYMBOL load_dataset                 IDENTICAL
+  SYMBOL make_split_ob                IDENTICAL
+  SYMBOL predict_positions_ob         IDENTICAL
+  SYMBOL select_inner_params_ob       IDENTICAL
+  SYMBOL stratified_subset            IDENTICAL
+  SYMBOL train_arm                    IDENTICAL
+  ED09CBB_CORE_IDENTICAL=True n_symbols=19 diffs=[]
+  PROTOCOL_HASH=e230d6ebd5f712388e30f2a25d66adf8
+  SCIENTIFIC_CORE_SHA256=7a6577b6b9dab5b146babfa8a0419b0e3b21d0acbead32958fe635ea2386add5
+  CORE_DIGEST_NOW=7a6577b6b9dab5b146babfa8a0419b0e3b21d0acbead32958fe635ea2386add5
+  CORE_DIGEST_MATCH=True
+  RUNNER_SHA256_NOW=3f30fb85378dda7353538a3ce3023ab92770b1276c43f9535273b53e52368941
+
+--- [6] 生产目录零触碰 ---
+  PRODUCTION_DIR=/home/lhdx/r08/exp022_optionb (runs_optionb 未写)
+  --- 生产 evidence SHA（必须与 W2 入库一致）---
+  a488e1f607560809d3a4d5ca1f4e0bc54557e80691e2fef79adec96484bd1e79  /home/lhdx/r08/exp022_optionb/experiments/exp_022_universal_vision_baselines/runs_optionb/runs.jsonl
+  e5d2e61fda3e4569ae2f9a7e15623c658fc7d2c403fde235e1acd89b76aca7ab  /home/lhdx/r08/exp022_optionb/experiments/exp_022_universal_vision_baselines/runs_optionb/attempt_ledger.jsonl
+  27e2ba4260764f9a24024c594fc0c882890ed1c079a66480f523bdf956135f41  /home/lhdx/r08/exp022_optionb/experiments/exp_022_universal_vision_baselines/runs_optionb/window_history.jsonl
+  47700a20736a1f89c3d6278353ef25524e1038561594bfe2bf84db3cccfed956  /home/lhdx/r08/exp022_optionb/experiments/exp_022_universal_vision_baselines/runs_optionb/stage_meta.json
+  --- 生产目录内容 ---
+  total 3020
+  drwxrwxr-x 6 lhdx lhdx    4096 12月 15 22:49 .
+  drwxrwxr-x 6 lhdx lhdx    4096 12月 16 10:20 ..
+  -rw-rw-r-- 1 lhdx lhdx  252827 12月 16 10:12 attempt_ledger.jsonl
+  drwxrwxr-x 2 lhdx lhdx    4096 12月 13 18:37 ckpt
+  drwxrwxr-x 2 lhdx lhdx    4096 12月 13 18:37 logs
+  -rw-rw-r-- 1 lhdx lhdx      63 12月 15 22:49 .optionb_write.lock
+  drwxrwxr-x 2 lhdx lhdx    4096 12月 13 18:37 preds
+  drwxrwxr-x 2 lhdx lhdx    4096 12月 13 18:37 quarantine
+  -rw-rw-r-- 1 lhdx lhdx 2772954 12月 16 10:12 runs.jsonl
+  -rw-rw-r-- 1 lhdx lhdx    3268 12月 13 18:37 stage_meta.json
+  -rw-rw-r-- 1 lhdx lhdx     180 12月 15 22:49 stage_state.json
+  -rw-rw-r-- 1 lhdx lhdx    4807 12月 15 19:53 w1_driver.log
+  -rw-rw-r-- 1 lhdx lhdx     120 12月 13 18:37 w1_launch.txt
+  -rw-rw-r-- 1 lhdx lhdx    1978 12月 16 09:49 w2_driver.log
+  -rw-rw-r-- 1 lhdx lhdx    1150 12月 15 19:53 window_history.jsonl
+  --- 期望值 ---
+  runs.jsonl          a488e1f607560809d3a4d5ca1f4e0bc54557e80691e2fef79adec96484bd1e79
+  attempt_ledger.jsonl e5d2e61fda3e4569ae2f9a7e15623c658fc7d2c403fde235e1acd89b76aca7ab
+  window_history.jsonl 27e2ba4260764f9a24024c594fc0c882890ed1c079a66480f523bdf956135f41
+  stage_meta.json      47700a20736a1f89c3d6278353ef25524e1038561594bfe2bf84db3cccfed956
+  --- runner sha（生产）---
+  8e6600a86a069ea3b0e047983f6638cd6ef87ec64fe284212b4c160af1175d94
+  --- 有 runner 进程？---
+  --- GPU0 ---
+  0, 60 MiB, 0 %
+
+--- 结论 ---
+  UNIT_87=87/87  E2E_28=28/28  DRYRUN_13=13/13  M1_M10=10/10  ALL_PASS=True
+  GITEE_PUSHED=NO  .pt/.png_NEW_TRACKED=0
+  EXIT_CODE=0

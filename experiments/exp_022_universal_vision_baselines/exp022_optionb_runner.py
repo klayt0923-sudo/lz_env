@@ -23,6 +23,7 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import hashlib
 import json
 import math
@@ -149,18 +150,113 @@ def ci_root(is_ci: bool) -> Path:
 
 
 # --------------------------------------------------------------------------- #
-# 协议指纹（P1-5）
+# 协议指纹（P1-5）—— P0 科学身份锚定（与执行版本解耦，常量见 governance 段）
 # --------------------------------------------------------------------------- #
+SCIENTIFIC_CORE_SHA256 = "7a6577b6b9dab5b146babfa8a0419b0e3b21d0acbead32958fe635ea2386add5"
+SCIENTIFIC_CORE_SYMBOLS = ("DualStreamSamplerOB", "OuterGuardOB", "_TinyBackbone",
+                           "_check_global_consistency", "_contrast", "batch_id_hash",
+                           "build_entries_ob", "build_model_ob", "build_schedule",
+                           "dual_view_features", "group_codes", "l_bs_ob", "l_supcon",
+                           "load_dataset", "make_split_ob", "predict_positions_ob",
+                           "select_inner_params_ob", "stratified_subset", "train_arm")
+
+
+_SCIENTIFIC_CACHE: dict = {}
+
+
+def scientific_core_digest(src_text: str | None = None) -> str:
+    """核心科学代码（训练/损失/采样/增强/选参/Outer Guard）的 **AST 源片段**摘要。
+
+    逐符号与 ed09cbb byte-identical 才通过；**治理代码改动不影响它**（P0）。
+    同进程内 memoize（`src_text is None` 时）；显式传入文本时不缓存（供外部核对）。
+    """
+    if src_text is None and _SCIENTIFIC_CACHE.get("core_digest"):
+        return str(_SCIENTIFIC_CACHE["core_digest"])
+    src = Path(__file__).read_text(encoding="utf-8") if src_text is None else str(src_text)
+    tree = ast.parse(src)
+    nodes = {n.name: n for n in tree.body
+             if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))}
+    h = hashlib.sha256()
+    for nm in sorted(SCIENTIFIC_CORE_SYMBOLS):
+        node = nodes.get(nm)
+        if node is None:
+            raise OptionBError(f"科学核心符号缺失（拒绝）：{nm}")
+        seg = ast.get_source_segment(src, node) or ""
+        h.update((nm + "\n" + seg + "\n").encode("utf-8"))
+    out = h.hexdigest()
+    if src_text is None:
+        _SCIENTIFIC_CACHE["core_digest"] = out
+    return out
+
+
 def protocol_fingerprint() -> dict:
+    """**科学协议指纹**（P1-5）：`runner_sha256` 锚定到 `PROTOCOL_ANCHOR_RUNNER_SHA256`
+    （ed09cbb），不随纯治理代码改动漂移；指纹正确性由 `assert_scientific_anchor` 逐项校验。"""
     return {"config_sha256": R.sha256_file(active_config_path()),
-            "runner_sha256": R.sha256_file(Path(__file__).resolve()),
+            "runner_sha256": PROTOCOL_ANCHOR_RUNNER_SHA256,
             "augment_sha256": R.sha256_file(HERE / "exp022_pixel_augment.py"),
             "augment_version": PA.AUG_SPEC["version"],
             "augment_post_norm_clamp": bool(PA.AUG_SPEC["post_normalize_clamp"])}
 
 
+def _is_production_config() -> bool:
+    """当前生效 config 是否为**生产冻结配置**（未被 `EXP022_OB_CONFIG` 覆盖为临时/迷你配置）。"""
+    try:
+        return Path(active_config_path()).resolve() == Path(CONFIG_PATH).resolve()
+    except OSError:
+        return False
+
+
+def assert_scientific_anchor() -> dict:
+    """Fail-Closed：科学锚点未漂移。
+
+    * 核心数学（19 个符号 AST 摘要）**永远**逐位校验；
+    * 生产配置：再校验冻结协议指纹（config/augment/锚定 runner）与锚定协议 ID
+      `e230d6ebd5f712388e30f2a25d66adf8`；
+    * CPU-CI / E2E 的临时 config（`EXP022_OB_CONFIG` 覆盖）：协议 ID 保持**动态**哈希
+      （与 Wave5.2 行为一致），只做核心数学 + augment 冻结校验。
+    """
+    cfg_path = str(Path(active_config_path()).resolve())
+    if (_SCIENTIFIC_CACHE.get("anchor_cfg") == cfg_path
+            and _SCIENTIFIC_CACHE.get("anchor_info") is not None):
+        return dict(_SCIENTIFIC_CACHE["anchor_info"])
+    core = scientific_core_digest()
+    if core != SCIENTIFIC_CORE_SHA256:
+        raise OptionBError(f"科学核心代码漂移（AST 摘要）：{core[:16]} != "
+                           f"{SCIENTIFIC_CORE_SHA256[:16]}")
+    fp = protocol_fingerprint()
+    if str(fp.get("augment_sha256")) != SCIENTIFIC_ANCHOR_FP["augment_sha256"] or \
+            str(fp.get("augment_version")) != SCIENTIFIC_ANCHOR_FP["augment_version"] or \
+            bool(fp.get("augment_post_norm_clamp")) != \
+            bool(SCIENTIFIC_ANCHOR_FP["augment_post_norm_clamp"]):
+        raise OptionBError("增强算子指纹漂移（拒绝）：augment 与锚定不一致")
+    h = hashlib.sha256(json.dumps(fp, sort_keys=True).encode()).hexdigest()[:32]
+    if _is_production_config():
+        bad = []
+        if str(fp.get("config_sha256")) != SCIENTIFIC_ANCHOR_FP["config_sha256"]:
+            bad.append(f"config_sha256: {str(fp.get('config_sha256'))[:16]}!="
+                       f"{SCIENTIFIC_ANCHOR_FP['config_sha256'][:16]}")
+        if str(fp.get("runner_sha256")) != PROTOCOL_ANCHOR_RUNNER_SHA256:
+            bad.append("runner_sha256 非锚定 ed09cbb")
+        if bad:
+            raise OptionBError("科学协议指纹漂移（拒绝）：" + "; ".join(bad[:4]))
+        if h != PROTOCOL_ANCHOR:
+            raise OptionBError(f"科学协议锚点漂移：{h} != {PROTOCOL_ANCHOR}")
+        info = {"protocol_hash": PROTOCOL_ANCHOR, "core_sha256": core, "fingerprint": fp,
+                "production_config": True}
+    else:
+        info = {"protocol_hash": h, "core_sha256": core, "fingerprint": fp,
+                "production_config": False}
+    _SCIENTIFIC_CACHE["anchor_cfg"] = cfg_path
+    _SCIENTIFIC_CACHE["anchor_info"] = dict(info)
+    return dict(info)
+
+
 def protocol_hash() -> str:
-    return hashlib.sha256(json.dumps(protocol_fingerprint(), sort_keys=True).encode()).hexdigest()[:32]
+    """Scientific Protocol ID（P0）：生产配置下锚定 `e230d6ebd5f712388e30f2a25d66adf8`
+    （不随执行版本漂移）；CPU-CI 临时 config 下保持动态哈希。返回前校验科学锚点。"""
+    info = assert_scientific_anchor()
+    return str(info["protocol_hash"])
 
 
 # --------------------------------------------------------------------------- #
@@ -1121,8 +1217,9 @@ S_INNER_COMPLETE = "INNER_COMPLETE"
 S_OUTER_RUNNING = "OUTER_RUNNING"
 S_OUTER_COMPLETE = "OUTER_COMPLETE"
 S_FAILED = "FAILED"
+S_INTERRUPTED_RECONCILED = "INTERRUPTED_RECONCILED"   # 治理迁移：W2 人工结算后的显式状态
 STAGE_STATES = (S_INNER_RUNNING, S_PAUSED_WINDOW, S_PAUSED_CUMULATIVE, S_INNER_COMPLETE,
-                S_OUTER_RUNNING, S_OUTER_COMPLETE, S_FAILED)
+                S_OUTER_RUNNING, S_OUTER_COMPLETE, S_FAILED, S_INTERRUPTED_RECONCILED)
 # 尝试账本事件（W5.1-2）
 EV_SESSION_START = "SESSION_START"
 EV_RUN_START = "RUN_START"
@@ -1132,6 +1229,7 @@ EV_RUN_INTERRUPTED = "RUN_INTERRUPTED"
 EV_QUARANTINE = "QUARANTINE"
 EV_SESSION_END = "SESSION_END"
 EV_HEARTBEAT = "HEARTBEAT"
+EV_SESSION_SETTLE = "SESSION_SETTLE"          # 人工结算（治理迁移；非心跳、幂等）
 # W5.2-T1：`run_identity` 固定，`attempt_id` 每次尝试唯一（账本按 attempt_id 配对）
 # W5.2-T2：成功记录落盘用 Option B 内部 durable 追加（flush + fsync）
 # W5.2-T3：预算按「已闭环会话墙钟 + 当前会话流逝时间」计费
@@ -1139,6 +1237,52 @@ EV_HEARTBEAT = "HEARTBEAT"
 AUTHORIZED_GPU0 = {"uuid": "GPU-a87d1cf6-3035-b47b-b7b5-9c642b0fc069",
                   "pci_bus_id": "00000000:AF:00.0",
                    "name": "NVIDIA GeForce RTX 3090"}
+
+# --------------------------------------------------------------------------- #
+# Governance-only migration（W2 人工结算 + 85h→120h 预算修订；**零数学改动**）
+#   P0：科学身份（protocol_hash / resume_key_ob / canonical_run_identity）与执行版本解耦；
+#   原 stage_meta.json **绝对不可变**（sha256 硬锁），治理变更只追加两个 JSONL 文件。
+#   唯一信任根 = 下列**内置常量**；CLI 参数/文件自批一律不认（Fail-Closed）。
+# --------------------------------------------------------------------------- #
+EXECUTION_META_VERSION = "exp022_optionb_exec_meta_v1"
+PROTOCOL_ANCHOR = "e230d6ebd5f712388e30f2a25d66adf8"          # Scientific Protocol ID
+PROTOCOL_ANCHOR_RUNNER_SHA256 = "8e6600a86a069ea3b0e047983f6638cd6ef87ec64fe284212b4c160af1175d94"
+PROTOCOL_ANCHOR_COMMIT = "ed09cbbb1f6c4da5318589b8ff6510107e928790"
+SCIENTIFIC_ANCHOR_FP = {
+    "config_sha256": "15e9c2fe9c319c988912ba1970a2f3a8df42816830c6207bfa0a104441b61afb",
+    "augment_sha256": "ac014fe75f7a8f8b98ced38da3b9a23c831240d46cd1cc29539b32941656aebb",
+    "augment_version": "exp022_pixel_v1",
+    "augment_post_norm_clamp": False,
+}
+STAGE_META_FROZEN_SHA256 = "47700a20736a1f89c3d6278353ef25524e1038561594bfe2bf84db3cccfed956"
+BUDGET_AMENDMENTS_NAME = "budget_amendments.jsonl"
+EXECUTION_MIGRATIONS_NAME = "execution_migrations.jsonl"
+STATE_SNAPSHOT_DIR = "state_snapshots"
+GOV_CHAIN_GENESIS = "GENESIS"
+EXECUTION_COMMIT_ENV = "EXP022_OB_EXECUTION_COMMIT"
+
+# 经审定的治理授权（内置常量 = 唯一信任根）
+APPROVED_BUDGET_AMENDMENTS = {
+    "EXP022-OB-BUDGET120-DE6B430": {
+        "old_cumulative_budget_sec": 306000.0, "new_cumulative_budget_sec": 432000.0,
+        "old_warn_sec": 270000.0, "new_warn_sec": 396000.0,
+        "old_hard_max_sec": 306000.0, "new_hard_max_sec": 432000.0,
+    },
+}
+APPROVED_W2_SETTLEMENTS = {
+    "EXP022-OB-W2-ADJ-43200-DE6B430": {
+        "session_id": "sess-11c15721befb45b798300eeca4c950c4",
+        "attempt_id": "att-40fad18bc27048718864d75d15746b4b",
+        "run_identity": "2467e2e4b2033c58c4684c207ceb54cd0081d39b0b6071deef0e326359fdab07",
+        "run_uid": "2467e2e4b2033c58c4684c20",
+        "arm": "e3_supcon", "seed": 42, "outer_fold": "L", "inner_round": 0,
+        "settlement_sec": 43200.0,
+        "termination_kind": "external_interruption",
+        "reported_reason": "gpu_lease_expiry",
+        "settlement_basis": "manually_approved_conservative_upper_bound",
+        "ok_records_before": 362, "ledger_events_before": 728,
+    },
+}
 
 
 def append_jsonl_durable(jsonl, rec: dict) -> dict:
@@ -1344,6 +1488,9 @@ def session_usage_sec(dirs: dict, *, est_sec: float = 900.0,
                 st["start"] = ts
             st["last_hb"] = max(st["last_hb"] or ts, ts)
             continue
+        if ev.get("recovery_generated") or kind == EV_SESSION_SETTLE:
+            # P0：恢复/结算事件带「当前时间戳」，**绝不作**旧会话心跳回填（隔离旧 session_id）
+            continue
         st["last_hb"] = max(st["last_hb"] or ts, ts)
         if kind == EV_SESSION_END:
             st["end"] = ts
@@ -1357,9 +1504,19 @@ def session_usage_sec(dirs: dict, *, est_sec: float = 900.0,
                 w = None
             st["wall"] = w
     closed_sec, current_sec, unknown = 0.0, 0.0, []
-    details, adjudicated = [], []
+    details, adjudicated, settled = [], [], []
     active = current_session_id()
+    sett = settlement_map(dirs)              # 人工结算优先（已批准、幂等、绝无双重计费）
     for sid, st in by_sid.items():
+        if sid in sett:
+            w = float(sett[sid]["sec"])
+            closed_sec += w
+            settled.append({"session_id": sid, "wall_sec": round(w, 3),
+                            "auth_id": sett[sid]["auth_id"],
+                            "basis": sett[sid]["settlement_basis"]})
+            details.append({"session_id": sid, "state": "manually_settled",
+                            "wall_sec": round(w, 3), "auth_id": sett[sid]["auth_id"]})
+            continue
         if st["end"] is not None:
             w = st["wall"]
             if w is None:
@@ -1389,6 +1546,7 @@ def session_usage_sec(dirs: dict, *, est_sec: float = 900.0,
            "n_sessions": len(by_sid), "n_closed": sum(1 for d in details
                                                       if d["state"] == "closed"),
            "n_current": sum(1 for d in details if d["state"] == "current"),
+           "n_settled": len(settled), "settled": settled,
            "n_adjudicated": len(adjudicated), "unknown_sessions": unknown,
            "details": details, "adjudicated": adjudicated}
     if unknown:
@@ -1470,6 +1628,7 @@ def recover_transactions(dirs: dict) -> dict:
                           arm=ev.get("arm"), seed=ev.get("seed"),
                           outer_fold=ev.get("outer_fold"), inner_round=ev.get("inner_round"),
                           wall_sec=round(wall, 3), recovered_commit=True,
+                          recovery_generated=True,
                           ckpt_path=ev.get("ckpt_path"), preds_path=ev.get("preds_path"))
             recovered.append({"attempt_id": ev.get("attempt_id"), "stage": ev.get("stage"),
                               "arm": ev.get("arm"), "seed": ev.get("seed"),
@@ -1489,7 +1648,7 @@ def recover_transactions(dirs: dict) -> dict:
                           stage=ev.get("stage"), arm=ev.get("arm"), seed=ev.get("seed"),
                           outer_fold=ev.get("outer_fold"), inner_round=ev.get("inner_round"),
                           ckpt_path=ev.get("ckpt_path"), preds_path=ev.get("preds_path"),
-                          archived=str(p))
+                          archived=str(p), recovery_generated=True)
         now_ts = time.time()
         try:
             t0 = float(ev.get("ts") or now_ts)
@@ -1501,7 +1660,7 @@ def recover_transactions(dirs: dict) -> dict:
                       arm=ev.get("arm"), seed=ev.get("seed"),
                       outer_fold=ev.get("outer_fold"), inner_round=ev.get("inner_round"),
                       wall_sec=round(max(0.0, now_ts - t0), 3),
-                      reason="recovered_open_transaction")
+                      reason="recovered_open_transaction", recovery_generated=True)
     if errors:                                          # ②：保留现场，绝不半途归档
         raise OptionBError("事务恢复失败（Fail-Closed，保留现场）：" + "; ".join(errors[:4]))
     for sub in ("ckpt", "preds"):                       # ③ 临时/半写产物
@@ -1852,10 +2011,11 @@ def budget_decision(*, cumulative_used: float, window_start_ts: float,
 
 def assert_budget_lock(*, cumulative_budget_sec: float, window_buffer_sec: float,
                        window_deadline_ts: float = 0.0, window_max_sec: float = 0.0,
-                       formal: bool = True) -> dict:
+                       formal: bool = True, dirs: dict | None = None) -> dict:
     """W5.1-4 预算硬锁：正式要求全字段有限，且
 
-    * `0 < cumulative_budget_sec <= 306000`（85h 上限，绝不允许"无限预算"）；
+    * `0 < cumulative_budget_sec <= 有效上限`（**无已批准修订 ⇒ 仍硬锁 306000**；
+      有 `EXP022-OB-BUDGET120-DE6B430` ⇒ 432000，见 `effective_budget`）；
     * `window_buffer_sec >= 1800`（30 min 缓冲，杜绝跑到一半被回收）；
     * 窗口截止可解析为**有限**时刻（`window_deadline_ts` 或 `window_start + window_max_sec`）。
 
@@ -1875,9 +2035,11 @@ def assert_budget_lock(*, cumulative_budget_sec: float, window_buffer_sec: float
             errs.append(f"{k} 非法（须有限且 >=0）：{v!r}")
     cb, buf = float(cumulative_budget_sec), float(window_buffer_sec)
     dl, mx = float(window_deadline_ts or 0.0), float(window_max_sec or 0.0)
+    eff = effective_budget(dirs)
+    hard_max = float(eff["hard_max_sec"])
     if formal:
-        if not (0.0 < cb <= BUDGET_HARD_MAX_SEC):
-            errs.append(f"累计预算须 0 < x <= {BUDGET_HARD_MAX_SEC:.0f}s，实得 {cb}")
+        if not (0.0 < cb <= hard_max):
+            errs.append(f"累计预算须 0 < x <= {hard_max:.0f}s（来源={eff['source']}），实得 {cb}")
         if buf < WINDOW_BUFFER_MIN_SEC:
             errs.append(f"窗口缓冲须 >= {WINDOW_BUFFER_MIN_SEC:.0f}s，实得 {buf}")
         if not (dl > 0 or mx > 0):
@@ -1885,7 +2047,8 @@ def assert_budget_lock(*, cumulative_budget_sec: float, window_buffer_sec: float
     if errs:
         raise OptionBError("预算硬锁拒绝：" + "; ".join(errs[:6]))
     return {"cumulative_budget_sec": cb, "window_buffer_sec": buf,
-            "window_deadline_ts": dl or None, "window_max_sec": mx or None, "formal": bool(formal)}
+            "window_deadline_ts": dl or None, "window_max_sec": mx or None, "formal": bool(formal),
+            "effective_budget": eff}
 
 
 def _dep_versions() -> dict:
@@ -1974,24 +2137,51 @@ def _flatten(d, prefix: str = "") -> dict:
     return out
 
 
-def assert_stage_meta_frozen(doc: dict, cfg: dict, mode: dict) -> None:
-    """F2 / W5.1-3 Fail-Closed：恢复时核验 stage_meta 与当前代码/配置/资产/环境/预算逐位一致。
-
-    校验范围覆盖 `runner` / `config` / `assets` / **`env`**（依赖、device_map、
-    CUDA_VISIBLE_DEVICES、precision/bs/max_epochs/patience、物理 GPU 身份）/ `protocol` /
-    **`budget`**（累计上限、预警线、缓冲、硬上限）。任一字段漂移即拒绝恢复。
-    """
+def _stage_meta_drift(doc: dict, cfg: dict, mode: dict) -> dict:
     cur = build_formal_stage_meta(cfg, mode, doc.get("meta", {}).get("window_id", ""))
-    errs = []
+    drift = {}
     for sec in FROZEN_SECTIONS:
         old = _flatten(doc.get(sec) or {}, sec)
         new = _flatten(cur.get(sec) or {}, sec)
         for k in sorted(set(old) | set(new)):
             if str(old.get(k)) != str(new.get(k)):
-                errs.append(f"{k}: {str(old.get(k))[:24]}!={str(new.get(k))[:24]}")
-    if errs:
+                drift[k] = (str(old.get(k)), str(new.get(k)))
+    return drift
+
+
+def assert_stage_meta_frozen(doc: dict, cfg: dict, mode: dict, *,
+                             dirs: dict | None = None) -> dict:
+    """F2 / W5.1-3 Fail-Closed：恢复时核验 stage_meta 与当前代码/配置/资产/环境/预算逐位一致。
+
+    校验范围覆盖 `runner` / `config` / `assets` / **`env`** / `protocol` / **`budget`**。
+    **原 stage_meta 绝不覆盖**：唯一允许的漂移是 `runner.sha256`（执行版本解耦），且必须由
+    **已批准 `execution_migrations.jsonl`（`EXP022-OB-W2-ADJ-43200-DE6B430`）**逐项解释；
+    其余任何漂移（或无迁移记录）立即拒绝。
+    """
+    drift = _stage_meta_drift(doc, cfg, mode)
+    if not drift:
+        return {"migrated": False, "drift": {}}
+    allowed = {"runner.sha256"}
+    bad = {k: v for k, v in drift.items() if k not in allowed}
+    if bad or dirs is None:
+        show = bad or drift
         raise OptionBError("stage_meta 与当前代码/配置/资产/环境/预算不一致（拒绝恢复）："
-                           + "; ".join(errs[:6]))
+                           + "; ".join(f"{k}: {o[:24]}!={n[:24]}"
+                                       for k, (o, n) in list(show.items())[:6]))
+    old_runner, new_runner = drift["runner.sha256"]
+    if old_runner != PROTOCOL_ANCHOR_RUNNER_SHA256:
+        raise OptionBError(f"stage_meta runner 锚点非 ed09cbb：{old_runner[:16]}")
+    cur_sha = R.sha256_file(Path(__file__).resolve())
+    if new_runner != cur_sha:
+        raise OptionBError("stage_meta 执行版本漂移与当前 runner 不一致（Fail-Closed）")
+    hit = [m for m in load_execution_migrations(dirs)
+           if str(m.get("new_runner_sha256")) == cur_sha
+           and str(m.get("old_runner_sha256")) == PROTOCOL_ANCHOR_RUNNER_SHA256]
+    if not hit:
+        raise OptionBError("执行版本漂移缺少已批准 execution migration（拒绝恢复）")
+    return {"migrated": True, "drift": drift, "auth_id": hit[-1].get("auth_id"),
+            "new_runner_sha256": cur_sha,
+            "stage_meta_sha256": _stage_meta_sha(dirs)}
 
 
 def ensure_formal_stage_meta(dirs: dict, cfg: dict, mode: dict, window_id: str) -> dict:
@@ -2001,11 +2191,291 @@ def ensure_formal_stage_meta(dirs: dict, cfg: dict, mode: dict, window_id: str) 
         doc = json.loads(p.read_text(encoding="utf-8"))
         if str((doc.get("meta") or {}).get("arch")) != STAGE_META_VERSION:
             raise OptionBError(f"stage_meta 版本不符（拒绝复用旧格式）：{p}")
-        assert_stage_meta_frozen(doc, cfg, mode)
+        assert_stage_meta_frozen(doc, cfg, mode, dirs=dirs)
         return doc
     doc = build_formal_stage_meta(cfg, mode, window_id)
     atomic_write_bytes(p, (json.dumps(doc, ensure_ascii=False, indent=1) + "\n").encode("utf-8"))
     return doc
+
+
+
+# --------------------------------------------------------------------------- #
+# Governance 迁移实现（只追加：budget_amendments.jsonl / execution_migrations.jsonl）
+# --------------------------------------------------------------------------- #
+def gov_path(dirs: dict, name: str) -> Path:
+    return Path(dirs["root"]) / name
+
+
+def strict_dumps(obj) -> str:
+    """严格 JSON：`allow_nan=False`（NaN/Inf 直接拒写；治理文件强制）。"""
+    return json.dumps(obj, ensure_ascii=False, sort_keys=True, allow_nan=False)
+
+
+def record_digest(rec: dict) -> str:
+    return hashlib.sha256(strict_dumps(rec).encode("utf-8")).hexdigest()
+
+
+def _reject_constant(tok):
+    raise ValueError(f"严格 JSON 禁止常量 {tok}")
+
+
+def _load_gov_jsonl(path: Path, label: str) -> list:
+    if not path.exists():
+        return []
+    out = []
+    for i, ln in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        s = ln.strip()
+        if not s:
+            continue
+        try:
+            obj = json.loads(s, parse_constant=_reject_constant)
+        except Exception as e:                                          # noqa: BLE001
+            raise OptionBError(f"治理文件 {label} 第 {i} 行损坏/非严格 JSON（Fail-Closed）："
+                               f"{e}") from None
+        if not isinstance(obj, dict):
+            raise OptionBError(f"治理文件 {label} 第 {i} 行非对象")
+        out.append(obj)
+    return out
+
+
+def _gov_append_jsonl(path: Path, label: str, rec: dict) -> dict:
+    line = strict_dumps(rec) + "\n"        # allow_nan=False：NaN/Inf 直接拒写
+    with path.open("a", encoding="utf-8") as f:
+        f.write(line)
+        f.flush()
+        os.fsync(f.fileno())
+    return rec
+
+
+def _gov_now() -> dict:
+    return {"at": time.strftime("%F %T"), "ts": round(time.time(), 6)}
+
+
+def _gov_chain_errors(recs: list, label: str) -> list:
+    """前序记录摘要链：首条 `prev_record_sha256 == GENESIS`，其后逐条链式绑定。"""
+    errs, prev = [], GOV_CHAIN_GENESIS
+    for i, r in enumerate(recs, 1):
+        if str(r.get("prev_record_sha256") or "") != prev:
+            errs.append(f"{label}[{i}] 前序摘要链断裂")
+        prev = record_digest(r)
+    return errs
+
+
+def _runner_sha_now() -> str:
+    return R.sha256_file(Path(__file__).resolve())
+
+
+def _stage_meta_sha(dirs: dict) -> str | None:
+    p = Path(dirs.get("stage_meta") or (Path(dirs["root"]) / "stage_meta.json"))
+    return R.sha256_file(p) if p.is_file() else None
+
+
+def budget_amendment_errors(dirs: dict, recs: list) -> list:
+    errs = _gov_chain_errors(recs, BUDGET_AMENDMENTS_NAME)
+    smp_sha = _stage_meta_sha(dirs)
+    cur_sha = _runner_sha_now()
+    seen_auth = set()
+    for i, r in enumerate(recs, 1):
+        auth = str(r.get("auth_id") or "")
+        ap = APPROVED_BUDGET_AMENDMENTS.get(auth)
+        if ap is None:
+            errs.append(f"[{i}] 未批准的预算授权：{auth!r}")
+            continue
+        if auth in seen_auth:
+            errs.append(f"[{i}] 重复授权记录：{auth}")
+        seen_auth.add(auth)
+        if str(r.get("arch")) != "exp022_optionb_budget_amendment_v1":
+            errs.append(f"[{i}] arch 非法：{r.get('arch')!r}")
+        for k in ("old_cumulative_budget_sec", "new_cumulative_budget_sec",
+                  "old_warn_sec", "new_warn_sec"):
+            try:
+                ok = abs(float(r.get(k)) - float(ap[k])) < 1e-6
+            except (TypeError, ValueError):
+                ok = False
+            if not ok:
+                errs.append(f"[{i}] {k} 与批准值不一致：{r.get(k)!r} != {ap[k]}")
+        try:
+            if abs(float(r.get("old_cumulative_budget_sec")) - float(CUMULATIVE_BUDGET_SEC)) > 1e-6:
+                errs.append(f"[{i}] old_cumulative_budget_sec 必须是冻结值 {CUMULATIVE_BUDGET_SEC}")
+        except (TypeError, ValueError):
+            errs.append(f"[{i}] old_cumulative_budget_sec 非法")
+        if str(r.get("protocol_anchor")) != PROTOCOL_ANCHOR:
+            errs.append(f"[{i}] protocol_anchor 不匹配")
+        if str(r.get("stage_meta_sha256")) != str(smp_sha):
+            errs.append(f"[{i}] stage_meta sha256 与当前原件不一致（拒绝）")
+        if str(r.get("old_runner_sha256")) != PROTOCOL_ANCHOR_RUNNER_SHA256:
+            errs.append(f"[{i}] old_runner_sha256 必须是锚定 ed09cbb runner")
+        if str(r.get("new_runner_sha256")) != cur_sha:
+            errs.append(f"[{i}] new_runner_sha256 不是当前执行 runner（拒绝）")
+        nc = str(r.get("new_commit") or "")
+        if not (len(nc) == 40 and all(c in "0123456789abcdef" for c in nc)):
+            errs.append(f"[{i}] new_commit 非法（需 40 位 hex）：{nc!r}")
+    return errs
+
+
+def load_budget_amendments(dirs: dict) -> list:
+    recs = _load_gov_jsonl(gov_path(dirs, BUDGET_AMENDMENTS_NAME), BUDGET_AMENDMENTS_NAME)
+    if not recs:
+        return []
+    errs = budget_amendment_errors(dirs, recs)
+    if errs:
+        raise OptionBError("预算修订记录校验失败（Fail-Closed）：" + "; ".join(errs[:4]))
+    return recs
+
+
+def effective_budget(dirs: dict | None = None) -> dict:
+    """有效预算：无已批准修订 ⇒ 冻结默认 306000/270000/306000（硬锁）；有 ⇒ 取最后一条。"""
+    base = {"cumulative_budget_sec": float(CUMULATIVE_BUDGET_SEC),
+            "warn_sec": float(BUDGET_WARN_SEC), "hard_max_sec": float(BUDGET_HARD_MAX_SEC),
+            "source": "frozen_default", "amendment_auth_id": None, "n_amendments": 0}
+    if dirs is None:
+        return base
+    recs = load_budget_amendments(dirs)
+    if not recs:
+        return base
+    last = recs[-1]
+    return {"cumulative_budget_sec": float(last["new_cumulative_budget_sec"]),
+            "warn_sec": float(last["new_warn_sec"]),
+            "hard_max_sec": float(last.get("new_hard_max_sec")
+                                  or last["new_cumulative_budget_sec"]),
+            "source": "approved_amendment", "amendment_auth_id": str(last["auth_id"]),
+            "n_amendments": len(recs)}
+
+
+def _canon_lines_digest(objs: list) -> str:
+    h = hashlib.sha256()
+    for o in objs:
+        h.update(strict_dumps(o).encode("utf-8"))
+        h.update(b"\n")
+    return h.hexdigest()
+
+
+def ledger_prefix_digest(events: list, n: int) -> str:
+    return _canon_lines_digest(list(events)[:int(n)])
+
+
+def runs_prefix_digest(dirs: dict, n: int) -> str:
+    p = Path(dirs["jsonl"])
+    recs = load_records_strict(p) if p.exists() else []
+    return _canon_lines_digest(recs[:int(n)])
+
+
+def execution_migration_errors(dirs: dict, recs: list) -> list:
+    errs = _gov_chain_errors(recs, EXECUTION_MIGRATIONS_NAME)
+    smp_sha = _stage_meta_sha(dirs)
+    cur_sha = _runner_sha_now()
+    ledger = load_ledger(dirs, strict=True)
+    p = Path(dirs["jsonl"])
+    n_runs_lines = len(load_records_strict(p)) if p.exists() else 0
+    seen_auth = set()
+    for i, r in enumerate(recs, 1):
+        auth = str(r.get("auth_id") or "")
+        ap = APPROVED_W2_SETTLEMENTS.get(auth)
+        if ap is None:
+            errs.append(f"[{i}] 未批准的结算授权：{auth!r}")
+            continue
+        if auth in seen_auth:
+            errs.append(f"[{i}] 重复授权记录：{auth}")
+        seen_auth.add(auth)
+        if str(r.get("arch")) != "exp022_optionb_execution_migration_v1":
+            errs.append(f"[{i}] arch 非法：{r.get('arch')!r}")
+        for k in ("session_id", "attempt_id", "run_identity", "run_uid", "arm",
+                  "outer_fold", "termination_kind", "reported_reason", "settlement_basis"):
+            if str(r.get(k)) != str(ap[k]):
+                errs.append(f"[{i}] {k} 与批准值不一致：{r.get(k)!r}")
+        try:
+            seed_ok = int(r.get("seed")) == int(ap["seed"])
+            rnd_ok = int(r.get("inner_round")) == int(ap["inner_round"])
+        except (TypeError, ValueError):
+            seed_ok = rnd_ok = False
+        if not (seed_ok and rnd_ok):
+            errs.append(f"[{i}] seed/inner_round 与批准值不一致")
+        if r.get("exact_process_exit_ts") is not None:
+            errs.append(f"[{i}] exact_process_exit_ts 必须为 null")
+        try:
+            if abs(float(r.get("settlement_sec")) - float(ap["settlement_sec"])) > 1e-6:
+                errs.append(f"[{i}] settlement_sec 与批准值不一致")
+        except (TypeError, ValueError):
+            errs.append(f"[{i}] settlement_sec 非法")
+        if str(r.get("protocol_anchor")) != PROTOCOL_ANCHOR:
+            errs.append(f"[{i}] protocol_anchor 不匹配")
+        if str(r.get("old_runner_sha256")) != PROTOCOL_ANCHOR_RUNNER_SHA256:
+            errs.append(f"[{i}] old_runner_sha256 非锚定")
+        if str(r.get("new_runner_sha256")) != cur_sha:
+            errs.append(f"[{i}] new_runner_sha256 不是当前执行 runner（拒绝）")
+        if str(r.get("old_commit")) != PROTOCOL_ANCHOR_COMMIT:
+            errs.append(f"[{i}] old_commit 非锚定 ed09cbb")
+        nc = str(r.get("new_commit") or "")
+        if not (len(nc) == 40 and all(c in "0123456789abcdef" for c in nc)):
+            errs.append(f"[{i}] new_commit 非法（需 40 位 hex）")
+        if str(r.get("stage_meta_sha256")) != str(smp_sha):
+            errs.append(f"[{i}] stage_meta sha256 与当前原件不一致")
+        try:
+            n0 = int(r.get("ledger_events_before") or 0)
+        except (TypeError, ValueError):
+            n0 = -1
+        if n0 != int(ap["ledger_events_before"]) or len(ledger) < n0:
+            errs.append(f"[{i}] ledger_events_before 非法/账本不足：{n0} vs {len(ledger)}")
+        elif ledger_prefix_digest(ledger, n0) != str(r.get("ledger_sha256_before") or ""):
+            errs.append(f"[{i}] 账本前缀摘要不匹配（历史被篡改）")
+        try:
+            nk = int(r.get("ok_records_before") or 0)
+        except (TypeError, ValueError):
+            nk = -1
+        if nk != int(ap["ok_records_before"]) or n_runs_lines < nk:
+            errs.append(f"[{i}] ok_records_before 非法/记录不足：{nk} vs {n_runs_lines}")
+        elif runs_prefix_digest(dirs, nk) != str(r.get("runs_sha256_before") or ""):
+            errs.append(f"[{i}] runs 前缀摘要不匹配（历史记录被篡改）")
+    return errs
+
+
+def load_execution_migrations(dirs: dict) -> list:
+    recs = _load_gov_jsonl(gov_path(dirs, EXECUTION_MIGRATIONS_NAME),
+                           EXECUTION_MIGRATIONS_NAME)
+    if not recs:
+        return []
+    errs = execution_migration_errors(dirs, recs)
+    if errs:
+        raise OptionBError("执行迁移记录校验失败（Fail-Closed）：" + "; ".join(errs[:4]))
+    return recs
+
+
+def active_execution_migration(dirs: dict | None) -> dict | None:
+    if dirs is None:
+        return None
+    recs = load_execution_migrations(dirs)
+    return recs[-1] if recs else None
+
+
+def settlement_map(dirs: dict) -> dict:
+    """人工结算映射（session_id → 结算值）；来自**已校验** execution migrations，幂等去重。"""
+    out: dict = {}
+    for r in load_execution_migrations(dirs):
+        sid = str(r.get("session_id") or "")
+        try:
+            sec = float(r.get("settlement_sec"))
+        except (TypeError, ValueError):
+            continue
+        if not sid or not (sec > 0):
+            continue
+        if sid in out and abs(out[sid]["sec"] - sec) > 1e-6:
+            raise OptionBError(f"会话 {sid} 存在冲突的人工结算（Fail-Closed）")
+        out.setdefault(sid, {"sec": sec, "auth_id": str(r.get("auth_id") or ""),
+                             "settlement_basis": str(r.get("settlement_basis") or ""),
+                             "termination_kind": str(r.get("termination_kind") or ""),
+                             "reported_reason": str(r.get("reported_reason") or "")})
+    return out
+
+
+def execution_metadata(dirs: dict | None = None) -> dict:
+    """P0：新记录的**执行版本只读元数据**（不进 13 元恢复键/身份；历史 362 条一字不改）。"""
+    mig = active_execution_migration(dirs)
+    eff = effective_budget(dirs)
+    commit = str((mig or {}).get("new_commit") or "") or str(os.environ.get(EXECUTION_COMMIT_ENV) or "")
+    return {"execution_meta_version": EXECUTION_META_VERSION,
+            "execution_runner_sha256": _runner_sha_now(),
+            "execution_commit": (commit or None),
+            "resource_auth_id": (eff.get("amendment_auth_id") or (mig or {}).get("auth_id"))}
 
 
 def append_window_history(dirs: dict, entry: dict) -> None:
@@ -2692,6 +3162,7 @@ def run_one(rec_base: dict, *, keys: dict, dirs: dict, mode_cfg: dict, fixture: 
         _T_train = time.perf_counter()
         res = tel.stop()
     rec = dict(rec_base)
+    rec.update(execution_metadata(dirs))          # P0：执行版本只读元数据（不进身份/恢复键）
     rec.update({"status": "ok", "n_train": out["n_train"], "n_val": out["n_val"],
                 "inner_val": ent["inner_val"], "C_train_n": len(ent["C_train"]),
                 "C_eval_n": len(ent["C_eval"]), "C_eval": ent["C_eval"],
@@ -3006,19 +3477,27 @@ def assert_stage_complete(dirs: dict, stage: str, *, want: int, per_arm: int | N
     return len(ok)
 
 
-def _window_ctx(a, *, formal: bool = True) -> dict:
-    """F2 / W5.1-4 窗口上下文（截止时间 / 窗口上限 / 缓冲 / 累计预算）+ 预算硬锁。"""
+def _window_ctx(a, *, formal: bool = True, dirs: dict | None = None) -> dict:
+    """F2 / W5.1-4 窗口上下文（截止时间 / 窗口上限 / 缓冲 / 累计预算）+ 预算硬锁。
+
+    有效预算来自已验证 `budget_amendments.jsonl`（无批准 ⇒ 冻结 306000/270000）。
+    """
     dl = float(getattr(a, "window_deadline_ts", 0) or 0)
     mx = float(getattr(a, "window_max_sec", 0) or 0)
     buf = float(getattr(a, "window_buffer_sec", WINDOW_BUFFER_SEC) or WINDOW_BUFFER_SEC)
-    bud = float(getattr(a, "cumulative_budget_sec", CUMULATIVE_BUDGET_SEC) or CUMULATIVE_BUDGET_SEC)
+    eff = effective_budget(dirs)
+    raw = getattr(a, "cumulative_budget_sec", None)
+    bud = float(raw) if (raw is not None and float(raw) != 0.0) \
+        else float(eff["cumulative_budget_sec"])
     lock = assert_budget_lock(cumulative_budget_sec=bud, window_buffer_sec=buf,
-                              window_deadline_ts=dl, window_max_sec=mx, formal=formal)
+                              window_deadline_ts=dl, window_max_sec=mx, formal=formal,
+                              dirs=dirs)
     wid = str(getattr(a, "window_id", "") or "") or time.strftime("W%Y%m%dT%H%M%S")
     return {"window_id": wid, "window_start_ts": time.time(),
             "window_deadline_ts": dl or None, "window_max_sec": mx or None,
             "buffer_sec": buf, "budget_sec": bud, "budget_lock": lock,
-            "formal": bool(formal)}
+            "warn_sec": float(eff["warn_sec"]), "budget_source": eff["source"],
+            "budget_auth_id": eff["amendment_auth_id"], "formal": bool(formal)}
 
 
 def _ledger_ok(dirs: dict) -> list:
@@ -3140,7 +3619,7 @@ def stage_inner(a) -> int:
         assert_formal_gpu_lock()
     dirs = ensure_dirs(ob_dirs(ci_root(is_ci)))
     mode = _mode_cfg(a, stage="inner", fixture=a.fixture, backbone=a.backbone, is_micro=False)
-    ctx = _window_ctx(a, formal=not is_ci)
+    ctx = _window_ctx(a, formal=not is_ci, dirs=dirs)
     with single_writer_lock(dirs["root"]):
         t_start = time.time()
         resume_from = str((read_stage_state(dirs) if state_path(dirs).exists() else {})
@@ -3202,8 +3681,10 @@ def stage_inner(a) -> int:
                 print(f"[optionb] 预算门禁暂停（{reason}）："
                       f"{json.dumps(diag, ensure_ascii=False)[:260]}", flush=True)
                 break
-            if used >= BUDGET_WARN_SEC:
-                print(f"[optionb] ⚠ 累计已用 {used / 3600:.2f}h ≥ 75h 预警线", flush=True)
+            _warn = float(ctx.get("warn_sec", BUDGET_WARN_SEC))
+            if used >= _warn:
+                print(f"[optionb] ⚠ 累计已用 {used / 3600:.2f}h ≥ {_warn / 3600:.2f}h 预警线",
+                      flush=True)
             uid = canonical_run_identity(base)[:24]
             att = new_attempt_id()
             sid = current_session_id()
@@ -3330,7 +3811,7 @@ def stage_outer(a) -> int:
         assert_formal_gpu_lock()
     dirs = ensure_dirs(ob_dirs(ci_root(is_ci)))
     mode = _mode_cfg(a, stage="outer", fixture=a.fixture, backbone=a.backbone, is_micro=False)
-    ctx = _window_ctx(a, formal=not is_ci)
+    ctx = _window_ctx(a, formal=not is_ci, dirs=dirs)
     with single_writer_lock(dirs["root"]):
         t_start = time.time()
         resume_from = str((read_stage_state(dirs) if state_path(dirs).exists() else {})
@@ -3414,8 +3895,10 @@ def stage_outer(a) -> int:
                 print(f"[optionb] 预算门禁暂停（{reason}）："
                       f"{json.dumps(diag, ensure_ascii=False)[:260]}", flush=True)
                 break
-            if used >= BUDGET_WARN_SEC:
-                print(f"[optionb] ⚠ 累计已用 {used / 3600:.2f}h ≥ 75h 预警线", flush=True)
+            _warn = float(ctx.get("warn_sec", BUDGET_WARN_SEC))
+            if used >= _warn:
+                print(f"[optionb] ⚠ 累计已用 {used / 3600:.2f}h ≥ {_warn / 3600:.2f}h 预警线",
+                      flush=True)
             uid = canonical_run_identity(base)[:24]
             att = new_attempt_id()
             sid = current_session_id()
@@ -3815,10 +4298,338 @@ def stage_isolation_audit(a) -> int:
     return 0 if res["verdict"] == "PASS" else 2
 
 
+# --------------------------------------------------------------------------- #
+# W2 异常结算 + 85h→120h 预算迁移（6 步幂等；`--stage reconcile-w2`；纯治理，零数学）
+# --------------------------------------------------------------------------- #
+def _pending_inner_first(dirs: dict, cfg: dict, mode: dict) -> dict | None:
+    done = load_done_ob(Path(dirs["jsonl"]), dirs["root"], expect=expect_from_mode(mode))
+    for r in enumerate_runs_ob(cfg):
+        if r["stage"] != "inner":
+            continue
+        b = record_base(cfg, stage="inner", arm=r["arm"], seed=r["seed"],
+                        fold=r["outer_fold"], rnd=r["inner_round"], hyper=r["hyperparams"],
+                        mode=mode, device=mode["device"])
+        if resume_key_ob(b) not in done:
+            ident = canonical_run_identity(b)
+            return {"arm": r["arm"], "seed": int(r["seed"]),
+                    "outer_fold": str(r["outer_fold"]), "inner_round": int(r["inner_round"]),
+                    "hyperparams": dict(r["hyperparams"]), "run_identity": ident,
+                    "run_uid": ident[:24]}
+    return None
+
+
+def _reconcile_w2_precheck(dirs: dict) -> dict:
+    auth_id = sorted(APPROVED_W2_SETTLEMENTS)[0]
+    ap = APPROVED_W2_SETTLEMENTS[auth_id]
+    smp = Path(dirs.get("stage_meta") or "")
+    if not smp.is_file():
+        raise OptionBError("reconcile-w2 需要 stage_meta.json（Fail-Closed）")
+    smp_sha = _stage_meta_sha(dirs)
+    if smp_sha != STAGE_META_FROZEN_SHA256:
+        raise OptionBError(f"stage_meta.json 不是冻结原件（sha256={smp_sha}），拒绝结算")
+    assert_scientific_anchor()
+    recs = load_records_strict(Path(dirs["jsonl"]))
+    ok = [r for r in recs if r.get("status") == "ok" and r.get("arch") == ARCH_TAG_OB]
+    if len(recs) != len(ok) or len(ok) != int(ap["ok_records_before"]):
+        raise OptionBError(f"成功记录数 {len(ok)}（总 {len(recs)}）!= 审定 {ap['ok_records_before']}")
+    ledger = load_ledger(dirs, strict=True)
+    n0 = int(ap["ledger_events_before"])
+    if len(ledger) < n0:
+        raise OptionBError(f"账本事件数 {len(ledger)} < {n0}（拒绝结算）")
+    sett = settlement_map(dirs)                      # 校验既有治理记录（若有）
+    interrupted = [e for e in ledger if str(e.get("event")) == EV_RUN_INTERRUPTED
+                   and str(e.get("attempt_id")) == str(ap["attempt_id"])]
+    opens = ledger_open_run_starts(dirs)
+    state = read_stage_state(dirs) if state_path(dirs).exists() else {}
+    if not interrupted:
+        if len(ledger) != n0:
+            raise OptionBError(f"迁移前账本事件数 {len(ledger)} != {n0}（拒绝在已改单账本上结算）")
+        if len(opens) != 1:
+            raise OptionBError(f"未闭 RUN_START 尝试应恰为 1，实得 {len(opens)}")
+        ev = opens[0]
+        for k in ("attempt_id", "run_identity", "session_id", "arm", "outer_fold"):
+            if str(ev.get(k)) != str(ap[k]):
+                raise OptionBError(f"未闭尝试 {k} 与审定不一致：{ev.get(k)!r} != {ap[k]!r}")
+        if int(ev.get("seed", -1)) != int(ap["seed"]) or \
+                int(ev.get("inner_round", -1)) != int(ap["inner_round"]):
+            raise OptionBError("未闭尝试 seed/inner_round 与审定不一致")
+        if str(ev.get("run_uid")) != str(ap["run_uid"]):
+            raise OptionBError("未闭尝试 run_uid 与审定不一致")
+        if str(state.get("state") or "") != S_INNER_RUNNING:
+            raise OptionBError(f"结算前 stage_state 应为 {S_INNER_RUNNING}，"
+                               f"实得 {state.get('state')!r}")
+    else:
+        if opens:
+            raise OptionBError(f"已补 RUN_INTERRUPTED 但仍有未闭尝试：{len(opens)}")
+        if len(ledger) != n0 + len(interrupted):
+            raise OptionBError("账本在结算后含未审定新事件（拒绝）")
+    return {"auth_id": auth_id, "ap": ap, "n_ok": len(ok), "n_lines": len(recs),
+            "ledger_events_before": n0, "n_ledger": len(ledger),
+            "runs_sha256_before": runs_prefix_digest(dirs, int(ap["ok_records_before"])),
+            "ledger_sha256_before": ledger_prefix_digest(ledger, n0),
+            "interrupted_present": bool(interrupted), "state": state,
+            "settlements": sett}
+
+
+def _ensure_execution_migration(dirs: dict, pre: dict, commit: str) -> tuple:
+    recs = load_execution_migrations(dirs)
+    hit = [r for r in recs if str(r.get("auth_id")) == pre["auth_id"]]
+    if hit:
+        return hit[-1], False
+    ap = pre["ap"]
+    rec = {"arch": "exp022_optionb_execution_migration_v1", "auth_id": pre["auth_id"],
+           "prev_record_sha256": (record_digest(recs[-1]) if recs else GOV_CHAIN_GENESIS),
+           "old_runner_sha256": PROTOCOL_ANCHOR_RUNNER_SHA256,
+           "old_commit": PROTOCOL_ANCHOR_COMMIT,
+           "new_runner_sha256": _runner_sha_now(), "new_commit": str(commit),
+           "protocol_anchor": PROTOCOL_ANCHOR,
+           "stage_meta_sha256": STAGE_META_FROZEN_SHA256,
+           "session_id": ap["session_id"], "attempt_id": ap["attempt_id"],
+           "run_identity": ap["run_identity"], "run_uid": ap["run_uid"],
+           "arm": ap["arm"], "seed": int(ap["seed"]), "outer_fold": ap["outer_fold"],
+           "inner_round": int(ap["inner_round"]),
+           "settlement_sec": float(ap["settlement_sec"]),
+           "termination_kind": ap["termination_kind"],
+           "reported_reason": ap["reported_reason"],
+           "exact_process_exit_ts": None,
+           "settlement_basis": ap["settlement_basis"],
+           "ok_records_before": int(ap["ok_records_before"]),
+           "ledger_events_before": int(ap["ledger_events_before"]),
+           "ledger_sha256_before": pre["ledger_sha256_before"],
+           "runs_sha256_before": pre["runs_sha256_before"],
+           "budget_amendment_auth_id": sorted(APPROVED_BUDGET_AMENDMENTS)[0],
+           "note": "W2 人工结算：外部中断、原时间戳不动、不伪造 RUN_COMMIT/PAUSED_*、"
+                   "stage_meta 原件不覆盖"}
+    rec.update(_gov_now())
+    _gov_append_jsonl(gov_path(dirs, EXECUTION_MIGRATIONS_NAME), EXECUTION_MIGRATIONS_NAME, rec)
+    load_execution_migrations(dirs)                  # 立即回读校验
+    return rec, True
+
+
+def _ensure_run_interrupted(dirs: dict, pre: dict) -> tuple:
+    ap = pre["ap"]
+    ledger = load_ledger(dirs, strict=True)
+    hit = [e for e in ledger if str(e.get("event")) == EV_RUN_INTERRUPTED
+           and str(e.get("attempt_id")) == str(ap["attempt_id"])]
+    if hit:
+        return hit[-1], False
+    ev = ledger_append(dirs, EV_RUN_INTERRUPTED, attempt_id=ap["attempt_id"],
+                       run_uid=ap["run_uid"], run_identity=ap["run_identity"],
+                       session_id=ap["session_id"], stage="inner", arm=ap["arm"],
+                       seed=int(ap["seed"]), outer_fold=ap["outer_fold"],
+                       inner_round=int(ap["inner_round"]),
+                       reason="external_interruption", reported_reason=ap["reported_reason"],
+                       settlement_auth_id=pre["auth_id"],
+                       settlement_sec=float(ap["settlement_sec"]), recovery_generated=True)
+    return ev, True
+
+
+def _ensure_state_reconciled(dirs: dict, pre: dict) -> tuple:
+    st = read_stage_state(dirs) if state_path(dirs).exists() else {}
+    if str(st.get("state") or "") == S_INTERRUPTED_RECONCILED:
+        return st, False
+    snap_dir = Path(dirs["root"]) / STATE_SNAPSHOT_DIR
+    snap_dir.mkdir(parents=True, exist_ok=True)
+    snap = {"arch": STATE_ARCH, "snapshot_of": str(st.get("state") or ""),
+            "snapshot_at": time.strftime("%F %T"), "snapshot_ts": round(time.time(), 6),
+            "state_doc": st}
+    sp = snap_dir / ("stage_state_before_reconcile_%s.json" % time.strftime("%Y%m%dT%H%M%S"))
+    atomic_write_bytes(sp, (json.dumps(snap, ensure_ascii=False, indent=1, allow_nan=False)
+                            + "\n").encode("utf-8"))
+    doc = write_stage_state(dirs, S_INTERRUPTED_RECONCILED, stage="inner",
+                            window_id=str(st.get("window_id") or ""),
+                            previous_state=str(st.get("state") or ""),
+                            previous_at=st.get("at"), previous_ts=st.get("ts"),
+                            settlement_auth_id=pre["auth_id"],
+                            snapshot=str(sp.relative_to(Path(dirs["root"]))))
+    return doc, True
+
+
+def _ensure_budget_amendment(dirs: dict, pre: dict, commit: str) -> tuple:
+    auth_id = sorted(APPROVED_BUDGET_AMENDMENTS)[0]
+    ap = APPROVED_BUDGET_AMENDMENTS[auth_id]
+    recs = load_budget_amendments(dirs)
+    hit = [r for r in recs if str(r.get("auth_id")) == auth_id]
+    if hit:
+        return hit[-1], False
+    rec = {"arch": "exp022_optionb_budget_amendment_v1", "auth_id": auth_id,
+           "prev_record_sha256": (record_digest(recs[-1]) if recs else GOV_CHAIN_GENESIS),
+           "old_cumulative_budget_sec": float(CUMULATIVE_BUDGET_SEC),
+           "new_cumulative_budget_sec": float(ap["new_cumulative_budget_sec"]),
+           "old_warn_sec": float(BUDGET_WARN_SEC),
+           "new_warn_sec": float(ap["new_warn_sec"]),
+           "old_hard_max_sec": float(BUDGET_HARD_MAX_SEC),
+           "new_hard_max_sec": float(ap["new_hard_max_sec"]),
+           "protocol_anchor": PROTOCOL_ANCHOR,
+           "stage_meta_sha256": STAGE_META_FROZEN_SHA256,
+           "old_runner_sha256": PROTOCOL_ANCHOR_RUNNER_SHA256,
+           "new_runner_sha256": _runner_sha_now(),
+           "old_commit": PROTOCOL_ANCHOR_COMMIT, "new_commit": str(commit),
+           "settlement_auth_id": pre["auth_id"],
+           "note": "85h→120h 预算修订（已批准）；原 stage_meta 的 85h 字段原封不动"}
+    rec.update(_gov_now())
+    _gov_append_jsonl(gov_path(dirs, BUDGET_AMENDMENTS_NAME), BUDGET_AMENDMENTS_NAME, rec)
+    load_budget_amendments(dirs)                     # 立即回读校验
+    return rec, True
+
+
+def reconcile_w2(dirs: dict, *, execution_commit: str | None = None,
+                 stop_after_step: int = 6) -> dict:
+    """W2 异常结算 + 预算迁移（6 步幂等；步骤间可中断后重跑续完）。
+
+    (1) 只读预检 → (2) 绑定人工结算 43200 s → (3) RUN_INTERRUPTED + stage_state
+    `INTERRUPTED_RECONCILED` → (4) 累计计费 220558.843 s → (5) 预算修订 432000/396000 →
+    (6) 只读恢复报告（362 已完 / 214 Inner 待跑 / 24 Outer 待跑 / open=0）。
+    """
+    pre = _reconcile_w2_precheck(dirs)
+    ap, auth = pre["ap"], pre["auth_id"]
+    steps = [{"step": 1, "name": "readonly_precheck", "ok": True,
+              "detail": {"n_ok": pre["n_ok"],
+                         "ledger_events_before": pre["ledger_events_before"],
+                         "n_ledger": pre["n_ledger"],
+                         "open_attempt": ap["attempt_id"],
+                         "session_id": ap["session_id"],
+                         "run_identity": ap["run_identity"]}}]
+    commit = str(execution_commit or os.environ.get(EXECUTION_COMMIT_ENV)
+                 or PROTOCOL_ANCHOR_COMMIT)
+
+    def _partial(k: int) -> dict:
+        return {"verdict": "PARTIAL", "stopped_after_step": int(k), "steps": steps}
+
+    if stop_after_step <= 1:
+        return _partial(1)
+
+    mig, mig_new = _ensure_execution_migration(dirs, pre, commit)
+    steps.append({"step": 2, "name": "bind_manual_settlement", "ok": True,
+                  "detail": {"auth_id": auth, "appended": mig_new,
+                             "settlement_sec": float(ap["settlement_sec"]),
+                             "termination_kind": ap["termination_kind"],
+                             "reported_reason": ap["reported_reason"],
+                             "exact_process_exit_ts": None,
+                             "settlement_basis": ap["settlement_basis"]}})
+    if stop_after_step <= 2:
+        return _partial(2)
+
+    ev, ev_new = _ensure_run_interrupted(dirs, pre)
+    st_doc, st_new = _ensure_state_reconciled(dirs, pre)
+    steps.append({"step": 3, "name": "close_attempt_and_state", "ok": True,
+                  "detail": {"run_interrupted_appended": ev_new,
+                             "no_fake_run_commit": True,
+                             "event_ts": ev.get("ts"),
+                             "state": st_doc.get("state"),
+                             "state_written": st_new,
+                             "previous_state": st_doc.get("previous_state")}})
+    if stop_after_step <= 3:
+        return _partial(3)
+
+    cfg = load_config()
+    usage = session_usage_sec(dirs, est_sec=estimate_run_sec(_ledger_ok(dirs), "inner"))
+    used = float(usage["used_sec"])
+    settled_sum = sum(float(s.get("wall_sec") or 0) for s in usage.get("settled", []))
+    closed_sum = sum(float(d.get("wall_sec") or 0) for d in usage["details"]
+                     if d.get("state") == "closed")
+    expect_used = round(closed_sum + settled_sum, 3)
+    if int(usage.get("n_settled", 0)) != 1:
+        raise OptionBError(f"人工结算会话数应恰为 1，实得 {usage.get('n_settled')}")
+    if abs(expect_used - 220558.843) > 1e-3 or abs(used - expect_used) > 1e-3:
+        raise OptionBError(f"结算后累计计费不符：used={used} expect={expect_used}"
+                           f"（须 220558.843）")
+    steps.append({"step": 4, "name": "billing_adjudication", "ok": True,
+                  "detail": {"used_sec": used, "w1_closed_sec": round(closed_sum, 3),
+                             "settlement_sec": float(ap["settlement_sec"]),
+                             "n_settled": int(usage.get("n_settled", 0)),
+                             "current_sec": usage.get("current_sec")}})
+    if stop_after_step <= 4:
+        return _partial(4)
+
+    bm, bm_new = _ensure_budget_amendment(dirs, pre, commit)
+    eff = effective_budget(dirs)
+    if abs(float(eff["cumulative_budget_sec"]) - 432000.0) > 1e-6 or \
+            abs(float(eff["warn_sec"]) - 396000.0) > 1e-6:
+        raise OptionBError(f"有效预算未生效：{eff}")
+    remaining = float(eff["cumulative_budget_sec"]) - used
+    if abs(remaining - 211441.157) > 1e-3:
+        raise OptionBError(f"剩余预算不符：{remaining}（须 211441.157）")
+    steps.append({"step": 5, "name": "budget_amendment_applied", "ok": True,
+                  "detail": {"budget_auth_id": eff["amendment_auth_id"],
+                             "appended": bm_new,
+                             "cumulative_budget_sec": float(eff["cumulative_budget_sec"]),
+                             "warn_sec": float(eff["warn_sec"]),
+                             "remaining_sec": round(remaining, 3)}})
+    if stop_after_step <= 5:
+        return _partial(5)
+
+    mode = {"device": "cuda:0", "fixture": "real", "backbone": "real",
+            "max_epochs": int(LOCK_OB["epochs"]), "patience": 3,
+            "is_cpu_ci_micro": False, "weight_sha256": EXP001C_SHA,
+            "bs": int(LOCK_OB["bs"]), "n_train": 0, "n_val": 0}
+    recs = load_records_strict(Path(dirs["jsonl"]))
+    done_inner = [r for r in recs if r.get("status") == "ok" and r.get("stage") == "inner"]
+    done_outer = [r for r in recs if r.get("status") == "ok" and r.get("stage") == "outer"]
+    nxt = _pending_inner_first(dirs, cfg, mode)
+    if nxt is None or nxt["run_identity"] != str(ap["run_identity"]) or \
+            nxt["arm"] != str(ap["arm"]) or int(nxt["seed"]) != int(ap["seed"]) or \
+            nxt["outer_fold"] != str(ap["outer_fold"]) or \
+            int(nxt["inner_round"]) != int(ap["inner_round"]) or \
+            abs(float(nxt["hyperparams"].get("lr_head")) - 5e-4) > 1e-12 or \
+            abs(float(nxt["hyperparams"].get("tau")) - 1.0) > 1e-12:
+        raise OptionBError(f"待跑首条与审定不一致：{nxt}")
+    want_inner = len(_expected_by_stage(cfg)["inner"])
+    want_outer = len(_expected_by_stage(cfg)["outer"])
+    report = {"arch": "exp022_optionb_w2_reconcile_v1", "verdict": "PASS",
+              "at": time.strftime("%F %T"), "ts": round(time.time(), 6),
+              "auth_ids": {"settlement": auth,
+                           "budget": eff["amendment_auth_id"]},
+              "n_ok": len(done_inner) + len(done_outer),
+              "n_inner_done": len(done_inner), "n_outer_done": len(done_outer),
+              "n_inner_pending": want_inner - len(done_inner),
+              "n_outer_pending": want_outer - len(done_outer),
+              "next_inner": nxt,
+              "open_attempts": len(ledger_open_run_starts(dirs)),
+              "stage_state": read_stage_state(dirs).get("state"),
+              "used_sec": used, "used_h": round(used / 3600, 6),
+              "budget_sec": float(eff["cumulative_budget_sec"]),
+              "warn_sec": float(eff["warn_sec"]),
+              "remaining_sec": round(remaining, 3),
+              "stage_meta_sha256": STAGE_META_FROZEN_SHA256,
+              "protocol_anchor": PROTOCOL_ANCHOR,
+              "execution_runner_sha256": _runner_sha_now(),
+              "execution_commit": commit,
+              "steps": [s["name"] for s in steps]}
+    out_p = Path(dirs["root"]) / "reconcile_w2_report.json"
+    atomic_write_bytes(out_p, (json.dumps(report, ensure_ascii=False, indent=1,
+                                          allow_nan=False) + "\n").encode("utf-8"))
+    steps.append({"step": 6, "name": "readonly_recovery_report", "ok": True,
+                  "detail": {"n_inner_pending": report["n_inner_pending"],
+                             "n_outer_pending": report["n_outer_pending"],
+                             "next_inner": {"arm": nxt["arm"], "seed": nxt["seed"],
+                                            "outer_fold": nxt["outer_fold"],
+                                            "inner_round": nxt["inner_round"],
+                                            "hyperparams": nxt["hyperparams"]},
+                             "open_attempts": report["open_attempts"],
+                             "report_path": str(out_p)}})
+    return {"verdict": "PASS", "steps": steps, "report": report}
+
+
+def stage_reconcile_w2(a) -> int:
+    """治理迁移 CLI（纯 CPU）：只读预检 + 幂等追加；不跑训练、不碰 GPU、不覆盖 stage_meta。"""
+    root = Path(a.prod_root) if getattr(a, "prod_root", None) else OUT_ROOT
+    dirs = ob_dirs(root)
+    if not Path(dirs["stage_meta"]).is_file():
+        raise OptionBError(f"reconcile-w2 需要已存在 stage_meta：{dirs['stage_meta']}")
+    with single_writer_lock(dirs["root"]):
+        rep = reconcile_w2(dirs, execution_commit=getattr(a, "execution_commit", None))
+    print(json.dumps({"verdict": rep.get("verdict"), "report": rep.get("report"),
+                      "steps": [s.get("name") for s in rep.get("steps", [])]},
+                     ensure_ascii=False, allow_nan=False))
+    return 0 if rep.get("verdict") == "PASS" else 2
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="EXP022 Option B 生产 runner")
     ap.add_argument("--stage", required=True,
-                    choices=["dry-run", "smoke", "inner", "select", "outer", "isolation-audit"])
+                    choices=["dry-run", "smoke", "inner", "select", "outer", "isolation-audit",
+                             "reconcile-w2"])
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--fixture", default="real", choices=["real", "synthetic"])
@@ -3845,7 +4656,8 @@ def main() -> int:
     ap.add_argument("--window-deadline-ts", type=float, default=0.0)
     ap.add_argument("--window-max-sec", type=float, default=0.0)
     ap.add_argument("--window-buffer-sec", type=float, default=WINDOW_BUFFER_SEC)
-    ap.add_argument("--cumulative-budget-sec", type=float, default=CUMULATIVE_BUDGET_SEC)
+    ap.add_argument("--cumulative-budget-sec", type=float, default=None)
+    ap.add_argument("--execution-commit", default=None)
     a = ap.parse_args()
     if a.fixture == "synthetic" or a.backbone == "tiny":
         install_real_read_guard()
@@ -3863,6 +4675,8 @@ def main() -> int:
         return stage_select(a)
     if a.stage == "outer":
         return stage_outer(a)
+    if a.stage == "reconcile-w2":
+        return stage_reconcile_w2(a)
     return stage_isolation_audit(a)
 
 
