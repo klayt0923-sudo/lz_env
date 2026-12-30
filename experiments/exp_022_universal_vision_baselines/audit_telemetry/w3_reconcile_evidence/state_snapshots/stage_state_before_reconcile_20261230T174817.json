@@ -1,0 +1,15 @@
+{
+ "arch": "exp022_optionb_stage_state_v1",
+ "snapshot_of": "INNER_RUNNING",
+ "snapshot_at": "2026-12-30 17:48:17",
+ "snapshot_ts": 1798624097.885401,
+ "state_doc": {
+  "arch": "exp022_optionb_stage_state_v1",
+  "state": "INNER_RUNNING",
+  "stage": "inner",
+  "at": "2026-12-15 22:49:39",
+  "ts": 1797346179.501,
+  "pid": 846631,
+  "window_id": "W2"
+ }
+}

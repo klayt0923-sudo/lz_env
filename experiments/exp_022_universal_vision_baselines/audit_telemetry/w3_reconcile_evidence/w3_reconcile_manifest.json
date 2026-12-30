@@ -1,0 +1,123 @@
+{
+ "meta": {
+  "arch": "exp022_optionb_w3_reconcile_evidence_v1",
+  "created_at_utc": "2026-12-30T09:49:02Z",
+  "source": "生产 runs_optionb 的**只读拷贝**（reconcile-w2 之后）",
+  "branch": "feat/exp022-optionb-sota-prep",
+  "code_commit": "48ba72fb57dc9708f7ab2e50e3b93e669848bd13",
+  "authorization": "EXP022-OPTIONB-W3-48BA72F-BUDGET120",
+  "note": "reconcile-w2 治理迁移证据；代码零改动、生产历史文件未修改、未推 Gitee"
+ },
+ "files": {
+  "budget_amendments.jsonl": {
+   "sha256": "72d0fa4282593d7f145aa16ca9bcd98d8e1158b6c8820932900f997c78b315e2",
+   "bytes": 954
+  },
+  "execution_migrations.jsonl": {
+   "sha256": "cc77abf63344dcbea846969b4e25a6341ee8a5ea94b72c20fdb6d53781e32438",
+   "bytes": 1549
+  },
+  "reconcile_verify.json": {
+   "sha256": "83de5be1065578ea1593663d4d6f408374b99a8f596073f15f8077e40ba4ee40",
+   "bytes": 2575
+  },
+  "reconcile_w2_report.json": {
+   "sha256": "52ec2102cb1fe9aca4442e238526366071dfba5ee226a98fc8ffbd49a2727e11",
+   "bytes": 1268
+  },
+  "state_snapshots/stage_state_before_reconcile_20261230T174817.json": {
+   "sha256": "44ec415c2d95cfd66e11d2d6c2bfd3cde85413d9ca4aa9c01fc1cb1b449f3edb",
+   "bytes": 355
+  }
+ },
+ "verify": {
+  "n_checks": 33,
+  "n_pass": 33,
+  "failed": [],
+  "verdict": "PASS"
+ },
+ "report": {
+  "verdict": "PASS",
+  "stage_state": "INTERRUPTED_RECONCILED",
+  "n_ok": 362,
+  "n_inner_pending": 214,
+  "n_outer_pending": 24,
+  "open_attempts": 0,
+  "used_sec": 220558.843,
+  "budget_sec": 432000.0,
+  "warn_sec": 396000.0,
+  "remaining_sec": 211441.157,
+  "next_inner": {
+   "arm": "e3_supcon",
+   "seed": 42,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.0
+   },
+   "run_identity": "2467e2e4b2033c58c4684c207ceb54cd0081d39b0b6071deef0e326359fdab07",
+   "run_uid": "2467e2e4b2033c58c4684c20"
+  },
+  "auth_ids": {
+   "settlement": "EXP022-OB-W2-ADJ-43200-DE6B430",
+   "budget": "EXP022-OB-BUDGET120-DE6B430"
+  },
+  "stage_meta_sha256": "47700a20736a1f89c3d6278353ef25524e1038561594bfe2bf84db3cccfed956",
+  "protocol_anchor": "e230d6ebd5f712388e30f2a25d66adf8",
+  "execution_runner_sha256": "3f30fb85378dda7353538a3ce3023ab92770b1276c43f9535273b53e52368941",
+  "execution_commit": "48ba72fb57dc9708f7ab2e50e3b93e669848bd13"
+ },
+ "governance": {
+  "execution_migrations": {
+   "auth_id": "EXP022-OB-W2-ADJ-43200-DE6B430",
+   "budget_amendment_auth_id": "EXP022-OB-BUDGET120-DE6B430",
+   "prev_record_sha256": "GENESIS",
+   "old_runner_sha256": "8e6600a86a069ea3b0e047983f6638cd6ef87ec64fe284212b4c160af1175d94",
+   "old_commit": "ed09cbbb1f6c4da5318589b8ff6510107e928790",
+   "new_runner_sha256": "3f30fb85378dda7353538a3ce3023ab92770b1276c43f9535273b53e52368941",
+   "new_commit": "48ba72fb57dc9708f7ab2e50e3b93e669848bd13",
+   "protocol_anchor": "e230d6ebd5f712388e30f2a25d66adf8",
+   "stage_meta_sha256": "47700a20736a1f89c3d6278353ef25524e1038561594bfe2bf84db3cccfed956",
+   "session_id": "sess-11c15721befb45b798300eeca4c950c4",
+   "attempt_id": "att-40fad18bc27048718864d75d15746b4b",
+   "run_identity": "2467e2e4b2033c58c4684c207ceb54cd0081d39b0b6071deef0e326359fdab07",
+   "run_uid": "2467e2e4b2033c58c4684c20",
+   "arm": "e3_supcon",
+   "seed": 42,
+   "outer_fold": "L",
+   "inner_round": 0,
+   "settlement_sec": 43200.0,
+   "termination_kind": "external_interruption",
+   "reported_reason": "gpu_lease_expiry",
+   "exact_process_exit_ts": null,
+   "settlement_basis": "manually_approved_conservative_upper_bound",
+   "ok_records_before": 362,
+   "ledger_events_before": 728,
+   "ledger_sha256_before": "e5d2e61fda3e4569ae2f9a7e15623c658fc7d2c403fde235e1acd89b76aca7ab",
+   "runs_sha256_before": "aacb001e1878e0d7fb04392915e7900dcb0512eae62799255bce7b1846a5538b",
+   "ts": 1798624097.602113,
+   "at": "2026-12-30 17:48:17"
+  },
+  "budget_amendments": {
+   "auth_id": "EXP022-OB-BUDGET120-DE6B430",
+   "settlement_auth_id": "EXP022-OB-W2-ADJ-43200-DE6B430",
+   "prev_record_sha256": "GENESIS",
+   "old_runner_sha256": "8e6600a86a069ea3b0e047983f6638cd6ef87ec64fe284212b4c160af1175d94",
+   "old_commit": "ed09cbbb1f6c4da5318589b8ff6510107e928790",
+   "new_runner_sha256": "3f30fb85378dda7353538a3ce3023ab92770b1276c43f9535273b53e52368941",
+   "new_commit": "48ba72fb57dc9708f7ab2e50e3b93e669848bd13",
+   "protocol_anchor": "e230d6ebd5f712388e30f2a25d66adf8",
+   "stage_meta_sha256": "47700a20736a1f89c3d6278353ef25524e1038561594bfe2bf84db3cccfed956",
+   "old_cumulative_budget_sec": 306000.0,
+   "new_cumulative_budget_sec": 432000.0,
+   "old_warn_sec": 270000.0,
+   "new_warn_sec": 396000.0,
+   "old_hard_max_sec": 306000.0,
+   "new_hard_max_sec": 432000.0,
+   "ts": 1798624098.190405,
+   "at": "2026-12-30 17:48:18"
+  }
+ },
+ "verdict": "PASS"
+}

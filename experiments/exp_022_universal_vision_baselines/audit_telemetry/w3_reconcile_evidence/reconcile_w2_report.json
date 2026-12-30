@@ -1,0 +1,45 @@
+{
+ "arch": "exp022_optionb_w2_reconcile_v1",
+ "verdict": "PASS",
+ "at": "2026-12-30 17:48:40",
+ "ts": 1798624120.280174,
+ "auth_ids": {
+  "settlement": "EXP022-OB-W2-ADJ-43200-DE6B430",
+  "budget": "EXP022-OB-BUDGET120-DE6B430"
+ },
+ "n_ok": 362,
+ "n_inner_done": 362,
+ "n_outer_done": 0,
+ "n_inner_pending": 214,
+ "n_outer_pending": 24,
+ "next_inner": {
+  "arm": "e3_supcon",
+  "seed": 42,
+  "outer_fold": "L",
+  "inner_round": 0,
+  "hyperparams": {
+   "lr_head": 0.0005,
+   "tau": 1.0
+  },
+  "run_identity": "2467e2e4b2033c58c4684c207ceb54cd0081d39b0b6071deef0e326359fdab07",
+  "run_uid": "2467e2e4b2033c58c4684c20"
+ },
+ "open_attempts": 0,
+ "stage_state": "INTERRUPTED_RECONCILED",
+ "used_sec": 220558.843,
+ "used_h": 61.266345,
+ "budget_sec": 432000.0,
+ "warn_sec": 396000.0,
+ "remaining_sec": 211441.157,
+ "stage_meta_sha256": "47700a20736a1f89c3d6278353ef25524e1038561594bfe2bf84db3cccfed956",
+ "protocol_anchor": "e230d6ebd5f712388e30f2a25d66adf8",
+ "execution_runner_sha256": "3f30fb85378dda7353538a3ce3023ab92770b1276c43f9535273b53e52368941",
+ "execution_commit": "48ba72fb57dc9708f7ab2e50e3b93e669848bd13",
+ "steps": [
+  "readonly_precheck",
+  "bind_manual_settlement",
+  "close_attempt_and_state",
+  "billing_adjudication",
+  "budget_amendment_applied"
+ ]
+}
