@@ -1,0 +1,10 @@
+{
+ "arch": "exp022_optionb_stage_state_v1",
+ "state": "OUTER_COMPLETE",
+ "stage": "outer",
+ "at": "2026-12-31 15:29:17",
+ "ts": 1798702157.785,
+ "pid": 3974570,
+ "window_id": "W3-outer",
+ "n_ok": 24
+}

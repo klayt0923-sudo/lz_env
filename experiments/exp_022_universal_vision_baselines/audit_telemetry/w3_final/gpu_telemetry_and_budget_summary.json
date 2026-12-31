@@ -1,0 +1,612 @@
+{
+ "meta": {
+  "arch": "exp022_optionb_w3_gpu_budget_summary_v1",
+  "at_utc": "2026-12-31T09:59:38Z",
+  "exp": "/home/lhdx/r08/exp022_optionb/experiments/exp_022_universal_vision_baselines",
+  "n_records": 600
+ },
+ "shas": {
+  "runs_jsonl": "ca83d3bb2e58c217c037724a61bc73299fdf338a3f537820e8e9f5471d0d3bf4",
+  "attempt_ledger_jsonl": "d872a7b6546943ac86ab914dc2550f33128c76ede74ae6a431839bd8068b8706",
+  "window_history_jsonl": "8e2c2e145380df64480c40ef99477d5390933d23f8f99c4d7cf4857b6be2db26",
+  "stage_meta_json": "47700a20736a1f89c3d6278353ef25524e1038561594bfe2bf84db3cccfed956",
+  "stage_state_json": "be4d980edb68fee5876bc6b9103acadfd3880716a98f653bd2b4d716b5438617",
+  "selection_json": "ae681aaac2139c384c0b77dc0537e47c63e7dc784776fd0fc50dc5b99013b07c",
+  "budget_amendments_jsonl": "72d0fa4282593d7f145aa16ca9bcd98d8e1158b6c8820932900f997c78b315e2",
+  "execution_migrations_jsonl": "cc77abf63344dcbea846969b4e25a6341ee8a5ea94b72c20fdb6d53781e32438",
+  "runner_sha256": "3f30fb85378dda7353538a3ce3023ab92770b1276c43f9535273b53e52368941"
+ },
+ "windows": [
+  {
+   "budget_lock": {
+    "cumulative_budget_sec": 306000.0,
+    "formal": true,
+    "window_buffer_sec": 1800.0,
+    "window_deadline_ts": 1797338251.0,
+    "window_max_sec": null
+   },
+   "buffer_sec": 1800.0,
+   "cumulative_budget_h": 85.0,
+   "cumulative_budget_sec": 306000.0,
+   "cumulative_used_h": 49.266,
+   "cumulative_used_sec": 177356.4,
+   "exit_at": 1797335614.925,
+   "exit_code": 0,
+   "n_new": 288,
+   "n_ok_before": 0,
+   "n_ok_cumulative": 288,
+   "preflight": {
+    "formal": true,
+    "n_prior_windows": 0
+   },
+   "remaining_budget_h": 35.73,
+   "session_elapsed_sec": 177358.8,
+   "session_id": "sess-97bb7ab6a2d7491b9c13976643b7a876",
+   "sha": {
+    "config": "15e9c2fe9c319c988912ba1970a2f3a8df42816830c6207bfa0a104441b61afb",
+    "jsonl": "7e394447e21c91fc8de7a159ddf627576a0034de493851984ed3b59ffe2a420a",
+    "runner": "8e6600a86a069ea3b0e047983f6638cd6ef87ec64fe284212b4c160af1175d94"
+   },
+   "stage": "inner",
+   "stage_state": "PAUSED_WINDOW",
+   "stop_reason": "window_budget",
+   "window_busy_sec": 177358.8,
+   "window_deadline_ts": 1797338251.0,
+   "window_elapsed_sec": 177358.8,
+   "window_end": "2026-12-15 19:53:34",
+   "window_id": "W1",
+   "window_max_sec": null,
+   "window_start": "2026-12-13 18:37:36",
+   "window_start_ts": 1797158256.128
+  },
+  {
+   "budget_lock": {
+    "cumulative_budget_sec": 432000.0,
+    "effective_budget": {
+     "amendment_auth_id": "EXP022-OB-BUDGET120-DE6B430",
+     "cumulative_budget_sec": 432000.0,
+     "hard_max_sec": 432000.0,
+     "n_amendments": 1,
+     "source": "approved_amendment",
+     "warn_sec": 396000.0
+    },
+    "formal": true,
+    "window_buffer_sec": 1800.0,
+    "window_deadline_ts": 1798792860.0,
+    "window_max_sec": null
+   },
+   "buffer_sec": 1800.0,
+   "cumulative_budget_h": 120.0,
+   "cumulative_budget_sec": 432000.0,
+   "cumulative_used_h": 80.377,
+   "cumulative_used_sec": 289359.0,
+   "exit_at": 1798693029.177,
+   "exit_code": 0,
+   "n_new": 214,
+   "n_ok_before": 362,
+   "n_ok_cumulative": 576,
+   "preflight": {
+    "formal": true,
+    "n_prior_windows": 1
+   },
+   "remaining_budget_h": 39.62,
+   "session_elapsed_sec": 68806.5,
+   "session_id": "sess-5d53252f406247b381b34ab544bd3360",
+   "sha": {
+    "config": "15e9c2fe9c319c988912ba1970a2f3a8df42816830c6207bfa0a104441b61afb",
+    "jsonl": "d8cad51f8d6a7b3bab0b1fadadaed31699e5d1311332f7db7713eb66718cd650",
+    "runner": "3f30fb85378dda7353538a3ce3023ab92770b1276c43f9535273b53e52368941"
+   },
+   "stage": "inner",
+   "stage_state": "INNER_COMPLETE",
+   "stop_reason": "stage_complete",
+   "window_busy_sec": 68806.5,
+   "window_deadline_ts": 1798792860.0,
+   "window_elapsed_sec": 68806.5,
+   "window_end": "2026-12-31 12:57:09",
+   "window_id": "W3",
+   "window_max_sec": null,
+   "window_start": "2026-12-30 17:50:22",
+   "window_start_ts": 1798624222.63
+  },
+  {
+   "budget_lock": {
+    "cumulative_budget_sec": 432000.0,
+    "effective_budget": {
+     "amendment_auth_id": "EXP022-OB-BUDGET120-DE6B430",
+     "cumulative_budget_sec": 432000.0,
+     "hard_max_sec": 432000.0,
+     "n_amendments": 1,
+     "source": "approved_amendment",
+     "warn_sec": 396000.0
+    },
+    "formal": true,
+    "window_buffer_sec": 1800.0,
+    "window_deadline_ts": 1798792860.0,
+    "window_max_sec": null
+   },
+   "buffer_sec": 1800.0,
+   "cumulative_budget_h": 120.0,
+   "cumulative_budget_sec": 432000.0,
+   "cumulative_used_h": 82.907,
+   "cumulative_used_sec": 298463.8,
+   "exit_at": 1798702158.411,
+   "exit_code": 0,
+   "n_new": 24,
+   "n_ok_before": 576,
+   "n_ok_cumulative": 600,
+   "preflight": {
+    "formal": true,
+    "n_prior_windows": 2,
+    "n_selections_verified": 24
+   },
+   "remaining_budget_h": 37.09,
+   "session_elapsed_sec": 9103.8,
+   "session_id": "sess-95e8341546724642a8698eb189299b17",
+   "sha": {
+    "config": "15e9c2fe9c319c988912ba1970a2f3a8df42816830c6207bfa0a104441b61afb",
+    "jsonl": "ca83d3bb2e58c217c037724a61bc73299fdf338a3f537820e8e9f5471d0d3bf4",
+    "runner": "3f30fb85378dda7353538a3ce3023ab92770b1276c43f9535273b53e52368941"
+   },
+   "stage": "outer",
+   "stage_state": "OUTER_COMPLETE",
+   "stop_reason": "stage_complete",
+   "window_busy_sec": 9103.8,
+   "window_deadline_ts": 1798792860.0,
+   "window_elapsed_sec": 9103.8,
+   "window_end": "2026-12-31 15:29:18",
+   "window_id": "W3-outer",
+   "window_max_sec": null,
+   "window_start": "2026-12-31 12:57:34",
+   "window_start_ts": 1798693054.614
+  }
+ ],
+ "sessions": [
+  {
+   "session_id": "sess-97bb7ab6a2d7491b9c13976643b7a876",
+   "start_ts": 1797158258.536,
+   "end_ts": 1797335614.971369,
+   "session_wall_sec": 177358.843,
+   "exit_kind": "paused",
+   "state": "PAUSED_WINDOW",
+   "window_id": "W1",
+   "n_run_start": 288,
+   "n_run_commit": 288
+  },
+  {
+   "session_id": "sess-11c15721befb45b798300eeca4c950c4",
+   "start_ts": 1797346179.484585,
+   "end_ts": null,
+   "session_wall_sec": null,
+   "exit_kind": null,
+   "state": null,
+   "window_id": "W2",
+   "n_run_start": 75,
+   "n_run_commit": 74,
+   "note": "无 SESSION_END（W2 外部中断）：由人工结算 43200 s 计费（execution_migrations / RUN_INTERRUPTED）"
+  },
+  {
+   "session_id": "sess-5d53252f406247b381b34ab544bd3360",
+   "start_ts": 1798624228.724662,
+   "end_ts": 1798693029.201426,
+   "session_wall_sec": 68806.571,
+   "exit_kind": "ok",
+   "state": "INNER_COMPLETE",
+   "window_id": "W3",
+   "n_run_start": 214,
+   "n_run_commit": 214
+  },
+  {
+   "session_id": "sess-95e8341546724642a8698eb189299b17",
+   "start_ts": 1798693059.455168,
+   "end_ts": 1798702158.438045,
+   "session_wall_sec": 9103.824,
+   "exit_kind": "ok",
+   "state": "OUTER_COMPLETE",
+   "window_id": "W3-outer",
+   "n_run_start": 24,
+   "n_run_commit": 24
+  }
+ ],
+ "budget": {
+  "used_sec": 298469.238,
+  "used_h": 82.9081,
+  "cap_sec": 432000.0,
+  "cap_h": 120.0,
+  "warn_sec": 396000.0,
+  "warn_h": 110.0,
+  "remaining_sec": 133530.762,
+  "remaining_h": 37.0919,
+  "used_fraction_of_cap": 0.690901,
+  "usage_details": [
+   {
+    "session_id": "sess-97bb7ab6a2d7491b9c13976643b7a876",
+    "state": "closed",
+    "wall_sec": 177358.843,
+    "exit_kind": "paused"
+   },
+   {
+    "session_id": "sess-11c15721befb45b798300eeca4c950c4",
+    "state": "manually_settled",
+    "wall_sec": 43200.0,
+    "auth_id": "EXP022-OB-W2-ADJ-43200-DE6B430"
+   },
+   {
+    "session_id": "sess-5d53252f406247b381b34ab544bd3360",
+    "state": "closed",
+    "wall_sec": 68806.571,
+    "exit_kind": "ok"
+   },
+   {
+    "session_id": "sess-95e8341546724642a8698eb189299b17",
+    "state": "closed",
+    "wall_sec": 9103.824,
+    "exit_kind": "ok"
+   }
+  ],
+  "usage_n_settled": 1,
+  "effective_budget": {
+   "cumulative_budget_sec": 432000.0,
+   "warn_sec": 396000.0,
+   "hard_max_sec": 432000.0,
+   "source": "approved_amendment",
+   "amendment_auth_id": "EXP022-OB-BUDGET120-DE6B430",
+   "n_amendments": 1
+  }
+ },
+ "timing": {
+  "inner": {
+   "n": 576,
+   "entries_schedule_sec": {
+    "sum": 252.381,
+    "mean": 0.438,
+    "max": 0.757
+   },
+   "build_sec": {
+    "sum": 179.065,
+    "mean": 0.311,
+    "max": 9.43
+   },
+   "train_sec": {
+    "sum": 227054.924,
+    "mean": 394.193,
+    "max": 896.413
+   },
+   "val_sec": {
+    "sum": 59552.634,
+    "mean": 103.39,
+    "max": 243.196
+   },
+   "infer_sec": {
+    "sum": 0.0,
+    "mean": 0.0,
+    "max": 0.0
+   },
+   "wall_sec": {
+    "sum": 287101.918,
+    "mean": 498.441,
+    "max": 968.237
+   },
+   "epochs_run_sum": 4451,
+   "epochs_run_mean": 7.727,
+   "early_stop_n": 248
+  },
+  "outer": {
+   "n": 24,
+   "entries_schedule_sec": {
+    "sum": 14.188,
+    "mean": 0.591,
+    "max": 0.792
+   },
+   "build_sec": {
+    "sum": 11.585,
+    "mean": 0.483,
+    "max": 7.072
+   },
+   "train_sec": {
+    "sum": 8840.815,
+    "mean": 368.367,
+    "max": 457.403
+   },
+   "val_sec": {
+    "sum": 0.0,
+    "mean": 0.0,
+    "max": 0.0
+   },
+   "infer_sec": {
+    "sum": 211.895,
+    "mean": 8.829,
+    "max": 12.671
+   },
+   "wall_sec": {
+    "sum": 9087.495,
+    "mean": 378.646,
+    "max": 462.275
+   },
+   "epochs_run_sum": 170,
+   "epochs_run_mean": 7.083,
+   "early_stop_n": 0
+  },
+  "all": {
+   "n": 600,
+   "entries_schedule_sec": {
+    "sum": 266.569,
+    "mean": 0.444,
+    "max": 0.792
+   },
+   "build_sec": {
+    "sum": 190.65,
+    "mean": 0.318,
+    "max": 9.43
+   },
+   "train_sec": {
+    "sum": 235895.739,
+    "mean": 393.16,
+    "max": 896.413
+   },
+   "val_sec": {
+    "sum": 59552.634,
+    "mean": 99.254,
+    "max": 243.196
+   },
+   "infer_sec": {
+    "sum": 211.895,
+    "mean": 0.353,
+    "max": 12.671
+   },
+   "wall_sec": {
+    "sum": 296189.413,
+    "mean": 493.649,
+    "max": 968.237
+   },
+   "epochs_run_sum": 4621,
+   "epochs_run_mean": 7.702,
+   "early_stop_n": 248
+  },
+  "by_arm": {
+   "e3_nocontrast": {
+    "n": 300,
+    "entries_schedule_sec": {
+     "sum": 132.524,
+     "mean": 0.442,
+     "max": 0.699
+    },
+    "build_sec": {
+     "sum": 90.716,
+     "mean": 0.302,
+     "max": 7.072
+    },
+    "train_sec": {
+     "sum": 144715.835,
+     "mean": 482.386,
+     "max": 896.413
+    },
+    "val_sec": {
+     "sum": 36774.354,
+     "mean": 122.581,
+     "max": 243.196
+    },
+    "infer_sec": {
+     "sum": 105.035,
+     "mean": 0.35,
+     "max": 12.548
+    },
+    "wall_sec": {
+     "sum": 181823.237,
+     "mean": 606.077,
+     "max": 968.237
+    },
+    "epochs_run_sum": 2281,
+    "epochs_run_mean": 7.603,
+    "early_stop_n": 152
+   },
+   "e3_supcon": {
+    "n": 300,
+    "entries_schedule_sec": {
+     "sum": 134.045,
+     "mean": 0.447,
+     "max": 0.792
+    },
+    "build_sec": {
+     "sum": 99.934,
+     "mean": 0.333,
+     "max": 9.43
+    },
+    "train_sec": {
+     "sum": 91179.904,
+     "mean": 303.933,
+     "max": 681.213
+    },
+    "val_sec": {
+     "sum": 22778.28,
+     "mean": 75.928,
+     "max": 213.179
+    },
+    "infer_sec": {
+     "sum": 106.86,
+     "mean": 0.356,
+     "max": 12.671
+    },
+    "wall_sec": {
+     "sum": 114366.176,
+     "mean": 381.221,
+     "max": 736.154
+    },
+    "epochs_run_sum": 2340,
+    "epochs_run_mean": 7.8,
+    "early_stop_n": 96
+   }
+  }
+ },
+ "resource": {
+  "inner": {
+   "n": 576,
+   "devices": {
+    "cuda:0": 576
+   },
+   "gpu_names": {
+    "NVIDIA GeForce RTX 3090": 576
+   },
+   "max_allocated_bytes": 1393477120,
+   "max_reserved_bytes": 1801453568,
+   "max_allocated_gib": 1.2978,
+   "max_reserved_gib": 1.6777,
+   "mean_allocated_gib": 1.2972,
+   "mean_reserved_gib": 1.6777,
+   "max_elapsed_sec": 967.702,
+   "sum_elapsed_sec": 286786.158
+  },
+  "outer": {
+   "n": 24,
+   "devices": {
+    "cuda:0": 24
+   },
+   "gpu_names": {
+    "NVIDIA GeForce RTX 3090": 24
+   },
+   "max_allocated_bytes": 1744376832,
+   "max_reserved_bytes": 2197815296,
+   "max_allocated_gib": 1.6246,
+   "max_reserved_gib": 2.0469,
+   "mean_allocated_gib": 1.6094,
+   "mean_reserved_gib": 2.0306,
+   "max_elapsed_sec": 457.613,
+   "sum_elapsed_sec": 8852.229
+  },
+  "all": {
+   "n": 600,
+   "devices": {
+    "cuda:0": 600
+   },
+   "gpu_names": {
+    "NVIDIA GeForce RTX 3090": 600
+   },
+   "max_allocated_bytes": 1744376832,
+   "max_reserved_bytes": 2197815296,
+   "max_allocated_gib": 1.6246,
+   "max_reserved_gib": 2.0469,
+   "mean_allocated_gib": 1.3097,
+   "mean_reserved_gib": 1.6918,
+   "max_elapsed_sec": 967.702,
+   "sum_elapsed_sec": 295638.387
+  },
+  "cpu_ci_records": 0,
+  "n_records_device_cuda0": 600,
+  "n_records_arch_ob": 600
+ },
+ "closure": {
+  "ledger_event_counts": {
+   "SESSION_START": 4,
+   "RUN_START": 601,
+   "RUN_COMMIT": 600,
+   "SESSION_END": 3,
+   "RUN_INTERRUPTED": 1
+  },
+  "ledger_total_events": 1209,
+  "n_ok_records": 600,
+  "n_inner": 576,
+  "n_outer": 24,
+  "n_run_start": 601,
+  "n_run_commit": 600,
+  "n_run_interrupted": 1,
+  "n_session_start": 4,
+  "n_session_end": 3,
+  "attempts_started": 601,
+  "attempts_committed": 600,
+  "attempts_interrupted": 1,
+  "open_attempts": 0,
+  "commits_eq_ok_records": true,
+  "commit_run_uid_set_eq_ok_records": true,
+  "commit_run_uid_map_to_start_identity": true,
+  "starts_eq_commits_plus_interrupted": true,
+  "attempt_ids_bijection": true,
+  "interrupted_attempt": "att-40fad18bc27048718864d75d15746b4b",
+  "interrupted_event_recovery_generated": true,
+  "sessions_total": 4,
+  "sessions_closed": 3,
+  "sessions_without_end": [
+   "sess-11c15721befb45b798300eeca4c950c4"
+  ],
+  "sessions_without_end_settled": true,
+  "window_history_entries": 3,
+  "window_history_ids": [
+   [
+    "W1",
+    "inner",
+    288,
+    177358.8,
+    "window_budget",
+    "PAUSED_WINDOW"
+   ],
+   [
+    "W3",
+    "inner",
+    214,
+    68806.5,
+    "stage_complete",
+    "INNER_COMPLETE"
+   ],
+   [
+    "W3-outer",
+    "outer",
+    24,
+    9103.8,
+    "stage_complete",
+    "OUTER_COMPLETE"
+   ]
+  ],
+  "windows_match_closed_sessions": true,
+  "sessions_wall_sum_sec": 255269.238,
+  "settlement_sec": 43200.0,
+  "expected_used_sec": 298469.238,
+  "used_sec": 298469.238,
+  "used_eq_closed_plus_settlement": true,
+  "cap_sec": 432000.0,
+  "warn_sec": 396000.0,
+  "remaining_sec": 133530.762,
+  "remaining_h": 37.0919,
+  "used_h": 82.9081,
+  "cap_h": 120.0,
+  "warn_h": 110.0,
+  "limit_under_cap": true,
+  "warn_not_reached": true,
+  "n_migrations": 1,
+  "n_amendments": 1,
+  "migration_settlement_sec": 43200.0,
+  "budget_amendment_fields": {
+   "auth_id": "EXP022-OB-BUDGET120-DE6B430",
+   "old_cumulative_budget_sec": 306000.0,
+   "new_cumulative_budget_sec": 432000.0,
+   "old_warn_sec": 270000.0,
+   "new_warn_sec": 396000.0,
+   "old_hard_max_sec": 306000.0,
+   "new_hard_max_sec": 432000.0
+  },
+  "migration_fields": {
+   "auth_id": "EXP022-OB-W2-ADJ-43200-DE6B430",
+   "budget_amendment_auth_id": "EXP022-OB-BUDGET120-DE6B430",
+   "settlement_sec": 43200.0,
+   "termination_kind": "external_interruption",
+   "reported_reason": "gpu_lease_expiry",
+   "exact_process_exit_ts": null,
+   "settlement_basis": "manually_approved_conservative_upper_bound",
+   "old_runner_sha256": "8e6600a86a069ea3b0e047983f6638cd6ef87ec64fe284212b4c160af1175d94",
+   "new_runner_sha256": "3f30fb85378dda7353538a3ce3023ab92770b1276c43f9535273b53e52368941",
+   "new_commit": "48ba72fb57dc9708f7ab2e50e3b93e669848bd13",
+   "protocol_anchor": "e230d6ebd5f712388e30f2a25d66adf8",
+   "stage_meta_sha256": "47700a20736a1f89c3d6278353ef25524e1038561594bfe2bf84db3cccfed956",
+   "ok_records_before": 362,
+   "ledger_events_before": 728
+  },
+  "stage_meta_sha256": "47700a20736a1f89c3d6278353ef25524e1038561594bfe2bf84db3cccfed956",
+  "stage_meta_frozen_ok": true,
+  "runs_prefix_362_digest": "aacb001e1878e0d7fb04392915e7900dcb0512eae62799255bce7b1846a5538b",
+  "runs_prefix_362_eq_migration": true,
+  "final_stage_state": "OUTER_COMPLETE",
+  "final_stage_state_outer_complete": true,
+  "protocol_anchor": "e230d6ebd5f712388e30f2a25d66adf8",
+  "scientific_core_sha256": "7a6577b6b9dab5b146babfa8a0419b0e3b21d0acbead32958fe635ea2386add5",
+  "all_closed": true
+ },
+ "verdict": "PASS"
+}

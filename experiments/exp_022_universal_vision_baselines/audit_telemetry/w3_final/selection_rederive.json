@@ -1,0 +1,394 @@
+{
+ "meta": {
+  "arch": "exp022_optionb_w3_selection_rederive_v1",
+  "at_utc": "2026-12-31T10:01:05Z",
+  "selection_json_sha256": "ae681aaac2139c384c0b77dc0537e47c63e7dc784776fd0fc50dc5b99013b07c",
+  "selection_meta": {
+   "arch": "exp022_optionb_e3supcon_v1_selection",
+   "at": "2026-12-31 12:57:25",
+   "n_entries": 24,
+   "protocol_fingerprint": {
+    "config_sha256": "15e9c2fe9c319c988912ba1970a2f3a8df42816830c6207bfa0a104441b61afb",
+    "runner_sha256": "8e6600a86a069ea3b0e047983f6638cd6ef87ec64fe284212b4c160af1175d94",
+    "augment_sha256": "ac014fe75f7a8f8b98ced38da3b9a23c831240d46cd1cc29539b32941656aebb",
+    "augment_version": "exp022_pixel_v1",
+    "augment_post_norm_clamp": false
+   },
+   "protocol_hash": "e230d6ebd5f712388e30f2a25d66adf8",
+   "inner_jsonl_digest_scheme": "inner_records_v2",
+   "inner_jsonl_sha256": "a13435a016c0da0aba6c54e649eac0d2fcf74c3606a9acd2e3c6640c0284155c",
+   "mode": "production",
+   "resume_key_arity": 13,
+   "task_matrix_inner": "f7683428e823bcb1c75579afe13ac160a0c3c7ed2a3458a5f65216748d8d2526",
+   "task_matrix_outer": "7426503feba0372c75e5c2f394bd10f5af56fc20bafc95fe19717a86c838e1c2"
+  }
+ },
+ "n_groups": 24,
+ "n_match": 24,
+ "n_mismatch": 0,
+ "mismatches": [],
+ "groups": {
+  "e3_nocontrast|s42|X": {
+   "arm": "e3_nocontrast",
+   "seed": 42,
+   "outer_fold": "X",
+   "lr_head": 0.001,
+   "tau": 1.0,
+   "best_epoch": 8,
+   "mean_score": 0.798728,
+   "n_records": 24,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "match": true
+  },
+  "e3_nocontrast|s42|G": {
+   "arm": "e3_nocontrast",
+   "seed": 42,
+   "outer_fold": "G",
+   "lr_head": 0.001,
+   "tau": 1.0,
+   "best_epoch": 8,
+   "mean_score": 0.801098,
+   "n_records": 24,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "match": true
+  },
+  "e3_nocontrast|s42|H": {
+   "arm": "e3_nocontrast",
+   "seed": 42,
+   "outer_fold": "H",
+   "lr_head": 0.001,
+   "tau": 1.5,
+   "best_epoch": 7,
+   "mean_score": 0.804486,
+   "n_records": 24,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "match": true
+  },
+  "e3_nocontrast|s42|L": {
+   "arm": "e3_nocontrast",
+   "seed": 42,
+   "outer_fold": "L",
+   "lr_head": 0.001,
+   "tau": 1.5,
+   "best_epoch": 7,
+   "mean_score": 0.860988,
+   "n_records": 24,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "match": true
+  },
+  "e3_nocontrast|s43|X": {
+   "arm": "e3_nocontrast",
+   "seed": 43,
+   "outer_fold": "X",
+   "lr_head": 0.001,
+   "tau": 1.5,
+   "best_epoch": 7,
+   "mean_score": 0.800306,
+   "n_records": 24,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "match": true
+  },
+  "e3_nocontrast|s43|G": {
+   "arm": "e3_nocontrast",
+   "seed": 43,
+   "outer_fold": "G",
+   "lr_head": 0.001,
+   "tau": 1.5,
+   "best_epoch": 8,
+   "mean_score": 0.801217,
+   "n_records": 24,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "match": true
+  },
+  "e3_nocontrast|s43|H": {
+   "arm": "e3_nocontrast",
+   "seed": 43,
+   "outer_fold": "H",
+   "lr_head": 0.001,
+   "tau": 1.5,
+   "best_epoch": 8,
+   "mean_score": 0.80733,
+   "n_records": 24,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "match": true
+  },
+  "e3_nocontrast|s43|L": {
+   "arm": "e3_nocontrast",
+   "seed": 43,
+   "outer_fold": "L",
+   "lr_head": 0.0005,
+   "tau": 1.5,
+   "best_epoch": 6,
+   "mean_score": 0.864009,
+   "n_records": 24,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.5
+   },
+   "match": true
+  },
+  "e3_nocontrast|s44|X": {
+   "arm": "e3_nocontrast",
+   "seed": 44,
+   "outer_fold": "X",
+   "lr_head": 0.001,
+   "tau": 1.5,
+   "best_epoch": 4,
+   "mean_score": 0.799142,
+   "n_records": 24,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "match": true
+  },
+  "e3_nocontrast|s44|G": {
+   "arm": "e3_nocontrast",
+   "seed": 44,
+   "outer_fold": "G",
+   "lr_head": 0.001,
+   "tau": 1.5,
+   "best_epoch": 8,
+   "mean_score": 0.810285,
+   "n_records": 24,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "match": true
+  },
+  "e3_nocontrast|s44|H": {
+   "arm": "e3_nocontrast",
+   "seed": 44,
+   "outer_fold": "H",
+   "lr_head": 0.0005,
+   "tau": 1.5,
+   "best_epoch": 8,
+   "mean_score": 0.813929,
+   "n_records": 24,
+   "hyperparams": {
+    "lr_head": 0.0005,
+    "tau": 1.5
+   },
+   "match": true
+  },
+  "e3_nocontrast|s44|L": {
+   "arm": "e3_nocontrast",
+   "seed": 44,
+   "outer_fold": "L",
+   "lr_head": 0.001,
+   "tau": 1.5,
+   "best_epoch": 6,
+   "mean_score": 0.866447,
+   "n_records": 24,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "match": true
+  },
+  "e3_supcon|s42|X": {
+   "arm": "e3_supcon",
+   "seed": 42,
+   "outer_fold": "X",
+   "lr_head": 0.001,
+   "tau": 1.5,
+   "best_epoch": 8,
+   "mean_score": 0.807798,
+   "n_records": 24,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "match": true
+  },
+  "e3_supcon|s42|G": {
+   "arm": "e3_supcon",
+   "seed": 42,
+   "outer_fold": "G",
+   "lr_head": 0.001,
+   "tau": 1.5,
+   "best_epoch": 7,
+   "mean_score": 0.815038,
+   "n_records": 24,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "match": true
+  },
+  "e3_supcon|s42|H": {
+   "arm": "e3_supcon",
+   "seed": 42,
+   "outer_fold": "H",
+   "lr_head": 0.001,
+   "tau": 1.0,
+   "best_epoch": 7,
+   "mean_score": 0.81702,
+   "n_records": 24,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "match": true
+  },
+  "e3_supcon|s42|L": {
+   "arm": "e3_supcon",
+   "seed": 42,
+   "outer_fold": "L",
+   "lr_head": 0.001,
+   "tau": 1.0,
+   "best_epoch": 7,
+   "mean_score": 0.87427,
+   "n_records": 24,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "match": true
+  },
+  "e3_supcon|s43|X": {
+   "arm": "e3_supcon",
+   "seed": 43,
+   "outer_fold": "X",
+   "lr_head": 0.001,
+   "tau": 1.0,
+   "best_epoch": 8,
+   "mean_score": 0.803208,
+   "n_records": 24,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "match": true
+  },
+  "e3_supcon|s43|G": {
+   "arm": "e3_supcon",
+   "seed": 43,
+   "outer_fold": "G",
+   "lr_head": 0.001,
+   "tau": 1.5,
+   "best_epoch": 7,
+   "mean_score": 0.806226,
+   "n_records": 24,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "match": true
+  },
+  "e3_supcon|s43|H": {
+   "arm": "e3_supcon",
+   "seed": 43,
+   "outer_fold": "H",
+   "lr_head": 0.001,
+   "tau": 1.5,
+   "best_epoch": 5,
+   "mean_score": 0.81471,
+   "n_records": 24,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "match": true
+  },
+  "e3_supcon|s43|L": {
+   "arm": "e3_supcon",
+   "seed": 43,
+   "outer_fold": "L",
+   "lr_head": 0.001,
+   "tau": 1.0,
+   "best_epoch": 7,
+   "mean_score": 0.867195,
+   "n_records": 24,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "match": true
+  },
+  "e3_supcon|s44|X": {
+   "arm": "e3_supcon",
+   "seed": 44,
+   "outer_fold": "X",
+   "lr_head": 0.001,
+   "tau": 1.0,
+   "best_epoch": 8,
+   "mean_score": 0.811299,
+   "n_records": 24,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "match": true
+  },
+  "e3_supcon|s44|G": {
+   "arm": "e3_supcon",
+   "seed": 44,
+   "outer_fold": "G",
+   "lr_head": 0.001,
+   "tau": 1.0,
+   "best_epoch": 8,
+   "mean_score": 0.81675,
+   "n_records": 24,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "match": true
+  },
+  "e3_supcon|s44|H": {
+   "arm": "e3_supcon",
+   "seed": 44,
+   "outer_fold": "H",
+   "lr_head": 0.001,
+   "tau": 1.0,
+   "best_epoch": 7,
+   "mean_score": 0.820107,
+   "n_records": 24,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "match": true
+  },
+  "e3_supcon|s44|L": {
+   "arm": "e3_supcon",
+   "seed": 44,
+   "outer_fold": "L",
+   "lr_head": 0.001,
+   "tau": 1.0,
+   "best_epoch": 6,
+   "mean_score": 0.875404,
+   "n_records": 24,
+   "hyperparams": {
+    "lr_head": 0.001,
+    "tau": 1.0
+   },
+   "match": true
+  }
+ },
+ "independence": "使用 OB.select_inner_params_ob（仅读取 inner 记录，mode=production）对 24 个 (arm,seed,outer_fold) 组从 576 条 Inner 重新推导；逐字段（lr_head/tau/best_epoch/mean_score/hyperparams/协议指纹等 14 项）与 selection.json 比对",
+ "verdict": "PASS"
+}
