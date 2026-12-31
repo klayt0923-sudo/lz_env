@@ -1,0 +1,66 @@
+{
+ "meta": {
+  "arch": "exp022_optionb_w3_ops_archive_v1",
+  "created_at_utc": "2026-12-31T01:55:13Z",
+  "source": "生产代码目录的只读拷贝（W3 门禁/驱动、ops 运维脚本、W1/W2 记录、资产预检）",
+  "branch": "feat/exp022-optionb-sota-prep",
+  "code_commit": "85a648bdb93ca9290313dcd6a4a872adce16d287",
+  "authorization": "EXP022-OPTIONB-W3-48BA72F-BUDGET120",
+  "note": "W3 运行用的显式门禁代码（w3_gate.py / w3_driver.sh）+ 启动记录；生产历史文件（runs_optionb）未改动"
+ },
+ "files": {
+  "check_state.sh": {
+   "sha256": "fa90d36a959835a08c76af03cd7e1e6494103e4902b0775e027fe9d7f4fac925",
+   "bytes": 2133
+  },
+  "launch_w3.sh": {
+   "sha256": "5af43b826d0b3d608334d3c35418db5b2bf9ecbdd2badb2c6e0e60ecfb71f41d",
+   "bytes": 4639
+  },
+  "optionb_asset_preflight_w1.json": {
+   "sha256": "79158966b0a164460fa0b9e61add694ba207868c392ce5222f4334fe477c4f69",
+   "bytes": 2219
+  },
+  "README_resume.md": {
+   "sha256": "ccbf0fb8fd3158cc1eb1eaab035d49516b2f82b4b30f7f513979bb69d107edf0",
+   "bytes": 3304
+  },
+  "run_w1_driver.sh": {
+   "sha256": "9b6687814ef5c92abdcaecabb94c449904df6c16ef79e51d955bbb177427c5fc",
+   "bytes": 1003
+  },
+  "stop_graceful.sh": {
+   "sha256": "375ce37c8215031c7f9dbc5697f26f1246742a083021eafa7ef73821b2daee47",
+   "bytes": 1676
+  },
+  "W1_HOLD_DECISION.md": {
+   "sha256": "a1414728eca581df56d25bd499f5967935cfcaf09188e2dcd9c8e0e46481918b",
+   "bytes": 2714
+  },
+  "W1_PAUSE_ACCEPTANCE.md": {
+   "sha256": "309ee0c56205f43912f9e6d24d41b78b8ea86fea99b55459c744e5820c566ace",
+   "bytes": 3797
+  },
+  "W2_ABRUPT_STOP_20261216.md": {
+   "sha256": "11b48c415e28c6894259ef733b13c6e722b155e8c7e320be15c832dbbd03aeb4",
+   "bytes": 1900
+  },
+  "W2_LAUNCH.txt": {
+   "sha256": "317beb087e7944086e2232a5ef1b0b02a26f205ee2128aa893a2c6f934e43e51",
+   "bytes": 133
+  },
+  "w3_driver.sh": {
+   "sha256": "ae7c3e05186925747e848b281c311c77a0ec520130f01a85d97ac9b667f832e8",
+   "bytes": 3913
+  },
+  "w3_gate.py": {
+   "sha256": "6add03f281a4a86f34e430961a1f3176a4684fbdf9cbcce036e763deaf400f60",
+   "bytes": 7037
+  },
+  "W3_LAUNCH.txt": {
+   "sha256": "2afa4c7055825f0a31c9fec3bc1982b825d05cce435397197b423de7ec5089c4",
+   "bytes": 778
+  }
+ },
+ "verdict": "PASS"
+}
