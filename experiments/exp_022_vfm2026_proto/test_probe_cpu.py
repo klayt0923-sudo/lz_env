@@ -1,0 +1,201 @@
+#!/usr/bin/env python3
+"""exp022_vfm2026_probe_runner.py 纯 CPU 合成 E2E 回归（微型 ViT + 真实冻结 split 索引；零 GPU/零真实图像）。"""
+import json
+import math
+import os
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+TMP = Path(tempfile.mkdtemp(prefix="vfm_probe_test_"))
+os.environ["EXP022_VFM_ROOT"] = str(TMP)
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import numpy as np  # noqa: E402
+import torch  # noqa: E402
+import torch.nn as nn  # noqa: E402
+
+import exp022_vfm2026_probe_runner as RN  # noqa: E402
+import vfm2026_modules as V  # noqa: E402
+
+RESULTS = {}
+
+
+def rec(key, ok, detail):
+    RESULTS[key] = {"ok": bool(ok), "detail": detail}
+    print(("  [PASS] " if ok else "  [FAIL] ") + key + " -> " + json.dumps(detail, ensure_ascii=False)[:300])
+
+
+def tiny_hook():
+    def h(dev):
+        return RN.TinyVFM(dim=768, grid=16, patch=14, seed=999)
+    return h
+
+
+_SEEN = set()
+
+
+def synth_u8(positions):
+    """按位置生成结构化合成图：清晰粗笔画 / 稀疏细线 / 高频底纹 三类轮换；记录被访问的位置。"""
+    out = []
+    for p in positions:
+        _SEEN.add(int(p))
+        rng = np.random.default_rng(int(p) + 7)
+        img = np.full((224, 224), 250, dtype=np.int16)
+        img += rng.integers(-6, 7, size=(224, 224), dtype=np.int16).astype(np.int16)
+        mode = int(p) % 3
+        if mode == 0:                       # 清晰粗笔画
+            img[104:116, 30:190] = 40
+        elif mode == 1:                     # 稀疏细线
+            img[110:112, 70:130] = 40
+        else:                               # 高频底纹（棋盘）
+            yy, xx = np.mgrid[0:224, 0:224]
+            chk = (((yy // 8 + xx // 8) % 2) * 2 - 1) * 22
+            img = np.where(img > 190, img + chk, img)
+        out.append(np.clip(img, 0, 255).astype(np.uint8))
+    return torch.from_numpy(np.stack(out))
+
+
+def main():
+    global _u8
+    print("== VFM-2026 probe runner CPU E2E tests ==")
+    RN._TINY = tiny_hook()
+    RN._U8 = synth_u8
+    RN._TRAIN_LIMIT = 72
+    RN._VAL_LIMIT = 40
+    RN._PER_CLASS = 16
+    RN._EPOCHS = 1
+    D = RN.Data()                               # 真实冻结 split/labels（不读图像缓存）
+    RN._DATA_HOOK = lambda: D
+    outer_all = set()
+    for f in ["X", "G", "H", "L"]:
+        outer_all |= D.outer_ids(f)
+
+    # ---- 1. token-diag E2E
+    _SEEN.clear()
+    diag = RN.stage_token_diag("cpu", TMP / "token_diag.json")
+    g_ok = True; checked = 0
+    for f in ["X", "G", "H", "L"]:
+        fd = diag["folds"][f]
+        g_ok &= (fd["guard"]["violations"] == 0 and fd["guard"]["checked_batches"] > 0)
+        checked += fd["guard"]["checked_batches"]
+        fd_ok = all(k in fd["categories"] for k in
+                    ["clear_stroke", "sparse_stroke", "real_hf_texture", "single_source_tail",
+                     "synth_bg_texture", "synth_noise", "pure_random_noise"])
+        g_ok &= fd_ok
+    seen_diag = set(_SEEN)
+    rec("t1_token_diag_e2e", g_ok and checked > 0,
+        {"folds": len(diag["folds"]), "guard_checked_total": checked,
+         "outer_positions_seen": len(seen_diag & outer_all),
+         "has_polarity": all(k in diag["polarity"] for k in ["X", "G", "H", "L"]),
+         "cotegories_ok": g_ok,
+         "polarity_X": (diag["polarity"]["X"].get("purifier_polarity_pass")
+                        if "X" in diag["polarity"] else None)})
+    # ---- 2. OuterGuard 真实拦截（真实 Data：把 outer id 注入 inner train r0 → 必须抛错）
+    D2 = RN.Data()
+    trx = [int(x) for x in D2.inner_train("X", 0)]
+    bad = next(iter(D2.outer_ids("X")))
+    trx[0] = bad
+    D2.inner_idx[("X", 0)]["train_ids"] = np.asarray(trx, dtype=np.int64)
+    RN._DATA_HOOK = lambda: D2
+    raised = False; msg = ""
+    try:
+        RN.stage_token_diag("cpu", TMP / "token_diag_bad.json")
+    except RuntimeError as e:
+        raised = "OUTER GUARD VIOLATION" in str(e); msg = str(e)[:100]
+    RN._DATA_HOOK = lambda: D
+    rec("t2_outer_guard_intercepts_outer_id", raised, {"raised": raised, "msg": msg})
+    # ---- 3. 5-arm fast-probe E2E
+    _SEEN.clear()
+    doc = RN.stage_fast_probe("cpu", TMP / "probe_runs.jsonl")
+    lines = [json.loads(l) for l in (TMP / "probe_runs.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+    arm_ok = (len(lines) == 10 and set((r["arm"], r["fold"]) for r in lines) ==
+              {(a, f) for a in RN.ARMS for f in ["X", "L"]})
+    finite_ok = True; guard_ok = True; merge_ok = True
+    for r in lines:
+        for c in r["curve"]:
+            finite_ok &= (math.isfinite(c["loss"]) and math.isfinite(c["val_macro_f1"])
+                          and (c["val_tail30_f1"] is None or math.isfinite(c["val_tail30_f1"])))
+        guard_ok &= (r["outer_guard"]["violations"] == 0 and r["outer_guard"]["checked_batches"] > 0)
+        if r["arm"] != "arm0_lora_bs":
+            merge_ok &= (r["merge_max_abs_diff"] is not None and r["merge_max_abs_diff"] < 1e-5)
+        else:
+            merge_ok &= (r["merge_max_abs_diff"] is None)
+    seen_probe = set(_SEEN)
+    rec("t3_fast_probe_5arm_e2e", arm_ok and finite_ok and guard_ok,
+        {"n_runs": len(lines), "arms": sorted(set(r["arm"] for r in lines)),
+         "finite_all": finite_ok, "guard_all_ok": guard_ok,
+         "outer_positions_seen": len(seen_probe & outer_all)})
+    rec("t4_merge_weights_forward_consistency", merge_ok,
+        {"merge_max_abs_diffs": {f"{r['arm']}|{r['fold']}": r["merge_max_abs_diff"] for r in lines[:5]},
+         "lt_1e-5": merge_ok})
+    # trainable params ordering & inference extra params
+    def tp(arm):
+        return [r["trainable_params"] for r in lines if r["arm"] == arm][0]
+    def ie(arm):
+        return [r["infer_extra_params_after_merge"] for r in lines if r["arm"] == arm][0]
+    order_ok = tp("arm4_full_vfm2026") > tp("arm3_ortho_purify_cal_bs") == tp("arm2_ortho_purify_bs") >= tp("arm1_ortho_bs")
+    ie_ok = (ie("arm0_lora_bs") > 0 and ie("arm1_ortho_bs") == 0 and ie("arm2_ortho_purify_bs") == 1537
+             and ie("arm3_ortho_purify_cal_bs") == 1537 and ie("arm4_full_vfm2026") == 1537)
+    rec("t5_trainable_and_infer_extra_params", order_ok and ie_ok,
+        {"trainable": {a: tp(a) for a in RN.ARMS},
+         "infer_extra": {a: ie(a) for a in RN.ARMS}})
+    # ---- 6. calibrator：仅当前折 Inner / 零推理参数
+    cal_ok = True; cal_detail = {}
+    for r in lines:
+        if r["arm"] in ("arm3_ortho_purify_cal_bs", "arm4_full_vfm2026"):
+            c = r.get("calibrator") or {}
+            ok = (c.get("scope_fold") == r["fold"] and c.get("scope_round") == 0
+                  and c.get("n_inference_params") == 0 and c.get("outer_guard_checked", 0) >= 1
+                  and c.get("n_samples") == r["n_train"])
+            cal_ok &= ok
+            cal_detail[f"{r['arm']}|{r['fold']}"] = {k: c.get(k) for k in
+                                                      ["scope_fold", "scope_round", "n_samples", "n_inference_params",
+                                                       "outer_guard_checked", "n_tail_classes_present"]}
+    rec("t6_calibrator_inner_only_zero_inference_params", cal_ok, cal_detail)
+    # ---- 7. seed/order 无关 init SHA（arm0/1/2/4 各构建两次，含 RNG 扰动与顺序 swap）
+    seed_ok = True; sha_detail = {}
+    def build(armname):
+        torch.manual_seed(123); torch.randn(4096)
+        pk = RN.build_arm(armname, 42, "cpu", D, "X", 0)
+        return (pk["init_sha256"], pk["head_sha256"], pk["adapter_or_lora_sha256"])
+    for armname in ["arm0_lora_bs", "arm1_ortho_bs", "arm2_ortho_purify_bs", "arm4_full_vfm2026"]:
+        a = build(armname)
+        torch.manual_seed(999); torch.randn(9000); torch.rand(777)
+        _ = RN.build_arm("arm1_ortho_bs", 42, "cpu", D, "X", 0)      # 顺序干扰（不同臂构建）
+        b = build(armname)
+        ok = (a == b and len(a[0]) == 64 and len(a[1]) == 64)
+        seed_ok &= ok
+        sha_detail[armname] = {"equal": a == b, "init8": a[0][:8], "head8": a[1][:8],
+                               "adapter8": (a[2] or "")[:8]}
+    REC_T = len(RESULTS)
+    rec("t7_seed_order_independent_init_sha", seed_ok, sha_detail)
+    # ---- 8. strict JSON
+    strict_ok = True
+    for l in (TMP / "probe_runs.jsonl").read_text(encoding="utf-8").splitlines():
+        if "NaN" in l or "Infinity" in l:
+            strict_ok = False
+        json.loads(l)
+    td = json.loads((TMP / "token_diag.json").read_text(encoding="utf-8"))
+    strict_ok &= ("NaN" not in json.dumps(td))
+    raised_nan = False
+    try:
+        RN.jdump({"x": float("nan")}, TMP / "bad.json")
+    except ValueError:
+        raised_nan = True
+    rec("t8_strict_json_allow_nan_false", strict_ok and raised_nan,
+        {"jsonl_clean": strict_ok, "jdump_rejects_nan": raised_nan})
+    allok = all(v["ok"] for v in RESULTS.values())
+    out = {"suite": "vfm2026_probe_cpu_tests", "n_checks": len(RESULTS),
+           "n_pass": sum(1 for v in RESULTS.values() if v["ok"]), "all_pass": allok,
+           "torch": torch.__version__, "numpy": np.__version__, "results": RESULTS}
+    (HERE / "probe_runner_cpu_tests.json").write_text(
+        json.dumps(out, ensure_ascii=False, indent=1, allow_nan=False) + "\n", encoding="utf-8")
+    print(f"\n{out['n_pass']}/{out['n_checks']} PASS | VERDICT={'PASS' if allok else 'FAIL'}")
+    shutil.rmtree(TMP, ignore_errors=True)
+    return 0 if allok else 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

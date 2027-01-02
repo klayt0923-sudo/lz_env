@@ -236,7 +236,8 @@ class FreqArtifactTokenPurifier(nn.Module):
         if not return_aux:
             return pooled
         return pooled, {"gate_mean": gate.mean(dim=-1), "gate_norm_mean": gs["gate_norm"].mean(dim=-1),
-                        "gate_freq": gs["gate_freq"], "low_ratio": gs["low_ratio"],
+                        "gate_norm": gs["gate_norm"], "gate_freq": gs["gate_freq"],
+                        "low_ratio": gs["low_ratio"],
                         "gate": gate, "attn": w, "lambda": lam.detach(),
                         "n_tokens": int(N)}
 
