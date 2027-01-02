@@ -1,0 +1,49 @@
+{
+ "meta": {
+  "at": "2027-01-02 21:32:12",
+  "task": "preflight v3 device gating CPU check"
+ },
+ "negative_cuda_without_gpu": {
+  "exit_code": 2,
+  "fail_closed": true,
+  "log_tail": "CUDA_REQUIRED_BUT_UNAVAILABLE\n"
+ },
+ "positive_cpu_synthetic": {
+  "exit_code": 0,
+  "verdict": "PASS",
+  "backward_calls": 1,
+  "requested_device": "cpu",
+  "actual_device": "cpu",
+  "grads_finite": {
+   "ok": true,
+   "detail": {
+    "adapter_A": true,
+    "purifier_alpha": true,
+    "purifier_tau_f": true,
+    "head_weight": true,
+    "prototypes": true,
+    "spectral_z": true
+   }
+  },
+  "grads_nonzero": {
+   "ok": true,
+   "detail": {
+    "adapter_A": true,
+    "purifier_alpha": true,
+    "purifier_tau_f": true,
+    "head_weight": true,
+    "prototypes": true,
+    "spectral_z": true
+   }
+  },
+  "actual_device_assert": {
+   "ok": true,
+   "detail": {
+    "requested": "cpu",
+    "actual": "cpu"
+   }
+  }
+ },
+ "all_pass": true,
+ "exit_code": 0
+}

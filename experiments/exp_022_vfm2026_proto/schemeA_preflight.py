@@ -19,12 +19,20 @@ def main():
     ap.add_argument("--synthetic", action="store_true")
     ap.add_argument("--out", default=str(V / "artifacts" / "preflight_fix_cpu_check.json"))
     a = ap.parse_args()
-    dev = a.device if a.device != "cuda" else ("cuda:0" if torch.cuda.is_available() else "cpu")
-    if str(dev).startswith("cuda") and not torch.cuda.is_available():
-        print("CUDA unavailable"); return 3
+    req = str(a.device)
+    if req.startswith("cuda"):
+        if not torch.cuda.is_available():
+            print("CUDA_REQUIRED_BUT_UNAVAILABLE"); return 2
+        dev = req if ":" in req else "cuda:0"
+    elif req == "cpu":
+        dev = "cpu"
+    else:
+        print("BAD_DEVICE_ARG"); return 2
+    dev_type = str(torch.device(dev).type)
     torch.manual_seed(0)
-    out = {"meta": {"at": time.strftime("%Y-%m-%d %H:%M:%S"), "device": dev, "synthetic": bool(a.synthetic),
-                    "mode": "single_joint_backward"}, "checks": {}}
+    out = {"meta": {"at": time.strftime("%Y-%m-%d %H:%M:%S"), "device": dev,
+                    "requested_device": req, "actual_device": dev_type,
+                    "synthetic": bool(a.synthetic), "mode": "single_joint_backward"}, "checks": {}}
     def ck(k, ok, d):
         out["checks"][k] = {"ok": bool(ok), "detail": d}
 
@@ -38,6 +46,9 @@ def main():
     head = nn.Linear(64, 8).to(dev)
     loss_fn = VM.ConfusionSpectralProtoLoss(n_cls=8, dim=16, tau=0.1, conf_w=0.1, align_w=1.0,
                                             sphere_w=0.1, seed=0).to(dev)
+    dev_ok = all(str(p.device).split(":")[0] == dev_type for p in
+                 list(ad.parameters()) + list(pur.parameters()) + list(head.parameters())
+                 + list(loss_fn.parameters()))
     # 输入（同一批前向）
     tok = torch.randn(2, 256, 32, device=dev)
     x = torch.randn(2, 64, device=dev)
@@ -77,6 +88,7 @@ def main():
     ck("all_grads_nonzero", all(nz.values()), nz)
     ck("loss_finite", bool(torch.isfinite(tot)), {"tot": float(tot.detach()), "main": float(loss_main.detach()),
                                                   "cf": float(loss_cf.detach()), "spec_loss": float(reg["spec_loss"].detach())})
+    ck("actual_device_assert", dev_ok, {"requested": req, "actual": dev_type})
     # 额外：CUDA 上 token-diag numpy 安全（.detach().float().cpu().numpy()）
     arr = aux["gate_mean"].detach().float().cpu().numpy()
     ck("token_diag_cpu_numpy", arr.shape == (2,), {"shape": list(arr.shape), "finite": bool(torch.from_numpy(arr).isfinite().all())})
