@@ -1,0 +1,337 @@
+{
+ "meta": {
+  "arch": "exp022_optionb_preds_manifest_v1",
+  "at_utc": "2027-01-02T06:40:30Z",
+  "note": "24 份 Option B outer preds（2 臂×3 种子×4 折）+ 12 份 Batch1 lora_bs@exp_001c outer preds（对照）",
+  "format_optionb": "pos, pred_index, pred_real_id, true_real_id",
+  "format_batch1": "position, image_id, image_path, pred_class_id, true_class_id, correct"
+ },
+ "optionb": [
+  {
+   "arm": "e3_nocontrast",
+   "seed": 42,
+   "fold": "G",
+   "path": "/home/lhdx/r08/exp022_optionb/experiments/exp_022_universal_vision_baselines/runs_optionb/preds/ob_outer_e3_nocontrast_s42_G_0250b66578331942.tsv",
+   "bytes": 36658,
+   "sha256": "82038782907137fc5962fb5c273d677facf8095a742b8634099090a834185e15",
+   "rows": 2426
+  },
+  {
+   "arm": "e3_nocontrast",
+   "seed": 42,
+   "fold": "H",
+   "path": "/home/lhdx/r08/exp022_optionb/experiments/exp_022_universal_vision_baselines/runs_optionb/preds/ob_outer_e3_nocontrast_s42_H_2262f2f74e820180.tsv",
+   "bytes": 49335,
+   "sha256": "b8508de122cdcda400e4e3d9f91379e23db7b609fae296db7063ea62fe60ce94",
+   "rows": 3289
+  },
+  {
+   "arm": "e3_nocontrast",
+   "seed": 42,
+   "fold": "L",
+   "path": "/home/lhdx/r08/exp022_optionb/experiments/exp_022_universal_vision_baselines/runs_optionb/preds/ob_outer_e3_nocontrast_s42_L_efdd9d5a04e60d9a.tsv",
+   "bytes": 13527,
+   "sha256": "3d00efbab89a67faf6528b7dce69a8c0e486317176b51b1a6119c7691e019523",
+   "rows": 888
+  },
+  {
+   "arm": "e3_nocontrast",
+   "seed": 42,
+   "fold": "X",
+   "path": "/home/lhdx/r08/exp022_optionb/experiments/exp_022_universal_vision_baselines/runs_optionb/preds/ob_outer_e3_nocontrast_s42_X_1b7cfeba027ea142.tsv",
+   "bytes": 39856,
+   "sha256": "36306838e280fd928935295dd74ef12ba91afff014c004cb85d5df23a127f827",
+   "rows": 2728
+  },
+  {
+   "arm": "e3_nocontrast",
+   "seed": 43,
+   "fold": "G",
+   "path": "/home/lhdx/r08/exp022_optionb/experiments/exp_022_universal_vision_baselines/runs_optionb/preds/ob_outer_e3_nocontrast_s43_G_2cb3d8a84b87b80d.tsv",
+   "bytes": 36672,
+   "sha256": "593662b37a5ea0a68336c14c8e62ffe61b1a3b14d3b181bd3eb1bb61f7d6c635",
+   "rows": 2426
+  },
+  {
+   "arm": "e3_nocontrast",
+   "seed": 43,
+   "fold": "H",
+   "path": "/home/lhdx/r08/exp022_optionb/experiments/exp_022_universal_vision_baselines/runs_optionb/preds/ob_outer_e3_nocontrast_s43_H_b34cd86688a1612f.tsv",
+   "bytes": 49283,
+   "sha256": "adb3d867b34d95c66458453b55025dfc061d6c0d15f57422f2ac7a2ef2b875a6",
+   "rows": 3289
+  },
+  {
+   "arm": "e3_nocontrast",
+   "seed": 43,
+   "fold": "L",
+   "path": "/home/lhdx/r08/exp022_optionb/experiments/exp_022_universal_vision_baselines/runs_optionb/preds/ob_outer_e3_nocontrast_s43_L_0cb098bf439a5c38.tsv",
+   "bytes": 13535,
+   "sha256": "6b45ccf08e9a2ac4a70c1da32391ebf21836943e424210e4a7f3e0f96549264d",
+   "rows": 888
+  },
+  {
+   "arm": "e3_nocontrast",
+   "seed": 43,
+   "fold": "X",
+   "path": "/home/lhdx/r08/exp022_optionb/experiments/exp_022_universal_vision_baselines/runs_optionb/preds/ob_outer_e3_nocontrast_s43_X_862c769e57e2dcf9.tsv",
+   "bytes": 39880,
+   "sha256": "3b82235f330788040d5451540f90b15381bf1ef2cf8e0b18195bc9e2f4f32c48",
+   "rows": 2728
+  },
+  {
+   "arm": "e3_nocontrast",
+   "seed": 44,
+   "fold": "G",
+   "path": "/home/lhdx/r08/exp022_optionb/experiments/exp_022_universal_vision_baselines/runs_optionb/preds/ob_outer_e3_nocontrast_s44_G_94c80019f0245143.tsv",
+   "bytes": 36666,
+   "sha256": "397092a3f88289d61e5c082fde7c93243958af1df05e430587b42c9ba884bcda",
+   "rows": 2426
+  },
+  {
+   "arm": "e3_nocontrast",
+   "seed": 44,
+   "fold": "H",
+   "path": "/home/lhdx/r08/exp022_optionb/experiments/exp_022_universal_vision_baselines/runs_optionb/preds/ob_outer_e3_nocontrast_s44_H_839066d7a88b9b35.tsv",
+   "bytes": 49259,
+   "sha256": "e9f2d39cd4a3dadc66f4a805ddab687d757ba0d0b8667b93921380e90bdc8540",
+   "rows": 3289
+  },
+  {
+   "arm": "e3_nocontrast",
+   "seed": 44,
+   "fold": "L",
+   "path": "/home/lhdx/r08/exp022_optionb/experiments/exp_022_universal_vision_baselines/runs_optionb/preds/ob_outer_e3_nocontrast_s44_L_9ddb5a69ed5891cc.tsv",
+   "bytes": 13527,
+   "sha256": "24d859d2cc76fd531dc13571108bcd898dea02d3ce059b9623003ed69843c131",
+   "rows": 888
+  },
+  {
+   "arm": "e3_nocontrast",
+   "seed": 44,
+   "fold": "X",
+   "path": "/home/lhdx/r08/exp022_optionb/experiments/exp_022_universal_vision_baselines/runs_optionb/preds/ob_outer_e3_nocontrast_s44_X_f610397f96ea2aae.tsv",
+   "bytes": 39868,
+   "sha256": "b13773e3218296fdf388cf0b2d994caf7ac74fe02b4f3c54acc614286c8002bc",
+   "rows": 2728
+  },
+  {
+   "arm": "e3_supcon",
+   "seed": 42,
+   "fold": "G",
+   "path": "/home/lhdx/r08/exp022_optionb/experiments/exp_022_universal_vision_baselines/runs_optionb/preds/ob_outer_e3_supcon_s42_G_1a8c262e5db3f404.tsv",
+   "bytes": 36666,
+   "sha256": "ff0e4a6807c1fbafceeeba548ece25434f267da876b661f5f525c28a0d7d11a3",
+   "rows": 2426
+  },
+  {
+   "arm": "e3_supcon",
+   "seed": 42,
+   "fold": "H",
+   "path": "/home/lhdx/r08/exp022_optionb/experiments/exp_022_universal_vision_baselines/runs_optionb/preds/ob_outer_e3_supcon_s42_H_44b390cf33e17300.tsv",
+   "bytes": 49284,
+   "sha256": "e5347759765e6c6187f4b567ae6905f01a81858ea1b574a52221832beb29f3f4",
+   "rows": 3289
+  },
+  {
+   "arm": "e3_supcon",
+   "seed": 42,
+   "fold": "L",
+   "path": "/home/lhdx/r08/exp022_optionb/experiments/exp_022_universal_vision_baselines/runs_optionb/preds/ob_outer_e3_supcon_s42_L_3bfeb3461a4b7a34.tsv",
+   "bytes": 13540,
+   "sha256": "279f653c91d8c26ced9ba4d8953b81017755a50c2bc94afa3c4da5fcdf9e475e",
+   "rows": 888
+  },
+  {
+   "arm": "e3_supcon",
+   "seed": 42,
+   "fold": "X",
+   "path": "/home/lhdx/r08/exp022_optionb/experiments/exp_022_universal_vision_baselines/runs_optionb/preds/ob_outer_e3_supcon_s42_X_2629b8d6bd9dfe77.tsv",
+   "bytes": 39831,
+   "sha256": "4ba7bf49c11bf6233553157301c6818f30e349ab799ce0843316cb18006547d1",
+   "rows": 2728
+  },
+  {
+   "arm": "e3_supcon",
+   "seed": 43,
+   "fold": "G",
+   "path": "/home/lhdx/r08/exp022_optionb/experiments/exp_022_universal_vision_baselines/runs_optionb/preds/ob_outer_e3_supcon_s43_G_06a38e55174ae9f3.tsv",
+   "bytes": 36667,
+   "sha256": "27c4492a786b20798f818011bad813f913b05eb3ef56f1af8268297ccc6a418e",
+   "rows": 2426
+  },
+  {
+   "arm": "e3_supcon",
+   "seed": 43,
+   "fold": "H",
+   "path": "/home/lhdx/r08/exp022_optionb/experiments/exp_022_universal_vision_baselines/runs_optionb/preds/ob_outer_e3_supcon_s43_H_54cb759bc3524886.tsv",
+   "bytes": 49327,
+   "sha256": "b0e8afd0356c918f3006c239a81198ef52c815960cfd9cb94214528c404e42df",
+   "rows": 3289
+  },
+  {
+   "arm": "e3_supcon",
+   "seed": 43,
+   "fold": "L",
+   "path": "/home/lhdx/r08/exp022_optionb/experiments/exp_022_universal_vision_baselines/runs_optionb/preds/ob_outer_e3_supcon_s43_L_4f6c4372a7b479fb.tsv",
+   "bytes": 13533,
+   "sha256": "cb5eec5eef7c381f9e8aeb82f45962bf1ef61b90698163e39b01b57afdd6efc2",
+   "rows": 888
+  },
+  {
+   "arm": "e3_supcon",
+   "seed": 43,
+   "fold": "X",
+   "path": "/home/lhdx/r08/exp022_optionb/experiments/exp_022_universal_vision_baselines/runs_optionb/preds/ob_outer_e3_supcon_s43_X_f64bd956f4190cc7.tsv",
+   "bytes": 39864,
+   "sha256": "8fe5ea2e86de557d9c7edb7cb508281526164118123f4ea6cd27c5d6a8df25c8",
+   "rows": 2728
+  },
+  {
+   "arm": "e3_supcon",
+   "seed": 44,
+   "fold": "G",
+   "path": "/home/lhdx/r08/exp022_optionb/experiments/exp_022_universal_vision_baselines/runs_optionb/preds/ob_outer_e3_supcon_s44_G_26c28defb4c648d7.tsv",
+   "bytes": 36675,
+   "sha256": "7976661db522cdee86f09d891753ef1d7111a2432c3bc97395c4a6b9a8c37d50",
+   "rows": 2426
+  },
+  {
+   "arm": "e3_supcon",
+   "seed": 44,
+   "fold": "H",
+   "path": "/home/lhdx/r08/exp022_optionb/experiments/exp_022_universal_vision_baselines/runs_optionb/preds/ob_outer_e3_supcon_s44_H_bfcbc8c4b5a8b5ea.tsv",
+   "bytes": 49223,
+   "sha256": "1e581cbb91ae5fe7bc8868e9f8c531bbe78138e8061f4d181a5c99b90586fae4",
+   "rows": 3289
+  },
+  {
+   "arm": "e3_supcon",
+   "seed": 44,
+   "fold": "L",
+   "path": "/home/lhdx/r08/exp022_optionb/experiments/exp_022_universal_vision_baselines/runs_optionb/preds/ob_outer_e3_supcon_s44_L_6d8c25069b84a206.tsv",
+   "bytes": 13554,
+   "sha256": "44b3a85af096bdade7ca9ef7b5f156c6c40d3253e4d664a33f18817a08cda7ac",
+   "rows": 888
+  },
+  {
+   "arm": "e3_supcon",
+   "seed": 44,
+   "fold": "X",
+   "path": "/home/lhdx/r08/exp022_optionb/experiments/exp_022_universal_vision_baselines/runs_optionb/preds/ob_outer_e3_supcon_s44_X_045fe945a0dc8cf4.tsv",
+   "bytes": 39871,
+   "sha256": "0cd35418b18bf8e34a5ece7041f401af01112f8b7206870094b95fc2633ca37f",
+   "rows": 2728
+  }
+ ],
+ "batch1_lora_bs": [
+  {
+   "arm": "lora_bs@exp_001c",
+   "seed": 42,
+   "fold": "G",
+   "path": "/home/lhdx/r08/exp022/runs_batch1/preds/lora_bs_exp_001c_s42_G_preds.tsv",
+   "bytes": 234992,
+   "sha256": "a161551626024a4ee18fe66687d6fcea92ef7adb00e29d9bbbc6ee55e98eb6c4",
+   "rows": 2426
+  },
+  {
+   "arm": "lora_bs@exp_001c",
+   "seed": 42,
+   "fold": "H",
+   "path": "/home/lhdx/r08/exp022/runs_batch1/preds/lora_bs_exp_001c_s42_H_preds.tsv",
+   "bytes": 287259,
+   "sha256": "bb245cebcbc8e0ac2290153b03e9e034884f7cbed47d3bc56fb6b94a0a7c02cd",
+   "rows": 3289
+  },
+  {
+   "arm": "lora_bs@exp_001c",
+   "seed": 42,
+   "fold": "L",
+   "path": "/home/lhdx/r08/exp022/runs_batch1/preds/lora_bs_exp_001c_s42_L_preds.tsv",
+   "bytes": 74578,
+   "sha256": "b0dafda4907dc62f3f861e4ed494bb93511a350667408fcd30b52599924d9269",
+   "rows": 888
+  },
+  {
+   "arm": "lora_bs@exp_001c",
+   "seed": 42,
+   "fold": "X",
+   "path": "/home/lhdx/r08/exp022/runs_batch1/preds/lora_bs_exp_001c_s42_X_preds.tsv",
+   "bytes": 232566,
+   "sha256": "1f9fede79c55ecaa4f5db3564dcad96b104701ca192896ecf9c1562c1907bc46",
+   "rows": 2728
+  },
+  {
+   "arm": "lora_bs@exp_001c",
+   "seed": 43,
+   "fold": "G",
+   "path": "/home/lhdx/r08/exp022/runs_batch1/preds/lora_bs_exp_001c_s43_G_preds.tsv",
+   "bytes": 234981,
+   "sha256": "05647fbe9a97fcf5643cb12e65aae6a80d2882fe9e71c94372debc3341c74ba1",
+   "rows": 2426
+  },
+  {
+   "arm": "lora_bs@exp_001c",
+   "seed": 43,
+   "fold": "H",
+   "path": "/home/lhdx/r08/exp022/runs_batch1/preds/lora_bs_exp_001c_s43_H_preds.tsv",
+   "bytes": 287261,
+   "sha256": "e8965511838e29a2c84bf3937bb5970fe07eec11bc9fd58632a921bb5e381ad0",
+   "rows": 3289
+  },
+  {
+   "arm": "lora_bs@exp_001c",
+   "seed": 43,
+   "fold": "L",
+   "path": "/home/lhdx/r08/exp022/runs_batch1/preds/lora_bs_exp_001c_s43_L_preds.tsv",
+   "bytes": 74566,
+   "sha256": "48a4cdbcb17f7ff9056149139285d5264a5aabaedcb0177e80480dae11d8347b",
+   "rows": 888
+  },
+  {
+   "arm": "lora_bs@exp_001c",
+   "seed": 43,
+   "fold": "X",
+   "path": "/home/lhdx/r08/exp022/runs_batch1/preds/lora_bs_exp_001c_s43_X_preds.tsv",
+   "bytes": 232581,
+   "sha256": "56698da72ce8996d25511e15b8639e4231d8a2b59dcaf76eaf6c0f81cbd5f7f7",
+   "rows": 2728
+  },
+  {
+   "arm": "lora_bs@exp_001c",
+   "seed": 44,
+   "fold": "G",
+   "path": "/home/lhdx/r08/exp022/runs_batch1/preds/lora_bs_exp_001c_s44_G_preds.tsv",
+   "bytes": 234987,
+   "sha256": "78456373c8184327a3524cbe43571bf1130149bad3f1b6953bf5de3a8bd5012c",
+   "rows": 2426
+  },
+  {
+   "arm": "lora_bs@exp_001c",
+   "seed": 44,
+   "fold": "H",
+   "path": "/home/lhdx/r08/exp022/runs_batch1/preds/lora_bs_exp_001c_s44_H_preds.tsv",
+   "bytes": 287301,
+   "sha256": "3553bda9b697e50fc1e14e33072ee3891faef9c670dfc984a837d42a009e7557",
+   "rows": 3289
+  },
+  {
+   "arm": "lora_bs@exp_001c",
+   "seed": 44,
+   "fold": "L",
+   "path": "/home/lhdx/r08/exp022/runs_batch1/preds/lora_bs_exp_001c_s44_L_preds.tsv",
+   "bytes": 74574,
+   "sha256": "b9c10cef96445052c213fe593f507a732b27612adcd9632d7886fae32aedb85b",
+   "rows": 888
+  },
+  {
+   "arm": "lora_bs@exp_001c",
+   "seed": 44,
+   "fold": "X",
+   "path": "/home/lhdx/r08/exp022/runs_batch1/preds/lora_bs_exp_001c_s44_X_preds.tsv",
+   "bytes": 232587,
+   "sha256": "abb3722a33fca8e853fe4e2fce0b09569ec55c68dbc4234c644247a62229cf7f",
+   "rows": 2728
+  }
+ ]
+}

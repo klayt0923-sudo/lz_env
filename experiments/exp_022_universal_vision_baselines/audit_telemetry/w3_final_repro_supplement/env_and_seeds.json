@@ -1,0 +1,30 @@
+{
+ "python": "3.10.22 (main, Oct 29 2026, 20:33:25) [GCC 14.3.0]",
+ "python_executable": "/home/lhdx/miniconda3/envs/lz_env/bin/python",
+ "numpy": "1.26.4",
+ "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+ "at_utc": "2027-01-02T06:40:29Z",
+ "scipy": "1.14.1",
+ "torch": "2.5.1+cu121",
+ "bootstrap": {
+  "B": 10000,
+  "per_seed_independent": true,
+  "cluster": "qgrp (8,637 clusters over 9,331 samples)",
+  "rng": "numpy.random.default_rng(20261231 + seed)",
+  "seeds": [
+   42,
+   43,
+   44
+  ],
+  "folds": [
+   "X",
+   "G",
+   "H",
+   "L"
+  ],
+  "paired": "same resampled cluster weights applied to both arms",
+  "ci": "percentile [2.5, 97.5]",
+  "p": "add-one two-sided min(1, 2*(k+1)/(B+1))",
+  "holm": "per contrast, family = {tail30_f1, tail27_f1} x 3 seeds = 6"
+ }
+}
