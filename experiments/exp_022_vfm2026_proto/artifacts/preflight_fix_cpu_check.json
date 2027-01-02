@@ -1,0 +1,83 @@
+{
+ "meta": {
+  "at": "2027-01-02 21:21:55",
+  "task": "preflight single-backward fix CPU check",
+  "preflight_exit_code": 0,
+  "probe_test_exit_code": 0,
+  "exit_code": 0
+ },
+ "preflight_cpu": {
+  "meta": {
+   "at": "2027-01-02 21:21:55",
+   "device": "cpu",
+   "synthetic": true,
+   "mode": "single_joint_backward"
+  },
+  "checks": {
+   "counterfactual_label_in_range": {
+    "ok": true,
+    "detail": {
+     "cf_y": [
+      1,
+      2
+     ]
+    }
+   },
+   "single_backward_no_error": {
+    "ok": true,
+    "detail": {
+     "backward_calls": 1,
+     "error": null
+    }
+   },
+   "all_grads_finite": {
+    "ok": true,
+    "detail": {
+     "adapter_A": true,
+     "purifier_alpha": true,
+     "purifier_tau_f": true,
+     "head_weight": true,
+     "prototypes": true,
+     "spectral_z": true
+    }
+   },
+   "all_grads_nonzero": {
+    "ok": true,
+    "detail": {
+     "adapter_A": true,
+     "purifier_alpha": true,
+     "purifier_tau_f": true,
+     "head_weight": true,
+     "prototypes": true,
+     "spectral_z": true
+    }
+   },
+   "loss_finite": {
+    "ok": true,
+    "detail": {
+     "tot": 4.116121292114258,
+     "main": 2.026825428009033,
+     "cf": 2.740600109100342,
+     "spec_loss": 0.44410979747772217
+    }
+   },
+   "token_diag_cpu_numpy": {
+    "ok": true,
+    "detail": {
+     "shape": [
+      2
+     ],
+     "finite": true
+    }
+   }
+  },
+  "verdict": "PASS",
+  "backward_calls": 1
+ },
+ "probe_suite": {
+  "n_checks": 16,
+  "n_pass": 16,
+  "all_pass": true
+ },
+ "all_pass": true
+}
