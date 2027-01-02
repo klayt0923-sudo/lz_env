@@ -1,7 +1,7 @@
 {
  "suite": "vfm2026_probe_cpu_tests",
- "n_checks": 11,
- "n_pass": 11,
+ "n_checks": 16,
+ "n_pass": 16,
  "all_pass": true,
  "torch": "2.5.1+cu121",
  "numpy": "1.26.4",
@@ -59,16 +59,16 @@
     "trainable": {
      "arm0_lora_bs": 115318,
      "arm1_ortho_bs": 90870,
-     "arm2_ortho_purify_bs": 92407,
-     "arm3_ortho_purify_cal_bs": 92407,
-     "arm4_full_vfm2026": 205943
+     "arm2_ortho_purify_bs": 92409,
+     "arm3_ortho_purify_cal_bs": 92409,
+     "arm4_full_vfm2026": 205945
     },
     "infer_extra": {
      "arm0_lora_bs": 24576,
      "arm1_ortho_bs": 0,
-     "arm2_ortho_purify_bs": 1537,
-     "arm3_ortho_purify_cal_bs": 1537,
-     "arm4_full_vfm2026": 1537
+     "arm2_ortho_purify_bs": 1539,
+     "arm3_ortho_purify_cal_bs": 1539,
+     "arm4_full_vfm2026": 1539
     }
    }
   },
@@ -81,7 +81,7 @@
      "n_samples": 72,
      "n_inference_params": 0,
      "outer_guard_checked": 3,
-     "n_tail_classes_present": 0
+     "n_tail_classes_present": null
     },
     "arm4_full_vfm2026|X": {
      "scope_fold": "X",
@@ -89,7 +89,7 @@
      "n_samples": 72,
      "n_inference_params": 0,
      "outer_guard_checked": 3,
-     "n_tail_classes_present": 0
+     "n_tail_classes_present": null
     },
     "arm3_ortho_purify_cal_bs|L": {
      "scope_fold": "L",
@@ -97,7 +97,7 @@
      "n_samples": 72,
      "n_inference_params": 0,
      "outer_guard_checked": 3,
-     "n_tail_classes_present": 0
+     "n_tail_classes_present": null
     },
     "arm4_full_vfm2026|L": {
      "scope_fold": "L",
@@ -105,37 +105,47 @@
      "n_samples": 72,
      "n_inference_params": 0,
      "outer_guard_checked": 3,
-     "n_tail_classes_present": 0
+     "n_tail_classes_present": null
     }
    }
   },
   "t7_seed_order_independent_init_sha": {
    "ok": true,
    "detail": {
-    "arm0_lora_bs": {
-     "equal": true,
-     "init8": "254bc95f",
-     "head8": "2913ee94",
-     "adapter8": "d7765d4f"
+    "detail": {
+     "arm0_lora_bs": {
+      "equal": true,
+      "init8": "9f498b8a",
+      "head8": "977b9b9b",
+      "adapter8": "76bb7d70"
+     },
+     "arm1_ortho_bs": {
+      "equal": true,
+      "init8": "01dd4816",
+      "head8": "977b9b9b",
+      "adapter8": "276f7eea"
+     },
+     "arm2_ortho_purify_bs": {
+      "equal": true,
+      "init8": "be7029f4",
+      "head8": "977b9b9b",
+      "adapter8": "276f7eea"
+     },
+     "arm3_ortho_purify_cal_bs": {
+      "equal": true,
+      "init8": "be7029f4",
+      "head8": "977b9b9b",
+      "adapter8": "276f7eea"
+     },
+     "arm4_full_vfm2026": {
+      "equal": true,
+      "init8": "25a3a1d3",
+      "head8": "977b9b9b",
+      "adapter8": "276f7eea"
+     }
     },
-    "arm1_ortho_bs": {
-     "equal": true,
-     "init8": "01dd4816",
-     "head8": "977b9b9b",
-     "adapter8": "276f7eea"
-    },
-    "arm2_ortho_purify_bs": {
-     "equal": true,
-     "init8": "778d96d7",
-     "head8": "977b9b9b",
-     "adapter8": "276f7eea"
-    },
-    "arm4_full_vfm2026": {
-     "equal": true,
-     "init8": "e1dfdbad",
-     "head8": "e500b83d",
-     "adapter8": "276f7eea"
-    }
+    "all_5_arms_shared_head_sha": true,
+    "head_sha": "977b9b9b2c56"
    }
   },
   "t8_strict_json_allow_nan_false": {
@@ -168,6 +178,51 @@
     "grad_accum": 2,
     "micro_bs": 16,
     "n_train": 20
+   }
+  },
+  "t12_arm4_grad_accum_assert": {
+   "ok": true,
+   "detail": {
+    "raised": true,
+    "msg": "ARM4_GRAD_ACCUM_MUST_BE_1"
+   }
+  },
+  "t13_pred_range_assert_blocks_neg_and_oob": {
+   "ok": true,
+   "detail": {
+    "neg_blocked": true,
+    "oob_blocked": true,
+    "valid_ok": true
+   }
+  },
+  "t14_p0_1_noncontiguous_ids_tail_augment_backward": {
+   "ok": true,
+   "detail": {
+    "has_real_id_gt_118": true,
+    "tail_classes": [
+     0
+    ],
+    "n_tail_augmented": 1,
+    "n_counterfactual": 8,
+    "cf_y_in_range": true,
+    "backward_finite": true
+   }
+  },
+  "t15_p0_3_outer_label_perturbation_invariance": {
+   "ok": true,
+   "detail": {
+    "sha_equal": true,
+    "tail_equal": true,
+    "cf_equal": true,
+    "sha8": "db872fac"
+   }
+  },
+  "t16_tail30_curve_not_all_none": {
+   "ok": true,
+   "detail": {
+    "n_points": 10,
+    "any_nonzero": false,
+    "all_numeric": true
    }
   }
  }

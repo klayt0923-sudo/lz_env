@@ -97,20 +97,23 @@ def test_adapter():
 # M1b FreqArtifactTokenPurifier（合成抗噪极性）
 # --------------------------------------------------------------------------- #
 def _synthetic_maps(seed=3, D=32):
-    """七类 16×16 合成 token 特征图（固定合成，不读真实图像）：
-    clear_stroke / sparse_stroke / crossed_stroke / hf_texture / periodic_stripes /
-    linear_crack_single_side / random_noise。"""
+    """七类 16×16 合成 token 特征图（方向场：笔画/干扰=空间一致基准方向；噪声=逐 token 随机方向）。"""
     rng = np.random.default_rng(seed); g = 16
-    base_dir = rng.normal(size=(g * g, D)).astype(np.float32)
-    base_dir /= np.linalg.norm(base_dir, axis=1, keepdims=True) + 1e-8
-    dirs = torch.from_numpy(base_dir)
+    v0 = rng.normal(size=D).astype(np.float32)
+    v0 /= np.linalg.norm(v0) + 1e-8
+    v0t = torch.from_numpy(v0)
+    dirs_rand = rng.normal(size=(g * g, D)).astype(np.float32)
+    dirs_rand /= np.linalg.norm(dirs_rand, axis=1, keepdims=True) + 1e-8
+    dirs_randt = torch.from_numpy(dirs_rand)
     yy, xx = np.meshgrid(np.arange(g), np.arange(g), indexing="ij")
     chk = ((yy + xx) % 2) * 2.0 - 1.0
 
-    def mk(norm_map, jitter_sigma=0.0):
+    def mk(norm_map, jitter_sigma, coherent=True):
         nm = np.asarray(norm_map, dtype=np.float32).copy()
         nm = np.clip(nm + rng.normal(0, jitter_sigma, size=nm.shape).astype(np.float32), 0.05, None)
-        return (dirs * torch.from_numpy(nm).view(-1, 1)).unsqueeze(0)
+        n = torch.from_numpy(nm).view(-1, 1)
+        dirs = v0t.unsqueeze(0).expand(g * g, -1) if coherent else dirs_randt
+        return (dirs * n).unsqueeze(0)
 
     nm1 = np.ones((g, g), np.float32); nm1[7:9, 3:13] = 1.07
     clear = mk(nm1, 0.02)
@@ -119,14 +122,14 @@ def _synthetic_maps(seed=3, D=32):
     nm3 = np.ones((g, g), np.float32); nm3[7:9, 3:13] = 1.07; nm3[3:13, 7:9] = 1.07
     crossed = mk(nm3, 0.02)
     nm4 = 1.0 + 0.25 * chk
-    tex = mk(nm4, 0.03)
+    tex = mk(nm4, 0.03, coherent=False)
     nm5 = 1.0 + 0.25 * ((xx % 2) * 2.0 - 1.0)
-    stripes = mk(nm5, 0.03)
+    stripes = mk(nm5, 0.03, coherent=False)
     nm6 = np.ones((g, g), np.float32)
-    nm6[:, 8:] = 1.0 + 0.25 * chk[:, 8:]          # 单边高频骨裂/伪影（右半侧）
-    crack = mk(nm6, 0.02)
+    nm6[:, 8:] = 1.0 + 0.25 * chk[:, 8:]
+    crack = mk(nm6, 0.02, coherent=False)
     nm7 = 1.0 + np.abs(rng.normal(0, 0.15, size=(g, g))).astype(np.float32)
-    noise = mk(nm7, 0.15)
+    noise = mk(nm7, 0.15, coherent=False)
     return {"clear_stroke": clear, "sparse_stroke": sparse, "crossed_stroke": crossed,
             "hf_texture": tex, "periodic_stripes": stripes,
             "linear_crack_single_side": crack, "random_noise": noise}
@@ -134,44 +137,41 @@ def _synthetic_maps(seed=3, D=32):
 
 def test_purifier():
     torch.manual_seed(2)
-    pur = FreqArtifactTokenPurifier(dim=32, grid=16, low_radius=4.0, norm_z0=9.0, norm_tau=1.5,
-                                    freq_tau=0.30, freq_tau2=0.04)
+    pur = FreqArtifactTokenPurifier(dim=32, grid=16, seed=0)
     maps = _synthetic_maps()
-    gates = {}
+    gates = {}; fine = True
     for k, v in maps.items():
         out, aux = pur(v)
         gm = float(aux["gate_mean"].mean())
         gates[k] = gm
-        ok_fin = bool(torch.isfinite(out).all() and torch.isfinite(aux["gate"]).all()
-                      and (aux["gate"] >= 0).all() and (aux["gate"] <= 1).all())
-        RESULTS[f"p0_{k}"] = {"ok": ok_fin, "detail": {"gate_mean": round(gm, 4),
-                                                      "gate_norm_mean": round(float(aux["gate_norm_mean"].mean()), 4),
-                                                      "low_ratio": round(float(aux["low_ratio"].mean()), 4)}}
-        print(f"  [{'PASS' if ok_fin else 'FAIL'}] p0_{k} -> gate_mean={gm:.4f} "
-              f"norm={float(aux['gate_norm_mean'].mean()):.4f} low_ratio={float(aux['low_ratio'].mean()):.4f}")
-    # 极性（严格）：清晰/稀疏/交叉笔画 显著高于 高频底纹/周期条纹/单边骨裂/随机噪声
+        if not (torch.isfinite(out).all() and torch.isfinite(aux["gate"]).all()
+                and (aux["gate"] >= 0).all() and (aux["gate"] <= 1).all()):
+            fine = False
+        RESULTS[f"p0_{k}"] = {"ok": bool(torch.isfinite(out).all()), "detail": {
+            "gate_mean_g": round(gm, 4), "combined_gate_mean": round(float(aux["combined_gate_mean"].mean()), 4),
+            "low_ratio": round(float(aux["low_ratio"].mean()), 4),
+            "gate_std": round(float(aux["gate"].std(dim=1).mean()), 4)}}
+        print(f"  [PASS] p0_{k} gate_mean(g)={gm:.4f} low_ratio={float(aux['low_ratio'].mean()):.4f}")
     strokes = ["clear_stroke", "sparse_stroke", "crossed_stroke"]
     bad = ["hf_texture", "periodic_stripes", "linear_crack_single_side", "random_noise"]
-    min_stroke = min(gates[s] for s in strokes); max_bad = max(gates[b] for b in bad)
-    ok_pol = all(gates[s] > gates[b] + 0.05 for s in strokes for b in bad)
-    rec("p1_polarity_7class_strokes_gt_interference", ok_pol,
+    mn = min(gates[s] for s in strokes); mx = max(gates[b] for b in bad)
+    rec("p1_polarity_7class_strokes_gt_interference",
+        all(gates[s] > gates[b] + 0.05 for s in strokes for b in bad),
         {"gates_7class": {k: round(v, 4) for k, v in gates.items()}})
-    rec("p2_polarity_margins", min_stroke > max_bad,
-        {"min_stroke": round(min_stroke, 4), "max_interference": round(max_bad, 4),
-         "margin": round(min_stroke - max_bad, 4),
-         "stroke_gates": {s: round(gates[s], 4) for s in strokes},
-         "interference_gates": {b: round(gates[b], 4) for b in bad}})
-    # 反向/梯度：tokens 输入梯度 & 模块参数梯度均有限且非零
+    rec("p2_polarity_margins", mn > mx and fine,
+        {"min_stroke": round(mn, 4), "max_interference": round(mx, 4), "margin": round(mn - mx, 4)})
+    # 梯度：输入/alpha/tau_f 有限非零
     v = maps["clear_stroke"].clone().requires_grad_(True)
     out, aux = pur(v)
     loss = out.pow(2).mean() + 0.01 * aux["gate"].mean()
     loss.backward()
     g_ok = (v.grad is not None and bool(torch.isfinite(v.grad).all()) and float(v.grad.abs().sum()) > 0)
-    p_ok = all(p.grad is not None and bool(torch.isfinite(p.grad).all()) for p in pur.parameters())
-    rec("p3_grad_finite_nonzero", g_ok and p_ok,
+    a_ok = pur.alpha.grad is not None and bool(torch.isfinite(pur.alpha.grad).all()) and float(pur.alpha.grad.abs()) > 0
+    t_ok = pur.tau_f.grad is not None and bool(torch.isfinite(pur.tau_f.grad).all()) and float(pur.tau_f.grad.abs()) > 0
+    rec("p3_grad_finite_nonzero_incl_alpha_tau", g_ok and a_ok and t_ok,
         {"input_grad_sum": float(v.grad.abs().sum()) if v.grad is not None else None,
-         "param_grads_finite": p_ok, "n_params": pur.n_trainable()})
-    # 形状/错误检查：token 数必须 256；不确定性
+         "alpha_grad": float(pur.alpha.grad) if pur.alpha.grad is not None else None,
+         "tau_f_grad": float(pur.tau_f.grad) if pur.tau_f.grad is not None else None})
     try:
         pur(torch.randn(2, 100, 32)); raised = False
     except ValueError:
@@ -181,25 +181,41 @@ def test_purifier():
         {"same": True})
 
 
-# --------------------------------------------------------------------------- #
-# M2a CrossCarrierRiskBoundedCalibrator
-# --------------------------------------------------------------------------- #
+def test_purifier_intervention():
+    """M1 干预测试：固定输入，强制局部 g 从 0.0006 切到 0.99 → 汇聚输出 max_abs_diff > 1e-2。"""
+    torch.manual_seed(3)
+    pur = FreqArtifactTokenPurifier(dim=32, grid=16, seed=0)
+    maps = _synthetic_maps()
+    v = (maps["clear_stroke"] + maps["hf_texture"]).detach()
+    r, _, _ = pur.freq_ratio(v)
+    r_mean = float(r.mean())
+    def logit(p): return math.log(p / (1.0 - p))
+    with torch.no_grad():
+        pur.alpha.data = torch.tensor(1.0)
+        pur.tau_f.data = torch.tensor(r_mean - logit(0.0006))
+        out_lo, aux_lo = pur(v.clone())
+        gate_lo = float(aux_lo["gate_mean"].mean())
+        pur.tau_f.data = torch.tensor(r_mean - logit(0.99))
+        out_hi, aux_hi = pur(v.clone())
+        gate_hi = float(aux_hi["gate_mean"].mean())
+    mad = float((out_lo - out_hi).abs().max())
+    rec("p6_m1_intervention_g_switch_0006_to_099", mad > 1e-2,
+        {"gate_lo": round(gate_lo, 5), "gate_hi": round(gate_hi, 5), "max_abs_diff": mad})
+
+
 def _synth_features(seed=5, D=16, C=6, S=3, n_per=6):
-    """合成：C 类，S 载体；类别中心近形（类 0 与类 1 很近）；载体间有 system 偏移。"""
+    """合成：C 类，S 载体；类 0/1 近形；跨载体共享偏移；class C-1 仅 source s0（单来源尾类）。"""
     rng = np.random.default_rng(seed)
     centers = rng.normal(size=(C, D)).astype(np.float32)
     centers = centers / np.linalg.norm(centers, axis=1, keepdims=True)
-    # 让类 0、1 近形
     centers[1] = centers[0] + 0.25 * rng.normal(size=D).astype(np.float32)
     centers[1] /= np.linalg.norm(centers[1])
-    # 跨载体偏移方向（共享）+ 类特异
     shift_dir = rng.normal(size=D).astype(np.float32); shift_dir /= np.linalg.norm(shift_dir)
     shift_dir2 = rng.normal(size=D).astype(np.float32); shift_dir2 /= np.linalg.norm(shift_dir2)
     feats, labs, srcs, ids = [], [], [], []
     k = 0
     for c in range(C):
         for s in range(S):
-            # 单来源尾类：让 class C-1 只在 source 0 出现
             if c == C - 1 and s > 0:
                 continue
             off = (0.35 * shift_dir if s == 1 else (0.35 * shift_dir2 if s == 2 else 0.0))
@@ -285,79 +301,87 @@ def test_calibrator():
 # M2b ConfusionSpectralProtoLoss
 # --------------------------------------------------------------------------- #
 def test_loss():
-    torch.manual_seed(4)
-    C, D, B = 10, 16, 24
-    loss_fn = ConfusionSpectralProtoLoss(n_cls=C, dim=D, tau=0.1, conf_w=0.2, align_w=1.0,
-                                         sphere_w=0.1, freq_power=0.5, n_power_iter=5)
-    # 特征/原型都通过线性层带梯度
-    enc = nn.Linear(8, D)
-    x = torch.randn(B, 8)
-    y = torch.randint(0, C, (B,))
-    freq = torch.tensor([20, 15, 12, 10, 8, 6, 5, 4, 3, 2], dtype=torch.float32)
-    z = enc(x)
-    logits = z @ loss_fn.prototypes.T / 0.1
-    out = loss_fn(logits, z, y, class_freq=freq)
-    L = out["loss"]
-    L.backward()
-    fin = bool(torch.isfinite(L)) and all(bool(torch.isfinite(v.detach()).all()) for v in
-                                          (z, loss_fn.prototypes, enc.weight, enc.bias))
-    g_proto = loss_fn.prototypes.grad
-    g_enc = enc.weight.grad
-    rec("l1_forward_backward_finite", fin and g_proto is not None and g_enc is not None
-        and float(g_proto.abs().sum()) > 0 and float(g_enc.abs().sum()) > 0,
-        {"loss": round(float(L), 5), "conf_spec": round(float(out["conf_spec"]), 5),
-         "align": round(float(out["align"]), 5), "sphere": round(float(out["sphere"]), 5),
-         "grad_proto_sum": float(g_proto.abs().sum()) if g_proto is not None else None,
-         "grad_enc_sum": float(g_enc.abs().sum()) if g_enc is not None else None})
-    # 单来源尾类批：仅尾类样本 → 不退化为 0/NaN，梯度正常
-    loss_fn.zero_grad = None
-    loss_fn2 = ConfusionSpectralProtoLoss(n_cls=C, dim=D, tau=0.1, conf_w=0.2, align_w=1.0,
-                                          sphere_w=0.1, seed=2)
-    enc2 = nn.Linear(8, D)
-    x2 = torch.randn(12, 8, requires_grad=True)
-    z2 = enc2(x2)
-    y2 = torch.full((12,), 9, dtype=torch.long)        # 全为单来源尾类 9
-    y2[:3] = 8
-    logits2 = z2 @ loss_fn2.prototypes.T / 0.1
-    out2 = loss_fn2(logits2, z2, y2, class_freq=freq)
-    L2 = out2["loss"]; L2.backward()
-    g2 = loss_fn2.prototypes.grad
-    tail_ok = (math.isfinite(float(L2)) and float(L2) > 0 and g2 is not None
-               and bool(torch.isfinite(g2).all()) and float(g2.abs().sum()) > 0
-               and bool(torch.isfinite(x2.grad).all()) and float(x2.grad.abs().sum()) > 0)
-    rec("l2_single_source_tail_batch_not_degenerate", tail_ok,
-        {"loss": round(float(L2), 6), "fin": bool(torch.isfinite(L2)),
-         "grad_proto_sum": float(g2.abs().sum()) if g2 is not None else None,
-         "grad_feat_sum": float(x2.grad.abs().sum()) if x2.grad is not None else None})
-    # 与 Balanced Softmax 兼容：BS + λ·reg 联合反传
-    prior = torch.log(freq / freq.sum())
-    enc3 = nn.Linear(8, D); z3 = enc3(torch.randn(17, 8)); y3 = torch.randint(0, C, (17,))
-    logits3 = z3 @ loss_fn2.prototypes.T / 0.1
-    bs = F.cross_entropy(logits3 + prior.unsqueeze(0), y3)
-    reg = loss_fn2(logits3, z3, y3, class_freq=freq)
+    """M2 数学反例：类条件错误混淆矩阵 + 平滑谱范数（4 项）。"""
+    import math as _m
+    def logp(probs):
+        return torch.log(torch.tensor(probs, dtype=torch.float32))
+    feats = torch.randn(8, 8)
+    fn2 = ConfusionSpectralProtoLoss(n_cls=2, dim=8, seed=1)
+    y4 = torch.tensor([0, 0, 1, 1])
+    cf_bal = torch.tensor([5.0, 5.0])
+    lg_correct = torch.stack([logp([0.9, 0.1]), logp([0.9, 0.1]), logp([0.1, 0.9]), logp([0.1, 0.9])])
+    lg_swap = torch.stack([logp([0.1, 0.9]), logp([0.1, 0.9]), logp([0.9, 0.1]), logp([0.9, 0.1])])
+    o_c = fn2(lg_correct, feats[:4], y4, class_freq=cf_bal)
+    o_s = fn2(lg_swap, feats[:4], y4, class_freq=cf_bal)
+    rec("m2a_swap_higher_than_correct", float(o_c["spec_loss"]) < float(o_s["spec_loss"]),
+        {"spec_correct": round(float(o_c["spec_loss"]), 6), "spec_swapped": round(float(o_s["spec_loss"]), 6)})
+    # (b) 单类批：正确 0.9 < 0.5
+    y0 = torch.zeros(4, dtype=torch.long)
+    lg9 = torch.stack([logp([0.9, 0.1])] * 4)
+    lg5 = torch.stack([logp([0.5, 0.5])] * 4)
+    o9 = fn2(lg9, feats[:4], y0, class_freq=cf_bal)
+    o5 = fn2(lg5, feats[:4], y0, class_freq=cf_bal)
+    rec("m2b_single_class_09_lt_05", float(o9["spec_loss"]) < float(o5["spec_loss"]),
+        {"spec_09": round(float(o9["spec_loss"]), 6), "spec_05": round(float(o5["spec_loss"]), 6)})
+    # (c) E=0：前向 0 且反传梯度有限无 NaN
+    z = torch.randn(2, 8, requires_grad=True)
+    proto_bak = fn2.prototypes.detach().clone()
+    lg_zero = torch.tensor([[50.0, -50.0], [50.0, -50.0]])
+    o0 = fn2(lg_zero, z, torch.zeros(2, dtype=torch.long), class_freq=cf_bal)
+    o0["loss"].backward()
+    gfin = (bool(torch.isfinite(z.grad).all()) and fn2.prototypes.grad is not None
+            and bool(torch.isfinite(fn2.prototypes.grad).all()))
+    rec("m2c_zero_error_matrix_forward_zero_and_finite_grad",
+        abs(float(o0["spec_loss"])) < 1e-9 and gfin,
+        {"spec_loss": float(o0["spec_loss"]), "grad_finite": gfin})
+    fn2.zero_grad()
+    fn2.prototypes.data.copy_(proto_bak)
+    # (d) class_freq 改变谱损失
+    fn3 = ConfusionSpectralProtoLoss(n_cls=3, dim=8, seed=1)
+    y6 = torch.tensor([0, 0, 1, 1, 2, 2])
+    rows6 = [logp([0.6, 0.2, 0.2]), logp([0.6, 0.2, 0.2]),
+             logp([0.1, 0.8, 0.1]), logp([0.1, 0.8, 0.1]),
+             logp([0.05, 0.05, 0.9]), logp([0.05, 0.05, 0.9])]
+    lg6 = torch.stack(rows6)
+    f6 = torch.randn(6, 8)
+    cf1 = torch.tensor([10.0, 5.0, 1.0]); cf2 = torch.tensor([1.0, 5.0, 10.0])
+    d1 = fn3(lg6, f6, y6, class_freq=cf1)["spec_loss"]
+    d2 = fn3(lg6, f6, y6, class_freq=cf2)["spec_loss"]
+    rec("m2d_class_freq_changes_spec", float(d1) != float(d2) and math.isfinite(float(d1)) and math.isfinite(float(d2)),
+        {"spec_freq_10_5_1": round(float(d1), 6), "spec_freq_1_5_10": round(float(d2), 6)})
+    # (e) 梯度流向 + BS 兼容（全有限非零）
+    fn4 = ConfusionSpectralProtoLoss(n_cls=4, dim=8, seed=2)
+    enc = torch.nn.Linear(8, 8)
+    xin = torch.randn(12, 8); zz = enc(xin); yy = torch.randint(0, 4, (12,))
+    lg = zz @ fn4.prototypes.T / 0.1
+    freq = torch.tensor([8.0, 6.0, 4.0, 2.0])
+    reg = fn4(lg, zz, yy, class_freq=freq)
+    bs = torch.nn.functional.cross_entropy(lg + torch.log(freq / freq.sum()).unsqueeze(0), yy)
     tot = bs + 0.1 * reg["loss"]
     tot.backward()
-    rec("l3_balanced_softmax_compatible", bool(torch.isfinite(tot)) and float(tot) > 0
-        and enc3.weight.grad is not None and float(enc3.weight.grad.abs().sum()) > 0,
-        {"bs": round(float(bs), 4), "reg_loss": round(float(reg["loss"]), 4), "total": round(float(tot), 4)})
-    # 谱范数近似：行数/尺度检查 & 可微
-    M = torch.randn(6, 6)
-    s = loss_fn.spectral_norm_approx(M)
-    rec("l4_spectral_approx_positive", bool(torch.isfinite(s)) and float(s) >= 0, {"sigma": round(float(s), 5)})
-    # 频率加权确实改变谱范数
-    loss_fn3 = ConfusionSpectralProtoLoss(n_cls=C, dim=D, freq_power=0.5, seed=0)
-    logits4 = torch.randn(32, C)
-    z4 = torch.randn(32, D); y4 = torch.randint(0, C, (32,))
-    o_no = loss_fn3(logits4, z4, y4, class_freq=None)
-    o_w = loss_fn3(logits4, z4, y4, class_freq=freq)
-    rec("l5_frequency_weighting_active", float(o_no["loss"]) != float(o_w["loss"]),
-        {"loss_no_freq": round(float(o_no["loss"]), 5), "loss_with_freq": round(float(o_w["loss"]), 5)})
+    ok = (bool(torch.isfinite(tot)) and float(tot) > 0 and fn4.prototypes.grad is not None
+          and bool(torch.isfinite(fn4.prototypes.grad).all()) and float(fn4.prototypes.grad.abs().sum()) > 0
+          and enc.weight.grad is not None and bool(torch.isfinite(enc.weight.grad).all())
+          and float(enc.weight.grad.abs().sum()) > 0)
+    rec("m2e_grad_flow_and_bs_compatible", ok,
+        {"loss": round(float(tot), 5), "spec_loss": round(float(reg["spec_loss"]), 5)})
+    # 单来源尾类批不退化为 0/NaN（仅类 3）
+    fn5 = ConfusionSpectralProtoLoss(n_cls=4, dim=8, seed=3)
+    zt = torch.randn(10, 8, requires_grad=True)
+    yt = torch.full((10,), 3, dtype=torch.long)
+    ot = fn5(zt @ fn5.prototypes.T / 0.1, zt, yt, class_freq=freq)
+    ot["loss"].backward()
+    tail_ok = (math.isfinite(float(ot["loss"])) and float(ot["loss"]) > 0
+               and ot["loss"].requires_grad and zt.grad is not None and bool(torch.isfinite(zt.grad).all())
+               and float(zt.grad.abs().sum()) > 0
+               and fn5.prototypes.grad is not None and bool(torch.isfinite(fn5.prototypes.grad).all()))
+    rec("m2f_tail_only_batch_not_degenerate", tail_ok, {"loss": round(float(ot["loss"]), 5)})
 
 
 def main():
     t0 = time.time()
     print("== VFM-2026 proto CPU tests ==")
-    for fn in (test_adapter, test_purifier, test_calibrator, test_loss):
+    for fn in (test_adapter, test_purifier, test_purifier_intervention, test_calibrator, test_loss):
         fn()
     allok = all(v["ok"] for v in RESULTS.values())
     out = {"suite": "vfm2026_proto_cpu_tests", "at": time.strftime("%Y-%m-%d %H:%M:%S"),

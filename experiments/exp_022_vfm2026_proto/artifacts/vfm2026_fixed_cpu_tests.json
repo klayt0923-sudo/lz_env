@@ -1,0 +1,553 @@
+{
+ "meta": {
+  "at": "2027-01-02 20:41:15",
+  "task": "vfm2026 fixed CPU regression",
+  "exec_version": "vfm2026_fixed",
+  "exit_code": 0,
+  "suite_exit_codes": {
+   "modules": 0,
+   "probe": 0
+  }
+ },
+ "suites": {
+  "modules_suite": {
+   "suite": "vfm2026_proto_cpu_tests",
+   "at": "2027-01-02 20:40:07",
+   "torch": "2.5.1+cu121",
+   "numpy": "1.26.4",
+   "elapsed_sec": 1.09,
+   "n_checks": 35,
+   "n_pass": 35,
+   "all_pass": true,
+   "results": {
+    "a1_trainable_only_residual": {
+     "ok": true,
+     "detail": {
+      "trainable": 16,
+      "rank2": 16,
+      "W0_frozen": true
+     }
+    },
+    "a2_forward_init_equals_linear": {
+     "ok": true,
+     "detail": {
+      "max_abs_diff": 0.0
+     }
+    },
+    "a3_grad_on_A_only": {
+     "ok": true,
+     "detail": {
+      "A_grad_sum": 17.812955856323242,
+      "weight_grad_is_none": true
+     }
+    },
+    "a4_delta_orthogonal_to_top_k": {
+     "ok": true,
+     "detail": {
+      "max_leak": 3.172201346046677e-08,
+      "U_top_k": [
+       16,
+       5
+      ],
+      "V_top_k": [
+       24,
+       5
+      ]
+     }
+    },
+    "a5_merge_weights_max_abs_diff_lt_1e-5": {
+     "ok": true,
+     "detail": {
+      "max_abs_diff": 0.0
+     }
+    },
+    "a6_orthoreg_small_and_unmerge_consistent": {
+     "ok": true,
+     "detail": {
+      "ortho_loss": 4.560529487207532e-05,
+      "unmerge_diff": 0.0
+     }
+    },
+    "a7_after_step_still_orthogonal": {
+     "ok": true,
+     "detail": {
+      "max_leak": 3.0516979165895464e-08,
+      "delta_norm": 0.2130260020494461
+     }
+    },
+    "a8_init_state_sha256_seed_order_independent": {
+     "ok": true,
+     "detail": {
+      "equal": true,
+      "sha8": "3a8ffb72",
+      "AB_equal": true,
+      "AC_equal": true
+     }
+    },
+    "p0_clear_stroke": {
+     "ok": true,
+     "detail": {
+      "gate_mean_g": 1.0,
+      "combined_gate_mean": 0.9961,
+      "low_ratio": 0.9996,
+      "gate_std": 0.0048
+     }
+    },
+    "p0_sparse_stroke": {
+     "ok": true,
+     "detail": {
+      "gate_mean_g": 1.0,
+      "combined_gate_mean": 0.9824,
+      "low_ratio": 0.9999,
+      "gate_std": 0.0837
+     }
+    },
+    "p0_crossed_stroke": {
+     "ok": true,
+     "detail": {
+      "gate_mean_g": 1.0,
+      "combined_gate_mean": 0.9945,
+      "low_ratio": 0.9996,
+      "gate_std": 0.0103
+     }
+    },
+    "p0_hf_texture": {
+     "ok": true,
+     "detail": {
+      "gate_mean_g": 0.2296,
+      "combined_gate_mean": 0.2288,
+      "low_ratio": 0.2124,
+      "gate_std": 0.247
+     }
+    },
+    "p0_periodic_stripes": {
+     "ok": true,
+     "detail": {
+      "gate_mean_g": 0.2315,
+      "combined_gate_mean": 0.2307,
+      "low_ratio": 0.2138,
+      "gate_std": 0.2441
+     }
+    },
+    "p0_linear_crack_single_side": {
+     "ok": true,
+     "detail": {
+      "gate_mean_g": 0.1918,
+      "combined_gate_mean": 0.1912,
+      "low_ratio": 0.2039,
+      "gate_std": 0.2146
+     }
+    },
+    "p0_random_noise": {
+     "ok": true,
+     "detail": {
+      "gate_mean_g": 0.1719,
+      "combined_gate_mean": 0.1714,
+      "low_ratio": 0.2007,
+      "gate_std": 0.1846
+     }
+    },
+    "p1_polarity_7class_strokes_gt_interference": {
+     "ok": true,
+     "detail": {
+      "gates_7class": {
+       "clear_stroke": 1.0,
+       "sparse_stroke": 1.0,
+       "crossed_stroke": 1.0,
+       "hf_texture": 0.2296,
+       "periodic_stripes": 0.2315,
+       "linear_crack_single_side": 0.1918,
+       "random_noise": 0.1719
+      }
+     }
+    },
+    "p2_polarity_margins": {
+     "ok": true,
+     "detail": {
+      "min_stroke": 1.0,
+      "max_interference": 0.2315,
+      "margin": 0.7685
+     }
+    },
+    "p3_grad_finite_nonzero_incl_alpha_tau": {
+     "ok": true,
+     "detail": {
+      "input_grad_sum": 0.27789589762687683,
+      "alpha_grad": 5.813864056847251e-09,
+      "tau_f_grad": -1.6619813436591357e-07
+     }
+    },
+    "p4_rejects_non_256_tokens": {
+     "ok": true,
+     "detail": {
+      "raised": true
+     }
+    },
+    "p5_deterministic_no_rng": {
+     "ok": true,
+     "detail": {
+      "same": true
+     }
+    },
+    "p6_m1_intervention_g_switch_0006_to_099": {
+     "ok": true,
+     "detail": {
+      "gate_lo": 0.0006,
+      "gate_hi": 0.98994,
+      "max_abs_diff": 0.011242157779633999
+     }
+    },
+    "c1_outer_guard_raises_on_forbidden": {
+     "ok": true,
+     "detail": {
+      "raised": true,
+      "guard_checked": 1,
+      "guard_violations": 3
+     }
+    },
+    "c2_fit_inner_only": {
+     "ok": true,
+     "detail": {
+      "n_samples": 93,
+      "n_classes": 6,
+      "n_multi_source_pairs": 15,
+      "dim": 16,
+      "scope_fold": "X",
+      "scope_round": 0,
+      "outer_guard_checked": 1,
+      "outer_guard_forbidden_n": 3,
+      "scope_note": "Inner Train only (当前折/当前轮)；startive: no global cross-fold scan"
+     }
+    },
+    "c3_tail_class_single_source_known": {
+     "ok": true,
+     "detail": {
+      "tail_class": 5,
+      "sources": [
+       "s0"
+      ]
+     }
+    },
+    "c4_competitor_variance_suppressed": {
+     "ok": true,
+     "detail": {
+      "competitor": 2,
+      "in_topk": true,
+      "var_orig": 0.004812,
+      "var_suppressed": -0.0,
+      "suppress_ratio": -0.0,
+      "topk": [
+       2,
+       3,
+       0
+      ]
+     }
+    },
+    "c5_orthogonal_variance_positive": {
+     "ok": true,
+     "detail": {
+      "var_orth_suppressed": 0.008064
+     }
+    },
+    "c6_counterfactual_finite_bounded": {
+     "ok": true,
+     "detail": {
+      "single_source": true,
+      "mean_shift_norm": 0.0641,
+      "dist_to_competitor_centroid": 1.2725,
+      "n": 64
+     }
+    },
+    "c7_deterministic_zero_inference_cost": {
+     "ok": true,
+     "detail": {
+      "deterministic": true,
+      "identity": true,
+      "n_inf_params": 0
+     }
+    },
+    "c8_fit_and_expand": {
+     "ok": true,
+     "detail": {
+      "tail_classes": [
+       5
+      ]
+     }
+    },
+    "m2a_swap_higher_than_correct": {
+     "ok": true,
+     "detail": {
+      "spec_correct": 0.0999,
+      "spec_swapped": 0.8999
+     }
+    },
+    "m2b_single_class_09_lt_05": {
+     "ok": true,
+     "detail": {
+      "spec_09": 0.0999,
+      "spec_05": 0.4999
+     }
+    },
+    "m2c_zero_error_matrix_forward_zero_and_finite_grad": {
+     "ok": true,
+     "detail": {
+      "spec_loss": 0.0,
+      "grad_finite": true
+     }
+    },
+    "m2d_class_freq_changes_spec": {
+     "ok": true,
+     "detail": {
+      "spec_freq_10_5_1": 0.183743,
+      "spec_freq_1_5_10": 0.484575
+     }
+    },
+    "m2e_grad_flow_and_bs_compatible": {
+     "ok": true,
+     "detail": {
+      "loss": 1.62822,
+      "spec_loss": 0.66597
+     }
+    },
+    "m2f_tail_only_batch_not_degenerate": {
+     "ok": true,
+     "detail": {
+      "loss": 1.70991
+     }
+    }
+   }
+  },
+  "probe_suite": {
+   "suite": "vfm2026_probe_cpu_tests",
+   "n_checks": 16,
+   "n_pass": 16,
+   "all_pass": true,
+   "torch": "2.5.1+cu121",
+   "numpy": "1.26.4",
+   "results": {
+    "t1_token_diag_e2e": {
+     "ok": true,
+     "detail": {
+      "folds": 4,
+      "guard_checked_total": 48,
+      "outer_positions_seen": 146,
+      "has_polarity": true,
+      "cotegories_ok": true,
+      "polarity_X": false
+     }
+    },
+    "t2_outer_guard_intercepts_outer_id": {
+     "ok": true,
+     "detail": {
+      "raised": true,
+      "msg": "OUTER GUARD VIOLATION: forbidden ids accessed: [0]"
+     }
+    },
+    "t3_fast_probe_5arm_e2e": {
+     "ok": true,
+     "detail": {
+      "n_runs": 10,
+      "arms": [
+       "arm0_lora_bs",
+       "arm1_ortho_bs",
+       "arm2_ortho_purify_bs",
+       "arm3_ortho_purify_cal_bs",
+       "arm4_full_vfm2026"
+      ],
+      "finite_all": true,
+      "guard_all_ok": true,
+      "outer_positions_seen": 185
+     }
+    },
+    "t4_merge_weights_forward_consistency": {
+     "ok": true,
+     "detail": {
+      "merge_max_abs_diffs": {
+       "arm0_lora_bs|X": null,
+       "arm1_ortho_bs|X": 0.0,
+       "arm2_ortho_purify_bs|X": 0.0,
+       "arm3_ortho_purify_cal_bs|X": 0.0,
+       "arm4_full_vfm2026|X": 0.0
+      },
+      "lt_1e-5": true
+     }
+    },
+    "t5_trainable_and_infer_extra_params": {
+     "ok": true,
+     "detail": {
+      "trainable": {
+       "arm0_lora_bs": 115318,
+       "arm1_ortho_bs": 90870,
+       "arm2_ortho_purify_bs": 92409,
+       "arm3_ortho_purify_cal_bs": 92409,
+       "arm4_full_vfm2026": 205945
+      },
+      "infer_extra": {
+       "arm0_lora_bs": 24576,
+       "arm1_ortho_bs": 0,
+       "arm2_ortho_purify_bs": 1539,
+       "arm3_ortho_purify_cal_bs": 1539,
+       "arm4_full_vfm2026": 1539
+      }
+     }
+    },
+    "t6_calibrator_inner_only_zero_inference_params": {
+     "ok": true,
+     "detail": {
+      "arm3_ortho_purify_cal_bs|X": {
+       "scope_fold": "X",
+       "scope_round": 0,
+       "n_samples": 72,
+       "n_inference_params": 0,
+       "outer_guard_checked": 3,
+       "n_tail_classes_present": null
+      },
+      "arm4_full_vfm2026|X": {
+       "scope_fold": "X",
+       "scope_round": 0,
+       "n_samples": 72,
+       "n_inference_params": 0,
+       "outer_guard_checked": 3,
+       "n_tail_classes_present": null
+      },
+      "arm3_ortho_purify_cal_bs|L": {
+       "scope_fold": "L",
+       "scope_round": 0,
+       "n_samples": 72,
+       "n_inference_params": 0,
+       "outer_guard_checked": 3,
+       "n_tail_classes_present": null
+      },
+      "arm4_full_vfm2026|L": {
+       "scope_fold": "L",
+       "scope_round": 0,
+       "n_samples": 72,
+       "n_inference_params": 0,
+       "outer_guard_checked": 3,
+       "n_tail_classes_present": null
+      }
+     }
+    },
+    "t7_seed_order_independent_init_sha": {
+     "ok": true,
+     "detail": {
+      "detail": {
+       "arm0_lora_bs": {
+        "equal": true,
+        "init8": "9f498b8a",
+        "head8": "977b9b9b",
+        "adapter8": "76bb7d70"
+       },
+       "arm1_ortho_bs": {
+        "equal": true,
+        "init8": "01dd4816",
+        "head8": "977b9b9b",
+        "adapter8": "276f7eea"
+       },
+       "arm2_ortho_purify_bs": {
+        "equal": true,
+        "init8": "be7029f4",
+        "head8": "977b9b9b",
+        "adapter8": "276f7eea"
+       },
+       "arm3_ortho_purify_cal_bs": {
+        "equal": true,
+        "init8": "be7029f4",
+        "head8": "977b9b9b",
+        "adapter8": "276f7eea"
+       },
+       "arm4_full_vfm2026": {
+        "equal": true,
+        "init8": "25a3a1d3",
+        "head8": "977b9b9b",
+        "adapter8": "276f7eea"
+       }
+      },
+      "all_5_arms_shared_head_sha": true,
+      "head_sha": "977b9b9b2c56"
+     }
+    },
+    "t8_strict_json_allow_nan_false": {
+     "ok": true,
+     "detail": {
+      "jsonl_clean": true,
+      "jdump_rejects_nan": true
+     }
+    },
+    "t9_outer_guard_intercepts_label_read": {
+     "ok": true,
+     "detail": {
+      "raised": true,
+      "msg": "OUTER GUARD VIOLATION: forbidden ids accessed: [0]"
+     }
+    },
+    "t10_accum_sample_weighted_loss_equal": {
+     "ok": true,
+     "detail": {
+      "max_abs_grad_diff": 0.0,
+      "scale16": 0.8,
+      "scale4": 0.2
+     }
+    },
+    "t11_accum_window_flush_odd_microbatch": {
+     "ok": true,
+     "detail": {
+      "adam_steps": 1,
+      "expected": 1,
+      "grad_accum": 2,
+      "micro_bs": 16,
+      "n_train": 20
+     }
+    },
+    "t12_arm4_grad_accum_assert": {
+     "ok": true,
+     "detail": {
+      "raised": true,
+      "msg": "ARM4_GRAD_ACCUM_MUST_BE_1"
+     }
+    },
+    "t13_pred_range_assert_blocks_neg_and_oob": {
+     "ok": true,
+     "detail": {
+      "neg_blocked": true,
+      "oob_blocked": true,
+      "valid_ok": true
+     }
+    },
+    "t14_p0_1_noncontiguous_ids_tail_augment_backward": {
+     "ok": true,
+     "detail": {
+      "has_real_id_gt_118": true,
+      "tail_classes": [
+       0
+      ],
+      "n_tail_augmented": 1,
+      "n_counterfactual": 8,
+      "cf_y_in_range": true,
+      "backward_finite": true
+     }
+    },
+    "t15_p0_3_outer_label_perturbation_invariance": {
+     "ok": true,
+     "detail": {
+      "sha_equal": true,
+      "tail_equal": true,
+      "cf_equal": true,
+      "sha8": "db872fac"
+     }
+    },
+    "t16_tail30_curve_not_all_none": {
+     "ok": true,
+     "detail": {
+      "n_points": 10,
+      "any_nonzero": false,
+      "all_numeric": true
+     }
+    }
+   }
+  }
+ },
+ "total_checks": 51,
+ "total_pass": 51,
+ "all_pass": true
+}

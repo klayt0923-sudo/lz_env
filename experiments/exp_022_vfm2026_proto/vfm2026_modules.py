@@ -154,36 +154,33 @@ class OrthogonalSubspaceAdapter(nn.Module):
 # 模块 1b：频率-伪影感知 Token 净化 + 差分注意力汇聚
 # =========================================================================== #
 class FreqArtifactTokenPurifier(nn.Module):
-    """输入 DINOv2 16×16 patch tokens [B,256,D]（不含 CLS），输出净化后的汇聚向量。
+    """频率-伪影感知 Token 净化（逐 Token 2D FFT 空间频域分离；彻底废除全图共享标量门控）。
 
-    门控组成（逐 token）：
-      gate_norm_i = sigmoid((z0 − robust_z(norm_i)) / tau_n)        # 高范数伪影 token 软抑制
-      gate_freq   = sigmoid((low_ratio − tau_f) / tau_ft)            # 整图 16×16 能量谱 低/高通比
-      gate_i      = gate_norm_i * gate_freq
-    其中 low_ratio = E_low / (E_low + E_high)，E 为 token 范数图（去均值后）的 2D FFT 能量：
-      低频（半径 ≤ low_radius）能量占比高 → 空间连贯笔画；低 → 高频底纹/条纹/随机噪声。
-    汇聚（轻量差分注意力）：
-      a = softmax(LN0(tokens)·u/1.0) − λ softmax(LN0(tokens)·v/1.0)，λ=sigmoid(θ)
-      w = clamp(a, 0) * gate，归一化后加权求和。
+    - X_low = IFFT2(M_low * FFT2(X)).real（低通掩码重构低频分量），X_high = X − X_low；
+    - 逐 Token 低频能量比 r_i = ||X_low,i||² / (||X_low,i||² + ||X_high,i||² + eps)；
+    - 逐 Token 频域门控 g_i = sigmoid(alpha * (r_i − tau_f))，shape [B,256]（alpha/tau_f 可训练）；
+    - 双重生效：X_pur = X_low + g_i.unsqueeze(-1) * X_high；空间池化权重
+      w_i = (a_i * n_i * g_i) / (Σ_j a_j n_j g_j + eps)（a_i=差分注意力，n_i=范数离群软门控），
+      pooled = Σ_i w_i * X_pur,i；gate_mean = g_i.mean(dim=1)。
+    输入 DINOv2 16×16 patch tokens [B,256,D]（不含 CLS），不依赖像素 Sobel。
     """
 
     def __init__(self, dim: int = 768, grid: int = 16, low_radius: float = 4.0,
                  norm_z0: float = 9.0, norm_tau: float = 1.5,
-                 freq_tau: float = 0.30, freq_tau2: float = 0.04,
+                 alpha0: float = 20.0, tau_f0: float = 0.3,
                  diff_lambda0: float = 0.5, seed: int = 0) -> None:
         super().__init__()
         self.dim, self.grid = int(dim), int(grid)
         self.low_radius = float(low_radius)
         self.norm_z0, self.norm_tau = float(norm_z0), float(norm_tau)
-        self.freq_tau, self.freq_tau2 = float(freq_tau), float(freq_tau2)
+        self.alpha = nn.Parameter(torch.tensor(float(alpha0)))
+        self.tau_f = nn.Parameter(torch.tensor(float(tau_f0)))
         g = torch.Generator(device="cpu"); g.manual_seed(int(seed) * 7919 + 13)
-        u = torch.randn(int(dim), generator=g) * 0.02
-        v = torch.randn(int(dim), generator=g) * 0.02
-        self.u = nn.Parameter(u)
-        self.v = nn.Parameter(v)
+        self.u = nn.Parameter(torch.randn(int(dim), generator=g) * 0.02)
+        self.v = nn.Parameter(torch.randn(int(dim), generator=g) * 0.02)
         lam = float(diff_lambda0)
         self.theta_lam = nn.Parameter(torch.tensor(math.log(lam / (1.0 - lam))))
-        freqs = torch.fft.fftfreq(self.grid) * self.grid          # integer cycles
+        freqs = torch.fft.fftfreq(self.grid) * self.grid
         fy, fx = torch.meshgrid(freqs, freqs, indexing="ij")
         rad = torch.sqrt(fx * fx + fy * fy)
         low = (rad <= self.low_radius).float()
@@ -194,27 +191,35 @@ class FreqArtifactTokenPurifier(nn.Module):
     def gate_stats(self, tokens: torch.Tensor) -> dict:
         return self._gates(tokens)
 
+    def freq_ratio(self, tokens: torch.Tensor):
+        B, N, D = tokens.shape
+        g = self.grid
+        if N != g * g:
+            raise ValueError(f"token 数 {N} != {g*g}（禁 CLS / 禁截断）")
+        X = tokens.view(B, g, g, D)
+        F = torch.fft.fft2(X, dim=(1, 2))
+        low = torch.fft.ifft2(F * self.low_mask.view(1, g, g, 1), dim=(1, 2)).real
+        high = X - low
+        el = low.pow(2).sum(dim=-1)
+        eh = high.pow(2).sum(dim=-1)
+        r = el / (el + eh + 1e-8)
+        return r.view(B, N), low.view(B, N, D), high.view(B, N, D)
+
     def _gates(self, tokens: torch.Tensor) -> dict:
         B, N, D = tokens.shape
         g = self.grid
         if N != g * g:
             raise ValueError(f"token 数 {N} != {g*g}（禁 CLS / 禁截断）")
-        norm = tokens.norm(dim=-1)                                # [B,N]
+        norm = tokens.norm(dim=-1)
         med = norm.median(dim=1, keepdim=True).values
         mad = (norm - med).abs().median(dim=1, keepdim=True).values.clamp_min(1e-4)
         z = (norm - med) / (1.4826 * mad + 1e-6)
         gate_norm = torch.sigmoid((self.norm_z0 - z) / self.norm_tau)
-        E = norm.view(B, g, g)
-        E0 = E - E.mean(dim=(1, 2), keepdim=True)
-        Fsp = torch.fft.fft2(E0, norm="ortho")
-        Pw = Fsp.real ** 2 + Fsp.imag ** 2
-        low_e = (Pw * self.low_mask).sum(dim=(1, 2))
-        high_e = (Pw * self.high_mask).sum(dim=(1, 2))
-        ratio = low_e / (low_e + high_e + 1e-8)
-        gate_freq = torch.sigmoid((ratio - self.freq_tau) / self.freq_tau2)   # [B]
-        gate = gate_norm * gate_freq.unsqueeze(1)
-        return {"gate": gate, "gate_norm": gate_norm, "gate_freq": gate_freq,
-                "low_ratio": ratio, "norm_med": med.squeeze(1)}
+        r, low, high = self.freq_ratio(tokens)
+        g_tok = torch.sigmoid(self.alpha * (r - self.tau_f))     # [B,N] 逐 Token 频域门控
+        gate = gate_norm * g_tok
+        return {"gate": gate, "gate_norm": gate_norm, "gate_freq": g_tok,
+                "low_ratio": r, "X_low": low, "X_high": high}
 
     def forward(self, tokens: torch.Tensor, return_aux: bool = True):
         B, N, D = tokens.shape
@@ -222,6 +227,7 @@ class FreqArtifactTokenPurifier(nn.Module):
             raise ValueError(f"dim 不匹配：{D} != {self.dim}")
         gs = self._gates(tokens)
         gate = gs["gate"]
+        X_pur = gs["X_low"] + gs["gate_freq"].unsqueeze(-1) * gs["X_high"]
         t_ln = F.layer_norm(tokens, (D,))
         s1 = t_ln @ self.u
         s2 = t_ln @ self.v
@@ -232,14 +238,15 @@ class FreqArtifactTokenPurifier(nn.Module):
         diff = diff / diff.sum(dim=-1, keepdim=True).clamp_min(1e-8)
         w = diff * gate
         w = w / w.sum(dim=-1, keepdim=True).clamp_min(1e-8)
-        pooled = (w.unsqueeze(-1) * tokens).sum(dim=1)
+        pooled = (w.unsqueeze(-1) * X_pur).sum(dim=1)
         if not return_aux:
             return pooled
-        return pooled, {"gate_mean": gate.mean(dim=-1), "gate_norm_mean": gs["gate_norm"].mean(dim=-1),
+        return pooled, {"gate_mean": gs["gate_freq"].mean(dim=-1),
+                        "combined_gate_mean": gate.mean(dim=-1),
+                        "gate_norm_mean": gs["gate_norm"].mean(dim=-1),
                         "gate_norm": gs["gate_norm"], "gate_freq": gs["gate_freq"],
-                        "low_ratio": gs["low_ratio"],
-                        "gate": gate, "attn": w, "lambda": lam.detach(),
-                        "n_tokens": int(N)}
+                        "low_ratio": gs["low_ratio"], "gate": gate, "attn": w,
+                        "lambda": lam.detach(), "n_tokens": int(N)}
 
     def n_trainable(self) -> int:
         return int(sum(p.numel() for p in self.parameters()))
@@ -429,14 +436,16 @@ class CrossCarrierRiskBoundedCalibrator:
 # 模块 2b：混淆谱正则 + 超球面几何原型对齐（与 Balanced Softmax 兼容）
 # =========================================================================== #
 class ConfusionSpectralProtoLoss(nn.Module):
-    """频率加权混淆矩阵谱范数近似正则 + 超球面原型对齐项。
+    """类条件错误混淆矩阵谱正则 + 超球面几何原型对齐（与 Balanced Softmax 兼容）。
 
-    - 混淆矩阵 M_ij = (1/B) Σ_b 1[y_b=i] p̂_b(j)（softmax 预测）；频率加权 M_w = diag(w) M，
-      w_c ∝ (freq_c + ε)^{-freq_power}（归一化到均值 1）；
-    - 谱范数 σ_max(M_w) 用幂迭代（可微）近似；正则项 conf_w * σ_max²；
-    - 超球面原型对齐：z = normalize(features)、p = normalize(prototypes)，
-      L_align = CE(z·p^T/τ, y)，L_sphere = mean(off-diag (p_i·p_j)²)；
-    - 与 Balanced Softmax 兼容：仅读取 logits/features，不做任何与 BS 冲突的 softmax 重参数化。
+    - 按批内真实类聚合预测概率均值 → 类条件软混淆矩阵 C_bar [C,C]（未出现类行置 0）；
+    - 错误混淆矩阵 E = C_bar * (1 − I)（严格清零对角线）；
+    - class_freq（当前折 Inner Train 类别频次，必需）反频次行加权：
+      w_c = (freq_c + eps)^(-gamma)，批内出现类上归一化均值为 1；E_w = diag(w) @ E；
+    - 平滑谱范数：幂迭代（更新步 detach）估计主右奇异向量 v，保留 E_w @ v 对 E_w 梯度，
+      spec_loss = sqrt(||E_w v||_2^2 + 1e-8) − 1e-4（E_w == 0 时前向=0、梯度有限无 NaN）；
+    - 原型对齐：z=normalize(features)、p=normalize(prototypes)，L_align=CE(z p^T/τ, y)，
+      L_sphere = mean(offdiag(p p^T)^2)。
     """
 
     def __init__(self, n_cls: int, dim: int = 128, tau: float = 0.1,
@@ -450,47 +459,50 @@ class ConfusionSpectralProtoLoss(nn.Module):
         g = torch.Generator(device="cpu"); g.manual_seed(int(seed) * 7919 + 17)
         self.prototypes = nn.Parameter(torch.randn(self.n_cls, self.dim, generator=g) * 0.02)
 
-    def spectral_norm_approx(self, M: torch.Tensor) -> torch.Tensor:
-        C = M.shape[0]
-        v = torch.ones(C, dtype=M.dtype, device=M.device)
-        v = v / v.norm().clamp_min(self.eps)
-        u = M @ v
-        u = u / u.norm().clamp_min(self.eps)
-        for _ in range(max(1, self.n_power_iter - 1)):
-            v = M.T @ u
-            v = v / v.norm().clamp_min(self.eps)
-            u = M @ v
+    def spectral_norm_smooth(self, Ew: torch.Tensor) -> torch.Tensor:
+        C = int(Ew.shape[0])
+        v = torch.ones(C, dtype=Ew.dtype, device=Ew.device) / math.sqrt(float(max(C, 1)))
+        for _ in range(max(1, self.n_power_iter)):
+            u = Ew @ v
             u = u / u.norm().clamp_min(self.eps)
-        sigma = u @ (M @ v)
-        return sigma
+            u = u.detach()
+            v = Ew.T @ u
+            v = v / v.norm().clamp_min(self.eps)
+            v = v.detach()
+        Ev = Ew @ v
+        return torch.sqrt(Ev.pow(2).sum() + 1e-8) - 1e-4
 
     def forward(self, logits: torch.Tensor, features: torch.Tensor, labels: torch.Tensor,
-                class_freq: torch.Tensor | None = None, tau: float | None = None) -> dict:
-        B = int(logits.shape[0])
+                class_freq: torch.Tensor) -> dict:
+        if class_freq is None:
+            raise ValueError("ConfusionSpectralProtoLoss 需要显式传入当前折 Inner Train 的 class_freq")
+        B, C = int(logits.shape[0]), int(logits.shape[1])
         P = torch.softmax(logits, dim=-1)
-        Y = F.one_hot(labels.long(), num_classes=P.shape[1]).to(P.dtype)
-        M = (Y.T @ P) / max(B, 1)                                  # [C,C]
-        if class_freq is not None:
-            cf = torch.as_tensor(class_freq, dtype=M.dtype, device=M.device).clamp_min(0.0)
-            w = (cf + self.eps).pow(-self.freq_power)
-            w = w / w.mean().clamp_min(self.eps)
-            Mw = w.unsqueeze(1) * M
-        else:
-            Mw = M
-        sigma = self.spectral_norm_approx(Mw)
-        L_conf = sigma.pow(2)
+        lab = labels.long()
+        rows = sorted(set(int(v) for v in lab.detach().cpu().tolist()))
+        E = torch.zeros(C, C, dtype=P.dtype, device=P.device)
+        for c in rows:
+            m = (lab == c)
+            row = P[m].mean(dim=0).clone()
+            row[c] = 0.0
+            E[c] = row
+        cf = torch.as_tensor(class_freq, dtype=P.dtype, device=P.device).clamp_min(0.0)
+        w = (cf + self.eps).pow(-self.freq_power)
+        wr = w[rows]
+        wr = wr / wr.mean().clamp_min(self.eps)
+        Ew = torch.zeros_like(E)
+        Ew[rows] = wr.unsqueeze(1) * E[rows]
+        spec_loss = self.spectral_norm_smooth(Ew)
         z = F.normalize(features, dim=-1)
         p = F.normalize(self.prototypes, dim=-1)
-        tau_ = self.tau if tau is None else float(tau)
-        proto_logits = z @ p.T / tau_
-        L_align = F.cross_entropy(proto_logits, labels.long())
+        proto_logits = z @ p.T / self.tau
+        L_align = F.cross_entropy(proto_logits, lab)
         sim = p @ p.T
         off = sim - torch.diag(torch.diagonal(sim))
         L_sphere = off.pow(2).mean()
-        loss = self.conf_w * L_conf + self.align_w * L_align + self.sphere_w * L_sphere
-        return {"loss": loss, "conf_spec": sigma, "conf_term": L_conf,
-                "align": L_align, "sphere": L_sphere,
-                "proto_logits": proto_logits}
+        loss = self.conf_w * spec_loss + self.align_w * L_align + self.sphere_w * L_sphere
+        return {"loss": loss, "spec_loss": spec_loss, "conf_spec": spec_loss,
+                "align": L_align, "sphere": L_sphere, "proto_logits": proto_logits}
 
     def n_trainable(self) -> int:
         return int(sum(p.numel() for p in self.parameters()))

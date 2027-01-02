@@ -1,0 +1,74 @@
+===== _fixed_modules_test.log =====
+== VFM-2026 proto CPU tests ==
+  [PASS] a1_trainable_only_residual -> {"trainable": 16, "rank2": 16, "W0_frozen": true}
+  [PASS] a2_forward_init_equals_linear -> {"max_abs_diff": 0.0}
+  [PASS] a3_grad_on_A_only -> {"A_grad_sum": 17.812955856323242, "weight_grad_is_none": true}
+  [PASS] a4_delta_orthogonal_to_top_k -> {"max_leak": 3.172201346046677e-08, "U_top_k": [16, 5], "V_top_k": [24, 5]}
+  [PASS] a5_merge_weights_max_abs_diff_lt_1e-5 -> {"max_abs_diff": 0.0}
+  [PASS] a6_orthoreg_small_and_unmerge_consistent -> {"ortho_loss": 4.560529487207532e-05, "unmerge_diff": 0.0}
+  [PASS] a7_after_step_still_orthogonal -> {"max_leak": 3.0516979165895464e-08, "delta_norm": 0.2130260020494461}
+  [PASS] a8_init_state_sha256_seed_order_independent -> {"equal": true, "sha8": "3a8ffb72", "AB_equal": true, "AC_equal": true}
+  [PASS] p0_clear_stroke gate_mean(g)=1.0000 low_ratio=0.9996
+  [PASS] p0_sparse_stroke gate_mean(g)=1.0000 low_ratio=0.9999
+  [PASS] p0_crossed_stroke gate_mean(g)=1.0000 low_ratio=0.9996
+  [PASS] p0_hf_texture gate_mean(g)=0.2296 low_ratio=0.2124
+  [PASS] p0_periodic_stripes gate_mean(g)=0.2315 low_ratio=0.2138
+  [PASS] p0_linear_crack_single_side gate_mean(g)=0.1918 low_ratio=0.2039
+  [PASS] p0_random_noise gate_mean(g)=0.1719 low_ratio=0.2007
+  [PASS] p1_polarity_7class_strokes_gt_interference -> {"gates_7class": {"clear_stroke": 1.0, "sparse_stroke": 1.0, "crossed_stroke": 1.0, "hf_texture": 0.2296, "periodic_stripes": 0.2315, "linear_crack_single_side": 0.1918, "random_noise": 0.1719}}
+  [PASS] p2_polarity_margins -> {"min_stroke": 1.0, "max_interference": 0.2315, "margin": 0.7685}
+  [PASS] p3_grad_finite_nonzero_incl_alpha_tau -> {"input_grad_sum": 0.27789589762687683, "alpha_grad": 5.813864056847251e-09, "tau_f_grad": -1.6619813436591357e-07}
+  [PASS] p4_rejects_non_256_tokens -> {"raised": true}
+  [PASS] p5_deterministic_no_rng -> {"same": true}
+  [PASS] p6_m1_intervention_g_switch_0006_to_099 -> {"gate_lo": 0.0006, "gate_hi": 0.98994, "max_abs_diff": 0.011242157779633999}
+  [PASS] c1_outer_guard_raises_on_forbidden -> {"raised": true, "guard_checked": 1, "guard_violations": 3}
+  [PASS] c2_fit_inner_only -> {"n_samples": 93, "n_classes": 6, "n_multi_source_pairs": 15, "dim": 16, "scope_fold": "X", "scope_round": 0, "outer_guard_checked": 1, "outer_guard_forbidden_n": 3, "scope_note": "Inner Train only (当前折/当前轮)；startive: no global cross-fold scan"}
+  [PASS] c3_tail_class_single_source_known -> {"tail_class": 5, "sources": ["s0"]}
+  [PASS] c4_competitor_variance_suppressed -> {"competitor": 2, "in_topk": true, "var_orig": 0.004812, "var_suppressed": -0.0, "suppress_ratio": -0.0, "topk": [2, 3, 0]}
+  [PASS] c5_orthogonal_variance_positive -> {"var_orth_suppressed": 0.008064}
+  [PASS] c6_counterfactual_finite_bounded -> {"single_source": true, "mean_shift_norm": 0.0641, "dist_to_competitor_centroid": 1.2725, "n": 64}
+  [PASS] c7_deterministic_zero_inference_cost -> {"deterministic": true, "identity": true, "n_inf_params": 0}
+  [PASS] c8_fit_and_expand -> {"tail_classes": [5]}
+  [PASS] m2a_swap_higher_than_correct -> {"spec_correct": 0.0999, "spec_swapped": 0.8999}
+  [PASS] m2b_single_class_09_lt_05 -> {"spec_09": 0.0999, "spec_05": 0.4999}
+  [PASS] m2c_zero_error_matrix_forward_zero_and_finite_grad -> {"spec_loss": 0.0, "grad_finite": true}
+  [PASS] m2d_class_freq_changes_spec -> {"spec_freq_10_5_1": 0.183743, "spec_freq_1_5_10": 0.484575}
+  [PASS] m2e_grad_flow_and_bs_compatible -> {"loss": 1.62822, "spec_loss": 0.66597}
+  [PASS] m2f_tail_only_batch_not_degenerate -> {"loss": 1.70991}
+
+35/35 PASS | VERDICT=PASS
+
+===== _fixed_probe_test.log =====
+The installed version of bitsandbytes was compiled without GPU support. 8-bit optimizers, 8-bit multiplication, and GPU quantization are unavailable.
+== VFM-2026 probe runner CPU E2E tests ==
+  [PASS] t1_token_diag_e2e -> {"folds": 4, "guard_checked_total": 48, "outer_positions_seen": 146, "has_polarity": true, "cotegories_ok": true, "polarity_X": false}
+  [PASS] t2_outer_guard_intercepts_outer_id -> {"raised": true, "msg": "OUTER GUARD VIOLATION: forbidden ids accessed: [0]"}
+[probe] arm0_lora_bs X curve=[{'epoch': 1, 'loss': 0.658614, 'val_macro_f1': 1.0, 'val_tail30_f1': 0.0}] guard_checked=10 viol=0 merge_diff=None
+[probe] arm1_ortho_bs X curve=[{'epoch': 1, 'loss': 0.681213, 'val_macro_f1': 1.0, 'val_tail30_f1': 0.0}] guard_checked=11 viol=0 merge_diff=0.0
+[probe] arm2_ortho_purify_bs X curve=[{'epoch': 1, 'loss': 0.702193, 'val_macro_f1': 1.0, 'val_tail30_f1': 0.0}] guard_checked=11 viol=0 merge_diff=0.0
+[probe] arm3_ortho_purify_cal_bs X curve=[{'epoch': 1, 'loss': 1.032793, 'val_macro_f1': 1.0, 'val_tail30_f1': 0.0}] guard_checked=13 viol=0 merge_diff=0.0
+[probe] arm4_full_vfm2026 X curve=[{'epoch': 1, 'loss': 1.161451, 'val_macro_f1': 1.0, 'val_tail30_f1': 0.0}] guard_checked=13 viol=0 merge_diff=0.0
+[probe] arm0_lora_bs L curve=[{'epoch': 1, 'loss': 1.015642, 'val_macro_f1': 1.0, 'val_tail30_f1': 0.0}] guard_checked=10 viol=0 merge_diff=None
+[probe] arm1_ortho_bs L curve=[{'epoch': 1, 'loss': 1.053913, 'val_macro_f1': 1.0, 'val_tail30_f1': 0.0}] guard_checked=11 viol=0 merge_diff=0.0
+[probe] arm2_ortho_purify_bs L curve=[{'epoch': 1, 'loss': 1.066186, 'val_macro_f1': 1.0, 'val_tail30_f1': 0.0}] guard_checked=11 viol=0 merge_diff=0.0
+[probe] arm3_ortho_purify_cal_bs L curve=[{'epoch': 1, 'loss': 1.933766, 'val_macro_f1': 0.0, 'val_tail30_f1': 0.0}] guard_checked=13 viol=0 merge_diff=0.0
+[probe] arm4_full_vfm2026 L curve=[{'epoch': 1, 'loss': 2.110957, 'val_macro_f1': 0.0, 'val_tail30_f1': 0.0}] guard_checked=13 viol=0 merge_diff=0.0
+  [PASS] t3_fast_probe_5arm_e2e -> {"n_runs": 10, "arms": ["arm0_lora_bs", "arm1_ortho_bs", "arm2_ortho_purify_bs", "arm3_ortho_purify_cal_bs", "arm4_full_vfm2026"], "finite_all": true, "guard_all_ok": true, "outer_positions_seen": 185}
+  [PASS] t4_merge_weights_forward_consistency -> {"merge_max_abs_diffs": {"arm0_lora_bs|X": null, "arm1_ortho_bs|X": 0.0, "arm2_ortho_purify_bs|X": 0.0, "arm3_ortho_purify_cal_bs|X": 0.0, "arm4_full_vfm2026|X": 0.0}, "lt_1e-5": true}
+  [PASS] t5_trainable_and_infer_extra_params -> {"trainable": {"arm0_lora_bs": 115318, "arm1_ortho_bs": 90870, "arm2_ortho_purify_bs": 92409, "arm3_ortho_purify_cal_bs": 92409, "arm4_full_vfm2026": 205945}, "infer_extra": {"arm0_lora_bs": 24576, "arm1_ortho_bs": 0, "arm2_ortho_purify_bs": 1539, "arm3_ortho_purify_cal_bs": 1539, "arm4_full_vfm2026
+  [PASS] t6_calibrator_inner_only_zero_inference_params -> {"arm3_ortho_purify_cal_bs|X": {"scope_fold": "X", "scope_round": 0, "n_samples": 72, "n_inference_params": 0, "outer_guard_checked": 3, "n_tail_classes_present": null}, "arm4_full_vfm2026|X": {"scope_fold": "X", "scope_round": 0, "n_samples": 72, "n_inference_params": 0, "outer_guard_checked": 3, "
+  [PASS] t7_seed_order_independent_init_sha -> {"detail": {"arm0_lora_bs": {"equal": true, "init8": "9f498b8a", "head8": "977b9b9b", "adapter8": "76bb7d70"}, "arm1_ortho_bs": {"equal": true, "init8": "01dd4816", "head8": "977b9b9b", "adapter8": "276f7eea"}, "arm2_ortho_purify_bs": {"equal": true, "init8": "be7029f4", "head8": "977b9b9b", "adapte
+  [PASS] t8_strict_json_allow_nan_false -> {"jsonl_clean": true, "jdump_rejects_nan": true}
+  [PASS] t9_outer_guard_intercepts_label_read -> {"raised": true, "msg": "OUTER GUARD VIOLATION: forbidden ids accessed: [0]"}
+  [PASS] t10_accum_sample_weighted_loss_equal -> {"max_abs_grad_diff": 0.0, "scale16": 0.8, "scale4": 0.2}
+  [PASS] t11_accum_window_flush_odd_microbatch -> {"adam_steps": 1, "expected": 1, "grad_accum": 2, "micro_bs": 16, "n_train": 20}
+  [PASS] t12_arm4_grad_accum_assert -> {"raised": true, "msg": "ARM4_GRAD_ACCUM_MUST_BE_1"}
+  [PASS] t13_pred_range_assert_blocks_neg_and_oob -> {"neg_blocked": true, "oob_blocked": true, "valid_ok": true}
+  [PASS] t14_p0_1_noncontiguous_ids_tail_augment_backward -> {"has_real_id_gt_118": true, "tail_classes": [0], "n_tail_augmented": 1, "n_counterfactual": 8, "cf_y_in_range": true, "backward_finite": true}
+  [PASS] t15_p0_3_outer_label_perturbation_invariance -> {"sha_equal": true, "tail_equal": true, "cf_equal": true, "sha8": "db872fac"}
+  [PASS] t16_tail30_curve_not_all_none -> {"n_points": 10, "any_nonzero": false, "all_numeric": true}
+
+16/16 PASS | VERDICT=PASS
+
+
+=== MODULES_RC=0 PROBE_RC=0 EXIT_CODE=0 ===
