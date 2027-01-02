@@ -1,0 +1,91 @@
+{
+ "meta": {
+  "arch": "exp022_e4_d_cpu_regression_report_v1",
+  "at_utc": "2027-01-02T06:47:51Z",
+  "branch": "feat/exp022-e4-psrg-prep",
+  "head": "d94302ba1f6c4da5318589b8ff6510107e928790",
+  "note": "本报告为 Gate E4-D 的**只读/纯 CPU 现状核验**，未改动 E4 源码"
+ },
+ "environment": {
+  "python": "3.10.22",
+  "numpy": "1.26.4",
+  "torch": "2.5.1+cu121",
+  "cuda_visible_devices": "",
+  "real_image_reads": 0,
+  "gpu_bytes": 0
+ },
+ "D1_A_plus_inherit": {
+  "status": "NOT_WIRED",
+  "verified": {
+   "config_inherit_map_present": true,
+   "inherit_map": {
+    "e4_attn_ce": "e3_nocontrast",
+    "e4_attn_supcon": "e3_supcon",
+    "e4_psrg_ce": "e3_nocontrast",
+    "e4_psrg_supcon": "e3_supcon",
+    "e4_psrg_rc_supcon": "e3_supcon",
+    "e4_edge_supcon": "e3_supcon"
+   },
+   "enumerate_runs_e4_accepts_hyper_resolver": true,
+   "optionb_selection_json_path": "/home/lhdx/r08/exp022_optionb/experiments/exp_022_universal_vision_baselines/runs_optionb/selection.json",
+   "optionb_selection_sha256": "ae681aaac2139c384c0b77dc0537e47c63e7dc784776fd0fc50dc5b99013b07c",
+   "expected_sha256": "ae681aaac2139c384c0b77dc0537e47c63e7dc784776fd0fc50dc5b99013b07c",
+   "sha256_match": true,
+   "selection_sha256_bound_in_code": false
+  },
+  "gaps": [
+   "no hyper_resolver wired to selection.json",
+   "no SHA256 assert ae681aaa... in runner/config",
+   "main() has no inner/select/outer stages (only dry-run/params)"
+  ]
+ },
+ "D2_stats_protocol": {
+  "status": "NOT_IMPLEMENTED",
+  "verified": {
+   "spec_mentions_inner_train_bucket_vs_frozen_bucket": true
+  },
+  "gaps": [
+   "no inner-train bucket vs Option B frozen bucket separation code",
+   "no seen_only metric aligned with Option B",
+   "no 10000 Group-Cluster bootstrap/Holm code in E4 runner (only spec text)"
+  ]
+ },
+ "D3_governance": {
+  "status": "PARTIAL",
+  "present": [
+   "e4_guard path guard (rejects runs_optionb)",
+   "atomic_write_json_e4",
+   "append_record_e4",
+   "ledger_event_e4",
+   "recover_transactions_e4",
+   "verify_record_artifacts_e4",
+   "load_done_e4",
+   "strict_json allow_nan=False",
+   "e4_protocol_fingerprint binds config/psrg/runner/base_runner/augment"
+  ],
+  "gaps": [
+   "fingerprint does NOT bind RC module (exp022_e4_rc_supcon.py), selection.json sha, asset shas",
+   "no single-writer lock function in E4 runner (0 occurrences of single_writer)",
+   "outer isolation audit not wired (isolation_audit referenced only once)",
+   "duplicate-task interception / budget billing not implemented for production stages"
+  ]
+ },
+ "D4_regression": {
+  "status": "PARTIAL",
+  "verified_now_on_server": {
+   "existing_cpu_tests": "26/26 PASS | VERDICT=PASS | real_image_reads=0 | gpu_bytes=0 (workspace /home/lhdx/r08/exp022_e4_psrg, CUDA_VISIBLE_DEVICES='')",
+   "dry_run": "PASS n_runs=288 inner=216 outer=72 per_arm 48×6"
+  },
+  "absent": [
+   "synthetic full E2E (inner→select→outer→isolation audit)",
+   "tamper Fail-Closed tests",
+   "interrupt/resume idempotency tests",
+   "prediction consistency tests"
+  ],
+  "ablation_lock": {
+   "rc_direct_ablation": "e4_psrg_rc_supcon − e4_psrg_supcon",
+   "overall_gain": "e4_psrg_rc_supcon vs e3_supcon (overall)"
+  }
+ },
+ "verdict": "PARTIAL (E4-B prep intact; E4-D wiring not implemented in this round)"
+}
