@@ -1,0 +1,58 @@
+The installed version of bitsandbytes was compiled without GPU support. 8-bit optimizers, 8-bit multiplication, and GPU quantization are unavailable.
+== P2-2026 CPU tests ==
+  [PASS] t1_dry_run_420 -> {"n_runs": 420, "per": {"lift_plus": [72, 12, 84], "soma": [72, 12, 84], "ttr": [72, 12, 84], "geco": [72, 12, 84], "h2t": [72, 12, 84]}}
+  [PASS] t2_five_methods_forward_backward_finite -> {"lift_plus": {"score": 0.0, "loss": 3.362222, "trainable": 115318}, "soma": {"score": 0.0, "loss": 2.528716, "trainable": 90870}, "ttr": {"score": 0.0, "loss": 1.888376, "trainable": 115318}, "geco": {"score": 1.0, "loss": 1.143202, "trainable": 115320}, "h2t": {"score": 0.0, "loss": 5.227323, "tra
+  [PASS] t3_merge_weights_lt_1e-5 -> {"soma_merge_diff": 0.0, "lift_merge_diff": 4.76837158203125e-07}
+  [PASS] t4_ttr_hook_active_zero_params -> {"hook_calls": 3, "intervened_tokens": 576, "blocks": [11], "topk": 16, "scale": 0.5, "added_params": 0}
+  [PASS] t5_outer_guard_image_and_label -> {"image_blocked": true, "label_blocked": true}
+  [PASS] t6_seed_order_independent_init_sha -> {"lift_plus": {"equal": true, "init8": "3e37da60", "head8": "326746db"}, "soma": {"equal": true, "init8": "01dd4816", "head8": "68fa9b41"}, "ttr": {"equal": true, "init8": "254bc95f", "head8": "c6e49d6e"}, "geco": {"equal": true, "init8": "72c0d072", "head8": "b616c4ac"}, "h2t": {"equal": true, "ini
+  [PASS] t7_selection_fail_closed -> {"valid": true, "errs": {"missing": "MISSING_CANDIDATE soma s42 X {'rank': 8}", "dup": "BAD_ROUNDS soma s42 X {'rank': 8} rounds=[0, 0, 1,", "oldver": "OLD_VERSION_RECORDS soma s42 X: 6"}, "tamper": "SELECTION_CACHE_TAMPER soma: on-disk selection != recomputed"}
+  [PASS] t8_accum_sample_weight_equal -> {"max_abs_grad_diff": 0.0, "scale16": 0.8, "scale4": 0.2}
+  [PASS] t9_summary_strict_6_negatives -> {"good_complete": true, "good_checks": {"inner_count_exact": true, "outer_12_unique_pairs": true, "pred_files_exist_12": true, "pred_sha256_match": true, "pred_rows_exact_frozen": true, "sample_ids_labels_consistent": true}, "bad_complete": {"dup_pair": false, "missing_inner": false, "trunc_pred": f
+  [PASS] t10_strict_json -> {"jsonl_clean": true, "jdump_rejects_nan": true}
+[run] inner lift_plus s42 X r0 cfg={'tau': 0.5} score=0.0 wall=0.9s
+[run] inner lift_plus s42 X r0 cfg={'tau': 1.0} score=0.0 wall=0.7s
+[run] inner lift_plus s42 X r1 cfg={'tau': 0.5} score=0.0 wall=0.7s
+[run] inner lift_plus s42 X r1 cfg={'tau': 1.0} score=0.0 wall=0.9s
+[run] inner lift_plus s42 X r2 cfg={'tau': 0.5} score=0.0 wall=0.8s
+[run] inner lift_plus s42 X r2 cfg={'tau': 1.0} score=0.0 wall=0.7s
+[select] lift_plus verified 1 groups
+[run] outer lift_plus s42 X ep=1 wall=0.5s alloc=None infer=10.1981ms/img
+[run] inner soma s42 X r0 cfg={'rank': 8} score=0.0 wall=1.0s
+[run] inner soma s42 X r0 cfg={'rank': 16} score=0.0 wall=1.0s
+[run] inner soma s42 X r1 cfg={'rank': 8} score=0.0 wall=1.0s
+[run] inner soma s42 X r1 cfg={'rank': 16} score=0.0 wall=1.0s
+[run] inner soma s42 X r2 cfg={'rank': 8} score=0.0 wall=1.0s
+[run] inner soma s42 X r2 cfg={'rank': 16} score=0.0 wall=1.0s
+[select] soma verified 1 groups
+[run] outer soma s42 X ep=1 wall=0.9s alloc=None infer=8.7808ms/img
+[run] inner ttr s42 X r0 cfg={'ttr_scale': 0.5} score=0.0 wall=0.4s
+[run] inner ttr s42 X r0 cfg={'ttr_scale': 1.0} score=0.0 wall=0.4s
+[run] inner ttr s42 X r1 cfg={'ttr_scale': 0.5} score=0.0 wall=0.4s
+[run] inner ttr s42 X r1 cfg={'ttr_scale': 1.0} score=0.0 wall=0.4s
+[run] inner ttr s42 X r2 cfg={'ttr_scale': 0.5} score=0.0 wall=0.4s
+[run] inner ttr s42 X r2 cfg={'ttr_scale': 1.0} score=0.0 wall=0.4s
+[select] ttr verified 1 groups
+[run] outer ttr s42 X ep=1 wall=0.3s alloc=None infer=9.48ms/img
+[run] inner geco s42 X r0 cfg={'geco_lambda': 0.05} score=1.0 wall=0.5s
+[run] inner geco s42 X r0 cfg={'geco_lambda': 0.1} score=1.0 wall=0.5s
+[run] inner geco s42 X r1 cfg={'geco_lambda': 0.05} score=1.0 wall=0.5s
+[run] inner geco s42 X r1 cfg={'geco_lambda': 0.1} score=1.0 wall=0.5s
+[run] inner geco s42 X r2 cfg={'geco_lambda': 0.05} score=1.0 wall=0.5s
+[run] inner geco s42 X r2 cfg={'geco_lambda': 0.1} score=1.0 wall=0.4s
+[select] geco verified 1 groups
+[run] outer geco s42 X ep=1 wall=0.4s alloc=None infer=9.2099ms/img
+[run] inner h2t s42 X r0 cfg={'rho': 0.1} score=0.0 wall=0.5s
+[run] inner h2t s42 X r0 cfg={'rho': 0.3} score=0.0 wall=0.5s
+[run] inner h2t s42 X r1 cfg={'rho': 0.1} score=0.0 wall=0.5s
+[run] inner h2t s42 X r1 cfg={'rho': 0.3} score=0.0 wall=0.5s
+[run] inner h2t s42 X r2 cfg={'rho': 0.1} score=0.0 wall=0.5s
+[run] inner h2t s42 X r2 cfg={'rho': 0.3} score=0.0 wall=0.5s
+[select] h2t verified 1 groups
+[run] outer h2t s42 X ep=1 wall=0.4s alloc=None infer=9.7261ms/img
+[select] soma verified 1 groups
+  [PASS] t11_e2e_5methods_select_outer_resume -> {"rc": {"lift_plus": 0, "soma": 0, "ttr": 0, "geco": 0, "h2t": 0}, "per_method": {"lift_plus": {"inner": 6, "outer": 1}, "soma": {"inner": 6, "outer": 1}, "ttr": {"inner": 6, "outer": 1}, "geco": {"inner": 6, "outer": 1}, "h2t": {"inner": 6, "outer": 1}}, "pred_files": 5, "rows_ok": true, "selection
+
+11/11 PASS | VERDICT=PASS
+
+=== EXIT_CODE=0 ===
