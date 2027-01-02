@@ -16,7 +16,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from vfm2026_modules import (  # noqa: E402
     ConfusionSpectralProtoLoss, CrossCarrierRiskBoundedCalibrator,
-    FreqArtifactTokenPurifier, OrthogonalSubspaceAdapter)
+    FreqArtifactTokenPurifier, OrthogonalSubspaceAdapter, OuterGuard)
 
 torch.manual_seed(0)
 RESULTS = {}
@@ -75,48 +75,61 @@ def test_adapter():
     leak2 = float((dW2 @ ad.V_top).abs().max() + (ad.U_top.T @ dW2).abs().max())
     rec("a7_after_step_still_orthogonal", leak2 < 1e-4 and float(dW2.abs().sum()) > 0,
         {"max_leak": leak2, "delta_norm": float(dW2.norm())})
+    # 初始化 SHA 与随机种子/构建顺序无关（逐字节可复现）
+    torch.manual_seed(0)
+    Wr = torch.randn(16, 24)
+    lr_ = nn.Linear(24, 16); lr_.weight.data.copy_(Wr); lr_.bias.data.zero_()
+    torch.manual_seed(11)
+    adA = OrthogonalSubspaceAdapter(lr_, k=5, rank=4)
+    torch.manual_seed(999); torch.randn(7777)
+    adB = OrthogonalSubspaceAdapter(lr_, k=5, rank=4)
+    _ = OrthogonalSubspaceAdapter(nn.Linear(9, 9), k=2, rank=2)   # 不同调用顺序干扰
+    torch.rand(321)
+    adC = OrthogonalSubspaceAdapter(lr_, k=5, rank=4)
+    shaA, shaB, shaC = adA.state_sha256(), adB.state_sha256(), adC.state_sha256()
+    rec("a8_init_state_sha256_seed_order_independent",
+        shaA == shaB == shaC and len(shaA) == 64,
+        {"equal": shaA == shaB == shaC, "sha8": shaA[:8],
+         "AB_equal": shaA == shaB, "AC_equal": shaA == shaC})
 
 
 # --------------------------------------------------------------------------- #
 # M1b FreqArtifactTokenPurifier（合成抗噪极性）
 # --------------------------------------------------------------------------- #
 def _synthetic_maps(seed=3, D=32):
-    """五类 16×16 token 特征图（固定合成，不读真实图像）。"""
+    """七类 16×16 合成 token 特征图（固定合成，不读真实图像）：
+    clear_stroke / sparse_stroke / crossed_stroke / hf_texture / periodic_stripes /
+    linear_crack_single_side / random_noise。"""
     rng = np.random.default_rng(seed); g = 16
     base_dir = rng.normal(size=(g * g, D)).astype(np.float32)
     base_dir /= np.linalg.norm(base_dir, axis=1, keepdims=True) + 1e-8
     dirs = torch.from_numpy(base_dir)
-
-    def mk(norm_map, jitter_sigma=0.0, extra=None):
-        nm = np.asarray(norm_map, dtype=np.float32).copy()
-        nm = nm + rng.normal(0, jitter_sigma, size=nm.shape).astype(np.float32)
-        if extra is not None:
-            nm = nm + extra
-        nm = np.clip(nm, 0.05, None)
-        v = dirs * torch.from_numpy(nm).view(-1, 1)
-        return v.unsqueeze(0)
-
-    # 1. 清晰连续笔画：2px 宽、横跨 10 个 grid 的连续粗线（低墨迹只占 ~8%）
-    nm1 = np.ones((g, g), np.float32)
-    nm1[7:9, 3:13] = 1.07
-    clear = mk(nm1, jitter_sigma=0.02)
-    # 2. 稀疏细笔画：1px 宽、5 个 grid 的短细线（低墨迹 ~1.9%）
-    nm2 = np.ones((g, g), np.float32)
-    nm2[8, 4:12] = 1.08
-    sparse = mk(nm2, jitter_sigma=0.008)
-    # 3. 高频拓片底纹：棋盘（Nyquist）纹理 + 范数抖动
     yy, xx = np.meshgrid(np.arange(g), np.arange(g), indexing="ij")
     chk = ((yy + xx) % 2) * 2.0 - 1.0
-    nm3 = 1.0 + 0.25 * chk
-    tex = mk(nm3, jitter_sigma=0.03)
-    # 4. 周期条纹/骨裂：period-2 条纹
-    nm4 = 1.0 + 0.25 * (((xx % 2) * 2.0 - 1.0))
-    stripes = mk(nm4, jitter_sigma=0.03)
-    # 5. 纯随机噪声：独立随机范数 + 大幅抖动（平谱）
-    nm5 = 1.0 + np.abs(rng.normal(0, 0.15, size=(g, g))).astype(np.float32)
-    noise = mk(nm5, jitter_sigma=0.15)
-    return {"clear_stroke": clear, "sparse_stroke": sparse, "hf_texture": tex,
-            "periodic_stripes": stripes, "random_noise": noise}
+
+    def mk(norm_map, jitter_sigma=0.0):
+        nm = np.asarray(norm_map, dtype=np.float32).copy()
+        nm = np.clip(nm + rng.normal(0, jitter_sigma, size=nm.shape).astype(np.float32), 0.05, None)
+        return (dirs * torch.from_numpy(nm).view(-1, 1)).unsqueeze(0)
+
+    nm1 = np.ones((g, g), np.float32); nm1[7:9, 3:13] = 1.07
+    clear = mk(nm1, 0.02)
+    nm2 = np.ones((g, g), np.float32); nm2[8, 4:12] = 1.08
+    sparse = mk(nm2, 0.008)
+    nm3 = np.ones((g, g), np.float32); nm3[7:9, 3:13] = 1.07; nm3[3:13, 7:9] = 1.07
+    crossed = mk(nm3, 0.02)
+    nm4 = 1.0 + 0.25 * chk
+    tex = mk(nm4, 0.03)
+    nm5 = 1.0 + 0.25 * ((xx % 2) * 2.0 - 1.0)
+    stripes = mk(nm5, 0.03)
+    nm6 = np.ones((g, g), np.float32)
+    nm6[:, 8:] = 1.0 + 0.25 * chk[:, 8:]          # 单边高频骨裂/伪影（右半侧）
+    crack = mk(nm6, 0.02)
+    nm7 = 1.0 + np.abs(rng.normal(0, 0.15, size=(g, g))).astype(np.float32)
+    noise = mk(nm7, 0.15)
+    return {"clear_stroke": clear, "sparse_stroke": sparse, "crossed_stroke": crossed,
+            "hf_texture": tex, "periodic_stripes": stripes,
+            "linear_crack_single_side": crack, "random_noise": noise}
 
 
 def test_purifier():
@@ -136,15 +149,18 @@ def test_purifier():
                                                       "low_ratio": round(float(aux["low_ratio"].mean()), 4)}}
         print(f"  [{'PASS' if ok_fin else 'FAIL'}] p0_{k} -> gate_mean={gm:.4f} "
               f"norm={float(aux['gate_norm_mean'].mean()):.4f} low_ratio={float(aux['low_ratio'].mean()):.4f}")
-    # 极性：清晰/稀疏 > 高频底纹/周期条纹/随机噪声
-    bad = ["hf_texture", "periodic_stripes", "random_noise"]
-    ok_pol = (gates["clear_stroke"] > max(gates[b] for b in bad) + 0.05
-              and gates["sparse_stroke"] > max(gates[b] for b in bad) + 0.05)
-    rec("p1_polarity_clear_sparse_gt_all_noise", ok_pol, {"gates": {k: round(v, 4) for k, v in gates.items()}})
-    rec("p2_polarity_margins", all(gates["clear_stroke"] > gates[b] for b in bad)
-        and all(gates["sparse_stroke"] > gates[b] for b in bad),
-        {"clear_minus_max_noise": round(gates["clear_stroke"] - max(gates[b] for b in bad), 4),
-         "sparse_minus_max_noise": round(gates["sparse_stroke"] - max(gates[b] for b in bad), 4)})
+    # 极性（严格）：清晰/稀疏/交叉笔画 显著高于 高频底纹/周期条纹/单边骨裂/随机噪声
+    strokes = ["clear_stroke", "sparse_stroke", "crossed_stroke"]
+    bad = ["hf_texture", "periodic_stripes", "linear_crack_single_side", "random_noise"]
+    min_stroke = min(gates[s] for s in strokes); max_bad = max(gates[b] for b in bad)
+    ok_pol = all(gates[s] > gates[b] + 0.05 for s in strokes for b in bad)
+    rec("p1_polarity_7class_strokes_gt_interference", ok_pol,
+        {"gates_7class": {k: round(v, 4) for k, v in gates.items()}})
+    rec("p2_polarity_margins", min_stroke > max_bad,
+        {"min_stroke": round(min_stroke, 4), "max_interference": round(max_bad, 4),
+         "margin": round(min_stroke - max_bad, 4),
+         "stroke_gates": {s: round(gates[s], 4) for s in strokes},
+         "interference_gates": {b: round(gates[b], 4) for b in bad}})
     # 反向/梯度：tokens 输入梯度 & 模块参数梯度均有限且非零
     v = maps["clear_stroke"].clone().requires_grad_(True)
     out, aux = pur(v)
@@ -198,21 +214,25 @@ def _synth_features(seed=5, D=16, C=6, S=3, n_per=6):
 def test_calibrator():
     feats, labs, srcs, ids, centers, sd1, sd2 = _synth_features()
     forbidden = set(int(x) for x in ids[:3])                      # 模拟越权
-    cal = CrossCarrierRiskBoundedCalibrator(top_k=3, shrink=0.05, forbidden_ids=forbidden)
-    # 越权必报错
+    cal = CrossCarrierRiskBoundedCalibrator(top_k=3, shrink=0.05)
+    # 越权必报错（真实 OuterGuard 对象）
+    g_bad = OuterGuard(forbidden)
     raised = False
     try:
-        cal.fit(feats, labs, srcs, ids, forbidden_ids=forbidden)
+        cal.fit(feats, labs, srcs, ids, guard=g_bad, fold="X", round=0)
     except RuntimeError as e:
         raised = "OUTER GUARD VIOLATION" in str(e)
-    rec("c1_outer_guard_raises_on_forbidden", raised, {"raised": raised})
+    rec("c1_outer_guard_raises_on_forbidden", raised,
+        {"raised": raised, "guard_checked": g_bad.checked, "guard_violations": g_bad.violations})
     # 正常 fit：只用允许的 inner ids
     allowed = [i for i in ids if int(i) not in forbidden]
     keep = np.array([int(i) not in forbidden for i in ids])
+    g_ok = OuterGuard(forbidden)
     meta = cal.fit(feats[keep], labs[keep], [srcs[i] for i in range(len(srcs)) if keep[i]],
-                   allowed, forbidden_ids=forbidden)
-    rec("c2_fit_inner_only", meta["n_samples"] == int(keep.sum()) and meta["n_multi_source_pairs"] > 0,
-        meta)
+                   allowed, guard=g_ok, fold="X", round=0)
+    rec("c2_fit_inner_only", meta["n_samples"] == int(keep.sum()) and meta["n_multi_source_pairs"] > 0
+        and meta.get("scope_fold") == "X" and meta.get("scope_round") == 0
+        and meta.get("outer_guard_checked") == 1, meta)
     # tail 类（单来源）：采样
     C = labs.max() + 1
     tail_c = int(C - 1)
@@ -228,9 +248,10 @@ def test_calibrator():
     # 近形方向（comp 属于 top_k）方差应严格被压低
     topk = cal.suppress_info.get(tail_c, {}).get("top_k_neighbors", [])
     in_topk = comp in topk
-    rec("c4_competitor_variance_suppressed", in_topk and var["suppressed"] < var["orig"] * 0.999 + 1e-12,
+    rec("c4_competitor_variance_suppressed", in_topk and var["suppressed"] < 0.5 * var["orig"] + 1e-12,
         {"competitor": comp, "in_topk": in_topk, "var_orig": round(var["orig"], 6),
-         "var_suppressed": round(var["suppressed"], 6), "topk": topk})
+         "var_suppressed": round(var["suppressed"], 6),
+         "suppress_ratio": round(var["suppressed"] / max(var["orig"], 1e-12), 6), "topk": topk})
     # 正交方向方差保持 > 0
     orth = torch.randn(d.shape[0]); orth = orth - (orth @ d) * d; orth = orth / orth.norm().clamp_min(1e-8)
     var_o = cal.variance_along(tail_c, orth)
@@ -254,7 +275,8 @@ def test_calibrator():
                                                                 "n_inf_params": cal.n_inference_params()})
     # fit_and_expand 全尾类
     exp = cal.fit_and_expand(feats[keep], labs[keep], [srcs[i] for i in range(len(srcs)) if keep[i]],
-                             allowed, tail_classes=[tail_c], n_per_class=4, seed=1, forbidden_ids=forbidden)
+                             allowed, tail_classes=[tail_c], n_per_class=4, seed=1,
+                             guard=OuterGuard(forbidden), fold="X", round=0)
     rec("c8_fit_and_expand", tail_c in exp["expanded"] and exp["expanded"][tail_c]["features"].shape[0] == 4,
         {"tail_classes": list(exp["expanded"].keys())})
 

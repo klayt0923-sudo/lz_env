@@ -23,3 +23,9 @@ git -c http.proxy=http://127.0.0.1:7890 -c https.proxy=http://127.0.0.1:7890 clo
 # 已上传目录 /home/lhdx/r08/ref_repos_2025_2026/（含 .git，浅克隆）；
 # 失败：CAR -> fatal: repository 'https://github.com/misswayguy/CAR/' not found
 ```
+
+## 二次核验（2027-01-02 17:38 CST，本次任务复跑）
+- 参考区 7 个仓库仍在 `/home/lhdx/r08/ref_repos_2025_2026/`，`git rev-parse HEAD` 与上表完全一致（GeCo `5c5f12ac…`、GPA `bf726d0a…`、H2T `e0c84923…`、LAST-ViT `cdeb884a…`、LIFT-plus `ea555ea6…`、SoMA `7ea8c0e7…`、test-time-registers `860df435…`）。
+- `CAR` 再次核验：经本地代理 `git ls-remote https://github.com/misswayguy/CAR` → `remote: Repository not found.` / `fatal: repository ... not found`（**仍为 404，无代码可拉取**）。
+- `Geometric-Prototype-Alignment` 仍仅 `README.md`（188K，无 `.py`）。
+- 结论与适配难度与原表一致：SoMA 中 / LAST-ViT 中 / test-time-registers 低 / CAR N/A / LIFT-plus 中 / H2T 高 / GeCo 高 / GPA N/A（无代码）。

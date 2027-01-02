@@ -1,11 +1,11 @@
 {
  "suite": "vfm2026_proto_cpu_tests",
- "at": "2027-01-02 17:14:47",
+ "at": "2027-01-02 17:38:11",
  "torch": "2.5.1+cu121",
  "numpy": "1.26.4",
- "elapsed_sec": 1.14,
- "n_checks": 30,
- "n_pass": 30,
+ "elapsed_sec": 1.05,
+ "n_checks": 33,
+ "n_pass": 33,
  "all_pass": true,
  "results": {
   "a1_trainable_only_residual": {
@@ -63,6 +63,15 @@
     "delta_norm": 0.2130260020494461
    }
   },
+  "a8_init_state_sha256_seed_order_independent": {
+   "ok": true,
+   "detail": {
+    "equal": true,
+    "sha8": "3a8ffb72",
+    "AB_equal": true,
+    "AC_equal": true
+   }
+  },
   "p0_clear_stroke": {
    "ok": true,
    "detail": {
@@ -79,47 +88,77 @@
     "low_ratio": 0.4042
    }
   },
+  "p0_crossed_stroke": {
+   "ok": true,
+   "detail": {
+    "gate_mean": 0.9937,
+    "gate_norm_mean": 0.9949,
+    "low_ratio": 0.571
+   }
+  },
   "p0_hf_texture": {
    "ok": true,
    "detail": {
     "gate_mean": 0.0006,
-    "gate_norm_mean": 0.9942,
-    "low_ratio": 0.0023
+    "gate_norm_mean": 0.9936,
+    "low_ratio": 0.0031
    }
   },
   "p0_periodic_stripes": {
    "ok": true,
    "detail": {
     "gate_mean": 0.0006,
-    "gate_norm_mean": 0.994,
-    "low_ratio": 0.003
+    "gate_norm_mean": 0.9945,
+    "low_ratio": 0.0026
+   }
+  },
+  "p0_linear_crack_single_side": {
+   "ok": true,
+   "detail": {
+    "gate_mean": 0.0006,
+    "gate_norm_mean": 0.9937,
+    "low_ratio": 0.0029
    }
   },
   "p0_random_noise": {
    "ok": true,
    "detail": {
-    "gate_mean": 0.1309,
+    "gate_mean": 0.0506,
     "gate_norm_mean": 0.9967,
-    "low_ratio": 0.2244
+    "low_ratio": 0.1829
    }
   },
-  "p1_polarity_clear_sparse_gt_all_noise": {
+  "p1_polarity_7class_strokes_gt_interference": {
    "ok": true,
    "detail": {
-    "gates": {
+    "gates_7class": {
      "clear_stroke": 0.9927,
      "sparse_stroke": 0.9164,
+     "crossed_stroke": 0.9937,
      "hf_texture": 0.0006,
      "periodic_stripes": 0.0006,
-     "random_noise": 0.1309
+     "linear_crack_single_side": 0.0006,
+     "random_noise": 0.0506
     }
    }
   },
   "p2_polarity_margins": {
    "ok": true,
    "detail": {
-    "clear_minus_max_noise": 0.8618,
-    "sparse_minus_max_noise": 0.7855
+    "min_stroke": 0.9164,
+    "max_interference": 0.0506,
+    "margin": 0.8658,
+    "stroke_gates": {
+     "clear_stroke": 0.9927,
+     "sparse_stroke": 0.9164,
+     "crossed_stroke": 0.9937
+    },
+    "interference_gates": {
+     "hf_texture": 0.0006,
+     "periodic_stripes": 0.0006,
+     "linear_crack_single_side": 0.0006,
+     "random_noise": 0.0506
+    }
    }
   },
   "p3_grad_finite_nonzero": {
@@ -145,7 +184,9 @@
   "c1_outer_guard_raises_on_forbidden": {
    "ok": true,
    "detail": {
-    "raised": true
+    "raised": true,
+    "guard_checked": 1,
+    "guard_violations": 3
    }
   },
   "c2_fit_inner_only": {
@@ -154,7 +195,12 @@
     "n_samples": 93,
     "n_classes": 6,
     "n_multi_source_pairs": 15,
-    "dim": 16
+    "dim": 16,
+    "scope_fold": "X",
+    "scope_round": 0,
+    "outer_guard_checked": 1,
+    "outer_guard_forbidden_n": 3,
+    "scope_note": "Inner Train only (当前折/当前轮)；startive: no global cross-fold scan"
    }
   },
   "c3_tail_class_single_source_known": {
@@ -173,6 +219,7 @@
     "in_topk": true,
     "var_orig": 0.004812,
     "var_suppressed": -0.0,
+    "suppress_ratio": -0.0,
     "topk": [
      2,
      3,

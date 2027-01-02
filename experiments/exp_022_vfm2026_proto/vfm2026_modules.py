@@ -21,14 +21,32 @@
 """
 from __future__ import annotations
 
+import hashlib
 import math
 
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-__all__ = ["OrthogonalSubspaceAdapter", "FreqArtifactTokenPurifier",
+__all__ = ["OuterGuard", "OrthogonalSubspaceAdapter", "FreqArtifactTokenPurifier",
            "CrossCarrierRiskBoundedCalibrator", "ConfusionSpectralProtoLoss"]
+
+
+class OuterGuard:
+    """真实 OuterGuard：Inner 访问中若出现任何被禁 Outer 测试索引，立即 RuntimeError（并计数）。"""
+
+    def __init__(self, forbidden_ids=None):
+        self.forbidden = set(int(x) for x in (forbidden_ids or []))
+        self.checked = 0
+        self.violations = 0
+
+    def check(self, ids):
+        self.checked += 1
+        bad = sorted(set(int(x) for x in ids) & self.forbidden)
+        if bad:
+            self.violations += len(bad)
+            raise RuntimeError(f"OUTER GUARD VIOLATION: forbidden ids accessed: {bad[:8]}")
+        return True
 
 
 # =========================================================================== #
@@ -111,6 +129,20 @@ class OrthogonalSubspaceAdapter(nn.Module):
 
     def n_trainable(self) -> int:
         return int(self.A.numel())
+
+    def state_sha256(self) -> str:
+        """初始化状态 SHA256（SVD 基 + 冻结权重 + A 初值）：用于种子/构建顺序无关的逐字节复现校验。"""
+        h = hashlib.sha256()
+        for name in ("W0", "U_top", "S_top", "V_top", "U_sec", "V_sec"):
+            t = getattr(self, name)
+            h.update(name.encode("utf-8"))
+            h.update(t.detach().cpu().float().contiguous().numpy().tobytes())
+        h.update(b"A")
+        h.update(self.A.detach().cpu().float().contiguous().numpy().tobytes())
+        if self.bias is not None:
+            h.update(b"bias")
+            h.update(self.bias.detach().cpu().float().contiguous().numpy().tobytes())
+        return h.hexdigest()
 
     def param_report(self) -> dict:
         return {"k": self.k, "rank": self.rank, "n_trainable_residual": self.n_trainable(),
@@ -224,11 +256,13 @@ class CrossCarrierRiskBoundedCalibrator:
     """
 
     def __init__(self, top_k: int = 3, shrink: float = 0.1, eps: float = 1e-6,
-                 forbidden_ids=None) -> None:
+                 forbidden_ids=None, guard=None) -> None:
         self.top_k = int(top_k)
         self.shrink = float(shrink)
         self.eps = float(eps)
         self.forbidden_ids = set(int(x) for x in (forbidden_ids or []))
+        self.outer_guard = guard if guard is not None else (
+            OuterGuard(self.forbidden_ids) if self.forbidden_ids else OuterGuard(set()))
         self.centroids = None
         self.class_sources = None
         self.sigma_shift = None
@@ -238,9 +272,7 @@ class CrossCarrierRiskBoundedCalibrator:
 
     # ---------- guard ----------
     def _guard(self, ids) -> None:
-        bad = sorted(set(int(x) for x in ids) & self.forbidden_ids)
-        if bad:
-            raise RuntimeError(f"OUTER GUARD VIOLATION: forbidden ids accessed: {bad[:8]}")
+        self.outer_guard.check(ids)
 
     @staticmethod
     def _l2(x: torch.Tensor, eps: float = 1e-8) -> torch.Tensor:
@@ -248,9 +280,13 @@ class CrossCarrierRiskBoundedCalibrator:
 
     # ---------- fit（仅 Inner Train） ----------
     def fit(self, features: torch.Tensor, labels: torch.Tensor, sources, sample_ids,
-            forbidden_ids=None) -> dict:
+            forbidden_ids=None, guard=None, fold=None, round=None) -> dict:
+        """仅当前折/当前轮 Inner Train：guard 越权即报错；meta 记录作用域 fold/round。"""
+        if guard is not None:
+            self.outer_guard = guard
         if forbidden_ids is not None:
             self.forbidden_ids = set(int(x) for x in forbidden_ids)
+            self.outer_guard = OuterGuard(self.forbidden_ids)
         self._guard(sample_ids)
         feats = torch.as_tensor(features).detach().float()
         y = torch.as_tensor(labels).detach().long()
@@ -287,7 +323,11 @@ class CrossCarrierRiskBoundedCalibrator:
         self.suppressed_sigma = {}
         self.suppress_info = {}
         self.meta = {"n_samples": int(N), "n_classes": len(classes),
-                     "n_multi_source_pairs": int(cnt), "dim": int(D)}
+                     "n_multi_source_pairs": int(cnt), "dim": int(D),
+                     "scope_fold": fold, "scope_round": round,
+                     "outer_guard_checked": int(self.outer_guard.checked),
+                     "outer_guard_forbidden_n": len(self.outer_guard.forbidden),
+                     "scope_note": "Inner Train only (当前折/当前轮)；startive: no global cross-fold scan"}
         return self.meta
 
     # ---------- 风险有界：压制近形异类方向方差 ----------
@@ -364,8 +404,10 @@ class CrossCarrierRiskBoundedCalibrator:
                 "n": int(n), "zero_inference_params": True}
 
     def fit_and_expand(self, features, labels, sources, sample_ids, tail_classes,
-                       n_per_class: int = 4, seed: int = 0, forbidden_ids=None) -> dict:
-        meta = self.fit(features, labels, sources, sample_ids, forbidden_ids=forbidden_ids)
+                       n_per_class: int = 4, seed: int = 0, forbidden_ids=None,
+                       guard=None, fold=None, round=None) -> dict:
+        meta = self.fit(features, labels, sources, sample_ids, forbidden_ids=forbidden_ids,
+                        guard=guard, fold=fold, round=round)
         out = {}
         for c in sorted(set(int(x) for x in tail_classes)):
             out[c] = self.sample_counterfactual(c, n=n_per_class, seed=seed)
