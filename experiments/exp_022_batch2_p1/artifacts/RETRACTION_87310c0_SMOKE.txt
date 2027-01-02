@@ -1,0 +1,9 @@
+RETRACTION NOTICE — committed run 87310c0 (feat/exp022-batch2-p1)
+Date (UTC): 2027-01-02
+撤回声明：此前 commit 87310c0 所附的 6 配置 1-epoch GPU 冒烟报告（smoke_p1.json）中
+`guard_violations_probe: 0` 为硬编码 0，并非真实 outer_guard 计数；且该版 smoke 曾对
+outer 测试样本做过 64 张推理（违反 outer 隔离口径）。该冒烟结果的整体 PASS 结论**作废**，
+原日志/JSON 保留备查（本文件同目录 smoke_p1.json = 原 87310c0 文件，未修改）。
+替代：修复版 runner（exec_version=p1_v2_fixed）的 smoke 仅使用当前折 Inner Val 样本，
+指标显式传入 c_eval，并接入真实 outer_guard 违规计数器；正式队列已归档旧 runs 至
+runs_archived_87310c0/ 后以干净 runs/ 重启（继续以 CPU 单元测试为准，不重跑 GPU 冒烟）。

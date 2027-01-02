@@ -34,6 +34,8 @@ for M in "${METHODS[@]}"; do
         _log "SUMMARY_APPENDED $M"
     elif [ "$RC" -eq 4 ]; then
         _log "TIME_STOP_INSIDE $M -> break"; break
+    elif [ "$RC" -eq 5 ]; then
+        _log "FAIL_CLOSED_SELECTION $M -> break"; break
     else
         _log "METHOD_ERROR $M rc=$RC -> continue next"
     fi
