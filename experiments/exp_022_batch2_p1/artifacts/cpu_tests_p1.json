@@ -1,7 +1,7 @@
 {
  "suite": "b2_p1_cpu_tests",
- "n_checks": 9,
- "n_pass": 9,
+ "n_checks": 16,
+ "n_pass": 16,
  "all_pass": true,
  "results": {
   "t1_dry_run_matrix": {
@@ -96,6 +96,126 @@
    "detail": {
     "pending_inner": 0
    }
+  },
+  "t8_selection_rejects_missing_dup_fail_oldver": {
+   "ok": true,
+   "detail": {
+    "valid_ok": true,
+    "missing": "MISSING_CANDIDATE dinov2_std_lora_ce s42 X combo={'lr_head':",
+    "dup": "BAD_ROUNDS dinov2_std_lora_ce s42 X combo={'lr_head': 0.0005",
+    "fail": "BAD_ROUNDS dinov2_std_lora_ce s42 X combo={'lr_head': 0.0005",
+    "oldver": "OLD_VERSION_RECORDS dinov2_std_lora_ce s42 X: 6"
+   }
+  },
+  "t9_selection_cache_tamper_fail_closed": {
+   "ok": true,
+   "detail": {
+    "groups": 12,
+    "tamper_msg": "SELECTION_CACHE_TAMPER dinov2_std_lora_ce: on-disk selection != recomp"
+   }
+  },
+  "t10_batch1_hierarchical_tau_then_lr_then_epoch": {
+   "ok": true,
+   "detail": {
+    "combo": {
+     "lr_head": 0.001,
+     "tau": 0.5
+    },
+    "best_epoch": 3,
+    "tau_star": 0.5,
+    "joint_best": {
+     "lr_head": 0.001,
+     "tau": 1.0
+    },
+    "equals_joint": false
+   }
+  },
+  "t11_oom_odd_microbatch_and_warmup_5pct": {
+   "ok": true,
+   "detail": {
+    "micro_batches": 3,
+    "accum": 2,
+    "adam_steps": 2,
+    "expected_steps": 2,
+    "grads_cleared": true,
+    "warmup2": 5,
+    "total2": 100,
+    "steps2": 100
+   }
+  },
+  "t12_summary_strict_completeness": {
+   "ok": true,
+   "detail": {
+    "good_complete": true,
+    "good_checks": {
+     "inner_count_exact": true,
+     "outer_12_unique_pairs": true,
+     "pred_files_exist_12": true,
+     "pred_sha256_match": true,
+     "pred_rows_exact_frozen": true,
+     "sample_ids_labels_consistent": true
+    },
+    "bad": {
+     "dup_pair": {
+      "complete": false,
+      "checks": {
+       "outer_12_unique_pairs": false,
+       "pred_rows_exact_frozen": false
+      }
+     },
+     "missing_inner": {
+      "complete": false,
+      "checks": {
+       "inner_count_exact": false
+      }
+     },
+     "trunc_pred": {
+      "complete": false,
+      "checks": {
+       "pred_sha256_match": false,
+       "pred_rows_exact_frozen": false
+      }
+     },
+     "sha_tamper": {
+      "complete": false,
+      "checks": {
+       "pred_sha256_match": false
+      }
+     },
+     "label_tamper": {
+      "complete": false,
+      "checks": {
+       "sample_ids_labels_consistent": false
+      }
+     }
+    }
+   }
+  },
+  "t13_smoke_inner_val_only_real_guard_c_eval": {
+   "ok": true,
+   "detail": {
+    "rc": 2,
+    "outer_positions_seen": 0,
+    "guard_violations": 0,
+    "guard_checked_batches": 3,
+    "c_eval_calls": 2,
+    "c_eval_all_match": true,
+    "val_macro_f1": 0.0
+   }
+  },
+  "t7_seed_order_reproducible_hashes": {
+   "ok": true,
+   "detail": {
+    "seed42_calls_equal": true,
+    "seed43_differs": true,
+    "lora_sha_head8": "603fb6b3",
+    "head_sha_head8": "b9b053c6"
+   }
   }
- }
+ },
+ "total_tests": 16,
+ "exit_code": 0,
+ "raw_log": "artifacts/cpu_tests_p1.log",
+ "runner_sha256": "335a251c4d9bbcc6dffe938ab1b7757a8980ab18d2a6a451297ecd7f2d9bc76d",
+ "source": "fresh run: test_b2_p1_cpu.py (CUDA_VISIBLE_DEVICES='' OMP=2 MKL=2)"
 }

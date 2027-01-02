@@ -1,0 +1,42 @@
+== Batch 2 P1 CPU tests ==
+  [PASS] t1_dry_run_matrix -> {"n_runs": 720, "total_inner": 648, "total_outer": 72, "total_select_groups": 72}
+  [PASS] t1b_per_config_counts -> {"dinov2_std_lora_ce": [72, 12, 84], "dinov2_std_lora_bs": [288, 12, 300], "convnext_base": [72, 12, 84], "swin_base": [72, 12, 84], "clip_vit_b16": [72, 12, 84], "dinov2_exp001c_full_ft": [72, 12, 84]}
+[run] inner dinov2_std_lora_ce s42 X r0 cfg={'lr_head': 0.0005} score=0.0 exec=p1_v2_fixed wall=1.6s
+[run] inner dinov2_std_lora_ce s42 X r0 cfg={'lr_head': 0.001} score=0.0 exec=p1_v2_fixed wall=0.5s
+[run] inner dinov2_std_lora_ce s42 X r1 cfg={'lr_head': 0.0005} score=0.0 exec=p1_v2_fixed wall=0.5s
+[run] inner dinov2_std_lora_ce s42 X r1 cfg={'lr_head': 0.001} score=0.0 exec=p1_v2_fixed wall=0.5s
+[run] inner dinov2_std_lora_ce s42 X r2 cfg={'lr_head': 0.0005} score=0.0 exec=p1_v2_fixed wall=0.5s
+[run] inner dinov2_std_lora_ce s42 X r2 cfg={'lr_head': 0.001} score=0.0 exec=p1_v2_fixed wall=0.5s
+[select] dinov2_std_lora_ce FAIL-CLOSED-verified 12 groups; s42|X:{'lr_head': 0.0005} be=1
+[run] outer dinov2_std_lora_ce s42 X ep=1 wall=0.2s alloc=0.00GiB infer=0.7813ms/img
+  [PASS] t2_e2e_inner_select_outer -> {"rc": 0, "n_inner": 6, "n_outer": 1, "pred_files": 1, "rows1x6": true}
+  [PASS] t2b_select_group -> {"selection_exists": true}
+  [PASS] t2c_summary -> {"complete": false, "n_outer": 1}
+[select] dinov2_std_lora_ce FAIL-CLOSED-verified 12 groups; s42|X:{'lr_head': 0.0005} be=1
+  [PASS] t3_resume_skips_done -> {"before": 7, "after": 7}
+  [PASS] t4_strict_json -> {"no_nan_in_jsonl": true, "jdump_rejects_nan": true}
+  [PASS] t5_outer_guard_blocks_leak -> {"raised": true}
+  [PASS] t6_pending_plan_empty_after_done -> {"pending_inner": 0}
+  [PASS] t8_selection_rejects_missing_dup_fail_oldver -> {"valid_ok": true, "missing": "MISSING_CANDIDATE dinov2_std_lora_ce s42 X combo={'lr_head':", "dup": "BAD_ROUNDS dinov2_std_lora_ce s42 X combo={'lr_head': 0.0005", "fail": "BAD_ROUNDS dinov2_std_lora_ce s42 X combo={'lr_head': 0.0005", "oldver": "OLD_VERSION_RECORDS dinov2_std_lora_ce s42 X: 6"}
+  [PASS] t9_selection_cache_tamper_fail_closed -> {"groups": 12, "tamper_msg": "SELECTION_CACHE_TAMPER dinov2_std_lora_ce: on-disk selection != recomp"}
+  [PASS] t10_batch1_hierarchical_tau_then_lr_then_epoch -> {"combo": {"lr_head": 0.001, "tau": 0.5}, "best_epoch": 3, "tau_star": 0.5, "joint_best": {"lr_head": 0.001, "tau": 1.0}, "equals_joint": false}
+  [PASS] t11_oom_odd_microbatch_and_warmup_5pct -> {"micro_batches": 3, "accum": 2, "adam_steps": 2, "expected_steps": 2, "grads_cleared": true, "warmup2": 5, "total2": 100, "steps2": 100}
+  [PASS] t12_summary_strict_completeness -> {"good_complete": true, "good_checks": {"inner_count_exact": true, "outer_12_unique_pairs": true, "pred_files_exist_12": true, "pred_sha256_match": true, "pred_rows_exact_frozen": true, "sample_ids_labels_consistent": true}, "bad": {"dup_pair": {"complete": false, "checks": {"outer_12_unique_pairs":
+[smoke] dinov2_std_lora_ce {"combo": {"lr_head": 0.001}, "loss": 4.820289, "val_macro_f1": 0.0, "finite": true, "c_eval_used": true, "outer_accessed": false, "guard_violations_probe": 0, "guard_checked_batches": 3, "guard_checked_tokens": 40, "peak_alloc_GiB": 0.0, "peak_res_GiB": 0.0, "wall_sec": 0.1, "feat_dim": 768, "clip_512_proj": false, "params_trainable": 93814, "init_lora_sha256": null, "init_head_sha256": "2a38967a5767e06107e4d38f53d9c19e3b3fb2115161918e6fca31b5f19400f5", "PASS": false}
+[smoke] verdict = FAIL
+/home/lhdx/data/LZ/torch_home/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:51: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/home/lhdx/data/LZ/torch_home/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:33: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/home/lhdx/data/LZ/torch_home/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:40: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+  [PASS] t13_smoke_inner_val_only_real_guard_c_eval -> {"rc": 2, "outer_positions_seen": 0, "guard_violations": 0, "guard_checked_batches": 3, "c_eval_calls": 2, "c_eval_all_match": true, "val_macro_f1": 0.0}
+[backbone] 使用本地仓库缓存：/home/lhdx/data/LZ/torch_home/hub/facebookresearch_dinov2_main
+[backbone] registers=0（非 registers 变体），patch tokens 期望 256
+[model] exp_001c 权重载入完成 epoch=14 sha256=bdd0f1e723a5f477
+The installed version of bitsandbytes was compiled without GPU support. 8-bit optimizers, 8-bit multiplication, and GPU quantization are unavailable.
+  [PASS] t7_seed_order_reproducible_hashes -> {"seed42_calls_equal": true, "seed43_differs": true, "lora_sha_head8": "603fb6b3", "head_sha_head8": "b9b053c6"}
+
+16/16 PASS | VERDICT=PASS
+
+=== EXIT_CODE=0 ===

@@ -1,0 +1,86 @@
+{
+ "meta": {
+  "script": "audit_p1_readonly.py",
+  "at": "2027-01-02 19:04:27",
+  "root": "/home/lhdx/r08/exp022_batch2_p1",
+  "read_only": true,
+  "runner_sha256_expected": "335a251c4d9bbcc6dffe938ab1b7757a8980ab18d2a6a451297ecd7f2d9bc76d",
+  "runner_sha256_actual": "335a251c4d9bbcc6dffe938ab1b7757a8980ab18d2a6a451297ecd7f2d9bc76d",
+  "exec_version_expected": "p1_v2_fixed",
+  "split_version_expected": "exp020_frozen_source_loco_v1",
+  "split_manifest_sha": "bf18021ee0bd0e09bbc9cb628a9a7defeb227fbe03f7a68bc7e52a4274702ead",
+  "split_manifest_sha_expected": "bf18021ee0bd0e09bbc9cb628a9a7defeb227fbe03f7a68bc7e52a4274702ead",
+  "frozen_fold_rows": {
+   "X": 2728,
+   "G": 2426,
+   "H": 3289,
+   "L": 888
+  },
+  "n_cls": 118
+ },
+ "summary": {
+  "ok": true,
+  "n_errors": 0,
+  "n_warnings": 0,
+  "n_records": 28,
+  "inner_records_checked": 28,
+  "outer_records_checked": 0,
+  "grad_accum_gt1_count": 0,
+  "oom_fallback_tasks": [],
+  "methods": {
+   "dinov2_std_lora_ce": "IN_PROGRESS",
+   "dinov2_std_lora_bs": "NOT_STARTED",
+   "convnext_base": "NOT_STARTED",
+   "swin_base": "NOT_STARTED",
+   "clip_vit_b16": "NOT_STARTED",
+   "dinov2_exp001c_full_ft": "NOT_STARTED"
+  },
+  "methods_detail": {
+   "dinov2_std_lora_ce": {
+    "status": "IN_PROGRESS",
+    "n_inner": 28,
+    "n_inner_expected": 72,
+    "n_outer": 0,
+    "inner_complete": false,
+    "selection_cache_file": null,
+    "selection_cache_match": null,
+    "outer_complete": false
+   },
+   "dinov2_std_lora_bs": {
+    "status": "NOT_STARTED",
+    "n_inner": 0,
+    "n_outer": 0
+   },
+   "convnext_base": {
+    "status": "NOT_STARTED",
+    "n_inner": 0,
+    "n_outer": 0
+   },
+   "swin_base": {
+    "status": "NOT_STARTED",
+    "n_inner": 0,
+    "n_outer": 0
+   },
+   "clip_vit_b16": {
+    "status": "NOT_STARTED",
+    "n_inner": 0,
+    "n_outer": 0
+   },
+   "dinov2_exp001c_full_ft": {
+    "status": "NOT_STARTED",
+    "n_inner": 0,
+    "n_outer": 0
+   }
+  }
+ },
+ "checks": {
+  "runner_sha_unchanged": true,
+  "all_exec_version_current": true,
+  "all_runner_sha_match": true,
+  "rkey_unique": true,
+  "split_manifest_ok": true,
+  "grad_accum_gt1_zero": true
+ },
+ "errors": [],
+ "warnings": []
+}
