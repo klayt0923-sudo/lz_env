@@ -1,0 +1,100 @@
+{
+ "meta": {
+  "arch": "exp022_b2_p1_weights_manifest_v1",
+  "at_utc": "2027-01-02T08:31:39Z"
+ },
+ "weights": {
+  "dinov2_vitb14_pretrain.pth": {
+   "path": "/home/lhdx/data/LZ/torch_home/hub/checkpoints/dinov2_vitb14_pretrain.pth",
+   "bytes": 346378731,
+   "sha256": "0b8b82f85de91b424aded121c7e1dcc2b7bc6d0adeea651bf73a13307fad8c73"
+  },
+  "dinov2_standard_nonregister(manifest)": {
+   "path": "/home/lhdx/data/LZ/torch_home/hub/checkpoints/dinov2_vitb14_pretrain.pth",
+   "bytes": 346378731,
+   "sha256": "0b8b82f85de91b424aded121c7e1dcc2b7bc6d0adeea651bf73a13307fad8c73"
+  },
+  "exp_001c(best_val_macro_f1.pt)": {
+   "path": "/home/lhdx/data/LZ/repo/checkpoints/exp_001c/A0_80_full_s42/best_val_macro_f1.pt",
+   "bytes": 1045490655,
+   "sha256": "bdd0f1e723a5f477fa448c5c4b33b93eec7e3c6f7b7d300d07805d7576f79c5d"
+  },
+  "convnext_base.fb_in22k_ft_in1k": {
+   "files": [
+    {
+     "path": "/home/lhdx/.cache/huggingface/hub/models--timm--convnext_base.fb_in22k_ft_in1k/snapshots/67758fcbcf9f007ec7630bf8636b74a8f24e52a0/model.safetensors",
+     "bytes": 354400320,
+     "sha256": "4853efc8d5dd3ed9b0f888a9c601d7556373599f944f9ac79af8b8ec81aa7381"
+    }
+   ],
+   "cache_dir": "/home/lhdx/.cache/huggingface/hub/models--timm--convnext_base.fb_in22k_ft_in1k"
+  },
+  "swin_base_patch4_window7_224.ms_in22k_ft_in1k": {
+   "files": [
+    {
+     "path": "/home/lhdx/.cache/huggingface/hub/models--timm--swin_base_patch4_window7_224.ms_in22k_ft_in1k/snapshots/a6a1eb2321b4f556fa0fa243fb777d47679f13c9/model.safetensors",
+     "bytes": 352685652,
+     "sha256": "c5d8c5ec47726ea2f4fd2b60954972ffe9d765f2c166812ffc2b1d61eef02cb8"
+    }
+   ],
+   "cache_dir": "/home/lhdx/.cache/huggingface/hub/models--timm--swin_base_patch4_window7_224.ms_in22k_ft_in1k"
+  },
+  "vit_base_patch16_clip_224.openai": {
+   "files": [
+    {
+     "path": "/home/lhdx/.cache/huggingface/hub/models--timm--vit_base_patch16_clip_224.openai/snapshots/977e3dd0ec55ab8da155f2fbeb6b5f54948b6e3d/pytorch_model.bin",
+     "bytes": 598594981,
+     "sha256": "53b401837e5baa82115d3b6db60c6fff43cfd1a6412e48ed0193d54a69d2f993"
+    }
+   ],
+   "cache_dir": "/home/lhdx/.cache/huggingface/hub/models--timm--vit_base_patch16_clip_224.openai"
+  }
+ },
+ "assets": {
+  "img_cache": {
+   "path": "/home/lhdx/r08/exp020/cache/hust224_gray_u8.npy",
+   "bytes": 468192384,
+   "sha256": "8d5cd15b4e7c91813032ccfd72a5a2a45b148867d0e1e756af7b4bc6d373140e"
+  },
+  "split_manifest": {
+   "path": "/home/lhdx/r08/exp020/exp020_split_manifest.json",
+   "bytes": 30863,
+   "sha256": "bf18021ee0bd0e09bbc9cb628a9a7defeb227fbe03f7a68bc7e52a4274702ead"
+  },
+  "stage1_v2.py": {
+   "path": "/home/lhdx/r08/exp022_optionb/experiments/exp_020_cross_carrier_repr/stage1_v2.py",
+   "bytes": 68404,
+   "sha256": "af25d975b17457bb6252734fb2a8827997aa5a52e3c1c1de828b8283069445e6"
+  },
+  "exp022_runner.py": {
+   "path": "/home/lhdx/r08/exp022_optionb/experiments/exp_022_universal_vision_baselines/exp022_runner.py",
+   "bytes": 114793,
+   "sha256": "b0c287dbfbe8404dccfa1388f1ad57b92ab76d913445ba45448ac94ccda29661"
+  },
+  "exp022_optionb_runner.py": {
+   "path": "/home/lhdx/r08/exp022_optionb/experiments/exp_022_universal_vision_baselines/exp022_optionb_runner.py",
+   "bytes": 241287,
+   "sha256": "3f30fb85378dda7353538a3ce3023ab92770b1276c43f9535273b53e52368941"
+  },
+  "exp022_pixel_augment.py": {
+   "path": "/home/lhdx/r08/exp022_optionb/experiments/exp_022_universal_vision_baselines/exp022_pixel_augment.py",
+   "bytes": 10218,
+   "sha256": "ac014fe75f7a8f8b98ced38da3b9a23c831240d46cd1cc29539b32941656aebb"
+  },
+  "exp022_weights_manifest.json": {
+   "path": "/home/lhdx/r08/exp022_optionb/experiments/exp_022_universal_vision_baselines/exp022_weights_manifest.json",
+   "bytes": 4812,
+   "sha256": "7bb018d93a7e251430dd18c08a885e9c9923188478f23e48f6848a4e8e1a5fc0"
+  },
+  "optionb_selection.json": {
+   "path": "/home/lhdx/r08/exp022_optionb/experiments/exp_022_universal_vision_baselines/runs_optionb/selection.json",
+   "bytes": 37360,
+   "sha256": "ae681aaac2139c384c0b77dc0537e47c63e7dc784776fd0fc50dc5b99013b07c"
+  },
+  "optionb_stage_meta.json": {
+   "path": "/home/lhdx/r08/exp022_optionb/experiments/exp_022_universal_vision_baselines/runs_optionb/stage_meta.json",
+   "bytes": 3268,
+   "sha256": "47700a20736a1f89c3d6278353ef25524e1038561594bfe2bf84db3cccfed956"
+  }
+ }
+}

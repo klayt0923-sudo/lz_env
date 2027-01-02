@@ -1,0 +1,11 @@
+EXP022_B2_P1_LAUNCH
+NOW_UTC=2027-01-02T08:51:32Z
+NOW_CST=2027-01-02T16:51:32+0800
+DEADLINE_RULE=now+46h 占位（平台租期 CLI 不可读；旧租期待平台页面确认）
+DEADLINE_TS=1799045492
+DEADLINE_UTC=2027-01-04T06:51:32Z
+DEADLINE_CST=2027-01-04T14:51:32+0800
+BUFFER_SEC=1800
+CUDA_VISIBLE_DEVICES=0
+WORKDIR=/home/lhdx/r08/exp022_batch2_p1
+CONFIGS=dinov2_std_lora_ce -> dinov2_std_lora_bs -> convnext_base -> swin_base -> clip_vit_b16 -> dinov2_exp001c_full_ft

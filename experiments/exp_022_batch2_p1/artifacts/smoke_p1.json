@@ -1,0 +1,110 @@
+{
+ "at": "2027-01-02 16:45:39",
+ "device": "cuda:0",
+ "thresholds": {
+  "finite": true,
+  "outer_guard_violations": 0,
+  "peak_alloc_GiB_lt": 20.0,
+  "val_macro_f1_gt": 0.15
+ },
+ "configs": {
+  "dinov2_std_lora_ce": {
+   "combo": {
+    "lr_head": 0.001
+   },
+   "loss": 3.328435,
+   "val_macro_f1": 0.441305,
+   "finite": true,
+   "peak_alloc_GiB": 0.894,
+   "peak_res_GiB": 1.576,
+   "wall_sec": 33.0,
+   "feat_dim": 768,
+   "clip_512_proj": false,
+   "params_trainable": 127606,
+   "guard_violations_probe": 0,
+   "PASS": true
+  },
+  "dinov2_std_lora_bs": {
+   "combo": {
+    "lr_head": 0.001,
+    "tau": 1.5
+   },
+   "loss": 3.307256,
+   "val_macro_f1": 0.389197,
+   "finite": true,
+   "peak_alloc_GiB": 0.895,
+   "peak_res_GiB": 1.576,
+   "wall_sec": 23.1,
+   "feat_dim": 768,
+   "clip_512_proj": false,
+   "params_trainable": 127606,
+   "guard_violations_probe": 0,
+   "PASS": true
+  },
+  "convnext_base": {
+   "combo": {
+    "lr_backbone": 0.0001
+   },
+   "loss": 2.658396,
+   "val_macro_f1": 0.677197,
+   "finite": true,
+   "peak_alloc_GiB": 8.029,
+   "peak_res_GiB": 8.887,
+   "wall_sec": 68.4,
+   "feat_dim": 1024,
+   "clip_512_proj": false,
+   "params_trainable": 87687414,
+   "guard_violations_probe": 0,
+   "PASS": true
+  },
+  "swin_base": {
+   "combo": {
+    "lr_backbone": 0.0001
+   },
+   "loss": 2.630957,
+   "val_macro_f1": 0.624383,
+   "finite": true,
+   "peak_alloc_GiB": 7.856,
+   "peak_res_GiB": 8.961,
+   "wall_sec": 62.4,
+   "feat_dim": 1024,
+   "clip_512_proj": false,
+   "params_trainable": 86864174,
+   "guard_violations_probe": 0,
+   "PASS": true
+  },
+  "clip_vit_b16": {
+   "combo": {
+    "lr_backbone": 0.0001
+   },
+   "loss": 2.40582,
+   "val_macro_f1": 0.544208,
+   "finite": true,
+   "peak_alloc_GiB": 4.653,
+   "peak_res_GiB": 8.961,
+   "wall_sec": 74.8,
+   "feat_dim": 768,
+   "clip_512_proj": false,
+   "params_trainable": 85890166,
+   "guard_violations_probe": 0,
+   "PASS": true
+  },
+  "dinov2_exp001c_full_ft": {
+   "combo": {
+    "lr_backbone": 3e-05
+   },
+   "loss": 1.992681,
+   "val_macro_f1": 0.753493,
+   "finite": true,
+   "peak_alloc_GiB": 6.284,
+   "peak_res_GiB": 8.961,
+   "wall_sec": 48.1,
+   "feat_dim": 768,
+   "clip_512_proj": false,
+   "params_trainable": 86671991,
+   "guard_violations_probe": 0,
+   "PASS": true
+  }
+ },
+ "verdict": "PASS"
+}

@@ -1,0 +1,51 @@
+{
+ "n_runs": 720,
+ "total_inner": 648,
+ "total_outer": 72,
+ "total_select_groups": 72,
+ "per_config": {
+  "dinov2_std_lora_ce": {
+   "n_inner": 72,
+   "n_outer": 12,
+   "n_total": 84,
+   "n_combos": 2,
+   "n_select_groups": 12
+  },
+  "dinov2_std_lora_bs": {
+   "n_inner": 288,
+   "n_outer": 12,
+   "n_total": 300,
+   "n_combos": 8,
+   "n_select_groups": 12
+  },
+  "convnext_base": {
+   "n_inner": 72,
+   "n_outer": 12,
+   "n_total": 84,
+   "n_combos": 2,
+   "n_select_groups": 12
+  },
+  "swin_base": {
+   "n_inner": 72,
+   "n_outer": 12,
+   "n_total": 84,
+   "n_combos": 2,
+   "n_select_groups": 12
+  },
+  "clip_vit_b16": {
+   "n_inner": 72,
+   "n_outer": 12,
+   "n_total": 84,
+   "n_combos": 2,
+   "n_select_groups": 12
+  },
+  "dinov2_exp001c_full_ft": {
+   "n_inner": 72,
+   "n_outer": 12,
+   "n_total": 84,
+   "n_combos": 2,
+   "n_select_groups": 12
+  }
+ },
+ "ok": true
+}

@@ -1,0 +1,101 @@
+{
+ "suite": "b2_p1_cpu_tests",
+ "n_checks": 9,
+ "n_pass": 9,
+ "all_pass": true,
+ "results": {
+  "t1_dry_run_matrix": {
+   "ok": true,
+   "detail": {
+    "n_runs": 720,
+    "total_inner": 648,
+    "total_outer": 72,
+    "total_select_groups": 72
+   }
+  },
+  "t1b_per_config_counts": {
+   "ok": true,
+   "detail": {
+    "dinov2_std_lora_ce": [
+     72,
+     12,
+     84
+    ],
+    "dinov2_std_lora_bs": [
+     288,
+     12,
+     300
+    ],
+    "convnext_base": [
+     72,
+     12,
+     84
+    ],
+    "swin_base": [
+     72,
+     12,
+     84
+    ],
+    "clip_vit_b16": [
+     72,
+     12,
+     84
+    ],
+    "dinov2_exp001c_full_ft": [
+     72,
+     12,
+     84
+    ]
+   }
+  },
+  "t2_e2e_inner_select_outer": {
+   "ok": true,
+   "detail": {
+    "rc": 0,
+    "n_inner": 6,
+    "n_outer": 1,
+    "pred_files": 1,
+    "rows1x6": true
+   }
+  },
+  "t2b_select_group": {
+   "ok": true,
+   "detail": {
+    "selection_exists": true
+   }
+  },
+  "t2c_summary": {
+   "ok": true,
+   "detail": {
+    "complete": false,
+    "n_outer": 1
+   }
+  },
+  "t3_resume_skips_done": {
+   "ok": true,
+   "detail": {
+    "before": 7,
+    "after": 7
+   }
+  },
+  "t4_strict_json": {
+   "ok": true,
+   "detail": {
+    "no_nan_in_jsonl": true,
+    "jdump_rejects_nan": true
+   }
+  },
+  "t5_outer_guard_blocks_leak": {
+   "ok": true,
+   "detail": {
+    "raised": true
+   }
+  },
+  "t6_pending_plan_empty_after_done": {
+   "ok": true,
+   "detail": {
+    "pending_inner": 0
+   }
+  }
+ }
+}
