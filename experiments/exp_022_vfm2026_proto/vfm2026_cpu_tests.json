@@ -1,0 +1,256 @@
+{
+ "suite": "vfm2026_proto_cpu_tests",
+ "at": "2027-01-02 17:14:47",
+ "torch": "2.5.1+cu121",
+ "numpy": "1.26.4",
+ "elapsed_sec": 1.14,
+ "n_checks": 30,
+ "n_pass": 30,
+ "all_pass": true,
+ "results": {
+  "a1_trainable_only_residual": {
+   "ok": true,
+   "detail": {
+    "trainable": 16,
+    "rank2": 16,
+    "W0_frozen": true
+   }
+  },
+  "a2_forward_init_equals_linear": {
+   "ok": true,
+   "detail": {
+    "max_abs_diff": 0.0
+   }
+  },
+  "a3_grad_on_A_only": {
+   "ok": true,
+   "detail": {
+    "A_grad_sum": 17.812955856323242,
+    "weight_grad_is_none": true
+   }
+  },
+  "a4_delta_orthogonal_to_top_k": {
+   "ok": true,
+   "detail": {
+    "max_leak": 3.172201346046677e-08,
+    "U_top_k": [
+     16,
+     5
+    ],
+    "V_top_k": [
+     24,
+     5
+    ]
+   }
+  },
+  "a5_merge_weights_max_abs_diff_lt_1e-5": {
+   "ok": true,
+   "detail": {
+    "max_abs_diff": 0.0
+   }
+  },
+  "a6_orthoreg_small_and_unmerge_consistent": {
+   "ok": true,
+   "detail": {
+    "ortho_loss": 4.560529487207532e-05,
+    "unmerge_diff": 0.0
+   }
+  },
+  "a7_after_step_still_orthogonal": {
+   "ok": true,
+   "detail": {
+    "max_leak": 3.0516979165895464e-08,
+    "delta_norm": 0.2130260020494461
+   }
+  },
+  "p0_clear_stroke": {
+   "ok": true,
+   "detail": {
+    "gate_mean": 0.9927,
+    "gate_norm_mean": 0.9961,
+    "low_ratio": 0.5271
+   }
+  },
+  "p0_sparse_stroke": {
+   "ok": true,
+   "detail": {
+    "gate_mean": 0.9164,
+    "gate_norm_mean": 0.9841,
+    "low_ratio": 0.4042
+   }
+  },
+  "p0_hf_texture": {
+   "ok": true,
+   "detail": {
+    "gate_mean": 0.0006,
+    "gate_norm_mean": 0.9942,
+    "low_ratio": 0.0023
+   }
+  },
+  "p0_periodic_stripes": {
+   "ok": true,
+   "detail": {
+    "gate_mean": 0.0006,
+    "gate_norm_mean": 0.994,
+    "low_ratio": 0.003
+   }
+  },
+  "p0_random_noise": {
+   "ok": true,
+   "detail": {
+    "gate_mean": 0.1309,
+    "gate_norm_mean": 0.9967,
+    "low_ratio": 0.2244
+   }
+  },
+  "p1_polarity_clear_sparse_gt_all_noise": {
+   "ok": true,
+   "detail": {
+    "gates": {
+     "clear_stroke": 0.9927,
+     "sparse_stroke": 0.9164,
+     "hf_texture": 0.0006,
+     "periodic_stripes": 0.0006,
+     "random_noise": 0.1309
+    }
+   }
+  },
+  "p2_polarity_margins": {
+   "ok": true,
+   "detail": {
+    "clear_minus_max_noise": 0.8618,
+    "sparse_minus_max_noise": 0.7855
+   }
+  },
+  "p3_grad_finite_nonzero": {
+   "ok": true,
+   "detail": {
+    "input_grad_sum": 0.13556209206581116,
+    "param_grads_finite": true,
+    "n_params": 65
+   }
+  },
+  "p4_rejects_non_256_tokens": {
+   "ok": true,
+   "detail": {
+    "raised": true
+   }
+  },
+  "p5_deterministic_no_rng": {
+   "ok": true,
+   "detail": {
+    "same": true
+   }
+  },
+  "c1_outer_guard_raises_on_forbidden": {
+   "ok": true,
+   "detail": {
+    "raised": true
+   }
+  },
+  "c2_fit_inner_only": {
+   "ok": true,
+   "detail": {
+    "n_samples": 93,
+    "n_classes": 6,
+    "n_multi_source_pairs": 15,
+    "dim": 16
+   }
+  },
+  "c3_tail_class_single_source_known": {
+   "ok": true,
+   "detail": {
+    "tail_class": 5,
+    "sources": [
+     "s0"
+    ]
+   }
+  },
+  "c4_competitor_variance_suppressed": {
+   "ok": true,
+   "detail": {
+    "competitor": 2,
+    "in_topk": true,
+    "var_orig": 0.004812,
+    "var_suppressed": -0.0,
+    "topk": [
+     2,
+     3,
+     0
+    ]
+   }
+  },
+  "c5_orthogonal_variance_positive": {
+   "ok": true,
+   "detail": {
+    "var_orth_suppressed": 0.00292
+   }
+  },
+  "c6_counterfactual_finite_bounded": {
+   "ok": true,
+   "detail": {
+    "single_source": true,
+    "mean_shift_norm": 0.0641,
+    "dist_to_competitor_centroid": 1.2725,
+    "n": 64
+   }
+  },
+  "c7_deterministic_zero_inference_cost": {
+   "ok": true,
+   "detail": {
+    "deterministic": true,
+    "identity": true,
+    "n_inf_params": 0
+   }
+  },
+  "c8_fit_and_expand": {
+   "ok": true,
+   "detail": {
+    "tail_classes": [
+     5
+    ]
+   }
+  },
+  "l1_forward_backward_finite": {
+   "ok": true,
+   "detail": {
+    "loss": 4.45184,
+    "conf_spec": 0.11066,
+    "align": 4.44485,
+    "sphere": 0.04537,
+    "grad_proto_sum": 454.17913818359375,
+    "grad_enc_sum": 29.920305252075195
+   }
+  },
+  "l2_single_source_tail_batch_not_degenerate": {
+   "ok": true,
+   "detail": {
+    "loss": 3.796985,
+    "fin": true,
+    "grad_proto_sum": 408.58563232421875,
+    "grad_feat_sum": 7.061152458190918
+   }
+  },
+  "l3_balanced_softmax_compatible": {
+   "ok": true,
+   "detail": {
+    "bs": 2.4495,
+    "reg_loss": 4.221,
+    "total": 2.8716
+   }
+  },
+  "l4_spectral_approx_positive": {
+   "ok": true,
+   "detail": {
+    "sigma": 3.87723
+   }
+  },
+  "l5_frequency_weighting_active": {
+   "ok": true,
+   "detail": {
+    "loss_no_freq": 4.86206,
+    "loss_with_freq": 4.86226
+   }
+  }
+ }
+}
