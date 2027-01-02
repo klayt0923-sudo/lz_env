@@ -55,3 +55,17 @@
 3. **test-time-registers**（低）：hook_manager/hook_fn 挂 exp_001c blocks → 伪影 token 干预消融；
 4. **SoMA**（低–中）：`sora.py` 换入 `OrthogonalSubspaceAdapter` 实现；
 5. **GeCo**（中）：`geco_regularizer.py` + `geco_adapter.py` 作为曲率正则/适配消融。
+
+## 6. 精确抽取清单（本次文件级依赖扫描；可直接动工）
+
+> 扫描结论：下列所选核心文件**均不含 einops 调用**（einops 只出现在未抽取的辅助文件：SoMA `DGOD/rein/models/backbones/dino_layers/efficient_attention.py`；test-time-registers `clip/clip/preprocess.py`、`clip/clip/transformer.py`、`dinov2/dinov2/eval/segmentation_m2f/models/backbones/vit.py`）。**mmcv/mmseg/mmdet 行仅 1 处**需替换：GeCo `rein/models/utils/geco_regularizer.py` 第 8 行 `from mmseg.registry import MODELS` 及类上的 `@MODELS.register_module()` 装饰器 → 删除装饰器/直接普通 `nn.Module`；其余所选文件无 mmcv/mmseg 依赖。无需安装 einops/mmcv。
+
+| 仓库 | 抽取 1–3 文件（行数） | 需替换的 einops/mmcv 行 | 公平预算超参空间（≤2 档主超参 × 36 Inner + 12 Outer = 84 runs/臂，与 P1 单配置对齐） | 单折显存/耗时（exp_001c, LoRA r8/适配器, bs32, FP32, 3090） |
+|---|---|---|---|---|
+| LIFT-plus | `utils/losses.py`(147) + `models/classifiers.py`(39) + `models/modules.py`(110) | **无**（0 行 einops/mmcv/timm 依赖） | loss 类型固定 2 档主超参：BS τ∈{0.5,1.0} / LA τ∈{0.5,1.0} / LDAM m_max∈{0.3,0.5}；cosine scale s=16（固定） | ≈2.0–2.4 GiB；Inner run ≈2.5–3.5 min（单折 4 折共约 10–14 min） |
+| SoMA | `rein/peft/sora.py`(259) + `tools/convert_models/convert_dinov2_sora.py`(125) | **无**（2 文件 0 行 einops/mmcv；仅 timm 在未抽取的 dino_v2 辅助文件里） | 次奇异子空间 rank∈{8,16}（k=4 固定、alpha=16 固定） | ≈2.0–2.2 GiB（适配器极小）；Inner run ≈2.5–3.0 min；merge 后推理零延迟 |
+| test-time-registers | `shared/hook_manager.py`(190) + `shared/hook_fn.py`(46) + `shared/algorithms.py`(83) + `dinov2/dinov2_hook_manager.py`(24) + `dinov2/dinov2/hub/hook_fn.py`(39) | **无**（5 文件 0 行 einops/mmcv；einops 只在未抽取的 clip/eval 文件） | num_registers∈{1,2}（scale=1.0、top-k=16 固定，挂 blocks 8–11） | 零新增参数、显存增量≈0；训练前向额外 <1–2% 耗时（≈+2 s/Inner run） |
+| GeCo | `rein/peft/geco_adapter.py`(259) + `rein/models/utils/geco_regularizer.py`(268) | **L8** `from mmseg.registry import MODELS` + `@MODELS.register_module()`（删除装饰器/改普通 nn.Module）；无 einops | 曲率正则权重 λ∈{0.05,0.1}（levels=[-1] 固定、rank=8 固定） | 显存 +0.2–0.5 GiB（≈2.4–2.8 GiB）；耗时 +5–15%（Inner run ≈3–4 min） |
+| H2T | `methods.py`(76) + `loss.py`(312) | **无**（0 行 einops/mmcv/timm） | 融合系数 ρ∈{0.1,0.3}（LDAM m_max∈{0.3,0.5} 为第二档，二选一固定另一项；RIDE 不启用默认） | 纯 head 侧，显存 <+0.5 GiB（≈2.2–2.6 GiB）；每 epoch <+5%（Inner run ≈2.5–3.5 min） |
+
+**统一公平预算口径**：每臂 Inner = 4 折 × 3 种子 × 3 轮 × ≤2 主超参档 = ≤72 runs；Select = 12 组（按 Batch 1 分层规则或联合均值）；Outer = 3 种子 × 4 折 = 12 runs；单配置合计 ≤84 runs（与 P1 单配置一致）。P2 抽取完成后可按 Table I 直接替换老基线（LDAM/CORAL/MixStyle/BCL/LIFT-）并保持同底座/同增强/同选参预算。

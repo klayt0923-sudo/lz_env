@@ -257,8 +257,23 @@ def pool_of(pkg, tok):
 
 
 def guard_load_u8(positions, guard):
+    """图像读取前强制 OuterGuard；记录 checked_batches。"""
     guard.check(list(positions))
     return load_u8(positions)
+
+
+def guarded_labels(D, positions, guard):
+    """标签读取前强制 OuterGuard（禁止先读全量标签再过滤）；统计 label_checks。"""
+    if not hasattr(guard, "label_checks"):
+        guard.label_checks = 0
+    guard.label_checks += 1
+    guard.check(list(positions))
+    return D.qy[np.asarray(positions, dtype=np.int64)]
+
+
+def accum_loss_scale(n_mb, n_win_samples):
+    """梯度累积样本等权缩放：微批 loss(mean over mb) × (len(mb) / n_win_samples)。"""
+    return float(n_mb) / float(max(int(n_win_samples), 1))
 
 
 # =========================================================================== #
@@ -283,7 +298,11 @@ def _synth(u8, mode, seed=0):
     a = u8.float().numpy().copy()
     g = a / 255.0
     yy, xx = np.mgrid[0:224, 0:224]
-    if mode == "tex":
+    if mode == "stripes":
+        pat = 0.5 + 0.5 * np.sin(2 * np.pi * xx / 8.0)
+        add = (g >= 0.75) * (pat - 0.5) * 2 * 0.12 * 255.0
+        a = np.clip(a + add, 0, 255)
+    elif mode == "tex":
         pat = 0.5 + 0.5 * np.sin(2 * np.pi * xx / 8.0) * np.sin(2 * np.pi * yy / 8.0)
         add = (g >= 0.75) * (pat - 0.5) * 2 * 0.12 * 255.0
         a = np.clip(a + add, 0, 255)
@@ -339,9 +358,10 @@ def stage_token_diag(dev="cpu", out_path=None):
         }
         # 单来源尾类（当前折 Inner Train 内）
         from collections import defaultdict
+        qy_tr = guarded_labels(D, tr, guard)          # 标签读取前强制 OuterGuard
         pool = defaultdict(lambda: defaultdict(list))
-        for p in tr:
-            pool[int(D.qy[p])][str(D.fo[p])].append(int(p))
+        for _i, p in enumerate(tr):
+            pool[int(qy_tr[_i])][str(D.fo[p])].append(int(p))
         tail = set(int(c) for c in D.buckets["tail"])
         sst = [c for c in pool if len(pool[c]) == 1 and c in tail]
         sst_ids = []
@@ -373,7 +393,7 @@ def stage_token_diag(dev="cpu", out_path=None):
         idx_map = {int(p): i for i, p in enumerate(tr)}
         pair_ids = cat_ids["real_clear_tex_pair"] or [int(x) for x in tr[:min(16, len(tr))]]
         syn_res = {}
-        for mode in ("tex", "noise", "random"):
+        for mode in ("tex", "stripes", "noise", "random"):
             if mode == "random":
                 rng = np.random.default_rng(20270102)
                 rn = rng.integers(0, 256, size=(min(n_per, 64), 224, 224), dtype=np.uint8)
@@ -391,7 +411,8 @@ def stage_token_diag(dev="cpu", out_path=None):
                 "norm_outlier_suppress": _stat((1.0 - gn).detach().numpy()),
                 "gate_freq": _stat(aux["gate_freq"].detach().numpy()),
             }
-        res["synth_bg_texture"] = syn_res["tex"]; res["synth_noise"] = syn_res["noise"]
+        res["synth_bg_texture"] = syn_res["tex"]; res["synth_periodic_stripes"] = syn_res["stripes"]
+        res["synth_noise"] = syn_res["noise"]
         res["pure_random_noise"] = syn_res["random"]
         # 旧局部梯度代理（真实分类别均值）与极性对比
         old_proxy = {}
@@ -402,14 +423,32 @@ def stage_token_diag(dev="cpu", out_path=None):
             old_proxy[name] = round(float(olds[ii].mean()), 6) if len(ii) else None
         old_proxy["synth_bg_texture"] = round(float(_img_stats(torch.from_numpy(
             _synth(guard_load_u8(np.asarray(pair_ids), guard), "tex", 42).numpy()))[2].mean()), 6) if pair_ids else None
+        old_proxy["synth_periodic_stripes"] = round(float(_img_stats(torch.from_numpy(
+            _synth(guard_load_u8(np.asarray(pair_ids), guard), "stripes", 42).numpy()))[2].mean()), 6) if pair_ids else None
         old_proxy["synth_noise"] = round(float(_img_stats(torch.from_numpy(
             _synth(guard_load_u8(np.asarray(pair_ids), guard), "noise", 42).numpy()))[2].mean()), 6) if pair_ids else None
+        # 无直流分量塌缩检查（样本级 gate_mean/low_ratio 方差 vs 类别间跨度）
+        gm_means = []; gm_stds = []; lr_stds = []
+        for _k, _v in res.items():
+            _g = _v.get("gate_mean"); _l = _v.get("low_ratio")
+            if isinstance(_g, dict) and _g.get("mean") is not None:
+                gm_means.append(float(_g["mean"])); gm_stds.append(float(_g.get("std") or 0.0))
+            if isinstance(_l, dict) and _l.get("std") is not None:
+                lr_stds.append(float(_l["std"]))
+        span = (max(gm_means) - min(gm_means)) if len(gm_means) >= 2 else 0.0
+        dc = {"gate_mean_category_span": round(span, 6),
+              "max_within_category_gate_std": round(max(gm_stds) if gm_stds else 0.0, 6),
+              "max_within_category_low_ratio_std": round(max(lr_stds) if lr_stds else 0.0, 6),
+              "no_dc_collapse": bool(span > 0.02 or (max(gm_stds) if gm_stds else 0.0) > 0.005),
+              "note": "样本级 gate 方差>0 且类别间有区分度；DC 常量塌缩 = 全样本 gate 完全相同"}
         out["folds"][fold] = {"n_inner_train": int(len(tr)), "thresholds": {
             "ink_p10": round(float(p10), 6), "ink_p50": round(float(p50), 6),
             "bg_tex_p50": round(float(bp50), 6), "bg_tex_p90": round(float(bp90), 6)},
             "n_single_source_tail_classes": len(sst), "categories": res,
             "old_local_gradient_proxy": old_proxy,
+            "dc_collapse_check": dc,
             "guard": {"checked_batches": guard.checked, "violations": guard.violations,
+                      "label_checks": int(getattr(guard, "label_checks", 0)),
                       "forbidden_n": len(guard.forbidden)}}
     # 极性（跨折平均 gate_mean）：clear/sparse vs hf/tex/noise
     def _gm(fold, cat):
@@ -452,7 +491,7 @@ def _tail30_f1(pr, tr, labels, buckets, c_eval=None):
     return float(mf1), tf1, mb
 
 
-def train_arm(arm, fold, D, dev, epochs, log=None):
+def train_arm(arm, fold, D, dev, epochs, log=None, micro_bs=BS, accum=1):
     seed = 42
     tr = D.inner_train(fold, 0); va = D.inner_val(fold, 0)
     if _TRAIN_LIMIT is not None:
@@ -460,6 +499,8 @@ def train_arm(arm, fold, D, dev, epochs, log=None):
     if _VAL_LIMIT is not None:
         va = va[:_VAL_LIMIT]
     guard = V.OuterGuard(D.outer_ids(fold))
+    if str(dev).startswith("cuda"):
+        torch.cuda.synchronize(dev); torch.cuda.reset_peak_memory_stats(dev)
     pkg = build_arm(arm, seed, dev, D, fold, 0)
     model, head = pkg["model"], pkg["head"]
     params = [p for p in model.parameters() if p.requires_grad] + list(head.parameters())
@@ -467,13 +508,14 @@ def train_arm(arm, fold, D, dev, epochs, log=None):
         if pkg.get(nm) is not None:
             params += list(pkg[nm].parameters())
     opt = torch.optim.AdamW(params, lr=HEAD_LR, weight_decay=0.01)
-    n_steps = math.ceil(len(tr) / BS)
+    n_steps = math.ceil(len(tr) / (micro_bs * accum))
     total = max(1, int(epochs) * n_steps)
     warm = max(1, int(round(0.05 * total)))
     sched = torch.optim.lr_scheduler.LambdaLR(
         opt, lambda st: (st + 1) / warm if st < warm else
         0.5 * (1 + math.cos(math.pi * (st - warm) / max(1, total - warm))))
-    prior = torch.as_tensor(R.fold_prior_log([int(D.qy[p]) for p in tr], D.labels), dtype=torch.float32, device=dev)
+    qy_tr = guarded_labels(D, tr, guard)
+    prior = torch.as_tensor(R.fold_prior_log([int(x) for x in qy_tr], D.labels), dtype=torch.float32, device=dev)
     # 校准器（arm3/4）：仅当前折 Inner Train 特征
     cal_meta = None
     cf_feats = None; cf_y = None
@@ -488,9 +530,9 @@ def train_arm(arm, fold, D, dev, epochs, log=None):
                 fl.append(f.cpu())
             Ftr = torch.cat(fl)
         cal = pkg["calibrator"]
-        meta = cal.fit(Ftr, D.qy[tr], D.fo[tr], tr, guard=guard, fold=fold, round=0)
+        meta = cal.fit(Ftr, qy_tr, D.fo[tr], tr, guard=guard, fold=fold, round=0)
         tail = set(int(c) for c in D.buckets["tail"])
-        present = [c for c in sorted(set(int(x) for x in D.qy[tr])) if c in tail]
+        present = [c for c in sorted(set(int(x) for x in qy_tr)) if c in tail]
         ex_f, ex_y = [], []
         for c in present:
             try:
@@ -503,6 +545,7 @@ def train_arm(arm, fold, D, dev, epochs, log=None):
         cal_meta = dict(meta)
         cal_meta.update({"n_tail_classes_present": len(present), "n_counterfactual": int(cf_feats.shape[0]) if cf_feats is not None else 0,
                          "n_inference_params": cal.n_inference_params()})
+    R.set_global_seed(seed)                       # 进入训练循环前再次 set_global_seed
     gen = torch.Generator(device="cpu").manual_seed(seed)
     aug = R.make_generator(seed + 9001, dev)
     curve = []
@@ -513,23 +556,31 @@ def train_arm(arm, fold, D, dev, epochs, log=None):
             pkg["purifier"].train()
         perm = torch.randperm(len(tr), generator=gen).numpy()
         tot = 0.0; nb = 0
-        for s in range(0, len(perm), BS, ):
-            pos = [int(tr[i]) for i in perm[s:s + BS]]
-            u = guard_load_u8(np.asarray(pos), guard)
-            tok = tokens_of(pkg, {"u8": u, "pos": pos}, guard=None, gen=aug)
-            f, _ = pool_of(pkg, tok)
-            logits = head(f)
-            y = torch.as_tensor(R.pos_to_index([int(D.qy[p]) for p in pos], D.labels), device=dev)
-            loss = F.cross_entropy(R.bsm_logits(logits, prior, TAU), y)
-            if pkg["conf"] is not None and pkg["proj"] is not None:
-                reg = pkg["conf"](logits, pkg["proj"](f), y)
-                loss = loss + 0.1 * reg["loss"]
-            if cf_feats is not None:
-                loss = loss + 0.5 * F.cross_entropy(R.bsm_logits(head(cf_feats), prior, TAU), cf_y)
-            loss.backward()
+        micro = [perm[s:s + micro_bs] for s in range(0, len(perm), micro_bs)]
+        n_win = (len(micro) + accum - 1) // accum
+        for wi in range(n_win):
+            win = micro[wi * accum:(wi + 1) * accum]
+            n_win_samples = int(sum(len(mb) for mb in win))
+            opt.zero_grad(set_to_none=True)
+            for mb in win:
+                pos = [int(tr[i]) for i in mb]
+                mb_y = guarded_labels(D, pos, guard)                 # 标签读取前强制 OuterGuard
+                u = guard_load_u8(np.asarray(pos), guard)
+                tok = tokens_of(pkg, {"u8": u, "pos": pos}, guard=None, gen=aug)
+                f, _ = pool_of(pkg, tok)
+                logits = head(f)
+                y = torch.as_tensor(R.pos_to_index([int(x) for x in mb_y], D.labels), device=dev)
+                loss_mb = F.cross_entropy(R.bsm_logits(logits, prior, TAU), y)
+                if pkg["conf"] is not None and pkg["proj"] is not None:
+                    reg = pkg["conf"](logits, pkg["proj"](f), y)
+                    loss_mb = loss_mb + 0.1 * reg["loss"]
+                if cf_feats is not None:
+                    loss_mb = loss_mb + 0.5 * F.cross_entropy(R.bsm_logits(head(cf_feats), prior, TAU), cf_y)
+                # 样本等权加权：mean-over-mb loss × len(mb)/n_win_samples；末窗必 flush（窗口结束即 step）
+                (loss_mb * accum_loss_scale(len(mb), n_win_samples)).backward()
+                tot += float(loss_mb.detach()); nb += 1
             torch.nn.utils.clip_grad_norm_(params, 1.0)
             opt.step(); sched.step(); opt.zero_grad(set_to_none=True)
-            tot += float(loss.detach()); nb += 1
         # 验证（Inner Val + c_eval）
         model.eval(); head.eval()
         if pkg["purifier"] is not None:
@@ -543,7 +594,7 @@ def train_arm(arm, fold, D, dev, epochs, log=None):
                 f, _ = pool_of(pkg, tok)
                 prs.extend(head(f).argmax(1).cpu().tolist())
         pred_real = [int(D.labels[i]) for i in prs]
-        truth = [int(x) for x in D.qy[va]]
+        truth = [int(x) for x in guarded_labels(D, va, guard)]
         mf1, tf1, _ = _tail30_f1(pred_real, truth, D.labels, D.buckets, D.c_eval(fold, 0))
         curve.append({"epoch": ep, "loss": round(tot / max(nb, 1), 6),
                       "val_macro_f1": round(mf1, 6), "val_tail30_f1": (None if tf1 is None else round(tf1, 6))})
@@ -562,6 +613,30 @@ def train_arm(arm, fold, D, dev, epochs, log=None):
                 ad.merge_weights()
             f_after, _ = pool_of(pkg, tokens_of(pkg, {"u8": u, "pos": vp}, guard=None))
             merge_diff = float((f_before - f_after).abs().max())
+    # 单图推理延迟（batching 前向，最多 64 张 val）
+    infer_ms = None
+    if len(va) > 0:
+        import time as _t
+        model.eval(); head.eval()
+        if pkg["purifier"] is not None:
+            pkg["purifier"].eval()
+        with torch.no_grad():
+            vp = [int(x) for x in va[:min(len(va), 64)]]
+            if str(dev).startswith("cuda"):
+                torch.cuda.synchronize(dev)
+            t_i0 = _t.perf_counter()
+            u = guard_load_u8(np.asarray(vp), guard)
+            tok = tokens_of(pkg, {"u8": u, "pos": vp}, guard=None)
+            f, _ = pool_of(pkg, tok)
+            _ = head(f).argmax(1)
+            if str(dev).startswith("cuda"):
+                torch.cuda.synchronize(dev)
+            infer_ms = round((_t.perf_counter() - t_i0) * 1000.0 / max(len(vp), 1), 4)
+    peak_alloc = peak_res = None
+    if str(dev).startswith("cuda"):
+        torch.cuda.synchronize(dev)
+        peak_alloc = round(torch.cuda.max_memory_allocated(dev) / 2**30, 4)
+        peak_res = round(torch.cuda.max_memory_reserved(dev) / 2**30, 4)
     infer_extra = 0
     if arm == "arm0_lora_bs":
         infer_extra = int(pkg["info"]["n_trainable_model"])
@@ -578,8 +653,12 @@ def train_arm(arm, fold, D, dev, epochs, log=None):
            "infer_extra_params_after_merge": int(infer_extra),
            "merge_max_abs_diff": merge_diff,
            "warmup_steps": int(warm), "total_steps": int(total),
+           "micro_bs": int(micro_bs), "grad_accum": int(accum),
+           "peak_alloc_GiB": peak_alloc, "peak_reserved_GiB": peak_res,
+           "infer_ms_per_img": infer_ms,
            "calibrator": cal_meta,
            "outer_guard": {"checked_batches": guard.checked, "violations": guard.violations,
+                           "label_checks": int(getattr(guard, "label_checks", 0)),
                            "forbidden_n": len(guard.forbidden)},
            "precision": "fp32", "augment": "exp022_pixel_augment",
            "at": time.strftime("%Y-%m-%d %H:%M:%S")}
